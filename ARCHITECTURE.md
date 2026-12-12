@@ -719,3 +719,7 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 - Memperluas jendela kunci anti-revert `_slLastThemeSwitchAt` dari 15 detik menjadi **60 detik** pada `mergeStatesById`, `bootPull`, dan `INCREMENTAL_PULL`.
 - Menambahkan pembaruan `_slLastThemeSwitchAt = Date.now()` pada aksi `toggleLang` dan `setLang` agar perubahan bahasa `ID/EN` ikut terlindungi dari *pull* latar belakang.
 - Menjaga `LAST_CLOUD_TS = Math.max(...)` setelah `sync_push` sukses agar `pollCloudIfChanged` tidak langsung memicu *pull* ulang.
+
+### 12.13 Konsistensi Header ID/EN pada Desktop Kecil (`1100px–1359px`, `v2.9.34`)
+- Menambahkan aturan responsif di `css/app.css` agar pada rentang `1100px–1359px` saat sidebar terbuka (`html:not([data-collapsed="1"])`), header memakai tata letak 2 baris yang seragam untuk **ID** maupun **EN** (Baris 1: Judul + Status Sync; Baris 2: Pencarian fleksibel + 5 tombol aksi), sehingga tinggi header tidak lagi melonjak saat mengganti bahasa.
+- Pada sidebar tertutup (`[data-collapsed="1"]`) atau layar `>= 1360px`, header dikunci 1 baris rapi dengan `.srch-wrap` fleksibel (`130px–220px`) dan judul `text-overflow: ellipsis`.
