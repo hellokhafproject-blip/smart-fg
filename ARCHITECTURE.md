@@ -703,3 +703,14 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
   5. **Sinkronisasi Progress Bar Deep Self-Check (`1/7..7/7`)**: Menambahkan `advStep` eksplisit untuk lapisan Sync (`CloudQueue` & `OfflineSW`) dan menyelaraskan `totalSteps` menjadi `7` langkah (`Semua 7 Lapisan Sehat`).
   6. **Animasi Tombol Sync Header (`quickSync`)**: Menambahkan `QUICK_SYNC_SPIN_UNTIL` (`650ms` minimum spin) yang dipertahankan oleh `updateConnBadge()` dan `renderTop()`, serta pengecualian spinner aktif `.ib.is-syncing svg` / `.spin-ic` pada `@media (prefers-reduced-motion: reduce)` di `css/app.css`.
 * **100% Dead-Code Cleanup**: Menghapus 3 berkas yatim yang tidak lagi diimpor/dimuat oleh modul mana pun (`js/store.js`, `js/sync-engine.js`, dan `sortir/style.css` sesuai aturan arsitektur inline CSS `/sortir/`), serta menaikkan cache Service Worker ke `smartlog-offline-v2.9.31`.
+
+### 12.11 Extreme Deep-Audit, Bug `updatePkIndexCache_`, Dead-Code Cleanup & Clean ZIP (`v2.9.32`)
+1. **Perbaikan `ReferenceError` Backend (`Code.gs.txt` & `copyGasCode` di `index.html`)**:
+   - Menambahkan fungsi `updatePkIndexCache_(sheetName, pkValue, rowIdx)` menggunakan `getRowMapFromCache_` dan `saveRowMapToCache_` agar penyimpanan sesi sortir foto baru (`simpanLogSortirFoto`) di `Log_Sortir_Foto` memperbarui indeks cache baris tanpa melempar `ReferenceError`.
+2. **Pembersihan 100% *Dead-Code Zone***:
+   - `index.html` & `smart-log-v2.html`: Menghapus fungsi yatim `debounce`, `LAST_PICK`, `pick`, dan `answerSmartAssistant` (~17,5 KB, sudah digantikan penuh oleh `js/ai-assistant.js`).
+   - `Code.gs.txt` & `copyGasCode`: Menghapus helper yatim `deleteRowByPk_`.
+   - `css/app.css`: Menghapus deklarasi duplikat `@keyframes spin`.
+3. **Pembaruan Cache & Paket Distribusi Bersih**:
+   - Versi aplikasi & Service Worker dinaikkan ke `v2.9.32` (`smartlog-offline-v2.9.32`).
+   - Menghapus `smart-log-blueprint.html` dari direktori dan paket `smart-log-repository.zip` agar arsip distribusi hanya berisi file produksi yang dibutuhkan.

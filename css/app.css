@@ -627,7 +627,6 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-y:contain;-webkit-o
 .diag-skel{height:58px;border-radius:12px;background:linear-gradient(90deg,var(--pn2) 25%,rgba(255,255,255,.07) 50%,var(--pn2) 75%);background-size:200% 100%;animation:diagPulse 1.3s ease-in-out infinite;margin-bottom:8px;border:1px solid var(--ln)}
 @keyframes diagPulse{0%{background-position:200% 0}100%{background-position:-200% 0}}
 @keyframes diagFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@keyframes spin{to{transform:rotate(360deg)}}
 .spin-ic{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .75s linear infinite}
 .diag-list{display:flex;flex-direction:column;gap:8px;animation:diagFadeIn .2s ease}
 .diag-item{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--pn2)}
