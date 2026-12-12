@@ -1769,3 +1769,83 @@ html[data-device-tier="1"] #topStatus.top-status {
   .top-ctrl-row .srch-wrap { flex: 1 1 150px; min-width: 130px; max-width: 220px; }
   .top-ctrl-row .srch { width: 100% !important; max-width: none !important; }
 }
+
+/* ==================== Progressive Disclosure & Morphing Toggle Cards (v2.9.36) ==================== */
+.sl-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: grid-template-rows .26s cubic-bezier(.22,1,.36,1), opacity .2s ease, visibility 0s linear .26s;
+}
+.sl-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: grid-template-rows .26s cubic-bezier(.22,1,.36,1), opacity .22s ease, visibility 0s;
+}
+.sl-collapse > .sl-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.sl-tog-card {
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 11px 14px;
+  margin: 8px 0;
+  background: var(--pn2);
+  transition: border-color .22s ease, background .22s ease, box-shadow .22s ease;
+}
+.sl-tog-card.is-active {
+  background: var(--pn);
+  border-color: color-mix(in srgb, var(--pr) 32%, var(--ln));
+  box-shadow: 0 4px 14px rgba(0,0,0,.04);
+}
+html[data-device-tier="1"] .sl-tog-card.is-active {
+  box-shadow: none;
+}
+.sl-tog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sl-tog-body {
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid var(--ln);
+}
+.mst-row.is-open {
+  background: var(--pn);
+  border-color: color-mix(in srgb, var(--pr) 30%, var(--ln));
+}
+@supports (interpolate-size: allow-keywords) {
+  details.adv::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: block-size .26s cubic-bezier(.22,1,.36,1), opacity .2s ease, content-visibility .26s allow-discrete;
+  }
+  details.adv[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+[data-anim="none"] .sl-collapse,
+[data-anim="none"] .sl-tog-card,
+[data-anim="none"] .mst-row,
+[data-anim="none"] details.adv::details-content {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-collapse,
+  .sl-tog-card,
+  .mst-row,
+  details.adv::details-content {
+    transition: none !important;
+    animation: none !important;
+  }
+}

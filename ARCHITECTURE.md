@@ -723,3 +723,13 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 ### 12.13 Konsistensi Header ID/EN pada Desktop Kecil (`1100px–1359px`, `v2.9.34`)
 - Menambahkan aturan responsif di `css/app.css` agar pada rentang `1100px–1359px` saat sidebar terbuka (`html:not([data-collapsed="1"])`), header memakai tata letak 2 baris yang seragam untuk **ID** maupun **EN** (Baris 1: Judul + Status Sync; Baris 2: Pencarian fleksibel + 5 tombol aksi), sehingga tinggi header tidak lagi melonjak saat mengganti bahasa.
 - Pada sidebar tertutup (`[data-collapsed="1"]`) atau layar `>= 1360px`, header dikunci 1 baris rapi dengan `.srch-wrap` fleksibel (`130px–220px`) dan judul `text-overflow: ellipsis`.
+
+### 12.14 N-Device Causal & Field-Level Merge Engine (`v2.9.35`)
+- **Device ID & Server-Anchored Clock (`SL_SRV_OFFSET_MS`, `serverNow()`)**: Menghilangkan bias selisih jam lokal antar perangkat (`clock skew`).
+- **3-Way Field-Level Diff (`_fieldTs` & `SL_SYNC_BASE_SNAP`)**: `save()` menandai timestamp hanya pada kolom yang benar-benar berubah, sehingga edit offline pada kolom berbeda di `N` perangkat (`cost` di HP + `paid/status` di Laptop + `note` di PC) tergabung 100% utuh tanpa *Lost Update*.
+- **4-Class Semantic Merge (`index.html` & `Code.gs.txt` `mergeRecordFieldDelta_`)**:
+  1. Progres monoton (`paid`, `stage`, dan seluruh timestamp `booking.sop`) tidak mundur.
+  2. Teks bebas (`note`) digabung aman (`[Sync]:`) bila dua perangkat mengubah catatan secara independen.
+  3. Penambahan biaya/overtime (`_deltaEvents`) digabung via *Set Union* oleh `id` agar tidak ada kasbon/lembur yang hilang.
+  4. Bentrok nyata pada kolom skalar kritis yang sama masuk ke `S._conflicts` dengan UI 1-klik (**Pakai Versi Saya** / **Pakai Versi Cloud**) di halaman Notifikasi.
+- **Tombstone Timestamp Guard & Client SOP Version Bump**: Penghapusan (`_deletedIds`) membandingkan `delTs >= updated_at` untuk mencegah *zombie data*, dan `sop_client_action` kini memanggil `bumpGlobalVersion_(ss)` agar Owner langsung menerima progres Client.
