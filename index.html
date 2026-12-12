@@ -105,7 +105,7 @@ const Validate = {
   url(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\//i.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '2.9.32';
+const APP_VERSION = '2.9.33';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -346,7 +346,7 @@ const CloudAdapter = {
       else if (typeof loc.privacyMode === 'boolean') out.privacyMode = loc.privacyMode;
     } catch (_) { if (typeof loc.privacyMode === 'boolean') out.privacyMode = loc.privacyMode; }
     const locNewerThanSrv = Number(loc._localUpdatedAt || 0) >= Number((srv && srv._localUpdatedAt) || 0);
-    const themeRecentlyChanged = (Date.now() - (Number(window._slLastThemeSwitchAt || 0))) < 15000;
+    const themeRecentlyChanged = (Date.now() - (Number(window._slLastThemeSwitchAt || 0))) < 60000;
     if (locNewerThanSrv || themeRecentlyChanged) {
       if (loc.theme) out.theme = loc.theme;
       if (loc.lang) out.lang = loc.lang;
@@ -524,7 +524,7 @@ const CloudAdapter = {
         } else {
           const curPin = S.ownerPin, curTok = S.cfg.appToken, curPriv = Boolean(S.privacyMode);
           const curTheme = S.theme, curLang = S.lang, curMb = S.cfg && S.cfg.moodboard, curAcc = S.cfg && S.cfg.acc, curDarkMb = S.cfg && S.cfg.lastDarkMoodboard;
-          const themeLocked = (Date.now() - Number(window._slLastThemeSwitchAt || 0)) < 15000 || (S.syncQueue || []).some(q => q && (q.reason === 'theme_update' || q.reason === 'lang_change'));
+          const themeLocked = (Date.now() - Number(window._slLastThemeSwitchAt || 0)) < 60000 || (S.syncQueue || []).some(q => q && (q.reason === 'theme_update' || q.reason === 'lang_change'));
           S = Object.assign(defaultState(), st);
           if (curPin) S.ownerPin = curPin;
           if (curTok) S.cfg.appToken = curTok;
@@ -600,7 +600,7 @@ const CloudAdapter = {
               if (incJson && incJson.ok && incJson.changed) {
                 S = this.mergeStatesById(S, incJson.changed);
                 if (incJson.prefs) {
-                  const _tLock = (Date.now() - Number(window._slLastThemeSwitchAt || 0)) < 15000;
+                  const _tLock = (Date.now() - Number(window._slLastThemeSwitchAt || 0)) < 60000;
                   if (incJson.prefs.lang && !_tLock) S.lang = incJson.prefs.lang;
                   if (incJson.prefs.theme && !_tLock) S.theme = incJson.prefs.theme;
                   if (incJson.prefs.cfg) {
@@ -633,7 +633,7 @@ const CloudAdapter = {
             );
             logDiag('warn','CloudSync',`LWW conflict skipped (${skippedIds.join(', ')}) — pulled latest state`);
           } else {
-            S.syncQueue=[]; LAST_CLOUD_TS = p.serverUpdatedAt ? Number(p.serverUpdatedAt) : (p.updatedAt ? new Date(p.updatedAt).getTime() : Date.now()); S._lastCloudTs = LAST_CLOUD_TS;
+            S.syncQueue=[]; LAST_CLOUD_TS = Math.max(LAST_CLOUD_TS, p.serverUpdatedAt ? Number(p.serverUpdatedAt) : (p.updatedAt ? new Date(p.updatedAt).getTime() : Date.now())); S._lastCloudTs = LAST_CLOUD_TS;
             logDiag('ok','CloudSync','Auto-sync ke Sheets OK');
           }
         } else if (p && p.status === 'conflict') {
@@ -4715,8 +4715,8 @@ document.addEventListener('click', e => {
   else if (a === 'toggleMstEdit') { MASTER_OPEN[v] = !MASTER_OPEN[v]; render(); }
   else if (a === 'sumPeriod') { SUB_ANIM = true; SUM_PERIOD = v; render(); }
   else if (a === 'toggleTheme') { switchThemeSmooth(document.documentElement.dataset.theme==='dark'?'light':'dark'); }
-  else if (a === 'toggleLang') { S.lang = S.lang==='id'?'en':'id'; save('lang_change'); render(); if (S.cfg.anim !== 'none') { document.querySelectorAll('[data-a="toggleLang"]').forEach(b => { b.classList.remove('lang-pop'); void b.offsetWidth; b.classList.add('lang-pop'); setTimeout(() => b.classList.remove('lang-pop'), 380); }); } }
-  else if (a === 'setLang') { S.lang = v; save('lang_change'); render(); }
+  else if (a === 'toggleLang') { window._slLastThemeSwitchAt = Date.now(); S.lang = S.lang==='id'?'en':'id'; save('lang_change'); render(); if (S.cfg.anim !== 'none') { document.querySelectorAll('[data-a="toggleLang"]').forEach(b => { b.classList.remove('lang-pop'); void b.offsetWidth; b.classList.add('lang-pop'); setTimeout(() => b.classList.remove('lang-pop'), 380); }); } }
+  else if (a === 'setLang') { window._slLastThemeSwitchAt = Date.now(); S.lang = v; save('lang_change'); render(); }
   else if (a === 'togglePrivacy') { S.privacyMode = !S.privacyMode; S._localUpdatedAt = Date.now(); try { if (!IS_PUBLIC_BIO_MODE && typeof localStorage !== 'undefined') localStorage.setItem('sl_privacy_mode', S.privacyMode ? '1' : '0'); } catch (_) {} save(); render(); if (S.cfg.anim !== 'none') { document.querySelectorAll('[data-a="togglePrivacy"]').forEach(b => { b.classList.remove('priv-pop'); void b.offsetWidth; b.classList.add('priv-pop'); setTimeout(() => b.classList.remove('priv-pop'), 360); }); } }
   else if (a === 'bookPackageWa') {
     const parts = String(v || '').split(':'); const price = Number(parts.pop() || 0); const pkgName = parts.join(':');

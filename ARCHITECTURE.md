@@ -714,3 +714,8 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 3. **Pembaruan Cache & Paket Distribusi Bersih**:
    - Versi aplikasi & Service Worker dinaikkan ke `v2.9.32` (`smartlog-offline-v2.9.32`).
    - Menghapus `smart-log-blueprint.html` dari direktori dan paket `smart-log-repository.zip` agar arsip distribusi hanya berisi file produksi yang dibutuhkan.
+
+### 12.12 Penguatan Anti-Revert Tema & Bahasa (`v2.9.33`)
+- Memperluas jendela kunci anti-revert `_slLastThemeSwitchAt` dari 15 detik menjadi **60 detik** pada `mergeStatesById`, `bootPull`, dan `INCREMENTAL_PULL`.
+- Menambahkan pembaruan `_slLastThemeSwitchAt = Date.now()` pada aksi `toggleLang` dan `setLang` agar perubahan bahasa `ID/EN` ikut terlindungi dari *pull* latar belakang.
+- Menjaga `LAST_CLOUD_TS = Math.max(...)` setelah `sync_push` sukses agar `pollCloudIfChanged` tidak langsung memicu *pull* ulang.
