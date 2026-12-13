@@ -81,7 +81,12 @@ const GL_DATA = {
   tarifUmum:{id:'Patokan bayaran standar yang biasa ditawarkan vendor lokal untuk peran freelance tersebut.',en:'Typical local vendor rate offered for that freelance role.'},
   logoText:{id:'Teks kotak monokrom yang muncul di kop Invoice jika kamu belum mengunggah gambar logo.',en:'Monochrome text badge shown on the Invoice header when no logo image is uploaded.'},
   ownerPin:{id:'PIN 4–6 digit untuk mengunci akses kembali ke Mode Owner saat perangkat dipinjam Crew atau Klien.',en:'4–6 digit PIN that locks switching back to Owner Mode when Crew or Clients use this device.'},
-  appToken:{id:'Kata sandi rahasia tambahan untuk endpoint Apps Script (samakan dengan APP_TOKEN di Script Properties).',en:'Optional secret token for Apps Script doPost (must match APP_TOKEN in Script Properties).'}
+  appToken:{id:'Kata sandi rahasia tambahan untuk endpoint Apps Script (samakan dengan APP_TOKEN di Script Properties).',en:'Optional secret token for Apps Script doPost (must match APP_TOKEN in Script Properties).'},
+  timeGuard:{id:'Mengaktifkan pengingat etika waktu otomatis saat Smart Assistant menyusun draf follow-up atau quotation di luar rentang jam kerja yang Anda tentukan.',en:'Enables automatic time-etiquette reminders when Smart Assistant drafts follow-ups or quotations outside your configured working hours.'},
+  delegasi:{id:'Pilih Solo jika dikerjakan sendiri, Dibantu Kru jika membawa asisten, atau Delegasi jika menyerahkan pemotretan/edit ke freelancer. Pilihan Alat menentukan persentase penyusutan gear.',en:'Choose Solo if working alone, With Assistant when bringing crew, or Delegate to assign shooting/editing to a freelancer. Field Gear controls gear depreciation %.'},
+  magicLink:{id:'Link Bio Global menampilkan katalog & jadwal umum tanpa akses invoice pribadi. Magic Link Klien mengunci portal khusus untuk 1 proyek, invoice, dan sortir foto klien tersebut.',en:'Global Bio Link shows public packages & schedule without private invoices. Client Magic Link locks the portal to one specific client project, invoice, and photo selection.'},
+  syncConflict:{id:'Jika dua perangkat mengedit kolom yang sama hampir bersamaan, Smart Log menahannya di Notifikasi agar Anda bisa memilih Pakai Versi Saya atau Pakai Versi Cloud tanpa menimpa data.',en:'When two devices edit the exact same field concurrently, Smart Log queues it in Notifications so you can choose Keep Mine or Use Cloud without silent overwrites.'},
+  sortirFoto:{id:'Kirim link Sortir Foto ke klien agar mereka bisa menandai foto pilihan & mengirim catatan revisi langsung masuk ke antrean SOP studio.',en:'Send the Photo Selection link to clients so they can pick favorite shots and submit revision notes directly into your studio SOP queue.'}
 };
 const GL_LABELS = {
   umk:{id:'UMK (Upah Minimum)',en:'UMK (Regional Min. Wage)'},
@@ -107,7 +112,12 @@ const GL_LABELS = {
   tarifUmum:{id:'Tarif Umum Vendor',en:'Market Freelance Rate'},
   logoText:{id:'Teks Logo Invoice',en:'Invoice Logo Text'},
   ownerPin:{id:'PIN Kunci Mode Owner',en:'Owner Lock PIN'},
-  appToken:{id:'App Token (doPost)',en:'App Token (doPost)'}
+  appToken:{id:'App Token (doPost)',en:'App Token (doPost)'},
+  timeGuard:{id:'Jam Operasional AI',en:'AI Working Hours'},
+  delegasi:{id:'Pelaksana, Delegasi & Alat',en:'Crew, Delegation & Gear'},
+  magicLink:{id:'Link Bio Global vs Magic Link',en:'Global Bio Link vs Magic Link'},
+  syncConflict:{id:'Resolusi Konflik Sync',en:'Sync Conflict Resolution'},
+  sortirFoto:{id:'Sortir Foto Klien',en:'Client Photo Selection'}
 };
 
 const STD_CATS = ['Wedding', 'Lamaran & Prewed', 'Wisuda & Keluarga', 'Komersial & Produk', 'Event & Dokumentasi', 'Lainnya'];

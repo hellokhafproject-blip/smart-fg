@@ -733,3 +733,7 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
   3. Penambahan biaya/overtime (`_deltaEvents`) digabung via *Set Union* oleh `id` agar tidak ada kasbon/lembur yang hilang.
   4. Bentrok nyata pada kolom skalar kritis yang sama masuk ke `S._conflicts` dengan UI 1-klik (**Pakai Versi Saya** / **Pakai Versi Cloud**) di halaman Notifikasi.
 - **Tombstone Timestamp Guard & Client SOP Version Bump**: Penghapusan (`_deletedIds`) membandingkan `delTs >= updated_at` untuk mencegah *zombie data*, dan `sop_client_action` kini memanggil `bumpGlobalVersion_(ss)` agar Owner langsung menerima progres Client.
+
+### v2.9.36 – v2.9.38 (UI Motion, Help Center & Consistency Sync)
+- **Progressive Disclosure & Morphing Cards (`css/app.css`, `index.html`)**: Smooth `grid-template-rows: 0fr -> 1fr` `.sl-collapse` and `.sl-tog-card` transitions for *Catat Job* (`#jf_crew_box_wrap`), *Pengaturan → Jam Operasional AI* (`timeGuardOn`), and *Master Data* (`toggleMstEdit`) with zero focus-ring clipping, `prefers-reduced-motion` / `[data-anim="none"]` guards, and Tier-1 shadow reduction.
+- **Help Center & `(?)` Tooltip Alignment (`js/defaults.js`, `index.html`)**: Fixed missing `timeGuard` key in `GL_DATA`/`GL_LABELS`, added `delegasi`, `magicLink`, `syncConflict`, and `sortirFoto` glossary entries, prevented `<label>`/`<summary>` click propagation on `.hp` buttons, updated `renderHelp()` workflow & sync/offline docs, and bumped `app.css?v=2.9.38` + `sw.js` `v2.9.38`.
