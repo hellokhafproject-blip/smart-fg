@@ -44,18 +44,18 @@
   })();
 
   const THEMES = {
-    velvet:     { id: 'velvet',     name: 'Velvet Maroon',   bg: '#440D15', card: '#5A141E', text: '#FAF5EE', muted: '#D9C3B8', accent: '#D9B77A', border: '#6E1E2A' },
-    navy:       { id: 'navy',       name: 'Midnight Navy',   bg: '#101726', card: '#182238', text: '#F3F4F6', muted: '#9CA3AF', accent: '#DFBE7A', border: '#273554' },
-    espresso:   { id: 'espresso',   name: 'Swarna Espresso', bg: '#332119', card: '#462E23', text: '#F7EFE6', muted: '#CBB8A6', accent: '#D4A373', border: '#5B3D2F' },
-    sage:       { id: 'sage',       name: 'Sage Emerald',    bg: '#1D372B', card: '#264738', text: '#F4F1EA', muted: '#B8C9BF', accent: '#D4B483', border: '#365E4C' },
-    terracotta: { id: 'terracotta', name: 'Terracotta Clay', bg: '#7A3828', card: '#914634', text: '#FDF6F0', muted: '#E8CBB8', accent: '#E6B88A', border: '#A35440' },
-    dusty_blue: { id: 'dusty_blue', name: 'Dusty Blue',      bg: '#2C3E4C', card: '#384F60', text: '#F4F7F9', muted: '#B8C7D4', accent: '#D8C3A5', border: '#4A6579' },
-    champagne:  { id: 'champagne',  name: 'Champagne Silk',  bg: '#E7DDD0', card: '#F5EFE6', text: '#2B241E', muted: '#7A6E62', accent: '#9A7B4F', border: '#D4C7B6' },
-    ivory:      { id: 'ivory',      name: 'Ivory Cream',     bg: '#F4EFE6', card: '#FFFDF9', text: '#26201A', muted: '#786B5E', accent: '#8C6239', border: '#E3DACB' },
-    newsprint:  { id: 'newsprint',  name: 'Newspaper Zine',  bg: '#EBE7DE', card: '#F7F5EF', text: '#161616', muted: '#5C5A55', accent: '#B83A2D', border: '#CFC9BC' },
-    minimal:    { id: 'minimal',    name: 'Gallery White',   bg: '#F8F7F4', card: '#FFFFFF', text: '#18181B', muted: '#71717A', accent: '#18181B', border: '#E4E4E7' },
-    slate:      { id: 'slate',      name: 'Editorial Slate', bg: '#23252A', card: '#2E3138', text: '#F4F4F5', muted: '#A1A1AA', accent: '#C8B69A', border: '#3B3F48' },
-    dark:       { id: 'dark',       name: 'Obsidian Gold',   bg: '#111114', card: '#1A1A20', text: '#F4F4F5', muted: '#A1A1AA', accent: '#D4AF37', border: '#27272F' }
+    velvet:     { id: 'velvet',     name: 'Velvet Maroon',   isDark: true,  bg: '#440D15', card: '#5A141E', text: '#FAF5EE', muted: '#E2CFC5', accent: '#E4C488', border: '#7A2431' },
+    navy:       { id: 'navy',       name: 'Midnight Navy',   isDark: true,  bg: '#101726', card: '#182238', text: '#F3F4F6', muted: '#B4BCC8', accent: '#DFBE7A', border: '#2D3D61' },
+    espresso:   { id: 'espresso',   name: 'Swarna Espresso', isDark: true,  bg: '#332119', card: '#462E23', text: '#F7EFE6', muted: '#D4C2B2', accent: '#DDA978', border: '#664536' },
+    sage:       { id: 'sage',       name: 'Sage Emerald',    isDark: true,  bg: '#1D372B', card: '#264738', text: '#F4F1EA', muted: '#C2D4C9', accent: '#D9BC8C', border: '#3D6955' },
+    terracotta: { id: 'terracotta', name: 'Terracotta Clay', isDark: true,  bg: '#7A3828', card: '#914634', text: '#FDF6F0', muted: '#EDD2C2', accent: '#ECC296', border: '#AD5A45' },
+    dusty_blue: { id: 'dusty_blue', name: 'Dusty Blue',      isDark: true,  bg: '#2C3E4C', card: '#384F60', text: '#F4F7F9', muted: '#C1D0DC', accent: '#DFC9AA', border: '#516E84' },
+    champagne:  { id: 'champagne',  name: 'Champagne Silk',  isDark: false, bg: '#E7DDD0', card: '#F5EFE6', text: '#261F19', muted: '#6E6257', accent: '#8E6F43', border: '#CFC1AF' },
+    ivory:      { id: 'ivory',      name: 'Ivory Cream',     isDark: false, bg: '#F4EFE6', card: '#FFFDF9', text: '#221C17', muted: '#6E6154', accent: '#845B33', border: '#DDD3C3' },
+    newsprint:  { id: 'newsprint',  name: 'Newspaper Zine',  isDark: false, bg: '#EBE7DE', card: '#F7F5EF', text: '#161616', muted: '#54524D', accent: '#B83A2D', border: '#C7C0B2' },
+    minimal:    { id: 'minimal',    name: 'Gallery White',   isDark: false, bg: '#F8F7F4', card: '#FFFFFF', text: '#18181B', muted: '#66666E', accent: '#18181B', border: '#DFDFE4' },
+    slate:      { id: 'slate',      name: 'Editorial Slate', isDark: true,  bg: '#23252A', card: '#2E3138', text: '#F4F4F5', muted: '#B4B4BD', accent: '#D1BF9F', border: '#454A55' },
+    dark:       { id: 'dark',       name: 'Obsidian Gold',   isDark: true,  bg: '#111114', card: '#1A1A20', text: '#F4F4F5', muted: '#B4B4BD', accent: '#DDB845', border: '#31313B' }
   };
 
   const TEXTURES = {
@@ -213,19 +213,22 @@
   };
 
   const PRESETS = {
-    carousel_45: { mode: 'carousel', id: 'carousel_45', label: 'Feed 4:5 (1080×1350)', w: 1080, h: 1350, cmW: 9.14, cmH: 11.43, isSpread: false },
-    carousel_34: { mode: 'carousel', id: 'carousel_34', label: 'Feed 3:4 (1080×1440)', w: 1080, h: 1440, cmW: 9.14, cmH: 12.19, isSpread: false },
-    mag_15x15:   { mode: 'magazine', id: 'mag_15x15',   label: '15 × 15 cm', baseW: 15, baseH: 15, w: 3543, h: 1772, cmW: 30, cmH: 15, isSpread: true },
-    mag_15x21:   { mode: 'magazine', id: 'mag_15x21',   label: '15 × 21 cm (A5)', baseW: 15, baseH: 21, w: 3543, h: 2480, cmW: 30, cmH: 21, isSpread: true },
-    mag_20x25:   { mode: 'magazine', id: 'mag_20x25',   label: '20 × 25 cm', baseW: 20, baseH: 25, w: 4724, h: 2953, cmW: 40, cmH: 25, isSpread: true },
-    mag_20x30:   { mode: 'magazine', id: 'mag_20x30',   label: '20 × 30 cm', baseW: 20, baseH: 30, w: 4724, h: 3543, cmW: 40, cmH: 30, isSpread: true },
-    mag_30x20:   { mode: 'magazine', id: 'mag_30x20',   label: '30 × 20 cm (Lanskap)', baseW: 30, baseH: 20, w: 7087, h: 2362, cmW: 60, cmH: 20, isSpread: true },
-    mag_25x30:   { mode: 'magazine', id: 'mag_25x30',   label: '25 × 30 cm', baseW: 25, baseH: 30, w: 5906, h: 3543, cmW: 50, cmH: 30, isSpread: true },
-    mag_30x30:   { mode: 'magazine', id: 'mag_30x30',   label: '30 × 30 cm', baseW: 30, baseH: 30, w: 7087, h: 3543, cmW: 60, cmH: 30, isSpread: true },
-    mag_30x40:   { mode: 'magazine', id: 'mag_30x40',   label: '30 × 40 cm', baseW: 30, baseH: 40, w: 7087, h: 4724, cmW: 60, cmH: 40, isSpread: true },
-    mag_20x50:   { mode: 'magazine', id: 'mag_20x50',   label: '20 × 50 cm (Bentang 50×20)', baseW: 50, baseH: 20, w: 5906, h: 2362, cmW: 50, cmH: 20, isSpread: true, wideSpread: true },
-    mag_20x60:   { mode: 'magazine', id: 'mag_20x60',   label: '20 × 60 cm (Bentang 60×20)', baseW: 60, baseH: 20, w: 7087, h: 2362, cmW: 60, cmH: 20, isSpread: true, wideSpread: true },
-    mag_25x60:   { mode: 'magazine', id: 'mag_25x60',   label: '25 × 60 cm (Bentang 60×25)', baseW: 60, baseH: 25, w: 7087, h: 2953, cmW: 60, cmH: 25, isSpread: true, wideSpread: true }
+    carousel_45:  { mode: 'carousel', id: 'carousel_45',  label: 'Feed IG 4:5 (1080×1350)',   labelEn: 'IG Feed 4:5 (1080×1350)',   w: 1080, h: 1350, cmW: 9.14,  cmH: 11.43, isSpread: false },
+    carousel_34:  { mode: 'carousel', id: 'carousel_34',  label: 'Feed 3:4 (1080×1440)',      labelEn: 'Feed 3:4 (1080×1440)',      w: 1080, h: 1440, cmW: 9.14,  cmH: 12.19, isSpread: false },
+    carousel_11:  { mode: 'carousel', id: 'carousel_11',  label: 'Persegi 1:1 (1080×1080)',   labelEn: 'Square 1:1 (1080×1080)',    w: 1080, h: 1080, cmW: 9.14,  cmH: 9.14,  isSpread: false },
+    carousel_916: { mode: 'carousel', id: 'carousel_916', label: 'Story / Reels 9:16 (1080×1920)', labelEn: 'Story / Reels 9:16 (1080×1920)', w: 1080, h: 1920, cmW: 9.14, cmH: 16.26, isSpread: false },
+    carousel_169: { mode: 'carousel', id: 'carousel_169', label: 'Layar Lebar 16:9 (1920×1080)', labelEn: 'Widescreen 16:9 (1920×1080)', w: 1920, h: 1080, cmW: 16.26, cmH: 9.14, isSpread: false },
+    mag_15x15:    { mode: 'magazine', id: 'mag_15x15',    label: '15 × 15 cm',                labelEn: '15 × 15 cm',                baseW: 15, baseH: 15, w: 3543, h: 1772, cmW: 30, cmH: 15, isSpread: true },
+    mag_15x21:    { mode: 'magazine', id: 'mag_15x21',    label: '15 × 21 cm (A5)',           labelEn: '15 × 21 cm (A5)',           baseW: 15, baseH: 21, w: 3543, h: 2480, cmW: 30, cmH: 21, isSpread: true },
+    mag_20x25:    { mode: 'magazine', id: 'mag_20x25',    label: '20 × 25 cm',                labelEn: '20 × 25 cm',                baseW: 20, baseH: 25, w: 4724, h: 2953, cmW: 40, cmH: 25, isSpread: true },
+    mag_20x30:    { mode: 'magazine', id: 'mag_20x30',    label: '20 × 30 cm',                labelEn: '20 × 30 cm',                baseW: 20, baseH: 30, w: 4724, h: 3543, cmW: 40, cmH: 30, isSpread: true },
+    mag_30x20:    { mode: 'magazine', id: 'mag_30x20',    label: '30 × 20 cm (Lanskap)',      labelEn: '30 × 20 cm (Landscape)',    baseW: 30, baseH: 20, w: 7087, h: 2362, cmW: 60, cmH: 20, isSpread: true },
+    mag_25x30:    { mode: 'magazine', id: 'mag_25x30',    label: '25 × 30 cm',                labelEn: '25 × 30 cm',                baseW: 25, baseH: 30, w: 5906, h: 3543, cmW: 50, cmH: 30, isSpread: true },
+    mag_30x30:    { mode: 'magazine', id: 'mag_30x30',    label: '30 × 30 cm',                labelEn: '30 × 30 cm',                baseW: 30, baseH: 30, w: 7087, h: 3543, cmW: 60, cmH: 30, isSpread: true },
+    mag_30x40:    { mode: 'magazine', id: 'mag_30x40',    label: '30 × 40 cm',                labelEn: '30 × 40 cm',                baseW: 30, baseH: 40, w: 7087, h: 4724, cmW: 60, cmH: 40, isSpread: true },
+    mag_20x50:    { mode: 'magazine', id: 'mag_20x50',    label: '20 × 50 cm (Bentang 50×20)', labelEn: '20 × 50 cm (Spread 50×20)', baseW: 50, baseH: 20, w: 5906, h: 2362, cmW: 50, cmH: 20, isSpread: true, wideSpread: true },
+    mag_20x60:    { mode: 'magazine', id: 'mag_20x60',    label: '20 × 60 cm (Bentang 60×20)', labelEn: '20 × 60 cm (Spread 60×20)', baseW: 60, baseH: 20, w: 7087, h: 2362, cmW: 60, cmH: 20, isSpread: true, wideSpread: true },
+    mag_25x60:    { mode: 'magazine', id: 'mag_25x60',    label: '25 × 60 cm (Bentang 60×25)', labelEn: '25 × 60 cm (Spread 60×25)', baseW: 60, baseH: 25, w: 7087, h: 2953, cmW: 60, cmH: 25, isSpread: true, wideSpread: true }
   };
 
   function resolvePreset(presetId, magBasis = 'closed', bleedMm = 0) {
@@ -1000,6 +1003,45 @@
     return list.find(t => t.id === tplId) || list[0];
   }
 
+
+  function getAdaptedSlots(tpl, canvasW, canvasH) {
+    const raw = (tpl && tpl.slots) || [];
+    if (!raw.length) return raw;
+    const ar = (canvasW && canvasH) ? (canvasW / Math.max(1, canvasH)) : (tpl.id && tpl.id.startsWith('m_') ? 1.45 : 0.8);
+    const isMag = tpl.id && tpl.id.startsWith('m_');
+
+    if (ar < 0.85) {
+      if (isMag) {
+        if (raw.length === 2 && Math.abs(raw[0][0] - raw[1][0]) > 0.25) {
+          return [[0.06, 0.07, 0.88, 0.41], [0.06, 0.52, 0.88, 0.41]];
+        }
+        if (raw.length === 3 && raw.every(r => r[3] > 0.65)) {
+          return [[0.06, 0.06, 0.88, 0.44], [0.06, 0.53, 0.42, 0.41], [0.52, 0.53, 0.42, 0.41]];
+        }
+        if (raw.length === 4 && raw.every(r => r[3] > 0.50)) {
+          return [[0.06, 0.07, 0.42, 0.41], [0.52, 0.07, 0.42, 0.41], [0.06, 0.52, 0.42, 0.41], [0.52, 0.52, 0.42, 0.41]];
+        }
+      } else {
+        if (ar < 0.65) {
+          if (tpl.id === 'c_split_2h') return [[0.08, 0.14, 0.84, 0.35], [0.08, 0.52, 0.84, 0.35]];
+          return raw.map(r => [r[0], 0.10 + r[1] * 0.80, r[2], r[3] * 0.80, r[4] || 0]);
+        }
+      }
+    }
+
+    if (!isMag && ar > 1.25) {
+      if (tpl.id === 'c_split_2v') return [[0.05, 0.10, 0.43, 0.80], [0.52, 0.10, 0.43, 0.80]];
+      if (tpl.id === 'c_filmstrip_3' || tpl.id === 'c_vstrip_3') {
+        return [[0.05, 0.14, 0.28, 0.72], [0.36, 0.14, 0.28, 0.72], [0.67, 0.14, 0.28, 0.72]];
+      }
+      if (tpl.id === 'c_cinema_4') {
+        return [[0.04, 0.14, 0.215, 0.72], [0.275, 0.14, 0.215, 0.72], [0.51, 0.14, 0.215, 0.72], [0.745, 0.14, 0.215, 0.72]];
+      }
+    }
+
+    return raw;
+  }
+
   function createEmptySlot(photoId = null, filter = 'color') {
     return { photoId, zoom: 1, panX: 0, panY: 0, filter };
   }
@@ -1042,6 +1084,7 @@
 
   const MOMENT_TYPES = {
     wedding: {
+      nameEn: 'Wedding',
       nameId: 'Pernikahan (Wedding)',
       chapters: ['The Beginning', 'Sacred Vows', 'Golden Hour', 'Warm Celebration', 'Ever After'],
       quotes: [
@@ -1052,6 +1095,7 @@
       closing: 'Our New Beginning'
     },
     prewedding: {
+      nameEn: 'Prewedding',
       nameId: 'Prewedding',
       chapters: ['Before Forever', 'Quiet Moments', 'Chasing Light', 'Just Us'],
       quotes: [
@@ -1061,6 +1105,7 @@
       closing: 'Counting the Days'
     },
     family: {
+      nameEn: 'Family',
       nameId: 'Keluarga (Family)',
       chapters: ['Together at Home', 'Little Laughs', 'Warmth & Kin', 'Heirloom Days'],
       quotes: [
@@ -1070,6 +1115,7 @@
       closing: 'Always Family'
     },
     graduation: {
+      nameEn: 'Graduation',
       nameId: 'Wisuda (Graduation)',
       chapters: ['The Milestone', 'Late Nights Paid Off', 'Proud Moments', 'Next Horizon'],
       quotes: [
@@ -1079,6 +1125,7 @@
       closing: 'Ready for Tomorrow'
     },
     travel: {
+      nameEn: 'Travel & Holiday',
       nameId: 'Travel & Liburan',
       chapters: ['Departure', 'Wandering', 'Golden Coast', 'Postcards'],
       quotes: [
@@ -1088,6 +1135,7 @@
       closing: 'Until Next Journey'
     },
     product: {
+      nameEn: 'Product & Brand',
       nameId: 'Produk & Brand',
       chapters: ['Signature Craft', 'Details Matter', 'In Frame', 'The Collection'],
       quotes: [
@@ -1097,6 +1145,7 @@
       closing: 'Discover More'
     },
     general: {
+      nameEn: 'General / Editorial',
       nameId: 'Umum / Editorial',
       chapters: ['Chapter I', 'Interlude', 'In Focus', 'Epilogue'],
       quotes: [
@@ -1124,7 +1173,8 @@
     const fixedCount = autoCount ? null : Math.max(1, Math.min(maxPages, Number(targetCount) || 1));
 
     function evaluateTemplate(tpl, remaining, pageIdx, recentTplIds, consecutiveDense, pagesLeftBudget) {
-      const k = tpl.slots.length;
+      const adaptedSlots = getAdaptedSlots(tpl, canvasW, canvasH);
+      const k = adaptedSlots.length;
       if (k === 0) return null;
       if (k > remaining.length && remaining.length > 0 && k > 1) {
         const hasSmaller = tpls.some(t => t.slots.length > 0 && t.slots.length <= remaining.length);
@@ -1138,7 +1188,7 @@
       let totalDistortion = 0;
       let heroMismatch = 0;
 
-      const slotOrder = tpl.slots
+      const slotOrder = adaptedSlots
         .map((r, idx) => ({ idx, r, area: r[2] * r[3] }))
         .sort((a, b) => b.area - a.area);
 
@@ -1259,7 +1309,8 @@
         page.edgeText = [subtitleText, options.location].filter(Boolean).join(' • ').toUpperCase();
       }
 
-      page.slots = chosenTpl.slots.map((rect, sIdx) => {
+      const chosenAdapted = getAdaptedSlots(chosenTpl, canvasW, canvasH);
+      page.slots = chosenAdapted.map((rect, sIdx) => {
         const picked = assignments[sIdx];
         const filter = ov.bwPattern === 'alt' && sIdx % 2 === 1 ? 'bw' : 'color';
         const slot = createEmptySlot(picked ? picked.id : null, filter);
@@ -1287,10 +1338,11 @@
   }
 
   // ==================== SVG Template Thumbnail Generator ====================
-  function renderTemplateSvg(tpl, isSpread) {
-    const vbW = isSpread ? 80 : 48;
-    const vbH = isSpread ? 50 : 60;
-    const rects = tpl.slots.map(r => {
+  function renderTemplateSvg(tpl, isSpread, aspectRatio) {
+    const ar = aspectRatio || (isSpread ? 1.6 : 0.8);
+    const vbW = ar >= 1 ? 80 : Math.max(36, Math.round(60 * ar));
+    const vbH = ar >= 1 ? Math.max(26, Math.round(80 / ar)) : 60;
+    const rects = getAdaptedSlots(tpl, vbW, vbH).map(r => {
       const x = r[0] * vbW, y = r[1] * vbH, w = r[2] * vbW, h = r[3] * vbH, rot = r[4] || 0;
       const cx = (x + w / 2).toFixed(1), cy = (y + h / 2).toFixed(1);
       const tf = rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : '';
@@ -1764,7 +1816,8 @@
     }
 
     // 2. Render each photo slot (supports optional rotation r[4])
-    tpl.slots.forEach((rect, idx) => {
+    const activeSlots = getAdaptedSlots(tpl, W, H);
+    activeSlots.forEach((rect, idx) => {
       const slot = (page.slots && page.slots[idx]) || createEmptySlot(null);
       const x = rect[0] * W;
       const y = rect[1] * H;
@@ -2124,11 +2177,12 @@
     let emptySlots = 0, lowResCount = 0;
     pages.forEach(pg => {
       const tpl = getTemplate(preset.mode, pg.tplId);
+      const aSlots = getAdaptedSlots(tpl, preset.w, preset.h);
       (pg.slots || []).forEach((sl, sIdx) => {
         if (!sl || !sl.photoId || !photoMap[sl.photoId]) emptySlots++;
-        else if (tpl.slots[sIdx]) {
+        else if (aSlots[sIdx]) {
           const p = photoMap[sl.photoId];
-          if (p.w < tpl.slots[sIdx][2] * preset.w * 0.6 || p.h < tpl.slots[sIdx][3] * preset.h * 0.6) lowResCount++;
+          if (p.w < aSlots[sIdx][2] * preset.w * 0.6 || p.h < aSlots[sIdx][3] * preset.h * 0.6) lowResCount++;
         }
       });
     });
@@ -2201,7 +2255,7 @@
 
   global.SmartLogStudioEngine = {
     THEMES, TEXTURES, FRAMES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
-    getTemplate, resolvePreset, createPage, changePageTemplate, autoArrangePages, renderTemplateSvg,
+    getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, autoArrangePages, renderTemplateSvg,
     renderPageToCanvas, runPreFlight, buildZipBlob, buildPdfBlob, onAssetsReady
   };
 })(window);

@@ -99,6 +99,8 @@
     </div>
     <button type="button" class="btn sm" id="btnUndo" title="Undo (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="btn sm" id="btnRedo" title="Redo (Ctrl+Y)" disabled>↷</button>
+    <button type="button" class="btn sm" id="btnUiTheme" title="Tema UI">🌙</button>
+    <button type="button" class="btn sm" id="btnLang" title="Bahasa / Language">ID</button>
   </div>
   <div class="bar-r">
     <span id="saveStatus" style="font-size:11px;color:var(--mt);margin-right:4px"></span>
@@ -329,7 +331,8 @@
     if (raw) Object.assign(slBrand, JSON.parse(raw));
   } catch (e) {}
   if (slBrand.theme === 'dark') document.documentElement.dataset.theme = 'dark';
-  const EN = slBrand.lang === 'en';
+  let EN = slBrand.lang === 'en';
+  let uiTheme = slBrand.theme === 'dark' ? 'dark' : 'light';
   const L = (id, en) => EN ? en : id;
 
   const state = {
@@ -423,14 +426,14 @@
   function syncSelectOptions() {
     const pSel = $('#selPreset');
     const pList = Object.values(E.PRESETS).filter(p => p.mode === state.mode);
-    pSel.innerHTML = pList.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
+    pSel.innerHTML = pList.map(p => `<option value="${p.id}">${EN ? (p.labelEn || p.label) : p.label}</option>`).join('');
     if (!pList.some(p => p.id === state.presetId)) state.presetId = pList[0].id;
     pSel.value = state.presetId;
 
     $('#selTexture').innerHTML = Object.values(E.TEXTURES).map(t => `<option value="${t.id}">${EN ? t.labelEn : t.labelId}</option>`).join('');
     $('#selFrame').innerHTML = Object.values(E.FRAMES).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
     $('#selSticker').innerHTML = Object.values(E.STICKERS).map(s => `<option value="${s.id}">${EN ? s.labelEn : s.labelId}</option>`).join('');
-    $('#selMomentType').innerHTML = Object.entries(E.MOMENT_TYPES).map(([k, v]) => `<option value="${k}">${v.nameId}</option>`).join('');
+    $('#selMomentType').innerHTML = Object.entries(E.MOMENT_TYPES).map(([k, v]) => `<option value="${k}">${EN ? (v.nameEn || v.nameId) : v.nameId}</option>`).join('');
     $('#selFont').innerHTML = Object.values(E.FONT_PAIRINGS).map(f => `<option value="${f.id}">${f.name}</option>`).join('');
     $('#selSlotFilter').innerHTML = Object.values(E.PHOTO_FILTERS).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
     $('#selCustomSticker').innerHTML = state.customStickers.length
@@ -455,11 +458,13 @@
 
   function renderTemplates() {
     const pg = state.pages[state.activePageIdx];
-    const isSpread = getActivePreset().isSpread;
+    const activePr = getActivePreset();
+    const isSpread = activePr.isSpread;
+    const prAspect = activePr.w / Math.max(1, activePr.h);
     const rawList = E.TEMPLATES[state.mode] || [];
     const cats = state.mode === 'magazine'
-      ? [['all','Semua'],['1','0–1'],['2','2'],['3-4','3–4'],['5-6','5–6'],['7-12','7–12']]
-      : [['all','Semua'],['1','1'],['2','2'],['3','3'],['4+','4–6']];
+      ? [['all',L('Semua','All')],['1','0–1'],['2','2'],['3-4','3–4'],['5-6','5–6'],['7-12','7–12']]
+      : [['all',L('Semua','All')],['1','1'],['2','2'],['3','3'],['4+','4–6']];
     $('#tplFilterBar').innerHTML = cats.map(([k, lbl]) =>
       `<button type="button" class="btn sm ${state.tplCat === k ? 'pr' : ''}" data-tcat="${k}" style="min-height:26px;padding:0 8px;font-size:11px">${lbl}</button>`
     ).join('');
@@ -471,7 +476,7 @@
       return String(n) === state.tplCat;
     });
     $('#tplGrid').innerHTML = list.map(t =>
-      `<button type="button" class="tpl-btn ${pg && pg.tplId === t.id ? 'act' : ''}" data-tpl="${t.id}">${E.renderTemplateSvg(t, isSpread)}<span>${t.name}</span></button>`
+      `<button type="button" class="tpl-btn ${pg && pg.tplId === t.id ? 'act' : ''}" data-tpl="${t.id}">${E.renderTemplateSvg(t, isSpread, prAspect)}<span>${t.name}</span></button>`
     ).join('');
   }
 
@@ -512,9 +517,9 @@
       const pr = getActivePreset();
       const sheets = state.pages.length;
       $('#printSpecBox').innerHTML =
-        `<b>Trim:</b> ${pr.trimCmW}×${pr.trimCmH} cm (${state.magBasis === 'closed' ? '1 Hal Tertutup ' + pr.baseW + '×' + pr.baseH : 'Bentang Langsung'})<br>` +
+        `<b>Trim:</b> ${pr.trimCmW}×${pr.trimCmH} cm (${state.magBasis === 'closed' ? L('1 Hal Tertutup ','Closed Page ') + pr.baseW + '×' + pr.baseH : L('Bentang Langsung','Open Spread')})<br>` +
         `<b>+Bleed:</b> ${pr.cmW.toFixed(1)}×${pr.cmH.toFixed(1)} cm · ${pr.w}×${pr.h} px<br>` +
-        `<b>Total:</b> ${sheets} Sheet (${sheets * 2} Halaman) · Cek kuota sheet percetakan.`;
+        `<b>Total:</b> ${sheets} ${L('Sheet','Sheet(s)')} (${sheets * 2} ${L('Halaman','Pages')}) · ${L('Cek kuota sheet percetakan.','Verify lab sheet limits.')}`;
     }
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
@@ -613,7 +618,9 @@
     const ny = (e.clientY - rect.top) / rect.height;
     const pg = state.pages[state.activePageIdx];
     const tpl = E.getTemplate(state.mode, pg.tplId);
-    const hitIdx = tpl.slots.findIndex(r => nx >= r[0] && nx <= r[0] + r[2] && ny >= r[1] && ny <= r[1] + r[3]);
+    const curPr = getActivePreset();
+    const adapted = E.getAdaptedSlots(tpl, curPr.w, curPr.h);
+    const hitIdx = adapted.findIndex(r => nx >= r[0] && nx <= r[0] + r[2] && ny >= r[1] && ny <= r[1] + r[3]);
     if (hitIdx === -1) return;
 
     if (state.swapSource && state.swapSource.pageIdx === state.activePageIdx) {
@@ -1090,6 +1097,75 @@
     isHydrating = false;
     refreshAll();
   }
+
+  function persistBrandPrefs() {
+    try {
+      const cur = JSON.parse(localStorage.getItem('SL_STUDIO_BRAND') || '{}');
+      cur.lang = EN ? 'en' : 'id';
+      cur.theme = uiTheme;
+      localStorage.setItem('SL_STUDIO_BRAND', JSON.stringify(cur));
+    } catch (e) {}
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = EN ? 'en' : 'id';
+    document.title = EN ? 'Smart Log Studio — Carousel & Print Magazine' : 'Smart Log Studio — Carousel & Majalah Cetak';
+    $('#btnLang').textContent = EN ? 'EN' : 'ID';
+    $('#btnUiTheme').textContent = uiTheme === 'dark' ? '☀️' : '🌙';
+    $('#modeCarousel').textContent = L('Carousel Sosmed', 'Social Carousel');
+    $('#modeMagazine').textContent = L('Magazine Cetak', 'Print Magazine');
+    $('#btnResetProject').textContent = L('Reset', 'Reset');
+    $('#btnAutoArrange').textContent = L('✨ Susun Otomatis', '✨ Auto Arrange');
+    $('#btnExportOne').textContent = L('Unduh JPG', 'Download JPG');
+    $('#btnExportZip').textContent = L('ZIP Semua', 'Export ZIP');
+    $('#btnExportPdf').textContent = L('Ekspor PDF', 'Export PDF');
+    $('#btnAddPhotos').textContent = L('+ Pilih Foto dari Perangkat', '+ Add Photos from Device');
+    $('#btnSwapMode').textContent = L('Tukar Slot', 'Swap Slots');
+    $('#btnAddPage').textContent = L('+ Halaman', '+ Page');
+    $('#btnDelPage').textContent = L('Hapus', 'Delete');
+    $('#btnApplyTexAll').textContent = L('Terapkan Tekstur ke Semua Halaman', 'Apply Texture to All Pages');
+    $('#btnApplyFrameAll').textContent = L('Terapkan Bingkai ke Semua Halaman', 'Apply Frame to All Pages');
+    $('#btnAddSticker').textContent = L('+ Unggah Stiker / Logo PNG', '+ Upload PNG Sticker / Logo');
+    $('#btnResetCrop').textContent = L('Reset Posisi & Filter', 'Reset Crop & Filter');
+    const rtabs = { layout: L('Layout', 'Layout'), style: L('Gaya', 'Style'), text: L('Teks', 'Text'), slot: L('Slot', 'Slot') };
+    document.querySelectorAll('.rtab').forEach(b => { if (rtabs[b.dataset.rtab]) b.textContent = rtabs[b.dataset.rtab]; });
+    const mobTabs = { stage: L('Kanvas', 'Canvas'), right: L('Desain', 'Design') };
+    document.querySelectorAll('[data-mpane]').forEach(b => { if (mobTabs[b.dataset.mpane]) b.textContent = mobTabs[b.dataset.mpane]; });
+    const selBasis = $('#selMagBasis');
+    if (selBasis && selBasis.options.length >= 2) {
+      selBasis.options[0].textContent = L('1 Halaman Tertutup (Bentang ×2)', '1 Closed Page (Spread ×2)');
+      selBasis.options[1].textContent = L('Bentang 2 Halaman Terbuka (Langsung)', '2-Page Open Spread (Direct)');
+    }
+    const selBleed = $('#selBleedMm');
+    if (selBleed && selBleed.options.length >= 3) {
+      selBleed.options[0].textContent = L('Tanpa Bleed (0 mm)', 'No Bleed (0 mm)');
+      selBleed.options[1].textContent = L('Standar Cetak (+3 mm / sisi)', 'Print Standard (+3 mm / side)');
+      selBleed.options[2].textContent = L('Album Tebal (+5 mm / sisi)', 'Thick Album (+5 mm / side)');
+    }
+    $('#inpLocation').placeholder = L('Contoh: Kudus / Ubud, Bali', 'e.g. Ubud, Bali');
+    $('#inpTitle').placeholder = L('Contoh: Arga & Salma', 'e.g. Arga & Salma');
+    $('#inpQuote').placeholder = L('Tulis cerita singkat atau kutipan puitis untuk halaman ini...', 'Write a short story or editorial quote for this page...');
+    $('#inpEdgeText').placeholder = L('Contoh: CHAPTER I • JAKARTA', 'e.g. CHAPTER I • BALI');
+    $('#inpBrand').placeholder = L('Nama Studio', 'Studio Name');
+    syncSelectOptions();
+  }
+
+  $('#btnLang').addEventListener('click', () => {
+    EN = !EN;
+    persistBrandPrefs();
+    applyLanguage();
+    refreshAll(true);
+  });
+
+  $('#btnUiTheme').addEventListener('click', () => {
+    uiTheme = uiTheme === 'dark' ? 'light' : 'dark';
+    if (uiTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+    else delete document.documentElement.dataset.theme;
+    persistBrandPrefs();
+    $('#btnUiTheme').textContent = uiTheme === 'dark' ? '☀️' : '🌙';
+  });
+
+  applyLanguage();
 
   bootStudio();
 })();
