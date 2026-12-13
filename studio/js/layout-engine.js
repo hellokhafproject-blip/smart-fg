@@ -1,0 +1,2361 @@
+/**
+ * studio/js/layout-engine.js (v3.2.0)
+ * Smart Log Studio Layout Engine — Magazine Cetak & Carousel Sosmed (4:5 & 3:4)
+ * 100% Client-Side, Offline-Ready (Procedural Frames, Textures, Editorial Typography, Custom PNG Stickers, ZIP & PDF)
+ */
+(function (global) {
+  'use strict';
+
+  const BUNDLED_ASSETS = {};
+  const _assetCallbacks = [];
+  function getLazyAsset(relPath) {
+    if (typeof Image === 'undefined') return null;
+    if (BUNDLED_ASSETS[relPath]) return BUNDLED_ASSETS[relPath];
+    const img = new Image();
+    img.onload = () => { _assetCallbacks.forEach(fn => { try { fn(); } catch (e) {} }); };
+    img.src = (BUNDLED_ASSETS._base || './assets/') + relPath;
+    BUNDLED_ASSETS[relPath] = img;
+    return img;
+  }
+
+  function onAssetsReady(cb) {
+    if (typeof cb === 'function') _assetCallbacks.push(cb);
+  }
+  (function preloadBundledAssets() {
+    if (typeof Image === 'undefined') return;
+    const base = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src)
+      ? document.currentScript.src.replace(/js\/layout-engine\.js.*$/, 'assets/')
+      : './assets/';
+    BUNDLED_ASSETS._base = base;
+    const files = {
+      wax_seal: 'stickers/wax-seal.png',
+      floral_peony: 'stickers/floral-peony.png',
+      heart_stamp: 'stickers/heart-stamp.png',
+      velvet_tex: 'velvet-texture.jpg'
+    };
+    Object.keys(files).forEach(key => {
+      const img = new Image();
+      img.onload = () => {
+        BUNDLED_ASSETS[key] = img;
+        _assetCallbacks.forEach(fn => { try { fn(); } catch (e) {} });
+      };
+      img.src = base + files[key];
+    });
+  })();
+
+  const THEMES = {
+    velvet:     { id: 'velvet',     name: 'Velvet Maroon',   isDark: true,  bg: '#440D15', card: '#5A141E', text: '#FAF5EE', muted: '#E2CFC5', accent: '#E4C488', border: '#7A2431' },
+    navy:       { id: 'navy',       name: 'Midnight Navy',   isDark: true,  bg: '#101726', card: '#182238', text: '#F3F4F6', muted: '#B4BCC8', accent: '#DFBE7A', border: '#2D3D61' },
+    espresso:   { id: 'espresso',   name: 'Swarna Espresso', isDark: true,  bg: '#332119', card: '#462E23', text: '#F7EFE6', muted: '#D4C2B2', accent: '#DDA978', border: '#664536' },
+    sage:       { id: 'sage',       name: 'Sage Emerald',    isDark: true,  bg: '#1D372B', card: '#264738', text: '#F4F1EA', muted: '#C2D4C9', accent: '#D9BC8C', border: '#3D6955' },
+    terracotta: { id: 'terracotta', name: 'Terracotta Clay', isDark: true,  bg: '#7A3828', card: '#914634', text: '#FDF6F0', muted: '#EDD2C2', accent: '#ECC296', border: '#AD5A45' },
+    dusty_blue: { id: 'dusty_blue', name: 'Dusty Blue',      isDark: true,  bg: '#2C3E4C', card: '#384F60', text: '#F4F7F9', muted: '#C1D0DC', accent: '#DFC9AA', border: '#516E84' },
+    champagne:  { id: 'champagne',  name: 'Champagne Silk',  isDark: false, bg: '#E7DDD0', card: '#F5EFE6', text: '#261F19', muted: '#6E6257', accent: '#8E6F43', border: '#CFC1AF' },
+    ivory:      { id: 'ivory',      name: 'Ivory Cream',     isDark: false, bg: '#F4EFE6', card: '#FFFDF9', text: '#221C17', muted: '#6E6154', accent: '#845B33', border: '#DDD3C3' },
+    newsprint:  { id: 'newsprint',  name: 'Newspaper Zine',  isDark: false, bg: '#EBE7DE', card: '#F7F5EF', text: '#161616', muted: '#54524D', accent: '#B83A2D', border: '#C7C0B2' },
+    minimal:    { id: 'minimal',    name: 'Gallery White',   isDark: false, bg: '#FFFFFF', card: '#F1F2F4', text: '#18181B', muted: '#66666E', accent: '#18181B', border: '#DFDFE4' },
+    slate:      { id: 'slate',      name: 'Editorial Slate', isDark: true,  bg: '#23252A', card: '#2E3138', text: '#F4F4F5', muted: '#B4B4BD', accent: '#D1BF9F', border: '#454A55' },
+    dark:       { id: 'dark',       name: 'Obsidian Gold',   isDark: true,  bg: '#111114', card: '#1A1A20', text: '#F4F4F5', muted: '#B4B4BD', accent: '#DDB845', border: '#31313B' }
+  };
+
+  const TEXTURES = {
+    solid:              { id: 'solid',              labelId: 'Polos Bersih',             labelEn: 'Clean Solid' },
+    velvet:             { id: 'velvet',             labelId: 'Velvet Bergaris (Tema)',   labelEn: 'Ribbed Velvet' },
+    grain:              { id: 'grain',              labelId: 'Tekstur Kertas Halus',     labelEn: 'Paper Grain' },
+    linen:              { id: 'linen',              labelId: 'Tenun Linen Halus',        labelEn: 'Canvas Linen' },
+    gradient:           { id: 'gradient',           labelId: 'Gradasi Halus',            labelEn: 'Soft Gradient' },
+    duotone_wash:       { id: 'duotone_wash',       labelId: 'Vignette Editorial',       labelEn: 'Editorial Vignette' },
+    split_horizon:      { id: 'split_horizon',      labelId: 'Split Foto Blur',          labelEn: 'Split Blur Horizon' },
+    'img:corduroy-blue':    { id: 'img:corduroy-blue',    labelId: 'Korduroi Dusty Blue',      labelEn: 'Dusty Blue Corduroy' },
+    'img:corduroy-green':   { id: 'img:corduroy-green',   labelId: 'Korduroi Sage Emerald',    labelEn: 'Sage Green Corduroy' },
+    'img:corduroy-espresso':{ id: 'img:corduroy-espresso',labelId: 'Korduroi Espresso Gelap',  labelEn: 'Dark Espresso Corduroy' },
+    'img:corduroy-navy':    { id: 'img:corduroy-navy',    labelId: 'Korduroi Midnight Navy',   labelEn: 'Midnight Navy Corduroy' },
+    'img:linen-beige':      { id: 'img:linen-beige',      labelId: 'Kain Linen Natural Beige', labelEn: 'Natural Beige Linen' },
+    'img:paper-cream':      { id: 'img:paper-cream',      labelId: 'Kertas Handmade Krem',     labelEn: 'Handmade Cream Paper' },
+    'img:paper-cotton':     { id: 'img:paper-cotton',     labelId: 'Kertas Kapas Watercolor',  labelEn: 'Cotton Watercolor Paper' },
+    'img:paper-plaster':    { id: 'img:paper-plaster',    labelId: 'Kertas Galeri Plaster',    labelEn: 'Matte Plaster Paper' }
+  };
+
+  const FRAMES = {
+    clean:             { id: 'clean',             labelId: 'Tanpa Bingkai',          labelEn: 'Clean' },
+    rounded:           { id: 'rounded',           labelId: 'Sudut Halus',            labelEn: 'Rounded' },
+    hairline:          { id: 'hairline',          labelId: 'Garis Tipis Galeri',     labelEn: 'Gallery Hairline' },
+    border:            { id: 'border',            labelId: 'Bingkai Putih Galeri',   labelEn: 'White Gallery Border' },
+    double_rule:       { id: 'double_rule',       labelId: 'Garis Ganda Emas',       labelEn: 'Double Gold Rule' },
+    corner_brackets:   { id: 'corner_brackets',   labelId: 'Sudut Siku Editorial',   labelEn: 'Corner Brackets' },
+    polaroid:          { id: 'polaroid',          labelId: 'Polaroid Klasik',        labelEn: 'Classic Polaroid' },
+    polaroid_wide:     { id: 'polaroid_wide',     labelId: 'Polaroid Lebar',         labelEn: 'Wide Polaroid' },
+    matte:             { id: 'matte',             labelId: 'Matte Passepartout',     labelEn: 'Thick Matte' },
+    matte_dark:        { id: 'matte_dark',        labelId: 'Matte Bingkai Gelap',    labelEn: 'Dark Matte' },
+    stamp:             { id: 'stamp',             labelId: 'Perangko (Stamp)',       labelEn: 'Postage Stamp' },
+    torn:              { id: 'torn',              labelId: 'Kertas Sobek',           labelEn: 'Torn Paper' },
+    film35:            { id: 'film35',            labelId: 'Roll Film 35mm',         labelEn: '35mm Film Strip' },
+    arch:              { id: 'arch',              labelId: 'Arch / Kubah',           labelEn: 'Arch' },
+    oval:              { id: 'oval',              labelId: 'Oval Klasik',            labelEn: 'Classic Oval' },
+    circle:            { id: 'circle',            labelId: 'Lingkaran Medali',       labelEn: 'Circle Medallion' },
+    oval_gold:         { id: 'oval_gold',         labelId: 'Baroque Emas I',         labelEn: 'Baroque Gold I',       png: 'oval-gold.png',         box: [0.11, 0.09, 0.78, 0.82] },
+    oval_gold_2:       { id: 'oval_gold_2',       labelId: 'Baroque Emas II',        labelEn: 'Baroque Gold II',      png: 'oval-gold-2.png',       box: [0.12, 0.10, 0.76, 0.80] },
+    oval_crest:        { id: 'oval_crest',        labelId: 'Baroque Mahkota Emas',   labelEn: 'Baroque Gold Crest',   png: 'oval-crest.png',        box: [0.15, 0.15, 0.70, 0.72] },
+    oval_bronze:       { id: 'oval_bronze',       labelId: 'Baroque Perunggu Antik', labelEn: 'Baroque Bronze',       png: 'oval-bronze.png',       box: [0.11, 0.09, 0.78, 0.82] },
+    oval_silver:       { id: 'oval_silver',       labelId: 'Baroque Perak Klasik',   labelEn: 'Baroque Silver',       png: 'oval-silver.png',       box: [0.11, 0.09, 0.78, 0.82] },
+    oval_champagne:    { id: 'oval_champagne',    labelId: 'Baroque Champagne',      labelEn: 'Baroque Champagne',    png: 'oval-champagne.png',    box: [0.12, 0.10, 0.76, 0.80] },
+    oval_rosegold:     { id: 'oval_rosegold',     labelId: 'Baroque Rose Gold',      labelEn: 'Baroque Rose Gold',    png: 'oval-rosegold.png',     box: [0.15, 0.15, 0.70, 0.72] },
+    oval_ivory:        { id: 'oval_ivory',        labelId: 'Baroque Gading Ivory',   labelEn: 'Baroque Ivory',        png: 'oval-ivory.png',        box: [0.12, 0.10, 0.76, 0.80] },
+    oval_floral_blue:  { id: 'oval_floral_blue',  labelId: 'Baroque Bunga Biru',     labelEn: 'Floral Blue Baroque',  png: 'oval-floral-blue.png',  box: [0.27, 0.17, 0.54, 0.58] },
+    oval_floral_cream: { id: 'oval_floral_cream', labelId: 'Baroque Bunga Krem',     labelEn: 'Floral Cream Baroque', png: 'oval-floral-cream.png', box: [0.23, 0.17, 0.56, 0.62] },
+    round_scrapbook:   { id: 'round_scrapbook',   labelId: 'Kolase Bulat Scrapbook', labelEn: 'Round Scrapbook',      png: 'round-scrapbook.png',   box: [0.23, 0.25, 0.54, 0.54], isCircle: true }
+    };
+
+  const FONT_PAIRINGS = {
+    editorial: { id: 'editorial', name: 'Playfair Display Bold', title: '"Playfair Display", Georgia, serif', script: '"Dancing Script", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    playfair_reg: { id: 'playfair_reg', name: 'Playfair Display Classic', title: '"Playfair Display", Georgia, serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    playfair_black: { id: 'playfair_black', name: 'Playfair Display Black', title: '"Playfair Display", Georgia, serif', script: '"Brittany Signature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    classic: { id: 'classic', name: 'Cormorant Garamond Heritage', title: '"Cormorant Garamond", Georgia, serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    cormorant_light: { id: 'cormorant_light', name: 'Cormorant Garamond Airy', title: '"Cormorant Garamond", Georgia, serif', script: '"Cerita Senja", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    cormorant_bold: { id: 'cormorant_bold', name: 'Cormorant Garamond Bold', title: '"Cormorant Garamond", Georgia, serif', script: '"Dancing Script", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    luxury: { id: 'luxury', name: 'Cinzel Royal Gold', title: '"Cinzel", Georgia, serif', script: '"Cormorant Garamond", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    cinzel_reg: { id: 'cinzel_reg', name: 'Cinzel Fine Engraving', title: '"Cinzel", Georgia, serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    cinzel_sig: { id: 'cinzel_sig', name: 'Cinzel + Brittany Signature', title: '"Cinzel", Georgia, serif', script: '"Brittany Signature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    signature: { id: 'signature', name: 'Brittany Signature', title: '"Brittany Signature", Georgia, serif', script: '"Playfair Display", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    thesignature: { id: 'thesignature', name: 'The Signature Script', title: '"Thesignature", Georgia, serif', script: '"Cormorant Garamond", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    auth_signature: { id: 'auth_signature', name: 'Authentic Signature', title: '"Authentic Signature", Georgia, serif', script: '"Playfair Display", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    senja: { id: 'senja', name: 'Cerita Senja Script', title: '"Cerita Senja", Georgia, serif', script: '"Cormorant Garamond", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    april_june: { id: 'april_june', name: 'April June Handwritten', title: '"April June", Georgia, serif', script: '"Playfair Display", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    aboutheart: { id: 'aboutheart', name: 'Aboutheart Calligraphy', title: '"Aboutheart", Georgia, serif', script: '"Cormorant Garamond", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    alex_brush: { id: 'alex_brush', name: 'Alex Brush Classic', title: '"Alex Brush", Georgia, serif', script: '"Cinzel", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    romantic: { id: 'romantic', name: 'Dancing Script Romantic', title: '"Dancing Script", Georgia, serif', script: '"Cormorant Garamond", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    modern: { id: 'modern', name: 'Montserrat Clean', title: '"Montserrat", Inter, sans-serif', script: '"Playfair Display", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    montserrat_sig: { id: 'montserrat_sig', name: 'Montserrat + Signature', title: '"Montserrat", Inter, sans-serif', script: '"Brittany Signature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    bold_zine: { id: 'bold_zine', name: 'Bebas Neue Masthead', title: '"Bebas Neue", Impact, sans-serif', script: '"Playfair Display", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    bebas_sig: { id: 'bebas_sig', name: 'Bebas Neue + Signature', title: '"Bebas Neue", Impact, sans-serif', script: '"Thesignature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    georgia_ed: { id: 'georgia_ed', name: 'Georgia Editorial', title: 'Georgia, "Times New Roman", serif', script: '"Dancing Script", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    didot_chic: { id: 'didot_chic', name: 'Didot / Bodoni Chic', title: 'Didot, "Bodoni MT", Georgia, serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    baskerville: { id: 'baskerville', name: 'Baskerville Heritage', title: 'Baskerville, Georgia, serif', script: '"Cerita Senja", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    palatino: { id: 'palatino', name: 'Palatino Classic Book', title: '"Palatino Linotype", Palatino, serif', script: '"Brittany Signature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    garamond_pure: { id: 'garamond_pure', name: 'Garamond Pure Print', title: 'Garamond, "Cormorant Garamond", serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    playfair_cinzel: { id: 'playfair_cinzel', name: 'Playfair + Cinzel', title: '"Playfair Display", Georgia, serif', script: '"Cinzel", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    playfair_senja: { id: 'playfair_senja', name: 'Playfair + Cerita Senja', title: '"Playfair Display", Georgia, serif', script: '"Cerita Senja", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    playfair_april: { id: 'playfair_april', name: 'Playfair + April June', title: '"Playfair Display", Georgia, serif', script: '"April June", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    playfair_auth: { id: 'playfair_auth', name: 'Playfair + Authentic Sig', title: '"Playfair Display", Georgia, serif', script: '"Authentic Signature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    corm_brittany: { id: 'corm_brittany', name: 'Cormorant + Brittany', title: '"Cormorant Garamond", Georgia, serif', script: '"Brittany Signature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    corm_thesig: { id: 'corm_thesig', name: 'Cormorant + Thesignature', title: '"Cormorant Garamond", Georgia, serif', script: '"Thesignature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    corm_about: { id: 'corm_about', name: 'Cormorant + Aboutheart', title: '"Cormorant Garamond", Georgia, serif', script: '"Aboutheart", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    cinzel_senja: { id: 'cinzel_senja', name: 'Cinzel + Cerita Senja', title: '"Cinzel", Georgia, serif', script: '"Cerita Senja", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    cinzel_about: { id: 'cinzel_about', name: 'Cinzel + Aboutheart', title: '"Cinzel", Georgia, serif', script: '"Aboutheart", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    mont_corm: { id: 'mont_corm', name: 'Montserrat + Cormorant', title: '"Montserrat", Inter, sans-serif', script: '"Cormorant Garamond", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    mont_cerita: { id: 'mont_cerita', name: 'Montserrat + Cerita Senja', title: '"Montserrat", Inter, sans-serif', script: '"Cerita Senja", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    mont_alex: { id: 'mont_alex', name: 'Montserrat + Alex Brush', title: '"Montserrat", Inter, sans-serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    bebas_corm: { id: 'bebas_corm', name: 'Bebas Neue + Cormorant', title: '"Bebas Neue", Impact, sans-serif', script: '"Cormorant Garamond", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    bebas_alex: { id: 'bebas_alex', name: 'Bebas Neue + Alex Brush', title: '"Bebas Neue", Impact, sans-serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    typewriter_zine: { id: 'typewriter_zine', name: 'Courier Typewriter Zine', title: '"Courier New", Courier, monospace', script: '"April June", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    minimal_sans: { id: 'minimal_sans', name: 'System Sans Minimal', title: 'system-ui, "Montserrat", sans-serif', script: '"Brittany Signature", Georgia, serif', sans: 'system-ui, sans-serif' }
+  };
+
+  const STICKERS = {
+    none:                   { id: 'none',                   labelId: 'Tanpa Ornamen',               labelEn: 'None' },
+    wax_seal:               { id: 'wax_seal',               labelId: 'Stempel Lilin Emas',          labelEn: 'Gold Wax Seal' },
+    washi_tape:             { id: 'washi_tape',             labelId: 'Washi Tape Krem (Dual)',      labelEn: 'Cream Washi Tape' },
+    'png:washi-red':        { id: 'png:washi-red',        labelId: 'Washi Tape Merah Kertas',     labelEn: 'Red Washi Tape',       anchor: 'top_center', scale: 0.16 },
+    'png:paper-aged':       { id: 'png:paper-aged',       labelId: 'Kertas Sobek Vintage',        labelEn: 'Aged Torn Paper',      anchor: 'bot_left',   scale: 0.24 },
+    'png:paper-white':      { id: 'png:paper-white',      labelId: 'Kertas Kapas Sobek Putih',    labelEn: 'White Cotton Scrap',   anchor: 'bot_right',  scale: 0.24 },
+    'png:paper-post':       { id: 'png:paper-post',       labelId: 'Sobekan Kartu Pos Antik',     labelEn: 'Antique Post Scrap',   anchor: 'bot_left',   scale: 0.26 },
+    'png:floral-peony':     { id: 'png:floral-peony',     labelId: 'Bunga Peony Cat Air',         labelEn: 'Watercolor Peony',     anchor: 'top_right',  scale: 0.22 },
+    'png:floral-corner-blue':{ id: 'png:floral-corner-blue',labelId: 'Bunga Sudut Biru-Putih',     labelEn: 'Blue Floral Corner',   anchor: 'top_right',  scale: 0.24 },
+    'png:floral-blush':     { id: 'png:floral-blush',     labelId: 'Buket Mawar Blush',           labelEn: 'Blush Rose Bouquet',   anchor: 'bot_left',   scale: 0.22 },
+    'png:floral-blue':      { id: 'png:floral-blue',      labelId: 'Buket Hydrangea Biru',        labelEn: 'Blue Hydrangea',       anchor: 'bot_right',  scale: 0.22 },
+    'png:floral-magnolia':  { id: 'png:floral-magnolia',  labelId: 'Bunga Magnolia Putih',        labelEn: 'White Magnolia',       anchor: 'top_right',  scale: 0.22 },
+    'png:floral-blossom':   { id: 'png:floral-blossom',   labelId: 'Ranting Bunga Putih',         labelEn: 'Blossom Branch',       anchor: 'top_left',   scale: 0.20 },
+    'png:floral-babybreath':{ id: 'png:floral-babybreath',labelId: 'Tangkai Baby\'s Breath',      labelEn: 'Baby\'s Breath',       anchor: 'bot_right',  scale: 0.19 },
+    'png:floral-lavender':  { id: 'png:floral-lavender',  labelId: 'Buket Lavender Kering',       labelEn: 'Dried Lavender',       anchor: 'bot_left',   scale: 0.19 },
+    'png:floral-dried':     { id: 'png:floral-dried',     labelId: 'Buket Bunga Kering Boho',     labelEn: 'Dried Boho Bouquet',   anchor: 'bot_left',   scale: 0.19 },
+    'png:env-sage':         { id: 'png:env-sage',         labelId: 'Amplop Sage + Segel Lilin',   labelEn: 'Sage Envelope',        anchor: 'bot_right',  scale: 0.22 },
+    'png:env-ivory':        { id: 'png:env-ivory',        labelId: 'Amplop Krem + Baby\'s Breath',labelEn: 'Ivory Envelope',      anchor: 'bot_right',  scale: 0.22 },
+    'png:env-redwax':       { id: 'png:env-redwax',       labelId: 'Amplop Antik Segel Merah',    labelEn: 'Red Wax Envelope',     anchor: 'bot_left',   scale: 0.22 },
+    'png:env-kraft':        { id: 'png:env-kraft',        labelId: 'Surat Kraft Vintage',         labelEn: 'Kraft Letter',         anchor: 'bot_right',  scale: 0.22 },
+    'png:stamp-love':       { id: 'png:stamp-love',       labelId: 'Kartu Pos Hati Pink',         labelEn: 'Love Postcard Stamp',  anchor: 'bot_left',   scale: 0.20 },
+    'png:stamp-wildflower': { id: 'png:stamp-wildflower', labelId: 'Perangko Wildflower 10c',     labelEn: 'Wildflower Stamp',     anchor: 'bot_right',  scale: 0.19 },
+    'png:stamp-daisy':      { id: 'png:stamp-daisy',      labelId: 'Perangko Daisy 10c',          labelEn: 'Daisy Stamp',          anchor: 'bot_left',   scale: 0.19 },
+    'png:stamp-rose':       { id: 'png:stamp-rose',       labelId: 'Perangko Mawar Antik',        labelEn: 'Antique Rose Stamp',   anchor: 'top_left',   scale: 0.17 },
+    'png:stamp-red':        { id: 'png:stamp-red',        labelId: 'Perangko Cap Merah',          labelEn: 'Red Seal Stamp',       anchor: 'bot_right',  scale: 0.16 },
+    'png:stamps-cluster':   { id: 'png:stamps-cluster',   labelId: 'Rangkaian Perangko Atas',     labelEn: 'Top Stamp Cluster',    anchor: 'top_edge',   scale: 0.36 },
+    'png:quote-everything': { id: 'png:quote-everything', labelId: 'Kliping "You Are My Everything"',labelEn: 'Quote Clipping',      anchor: 'bot_right',  scale: 0.22 },
+    'png:quote-loveable':   { id: 'png:quote-loveable',   labelId: 'Kliping Definisi "Love"',     labelEn: 'Love Definition Note', anchor: 'bot_left',   scale: 0.20 },
+    'png:botanical-note-red':  { id: 'png:botanical-note-red',  labelId: 'Catatan Bunga Merah',       labelEn: 'Red Botanical Note',   anchor: 'bot_left',   scale: 0.20 },
+    'png:botanical-note-snow': { id: 'png:botanical-note-snow', labelId: 'Catatan Bunga Putih',       labelEn: 'Snowdrop Note',        anchor: 'bot_right',  scale: 0.20 },
+    'png:botanical-arch-yellow':{id: 'png:botanical-arch-yellow',labelId: 'Kliping Bunga Kuning',      labelEn: 'Yellow Arch Scrap',    anchor: 'bot_left',   scale: 0.22 },
+    'png:kraft-parcel':        { id: 'png:kraft-parcel',        labelId: 'Paket Kraft Tali Rami',     labelEn: 'Kraft Twine Parcel',   anchor: 'bot_right',  scale: 0.22 },
+    'png:botanical-weave':     { id: 'png:botanical-weave',     labelId: 'Kolase Anyaman & Surat',    labelEn: 'Woven Letter Collage', anchor: 'bot_left',   scale: 0.22 },
+    'png:postmark-circle':     { id: 'png:postmark-circle',     labelId: 'Cap Pos Bulat Vintage',     labelEn: 'Vintage Circle Stamp', anchor: 'top_right',  scale: 0.18 },
+    'png:pack-sage-1':         { id: 'png:pack-sage-1',         labelId: 'Set Sage: Washi & Pita 1',  labelEn: 'Sage Pack 1',          anchor: 'bot_right',  scale: 0.18 },
+    'png:pack-sage-2':         { id: 'png:pack-sage-2',         labelId: 'Set Sage: Bunga & Daun 2',  labelEn: 'Sage Pack 2',          anchor: 'top_right',  scale: 0.18 },
+    'png:pack-sage-3':         { id: 'png:pack-sage-3',         labelId: 'Set Sage: Segel Lilin 3',   labelEn: 'Sage Pack 3',          anchor: 'bot_left',   scale: 0.16 },
+    'png:pack-vintage-1':      { id: 'png:pack-vintage-1',      labelId: 'Set Vintage: Renda Kertas', labelEn: 'Vintage Doily',        anchor: 'bot_left',   scale: 0.20 },
+    'png:pack-vintage-2':      { id: 'png:pack-vintage-2',      labelId: 'Set Vintage: Catatan Sobek',labelEn: 'Vintage Torn Note',    anchor: 'bot_right',  scale: 0.20 },
+    'png:pack-vintage-3':      { id: 'png:pack-vintage-3',      labelId: 'Set Vintage: Klip Emas',    labelEn: 'Vintage Gold Clip',    anchor: 'top_center', scale: 0.14 },
+    'png:heart-var-1':         { id: 'png:heart-var-1',         labelId: 'Perangko Hati Bulat',       labelEn: 'Round Heart Stamp',    anchor: 'bot_left',   scale: 0.14 },
+    'png:heart-var-2':         { id: 'png:heart-var-2',         labelId: 'Perangko Hati Pos',         labelEn: 'Wave Heart Stamp',     anchor: 'bot_right',  scale: 0.15 },
+    'png:heart-var-3':         { id: 'png:heart-var-3',         labelId: 'Perangko Hati Vertikal',    labelEn: 'Tall Heart Stamp',     anchor: 'top_left',   scale: 0.14 },
+    'png:wax-seal-sage':       { id: 'png:wax-seal-sage',       labelId: 'Segel Lilin Daun Sage',     labelEn: 'Sage Leaf Wax Seal',   anchor: 'bot_right',  scale: 0.16 },
+    'png:brooch-daisy-gold':   { id: 'png:brooch-daisy-gold',   labelId: 'Bros Daisy Emas',           labelEn: 'Gold Daisy Enamel',    anchor: 'top_right',  scale: 0.15 },
+    'png:tag-olive-twine':     { id: 'png:tag-olive-twine',     labelId: 'Label Kraft Olive & Tali',  labelEn: 'Olive Kraft Hangtag',  anchor: 'top_left',   scale: 0.18 },
+    'png:floral-marigold':     { id: 'png:floral-marigold',     labelId: 'Bunga Marigold Oranye',     labelEn: 'Marigold Flower',      anchor: 'bot_left',   scale: 0.19 },
+    'png:floral-lavender-sprig':{ id: 'png:floral-lavender-sprig',labelId: 'Tangkai Lavender Segar',  labelEn: 'Lavender Sprig',       anchor: 'top_right',  scale: 0.22 },
+    'png:clip-brass-vintage':  { id: 'png:clip-brass-vintage',  labelId: 'Klip Kuningan Vintage',     labelEn: 'Vintage Brass Clip',   anchor: 'top_center', scale: 0.12 },
+    'png:pack-sage-4':         { id: 'png:pack-sage-4',         labelId: 'Set Sage: Ornamen 4',       labelEn: 'Sage Pack 4',          anchor: 'bot_right',  scale: 0.18 },
+    'png:pack-sage-5':         { id: 'png:pack-sage-5',         labelId: 'Set Sage: Ornamen 5',       labelEn: 'Sage Pack 5',          anchor: 'top_left',   scale: 0.18 },
+    'png:pack-sage-6':         { id: 'png:pack-sage-6',         labelId: 'Set Sage: Ornamen 6',       labelEn: 'Sage Pack 6',          anchor: 'bot_left',   scale: 0.18 },
+    'png:pack-vintage-5':      { id: 'png:pack-vintage-5',      labelId: 'Set Vintage: Ornamen 5',    labelEn: 'Vintage Pack 5',       anchor: 'bot_right',  scale: 0.18 },
+    'png:pack-vintage-7':      { id: 'png:pack-vintage-7',      labelId: 'Set Vintage: Ornamen 7',    labelEn: 'Vintage Pack 7',       anchor: 'top_right',  scale: 0.18 },
+    'png:pack-vintage-8':      { id: 'png:pack-vintage-8',      labelId: 'Set Vintage: Ornamen 8',    labelEn: 'Vintage Pack 8',       anchor: 'bot_left',   scale: 0.18 },
+    stamp_heart:            { id: 'stamp_heart',            labelId: 'Perangko Hati Mini',          labelEn: 'Mini Heart Stamp' },
+    floral_corner:          { id: 'floral_corner',          labelId: 'Bunga Sudut Peony',           labelEn: 'Peony Corner' },
+    monogram_crest:         { id: 'monogram_crest',         labelId: 'Lencana Monogram',            labelEn: 'Monogram Crest' },
+    editorial_rule:         { id: 'editorial_rule',         labelId: 'Garis & Bintang',             labelEn: 'Editorial Rule' },
+    date_badge:             { id: 'date_badge',             labelId: 'Kartu Tanggal',               labelEn: 'Date Stack Card' },
+    custom_png:             { id: 'custom_png',             labelId: 'Unggah Stiker / Logo PNG',    labelEn: 'Custom PNG Sticker' }
+  };
+
+  const PHOTO_FILTERS = {
+    color:  { id: 'color',  labelId: 'Warna Asli',           labelEn: 'Original Color' },
+    bw:     { id: 'bw',     labelId: 'Hitam Putih Editorial',labelEn: 'Editorial B&W' },
+    noir:   { id: 'noir',   labelId: 'Noir Kontras Tinggi',  labelEn: 'High-Contrast Noir' },
+    warm:   { id: 'warm',   labelId: 'Warm Film',            labelEn: 'Warm Film' },
+    sepia:  { id: 'sepia',  labelId: 'Sepia Klasik',         labelEn: 'Classic Sepia' },
+    fade:   { id: 'fade',   labelId: 'Matte Fade',           labelEn: 'Matte Fade' }
+  };
+
+  const PRESETS = {
+    carousel_45:  { mode: 'carousel', id: 'carousel_45',  label: 'Feed IG 4:5 (1080×1350)',   labelEn: 'IG Feed 4:5 (1080×1350)',   w: 1080, h: 1350, cmW: 9.14,  cmH: 11.43, isSpread: false },
+    carousel_34:  { mode: 'carousel', id: 'carousel_34',  label: 'Feed 3:4 (1080×1440)',      labelEn: 'Feed 3:4 (1080×1440)',      w: 1080, h: 1440, cmW: 9.14,  cmH: 12.19, isSpread: false },
+    carousel_11:  { mode: 'carousel', id: 'carousel_11',  label: 'Persegi 1:1 (1080×1080)',   labelEn: 'Square 1:1 (1080×1080)',    w: 1080, h: 1080, cmW: 9.14,  cmH: 9.14,  isSpread: false },
+    carousel_916: { mode: 'carousel', id: 'carousel_916', label: 'Story / Reels 9:16 (1080×1920)', labelEn: 'Story / Reels 9:16 (1080×1920)', w: 1080, h: 1920, cmW: 9.14, cmH: 16.26, isSpread: false },
+    carousel_169: { mode: 'carousel', id: 'carousel_169', label: 'Layar Lebar 16:9 (1920×1080)', labelEn: 'Widescreen 16:9 (1920×1080)', w: 1920, h: 1080, cmW: 16.26, cmH: 9.14, isSpread: false },
+    mag_15x15:    { mode: 'magazine', id: 'mag_15x15',    label: '15 × 15 cm',                labelEn: '15 × 15 cm',                baseW: 15, baseH: 15, w: 3543, h: 1772, cmW: 30, cmH: 15, isSpread: true },
+    mag_15x21:    { mode: 'magazine', id: 'mag_15x21',    label: '15 × 21 cm (A5)',           labelEn: '15 × 21 cm (A5)',           baseW: 15, baseH: 21, w: 3543, h: 2480, cmW: 30, cmH: 21, isSpread: true },
+    mag_20x25:    { mode: 'magazine', id: 'mag_20x25',    label: '20 × 25 cm',                labelEn: '20 × 25 cm',                baseW: 20, baseH: 25, w: 4724, h: 2953, cmW: 40, cmH: 25, isSpread: true },
+    mag_20x30:    { mode: 'magazine', id: 'mag_20x30',    label: '20 × 30 cm',                labelEn: '20 × 30 cm',                baseW: 20, baseH: 30, w: 4724, h: 3543, cmW: 40, cmH: 30, isSpread: true },
+    mag_30x20:    { mode: 'magazine', id: 'mag_30x20',    label: '30 × 20 cm (Lanskap)',      labelEn: '30 × 20 cm (Landscape)',    baseW: 30, baseH: 20, w: 7087, h: 2362, cmW: 60, cmH: 20, isSpread: true },
+    mag_25x30:    { mode: 'magazine', id: 'mag_25x30',    label: '25 × 30 cm',                labelEn: '25 × 30 cm',                baseW: 25, baseH: 30, w: 5906, h: 3543, cmW: 50, cmH: 30, isSpread: true },
+    mag_30x30:    { mode: 'magazine', id: 'mag_30x30',    label: '30 × 30 cm',                labelEn: '30 × 30 cm',                baseW: 30, baseH: 30, w: 7087, h: 3543, cmW: 60, cmH: 30, isSpread: true },
+    mag_30x40:    { mode: 'magazine', id: 'mag_30x40',    label: '30 × 40 cm',                labelEn: '30 × 40 cm',                baseW: 30, baseH: 40, w: 7087, h: 4724, cmW: 60, cmH: 40, isSpread: true },
+    mag_20x50:    { mode: 'magazine', id: 'mag_20x50',    label: '20 × 50 cm (Bentang 50×20)', labelEn: '20 × 50 cm (Spread 50×20)', baseW: 50, baseH: 20, w: 5906, h: 2362, cmW: 50, cmH: 20, isSpread: true, wideSpread: true },
+    mag_20x60:    { mode: 'magazine', id: 'mag_20x60',    label: '20 × 60 cm (Bentang 60×20)', labelEn: '20 × 60 cm (Spread 60×20)', baseW: 60, baseH: 20, w: 7087, h: 2362, cmW: 60, cmH: 20, isSpread: true, wideSpread: true },
+    mag_25x60:    { mode: 'magazine', id: 'mag_25x60',    label: '25 × 60 cm (Bentang 60×25)', labelEn: '25 × 60 cm (Spread 60×25)', baseW: 60, baseH: 25, w: 7087, h: 2953, cmW: 60, cmH: 25, isSpread: true, wideSpread: true }
+  };
+
+  function resolvePreset(presetId, magBasis = 'closed', bleedMm = 0) {
+    const p = PRESETS[presetId] || PRESETS.carousel_45;
+    if (p.mode !== 'magazine') return { ...p, bleedCm: 0, trimCmW: p.cmW, trimCmH: p.cmH };
+    const bleedCm = Math.max(0, Number(bleedMm) || 0) / 10;
+    const trimCmW = (magBasis === 'spread' || p.wideSpread) ? p.baseW : p.baseW * 2;
+    const trimCmH = p.baseH;
+    const totalCmW = trimCmW + bleedCm * 2;
+    const totalCmH = trimCmH + bleedCm * 2;
+    const dpi = 300;
+    const rawW = Math.round(totalCmW * dpi / 2.54);
+    const rawH = Math.round(totalCmH * dpi / 2.54);
+    const maxEdge = 6400;
+    const cap = Math.min(1, maxEdge / Math.max(rawW, rawH));
+    return {
+      ...p,
+      trimCmW, trimCmH,
+      cmW: totalCmW, cmH: totalCmH,
+      bleedCm,
+      w: Math.round(rawW * cap),
+      h: Math.round(rawH * cap),
+      dpi: Math.round(dpi * cap)
+    };
+  }
+
+  // Normalized slots [x, y, w, h, rotDeg?]
+  const TEMPLATES = {
+    carousel: [
+      // 0–1 Foto (Sampul, Full-Bleed, Editorial)
+      { id: 'c_edge_full',      name: '1 Penuh Tanpa Tepi',     nameEn: 'Full Bleed (Zero Border)', slots: [[0.00, 0.00, 1.00, 1.00]], hasTitle: false, forceFrame: 'clean' },
+      { id: 'c_edge_title_bot', name: 'Penuh + Judul Bawah',    nameEn: 'Full Bleed + Title',       slots: [[0.00, 0.00, 1.00, 1.00]], hasTitle: true, bottomTitle: true, bottomScrim: true, forceFrame: 'clean' },
+      { id: 'c_top_bleed_quote',name: 'Bleed Atas + Narasi',    nameEn: 'Top Bleed + Story',        slots: [[0.00, 0.00, 1.00, 0.62]], hasTitle: true, hasQuote: true, quoteBottom: true, forceFrame: 'clean' },
+      { id: 'c_cover_stamp',    name: 'Sampul Editorial',       nameEn: 'Editorial Cover',          slots: [[0.20, 0.22, 0.60, 0.56]], hasTitle: true, footer3: true },
+      { id: 'c_magazine_cover', name: 'Sampul Majalah',         nameEn: 'Magazine Cover',           slots: [[0.06, 0.16, 0.88, 0.74]], hasTitle: true, magMasthead: true, footer3: true },
+      { id: 'c_hero_1',         name: '1 Foto Utama',           nameEn: '1 Hero Photo',             slots: [[0.08, 0.16, 0.84, 0.70]], hasTitle: true },
+      { id: 'c_full_1',         name: '1 Foto Margin Tipis',    nameEn: '1 Thin Margin',            slots: [[0.04, 0.04, 0.92, 0.92]], hasTitle: false },
+      { id: 'c_matte_1',        name: 'Matte Passpartout',      nameEn: 'Matte Passpartout',        slots: [[0.14, 0.14, 0.72, 0.68]], hasTitle: true, matteBg: true },
+      { id: 'c_arch_hero',      name: 'Kubah Arch Editorial',   nameEn: 'Editorial Arch',           slots: [[0.15, 0.17, 0.70, 0.73]], hasTitle: true, forceFrame: 'arch' },
+      { id: 'c_asym_float_1',   name: '1 Mengambang Asimetris', nameEn: 'Asymmetric Float',         slots: [[0.18, 0.13, 0.74, 0.62]], hasTitle: true, bottomTitle: true },
+      { id: 'c_quote_slide',    name: 'Slide Kutipan / Bab',    nameEn: 'Quote / Chapter',          slots: [[0.26, 0.15, 0.48, 0.34]], hasTitle: true, hasQuote: true, quoteHero: true },
+      { id: 'c_story_split',    name: 'Foto + Narasi',          nameEn: 'Photo + Story',            slots: [[0.08, 0.11, 0.84, 0.48]], hasTitle: true, hasQuote: true, quoteBottom: true },
+      // 2 Foto (Full-Bleed Split, PIP, Offset, Polaroid)
+      { id: 'c_bleed_split_v',  name: '2 Bleed Atas-Bawah',     nameEn: '2 Full Bleed V-Split',     slots: [[0.00, 0.00, 1.00, 0.496], [0.00, 0.504, 1.00, 0.496]], hasTitle: false, forceFrame: 'clean' },
+      { id: 'c_bleed_split_h',  name: '2 Bleed Kiri-Kanan',     nameEn: '2 Full Bleed H-Split',     slots: [[0.00, 0.00, 0.496, 1.00], [0.504, 0.00, 0.496, 1.00]], hasTitle: false, forceFrame: 'clean' },
+      { id: 'c_edge_pip',       name: 'Penuh + Inset Pojok',    nameEn: 'Full Bleed + Corner PIP',  slots: [[0.00, 0.00, 1.00, 1.00], [0.56, 0.58, 0.37, 0.34]], hasTitle: false },
+      { id: 'c_split_2v',       name: '2 Foto Atas-Bawah',      nameEn: '2 Stacked Vertical',       slots: [[0.09, 0.07, 0.82, 0.41], [0.09, 0.51, 0.82, 0.41]], hasTitle: false },
+      { id: 'c_split_2h',       name: '2 Foto Kiri-Kanan',      nameEn: '2 Side-by-Side',           slots: [[0.06, 0.15, 0.42, 0.70], [0.52, 0.15, 0.42, 0.70]], hasTitle: true },
+      { id: 'c_asym_2_tall',    name: '1 Besar + 1 Samping',    nameEn: '1 Hero + 1 Side',          slots: [[0.06, 0.08, 0.58, 0.84], [0.67, 0.24, 0.27, 0.52]], hasTitle: false },
+      { id: 'c_wide_top_bot',   name: '2 Pita Sinematik',       nameEn: '2 Cinema Bands',           slots: [[0.06, 0.15, 0.88, 0.34], [0.06, 0.53, 0.88, 0.34]], hasTitle: true },
+      { id: 'c_diag_duo_clean', name: '2 Offset Bersih',        nameEn: '2 Clean Offset',           slots: [[0.06, 0.08, 0.52, 0.50], [0.42, 0.42, 0.52, 0.50]], hasTitle: false },
+      { id: 'c_overlap_2',      name: 'Tumpuk Diagonal',        nameEn: 'Diagonal Overlap',         slots: [[0.36, 0.10, 0.54, 0.44], [0.10, 0.44, 0.54, 0.44]], hasTitle: true, microCorners: true },
+      { id: 'c_polaroid_2',     name: 'Polaroid Scatter',       nameEn: 'Polaroid Scatter',         slots: [[0.10, 0.14, 0.52, 0.44, -5], [0.38, 0.44, 0.52, 0.44, 4]], hasTitle: true, forceFrame: 'polaroid' },
+      // 3 Foto (Full-Bleed Editorial, Kolom, Trio, Filmstrip)
+      { id: 'c_bleed_trio',     name: '3 Bleed Editorial',      nameEn: '3 Full Bleed Trio',        slots: [[0.00, 0.00, 0.594, 1.00], [0.602, 0.00, 0.398, 0.496], [0.602, 0.504, 0.398, 0.496]], hasTitle: false, forceFrame: 'clean' },
+      { id: 'c_bleed_top1_bot2',name: '1 Bleed Atas + 2 Bawah', nameEn: '1 Top Bleed + 2 Bot',      slots: [[0.00, 0.00, 1.00, 0.56], [0.00, 0.568, 0.496, 0.432], [0.504, 0.568, 0.496, 0.432]], hasTitle: false, forceFrame: 'clean' },
+      { id: 'c_hero_inset_3',   name: '1 Penuh + 2 Strip Bawah',nameEn: '1 Full + 2 Bottom Strips', slots: [[0.00, 0.00, 1.00, 0.68], [0.06, 0.72, 0.42, 0.22], [0.52, 0.72, 0.42, 0.22]], hasTitle: false },
+      { id: 'c_cols_3_clean',   name: '3 Kolom Vertikal',       nameEn: '3 Vertical Columns',       slots: [[0.04, 0.08, 0.29, 0.84], [0.355, 0.08, 0.29, 0.84], [0.67, 0.08, 0.29, 0.84]], hasTitle: false },
+      { id: 'c_asym_3_air',     name: '3 Galeri Asimetris',     nameEn: '3 Asymmetric Gallery',     slots: [[0.08, 0.08, 0.58, 0.44], [0.08, 0.56, 0.36, 0.36], [0.48, 0.56, 0.44, 0.36]], hasTitle: false },
+      { id: 'c_trio_3',         name: '3 Foto Editorial',       nameEn: '3 Editorial Trio',         slots: [[0.06, 0.07, 0.55, 0.84], [0.64, 0.07, 0.30, 0.405], [0.64, 0.505, 0.30, 0.405]], hasTitle: false },
+      { id: 'c_scrapbook_3',    name: 'Scrapbook Kolase',       nameEn: 'Scrapbook Collage',        slots: [[0.08, 0.14, 0.48, 0.39, -4], [0.44, 0.23, 0.48, 0.39, 3.5], [0.22, 0.52, 0.54, 0.35, -1.5]], hasTitle: true, microCorners: true },
+      { id: 'c_filmstrip_3',    name: '35mm Filmstrip 3',       nameEn: '35mm Filmstrip 3',         slots: [[0.22, 0.13, 0.56, 0.25], [0.22, 0.40, 0.56, 0.25], [0.22, 0.67, 0.56, 0.25]], hasTitle: true, forceFrame: 'film35' },
+      { id: 'c_vstrip_3',       name: 'Strip 3 Detail',         nameEn: '3 Detail Strip',           slots: [[0.33, 0.11, 0.34, 0.24], [0.33, 0.38, 0.34, 0.24], [0.33, 0.65, 0.34, 0.24]], hasTitle: true },
+      // 4–9 Foto (Grid Bleed, Mosaik, Kolase Editorial)
+      { id: 'c_bleed_grid_4',   name: '4 Bleed Grid 2×2',       nameEn: '4 Full Bleed 2×2',         slots: [[0.00, 0.00, 0.496, 0.496], [0.504, 0.00, 0.496, 0.496], [0.00, 0.504, 0.496, 0.496], [0.504, 0.504, 0.496, 0.496]], hasTitle: false, forceFrame: 'clean' },
+      { id: 'c_grid_4',         name: '4 Foto Grid 2×2',        nameEn: '4 Grid 2×2',               slots: [[0.06, 0.08, 0.42, 0.39], [0.52, 0.08, 0.42, 0.39], [0.06, 0.50, 0.42, 0.39], [0.52, 0.50, 0.42, 0.39]], hasTitle: false },
+      { id: 'c_hero1_3strip',   name: '1 Besar + 3 Strip Kanan',nameEn: '1 Hero + 3 Right Strips',  slots: [[0.04, 0.06, 0.58, 0.88], [0.65, 0.06, 0.31, 0.275], [0.65, 0.362, 0.31, 0.275], [0.65, 0.665, 0.31, 0.275]], hasTitle: false },
+      { id: 'c_top1_3bot',      name: '1 Besar Atas + 3 Bawah', nameEn: '1 Top Hero + 3 Bottom',    slots: [[0.04, 0.06, 0.92, 0.54], [0.04, 0.63, 0.293, 0.31], [0.353, 0.63, 0.293, 0.31], [0.666, 0.63, 0.293, 0.31]], hasTitle: false },
+      { id: 'c_cinema_4',       name: 'Cinema 4-Strip',         nameEn: 'Cinema 4-Strip',           slots: [[0.04, 0.04, 0.92, 0.215], [0.04, 0.27, 0.92, 0.215], [0.04, 0.50, 0.92, 0.215], [0.04, 0.73, 0.92, 0.215]], hasTitle: false },
+      { id: 'c_mosaic_5',       name: '5 Mosaik Editorial',     nameEn: '5 Editorial Mosaic',       slots: [[0.04, 0.06, 0.445, 0.52], [0.515, 0.06, 0.445, 0.25], [0.515, 0.33, 0.445, 0.25], [0.04, 0.61, 0.445, 0.33], [0.515, 0.61, 0.445, 0.33]], hasTitle: false },
+      { id: 'c_bleed_grid_6',   name: '6 Bleed Grid 2×3',       nameEn: '6 Full Bleed 2×3',         slots: [[0.00, 0.00, 0.496, 0.328], [0.504, 0.00, 0.496, 0.328], [0.00, 0.336, 0.496, 0.328], [0.504, 0.336, 0.496, 0.328], [0.00, 0.672, 0.496, 0.328], [0.504, 0.672, 0.496, 0.328]], hasTitle: false, forceFrame: 'clean' },
+      { id: 'c_hero1_5grid',    name: '1 Besar + 5 Galeri (6)', nameEn: '1 Hero + 5 Gallery (6)',   slots: [[0.04, 0.06, 0.60, 0.58], [0.67, 0.06, 0.29, 0.28], [0.67, 0.36, 0.29, 0.28], [0.04, 0.67, 0.293, 0.27], [0.353, 0.67, 0.293, 0.27], [0.666, 0.67, 0.293, 0.27]], hasTitle: false },
+      { id: 'c_grid_6',         name: '6 Foto Kolase 3×2',      nameEn: '6 Collage 3×2',            slots: [[0.07, 0.09, 0.27, 0.28], [0.365, 0.09, 0.27, 0.28], [0.66, 0.09, 0.27, 0.28], [0.07, 0.40, 0.27, 0.28], [0.365, 0.40, 0.27, 0.28], [0.66, 0.40, 0.27, 0.28]], hasTitle: true, bottomTitle: true },
+      { id: 'c_grid_8_clean',   name: '8 Foto Galeri 2×4',      nameEn: '8 Gallery 2×4',            slots: [[0.04, 0.06, 0.445, 0.205], [0.515, 0.06, 0.445, 0.205], [0.04, 0.285, 0.445, 0.205], [0.515, 0.285, 0.445, 0.205], [0.04, 0.51, 0.445, 0.205], [0.515, 0.51, 0.445, 0.205], [0.04, 0.735, 0.445, 0.205], [0.515, 0.735, 0.445, 0.205]], hasTitle: false },
+      { id: 'c_grid_9_clean',   name: '9 Foto Grid 3×3',        nameEn: '9 Grid 3×3',               slots: [[0.04, 0.08, 0.293, 0.26], [0.353, 0.08, 0.293, 0.26], [0.666, 0.08, 0.293, 0.26], [0.04, 0.37, 0.293, 0.26], [0.353, 0.37, 0.293, 0.26], [0.666, 0.37, 0.293, 0.26], [0.04, 0.66, 0.293, 0.26], [0.353, 0.66, 0.293, 0.26], [0.666, 0.66, 0.293, 0.26]], hasTitle: false }
+    ],
+    magazine: [
+      // 0–1 Foto & Pembuka
+      { id: 'm_cover_2',         name: 'Sampul + Judul', nameEn: 'Cover + Title',        cat: '1',    slots: [[0.53, 0.08, 0.43, 0.84]], hasTitle: true, titleLeft: true },
+      { id: 'm_chapter_2',       name: 'Pembuka Bab + Teks', nameEn: 'Chapter + Story',    cat: '1',    slots: [[0.53, 0.10, 0.42, 0.80]], hasTitle: true, titleLeft: true, hasQuote: true },
+      { id: 'm_pano_1',          name: '1 Foto Panoramik', nameEn: '1 Panoramic',      cat: '1',    slots: [[0.03, 0.05, 0.94, 0.90]], hasTitle: false },
+      { id: 'm_wide_band_1',     name: '1 Pita Lebar Tengah', nameEn: '1 Wide Band',   cat: '1',    slots: [[0.04, 0.22, 0.92, 0.56]], hasTitle: false },
+      { id: 'm_panoramic_quote', name: 'Panoramik + Narasi', nameEn: 'Panoramic + Quote',    cat: '1',    slots: [[0.04, 0.06, 0.92, 0.64]], hasTitle: true, hasQuote: true, quoteBottom: true },
+      { id: 'm_text_only',       name: 'Halaman Narasi Murni', nameEn: 'Pure Story Page',  cat: '1',    slots: [], hasTitle: true, hasQuote: true, quoteHero: true },
+      // 2 Foto
+      { id: 'm_split_2',         name: '2 Halaman Seimbang', nameEn: '2 Balanced Spread',    cat: '2',    slots: [[0.04, 0.08, 0.43, 0.84], [0.53, 0.08, 0.43, 0.84]], hasTitle: false },
+      { id: 'm_heritage_2',      name: '2 Foto Margin Lega', nameEn: '2 Wide Margin',    cat: '2',    slots: [[0.06, 0.14, 0.38, 0.64], [0.56, 0.14, 0.38, 0.64]], hasTitle: true, footer3: true },
+      { id: 'm_asym_2_wv',       name: '2 Foto Lebar + Potret', nameEn: '2 Wide + Portrait', cat: '2',    slots: [[0.04, 0.08, 0.60, 0.84], [0.67, 0.08, 0.29, 0.84]], hasTitle: false },
+      { id: 'm_center_duo_2',    name: '2 Foto Fokus Tengah', nameEn: '2 Center Focus',   cat: '2',    slots: [[0.18, 0.14, 0.30, 0.72], [0.52, 0.14, 0.30, 0.72]], hasTitle: false },
+      // 3–4 Foto
+      { id: 'm_cols_3',          name: '3 Kolom Simetris', nameEn: '3 Symmetric Cols',      cat: '3-4',  slots: [[0.04, 0.10, 0.29, 0.80], [0.355, 0.10, 0.29, 0.80], [0.67, 0.10, 0.29, 0.80]], hasTitle: false },
+      { id: 'm_asym_3',          name: '3 Foto Asimetris', nameEn: '3 Asymmetric',      cat: '3-4',  slots: [[0.04, 0.08, 0.43, 0.84], [0.53, 0.08, 0.43, 0.40], [0.53, 0.52, 0.43, 0.40]], hasTitle: false },
+      { id: 'm_wide_2stack_3',   name: '1 Lebar + 2 Susun', nameEn: '1 Wide + 2 Stack',     cat: '3-4',  slots: [[0.04, 0.08, 0.62, 0.84], [0.69, 0.08, 0.27, 0.40], [0.69, 0.52, 0.27, 0.40]], hasTitle: false },
+      { id: 'm_flank_3',         name: '1 Tengah + 2 Samping', nameEn: '1 Center + 2 Flank',  cat: '3-4',  slots: [[0.04, 0.10, 0.20, 0.80], [0.27, 0.10, 0.46, 0.80], [0.76, 0.10, 0.20, 0.80]], hasTitle: false },
+      { id: 'm_cols_4',          name: '4 Kolom Vertikal', nameEn: '4 Vertical Cols',      cat: '3-4',  slots: [[0.04, 0.10, 0.215, 0.80], [0.275, 0.10, 0.215, 0.80], [0.51, 0.10, 0.215, 0.80], [0.745, 0.10, 0.215, 0.80]], hasTitle: false },
+      { id: 'm_hstrip_4',        name: '4 Strip Horizontal', nameEn: '4 Horizontal Strips',    cat: '3-4',  slots: [[0.04, 0.20, 0.215, 0.60], [0.275, 0.20, 0.215, 0.60], [0.51, 0.20, 0.215, 0.60], [0.745, 0.20, 0.215, 0.60]], hasTitle: false },
+      { id: 'm_cinema_4',        name: 'Cinema 4-Strip', nameEn: 'Cinema 4-Strip',        cat: '3-4',  slots: [[0.04, 0.06, 0.92, 0.20], [0.04, 0.28, 0.92, 0.20], [0.04, 0.50, 0.92, 0.20], [0.04, 0.72, 0.92, 0.20]], hasTitle: false },
+      { id: 'm_grid_4',          name: '4 Foto Spread 2+2', nameEn: '4 Spread 2+2',     cat: '3-4',  slots: [[0.04, 0.08, 0.205, 0.84], [0.265, 0.08, 0.205, 0.84], [0.53, 0.08, 0.43, 0.40], [0.53, 0.52, 0.43, 0.40]], hasTitle: false },
+      { id: 'm_scrapbook_4',     name: 'Scrapbook Kolase 4', nameEn: 'Scrapbook 4',    cat: '3-4',  slots: [[0.05, 0.10, 0.22, 0.42, -3], [0.24, 0.46, 0.22, 0.42, 3], [0.54, 0.10, 0.40, 0.38, 1.5], [0.54, 0.52, 0.40, 0.38, -2]], hasTitle: true },
+      // 5–6 Foto
+      { id: 'm_hero1_grid4',     name: '1 Besar + 4 Grid', nameEn: '1 Hero + 4 Grid',      cat: '5-6',  slots: [[0.53, 0.08, 0.43, 0.84], [0.04, 0.08, 0.205, 0.40], [0.265, 0.08, 0.205, 0.40], [0.04, 0.52, 0.205, 0.40], [0.265, 0.52, 0.205, 0.40]], hasTitle: false },
+      { id: 'm_cols_5',          name: '5 Kolom Panorama', nameEn: '5 Panorama Cols',      cat: '5-6',  slots: [[0.04, 0.12, 0.172, 0.76], [0.227, 0.12, 0.172, 0.76], [0.414, 0.12, 0.172, 0.76], [0.601, 0.12, 0.172, 0.76], [0.788, 0.12, 0.172, 0.76]], hasTitle: false },
+      { id: 'm_grid_3x2',        name: '6 Grid 3×2 Bersih', nameEn: '6 Clean 3×2 Grid',     cat: '5-6',  slots: [[0.04, 0.08, 0.293, 0.40], [0.353, 0.08, 0.293, 0.40], [0.666, 0.08, 0.293, 0.40], [0.04, 0.52, 0.293, 0.40], [0.353, 0.52, 0.293, 0.40], [0.666, 0.52, 0.293, 0.40]], hasTitle: false },
+      { id: 'm_grid_6',          name: '6 Foto Galeri', nameEn: '6 Gallery Grid',         cat: '5-6',  slots: [[0.04, 0.08, 0.205, 0.40], [0.265, 0.08, 0.205, 0.40], [0.04, 0.52, 0.205, 0.40], [0.265, 0.52, 0.205, 0.40], [0.53, 0.08, 0.43, 0.40], [0.53, 0.52, 0.43, 0.40]], hasTitle: false },
+      { id: 'm_filmstrip_6',     name: 'Galeri Film 6', nameEn: '6 Film Gallery',         cat: '5-6',  slots: [[0.05, 0.12, 0.27, 0.36], [0.365, 0.12, 0.27, 0.36], [0.68, 0.12, 0.27, 0.36], [0.05, 0.54, 0.27, 0.36], [0.365, 0.54, 0.27, 0.36], [0.68, 0.54, 0.27, 0.36]], hasTitle: true, forceFrame: 'film35' },
+      // 7–12 Foto (Momen Ramai / Resepsi / Keluarga)
+      { id: 'm_hero1_grid6',     name: '1 Besar + 6 Grid (7)', nameEn: '1 Hero + 6 Grid (7)',  cat: '7-12', slots: [[0.04, 0.08, 0.43, 0.84], [0.53, 0.08, 0.133, 0.40], [0.678, 0.08, 0.133, 0.40], [0.826, 0.08, 0.133, 0.40], [0.53, 0.52, 0.133, 0.40], [0.678, 0.52, 0.133, 0.40], [0.826, 0.52, 0.133, 0.40]], hasTitle: false },
+      { id: 'm_center_flank6',   name: '1 Tengah + 6 Sisi (7)', nameEn: '1 Center + 6 Side (7)', cat: '7-12', slots: [[0.04, 0.08, 0.18, 0.26], [0.04, 0.37, 0.18, 0.26], [0.04, 0.66, 0.18, 0.26], [0.25, 0.08, 0.50, 0.84], [0.78, 0.08, 0.18, 0.26], [0.78, 0.37, 0.18, 0.26], [0.78, 0.66, 0.18, 0.26]], hasTitle: false },
+      { id: 'm_grid_8',          name: '8 Foto Grid 4×2', nameEn: '8 Grid 4×2',       cat: '7-12', slots: [[0.04, 0.08, 0.205, 0.40], [0.265, 0.08, 0.205, 0.40], [0.04, 0.52, 0.205, 0.40], [0.265, 0.52, 0.205, 0.40], [0.53, 0.08, 0.205, 0.40], [0.755, 0.08, 0.205, 0.40], [0.53, 0.52, 0.205, 0.40], [0.755, 0.52, 0.205, 0.40]], hasTitle: false },
+      { id: 'm_grid_12',         name: '12 Foto Momen (6×2)', nameEn: '12 Moments (6×2)',   cat: '7-12', slots: [[0.04, 0.10, 0.135, 0.37], [0.19, 0.10, 0.135, 0.37], [0.34, 0.10, 0.135, 0.37], [0.525, 0.10, 0.135, 0.37], [0.675, 0.10, 0.135, 0.37], [0.825, 0.10, 0.135, 0.37], [0.04, 0.53, 0.135, 0.37], [0.19, 0.53, 0.135, 0.37], [0.34, 0.53, 0.135, 0.37], [0.525, 0.53, 0.135, 0.37], [0.675, 0.53, 0.135, 0.37], [0.825, 0.53, 0.135, 0.37]], hasTitle: false }
+,
+      // Tambahan Variasi Cetak Profesional (29–52)
+      { id: 'm_portrait_left_1',  name: '1 Potret Kiri + Ruang Teks', nameEn: '1 Left Portrait + Text', cat: '1',    slots: [[0.04, 0.08, 0.43, 0.84]], hasTitle: true, quoteBottom: true },
+      { id: 'm_center_square_1',  name: '1 Persegi Fokus Tengah', nameEn: '1 Center Square',     cat: '1',    slots: [[0.25, 0.10, 0.50, 0.80]], hasTitle: false },
+      { id: 'm_bleed_strip_1',    name: '1 Strip Sinematik Penuh', nameEn: '1 Full Bleed Strip',    cat: '1',    slots: [[0.00, 0.18, 1.00, 0.64]], hasTitle: false },
+      { id: 'm_2_vert_horiz',     name: '2 Foto Potret + Lanskap', nameEn: '2 Portrait + Landscape',    cat: '2',    slots: [[0.04, 0.08, 0.34, 0.84], [0.42, 0.22, 0.54, 0.56]], hasTitle: false },
+      { id: 'm_2_offset_diag',    name: '2 Foto Offset Editorial', nameEn: '2 Editorial Offset',    cat: '2',    slots: [[0.06, 0.08, 0.40, 0.68], [0.54, 0.24, 0.40, 0.68]], hasTitle: false },
+      { id: 'm_2_top_bottom_wide',name: '2 Foto Atas-Bawah Lebar', nameEn: '2 Top-Bottom Wide',    cat: '2',    slots: [[0.04, 0.06, 0.92, 0.42], [0.04, 0.52, 0.92, 0.42]], hasTitle: false },
+      { id: 'm_3_top1_bot2',      name: '1 Lebar Atas + 2 Bawah', nameEn: '1 Top Wide + 2 Bot',     cat: '3-4',  slots: [[0.04, 0.06, 0.92, 0.46], [0.04, 0.55, 0.445, 0.39], [0.515, 0.55, 0.445, 0.39]], hasTitle: false },
+      { id: 'm_3_left2_right1',   name: '2 Susun Kiri + 1 Besar', nameEn: '2 Left + 1 Hero',     cat: '3-4',  slots: [[0.04, 0.08, 0.28, 0.40], [0.04, 0.52, 0.28, 0.40], [0.35, 0.08, 0.61, 0.84]], hasTitle: false },
+      { id: 'm_3_mosaic_gap',     name: '3 Foto Asimetris Lega', nameEn: '3 Airy Asymmetric',      cat: '3-4',  slots: [[0.04, 0.12, 0.44, 0.76], [0.52, 0.12, 0.20, 0.76], [0.75, 0.12, 0.21, 0.76]], hasTitle: false },
+      { id: 'm_4_2x2_wide',       name: '4 Foto Grid 2×2 Seimbang', nameEn: '4 Balanced 2×2',   cat: '3-4',  slots: [[0.04, 0.08, 0.445, 0.40], [0.515, 0.08, 0.445, 0.40], [0.04, 0.52, 0.445, 0.40], [0.515, 0.52, 0.445, 0.40]], hasTitle: false },
+      { id: 'm_4_hero_bot3',      name: '1 Besar + 3 Strip Bawah', nameEn: '1 Hero + 3 Bottom',    cat: '3-4',  slots: [[0.04, 0.06, 0.92, 0.52], [0.04, 0.61, 0.293, 0.33], [0.353, 0.61, 0.293, 0.33], [0.666, 0.61, 0.293, 0.33]], hasTitle: false },
+      { id: 'm_4_left1_stack3',   name: '1 Besar + 3 Susun Kanan', nameEn: '1 Hero + 3 Right',    cat: '3-4',  slots: [[0.04, 0.08, 0.60, 0.84], [0.67, 0.08, 0.29, 0.26], [0.67, 0.37, 0.29, 0.26], [0.67, 0.66, 0.29, 0.26]], hasTitle: false },
+      { id: 'm_5_hero_4strip',    name: '1 Besar + 4 Strip Kanan', nameEn: '1 Hero + 4 Strips',    cat: '5-6',  slots: [[0.04, 0.08, 0.44, 0.84], [0.52, 0.08, 0.44, 0.19], [0.52, 0.295, 0.44, 0.19], [0.52, 0.51, 0.44, 0.19], [0.52, 0.725, 0.44, 0.19]], hasTitle: false },
+      { id: 'm_5_center_flank4',  name: '1 Tengah + 4 Sudut (5)', nameEn: '1 Center + 4 Corners',     cat: '5-6',  slots: [[0.04, 0.08, 0.20, 0.40], [0.04, 0.52, 0.20, 0.40], [0.27, 0.08, 0.46, 0.84], [0.76, 0.08, 0.20, 0.40], [0.76, 0.52, 0.20, 0.40]], hasTitle: false },
+      { id: 'm_5_top2_bot3',      name: '2 Atas + 3 Bawah (5)', nameEn: '2 Top + 3 Bottom',       cat: '5-6',  slots: [[0.04, 0.08, 0.445, 0.40], [0.515, 0.08, 0.445, 0.40], [0.04, 0.52, 0.293, 0.40], [0.353, 0.52, 0.293, 0.40], [0.666, 0.52, 0.293, 0.40]], hasTitle: false },
+      { id: 'm_6_cols_6',         name: '6 Kolom Panorama', nameEn: '6 Panorama Cols',           cat: '5-6',  slots: [[0.04, 0.12, 0.14, 0.76], [0.196, 0.12, 0.14, 0.76], [0.352, 0.12, 0.14, 0.76], [0.508, 0.12, 0.14, 0.76], [0.664, 0.12, 0.14, 0.76], [0.82, 0.12, 0.14, 0.76]], hasTitle: false },
+      { id: 'm_6_top3_bot3_asym', name: '6 Foto Asimetris Ganda', nameEn: '6 Dual Asymmetric',     cat: '5-6',  slots: [[0.04, 0.08, 0.29, 0.40], [0.35, 0.08, 0.14, 0.40], [0.51, 0.08, 0.45, 0.40], [0.04, 0.52, 0.45, 0.40], [0.51, 0.52, 0.14, 0.40], [0.67, 0.52, 0.29, 0.40]], hasTitle: false },
+      { id: 'm_7_top1_bot6',      name: '1 Lebar + 6 Bawah (7)', nameEn: '1 Wide + 6 Bottom',      cat: '7-12', slots: [[0.04, 0.08, 0.92, 0.46], [0.04, 0.57, 0.135, 0.35], [0.197, 0.57, 0.135, 0.35], [0.354, 0.57, 0.135, 0.35], [0.511, 0.57, 0.135, 0.35], [0.668, 0.57, 0.135, 0.35], [0.825, 0.57, 0.135, 0.35]], hasTitle: false },
+      { id: 'm_8_asym_mix',       name: '2 Besar + 6 Mini (8)', nameEn: '2 Hero + 6 Mini (8)',       cat: '7-12', slots: [[0.04, 0.08, 0.28, 0.84], [0.35, 0.08, 0.28, 0.84], [0.66, 0.08, 0.14, 0.26], [0.82, 0.08, 0.14, 0.26], [0.66, 0.37, 0.14, 0.26], [0.82, 0.37, 0.14, 0.26], [0.66, 0.66, 0.14, 0.26], [0.82, 0.66, 0.14, 0.26]], hasTitle: false },
+      { id: 'm_9_hero_8grid',     name: '1 Besar + 8 Grid (9)', nameEn: '1 Hero + 8 Grid (9)',       cat: '7-12', slots: [[0.04, 0.08, 0.42, 0.84], [0.50, 0.08, 0.215, 0.19], [0.745, 0.08, 0.215, 0.19], [0.50, 0.295, 0.215, 0.19], [0.745, 0.295, 0.215, 0.19], [0.50, 0.51, 0.215, 0.19], [0.745, 0.51, 0.215, 0.19], [0.50, 0.725, 0.215, 0.19], [0.745, 0.725, 0.215, 0.19]], hasTitle: false },
+      { id: 'm_9_grid_3x3_wide',  name: '9 Foto Grid 3×3 Lega', nameEn: '9 Airy 3×3 Grid',       cat: '7-12', slots: [[0.04, 0.08, 0.293, 0.26], [0.353, 0.08, 0.293, 0.26], [0.666, 0.08, 0.293, 0.26], [0.04, 0.37, 0.293, 0.26], [0.353, 0.37, 0.293, 0.26], [0.666, 0.37, 0.293, 0.26], [0.04, 0.66, 0.293, 0.26], [0.353, 0.66, 0.293, 0.26], [0.666, 0.66, 0.293, 0.26]], hasTitle: false },
+      { id: 'm_10_mosaic',        name: '10 Foto Momen (5×2)',        cat: '7-12', slots: [[0.04, 0.08, 0.172, 0.40], [0.227, 0.08, 0.172, 0.40], [0.414, 0.08, 0.172, 0.40], [0.601, 0.08, 0.172, 0.40], [0.788, 0.08, 0.172, 0.40], [0.04, 0.52, 0.172, 0.40], [0.227, 0.52, 0.172, 0.40], [0.414, 0.52, 0.172, 0.40], [0.601, 0.52, 0.172, 0.40], [0.788, 0.52, 0.172, 0.40]], hasTitle: false },
+      { id: 'm_10_hero2_8mini',   name: '2 Besar + 8 Galeri (10)',    cat: '7-12', slots: [[0.04, 0.08, 0.21, 0.40], [0.27, 0.08, 0.21, 0.40], [0.04, 0.52, 0.21, 0.40], [0.27, 0.52, 0.21, 0.40], [0.515, 0.08, 0.445, 0.27], [0.515, 0.37, 0.215, 0.27], [0.745, 0.37, 0.215, 0.27], [0.515, 0.66, 0.14, 0.26], [0.668, 0.66, 0.14, 0.26], [0.82, 0.66, 0.14, 0.26]], hasTitle: false },
+      { id: 'm_12_story_grid',    name: '12 Foto Resepsi 4×3',        cat: '7-12', slots: [[0.04, 0.08, 0.215, 0.26], [0.275, 0.08, 0.215, 0.26], [0.51, 0.08, 0.215, 0.26], [0.745, 0.08, 0.215, 0.26], [0.04, 0.37, 0.215, 0.26], [0.275, 0.37, 0.215, 0.26], [0.51, 0.37, 0.215, 0.26], [0.745, 0.37, 0.215, 0.26], [0.04, 0.66, 0.215, 0.26], [0.275, 0.66, 0.215, 0.26], [0.51, 0.66, 0.215, 0.26], [0.745, 0.66, 0.215, 0.26]], hasTitle: false }
+    ]
+  };
+
+  const SERIES_PRESETS = [
+    {
+      id: 'minimal_wide_print',
+      nameId: 'Minimalis Margin Lebar',
+      nameEn: 'Wide Margin Minimal',
+      descId: 'Putih bersih, ruang bernapas lega & tipografi klasik',
+      descEn: 'Putih bersih, ruang bernapas lega & tipografi klasik',
+      themeId: 'minimal', textureId: 'solid', fontId: 'classic',
+      carouselSeq: [
+        { tplId: 'c_matte_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'plaster_gallery',
+      nameId: 'Galeri Plaster Halus',
+      nameEn: 'Plaster Art Gallery',
+      descId: 'Tekstur dinding plaster putih, garis tipis & bersih',
+      descEn: 'Tekstur dinding plaster putih, garis tipis & bersih',
+      themeId: 'minimal', textureId: 'img:paper-plaster', fontId: 'cormorant_light',
+      carouselSeq: [
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-plaster' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-plaster' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-plaster' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-plaster' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'cotton_watercolor',
+      nameId: 'Kertas Kapas Watercolor',
+      nameEn: 'Cotton Watercolor',
+      descId: 'Kertas kapas bertekstur lembut, bingkai matte',
+      descEn: 'Kertas kapas bertekstur lembut, bingkai matte',
+      themeId: 'ivory', textureId: 'img:paper-cotton', fontId: 'playfair_reg',
+      carouselSeq: [
+        { tplId: 'c_story_split', frameId: 'matte', stickerId: 'png:floral-babybreath', textureId: 'img:paper-cotton' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cotton' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cotton' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'royal_baroque_gold',
+      nameId: 'Royal Baroque Emas',
+      nameEn: 'Royal Baroque Gold',
+      descId: 'Maroon velvet, bingkai ukiran emas & segel lilin',
+      descEn: 'Maroon velvet, bingkai ukiran emas & segel lilin',
+      themeId: 'velvet', textureId: 'velvet', fontId: 'luxury',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'oval_gold', stickerId: 'wax_seal', textureId: 'velvet' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'velvet' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'velvet' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'velvet' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'baroque_silver_navy',
+      nameId: 'Baroque Perak & Navy',
+      nameEn: 'Silver Baroque Navy',
+      descId: 'Korduroi midnight navy, bingkai perak & monogram',
+      descEn: 'Korduroi midnight navy, bingkai perak & monogram',
+      themeId: 'navy', textureId: 'img:corduroy-navy', fontId: 'cinzel_reg',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'oval_silver', stickerId: 'monogram_crest', textureId: 'img:corduroy-navy' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:corduroy-navy' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:corduroy-navy' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:corduroy-navy' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
+        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'baroque_rosegold',
+      nameId: 'Baroque Rose Gold',
+      nameEn: 'Rose Gold Baroque',
+      descId: 'Champagne lembut, mahkota rose gold & peony',
+      descEn: 'Champagne lembut, mahkota rose gold & peony',
+      themeId: 'champagne', textureId: 'img:paper-cream', fontId: 'signature',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'oval_rosegold', stickerId: 'png:floral-blush', textureId: 'img:paper-cream' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cream' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'baroque_ivory_crest',
+      nameId: 'Baroque Gading Klasik',
+      nameEn: 'Ivory Carved Baroque',
+      descId: 'Krem gading, bingkai ukiran ivory & surat segel',
+      descEn: 'Krem gading, bingkai ukiran ivory & surat segel',
+      themeId: 'ivory', textureId: 'img:linen-beige', fontId: 'cormorant_bold',
+      carouselSeq: [
+        { tplId: 'c_hero_1', frameId: 'oval_ivory', stickerId: 'png:env-ivory', textureId: 'img:linen-beige' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:linen-beige' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:linen-beige' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'dusty_blue_corduroy',
+      nameId: 'Korduroi Dusty Blue',
+      nameEn: 'Dusty Blue Corduroy',
+      descId: 'Korduroi biru lembut, bunga sudut & sudut siku',
+      descEn: 'Korduroi biru lembut, bunga sudut & sudut siku',
+      themeId: 'dusty_blue', textureId: 'img:corduroy-blue', fontId: 'classic',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'oval_floral_blue', stickerId: 'png:floral-blue', textureId: 'img:corduroy-blue' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:corduroy-blue' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:corduroy-blue' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:corduroy-blue' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'sage_corduroy_bot',
+      nameId: 'Korduroi Sage Botanical',
+      nameEn: 'Sage Corduroy Botanical',
+      descId: 'Korduroi hijau sage, amplop lilin & bunga putih',
+      descEn: 'Korduroi hijau sage, amplop lilin & bunga putih',
+      themeId: 'sage', textureId: 'img:corduroy-green', fontId: 'cormorant_light',
+      carouselSeq: [
+        { tplId: 'c_story_split', frameId: 'corner_brackets', stickerId: 'png:env-sage', textureId: 'img:corduroy-green' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:corduroy-green' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:corduroy-green' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:corduroy-green' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'espresso_corduroy',
+      nameId: 'Korduroi Espresso Hangat',
+      nameEn: 'Espresso Corduroy',
+      descId: 'Korduroi cokelat tua, garis ganda emas & wax seal',
+      descEn: 'Korduroi cokelat tua, garis ganda emas & wax seal',
+      themeId: 'espresso', textureId: 'img:corduroy-espresso', fontId: 'luxury',
+      carouselSeq: [
+        { tplId: 'c_hero_1', frameId: 'double_rule', stickerId: 'wax_seal', textureId: 'img:corduroy-espresso' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:corduroy-espresso' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:corduroy-espresso' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:corduroy-espresso' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
+        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'linen_natural_boho',
+      nameId: 'Linen Natural & Lavender',
+      nameEn: 'Natural Linen Boho',
+      descId: 'Kain linen krem alami, kertas sobek & lavender',
+      descEn: 'Kain linen krem alami, kertas sobek & lavender',
+      themeId: 'champagne', textureId: 'img:linen-beige', fontId: 'senja',
+      carouselSeq: [
+        { tplId: 'c_scrapbook_3', frameId: 'torn', stickerId: 'png:floral-lavender', textureId: 'img:linen-beige' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:linen-beige' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:linen-beige' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'ivory_peony_romance',
+      nameId: 'Ivory Peony Romance',
+      nameEn: 'Ivory Peony Romance',
+      descId: 'Kertas krem handmade, peony cat air & tanda tangan',
+      descEn: 'Kertas krem handmade, peony cat air & tanda tangan',
+      themeId: 'ivory', textureId: 'img:paper-cream', fontId: 'auth_signature',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'oval_floral_cream', stickerId: 'png:floral-peony', textureId: 'img:paper-cream' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cream' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'hydrangea_garden',
+      nameId: 'Taman Hydrangea Biru',
+      nameEn: 'Blue Hydrangea Garden',
+      descId: 'Biru lembut, buket hydrangea & bingkai garis ganda',
+      descEn: 'Biru lembut, buket hydrangea & bingkai garis ganda',
+      themeId: 'dusty_blue', textureId: 'duotone_wash', fontId: 'alex_brush',
+      carouselSeq: [
+        { tplId: 'c_hero_1', frameId: 'double_rule', stickerId: 'png:floral-corner-blue', textureId: 'duotone_wash' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'duotone_wash' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'duotone_wash' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'duotone_wash' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'magnolia_minimal',
+      nameId: 'Magnolia Editorial',
+      nameEn: 'Magnolia Minimalist',
+      descId: 'Galeri putih bersih dengan aksen magnolia lembut',
+      descEn: 'Galeri putih bersih dengan aksen magnolia lembut',
+      themeId: 'minimal', textureId: 'img:paper-plaster', fontId: 'playfair_senja',
+      carouselSeq: [
+        { tplId: 'c_story_split', frameId: 'hairline', stickerId: 'png:floral-magnolia', textureId: 'img:paper-plaster' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-plaster' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-plaster' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-plaster' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'cerita_senja_warm',
+      nameId: 'Cerita Senja Hangat',
+      nameEn: 'Warm Sunset Story',
+      descId: 'Terracotta hangat, tipografi Cerita Senja & kraft',
+      descEn: 'Terracotta hangat, tipografi Cerita Senja & kraft',
+      themeId: 'terracotta', textureId: 'img:paper-cream', fontId: 'senja',
+      carouselSeq: [
+        { tplId: 'c_quote_slide', frameId: 'polaroid_wide', stickerId: 'png:env-kraft', textureId: 'img:paper-cream' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cream' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
+        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'washi_torn_journal',
+      nameId: 'Jurnal Washi & Kertas Sobek',
+      nameEn: 'Washi & Torn Journal',
+      descId: 'Kolase scrapbook kertas sobek & washi tape merah',
+      descEn: 'Kolase scrapbook kertas sobek & washi tape merah',
+      themeId: 'ivory', textureId: 'img:paper-cotton', fontId: 'april_june',
+      carouselSeq: [
+        { tplId: 'c_scrapbook_3', frameId: 'round_scrapbook', stickerId: 'png:washi-red', textureId: 'img:paper-cotton' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cotton' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cotton' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'postcard_wax_vintage',
+      nameId: 'Kartu Pos & Segel Antik',
+      nameEn: 'Vintage Postcard Seal',
+      descId: 'Kertas antik, amplop segel merah & perangko pos',
+      descEn: 'Kertas antik, amplop segel merah & perangko pos',
+      themeId: 'espresso', textureId: 'img:paper-cream', fontId: 'thesignature',
+      carouselSeq: [
+        { tplId: 'c_overlap_2', frameId: 'stamp', stickerId: 'png:env-redwax', textureId: 'img:paper-cream' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cream' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'polaroid_memory',
+      nameId: 'Memori Polaroid Klasik',
+      nameEn: 'Classic Polaroid Story',
+      descId: 'Susunan polaroid miring dengan kliping kutipan',
+      descEn: 'Susunan polaroid miring dengan kliping kutipan',
+      themeId: 'slate', textureId: 'grain', fontId: 'aboutheart',
+      carouselSeq: [
+        { tplId: 'c_polaroid_2', frameId: 'polaroid', stickerId: 'png:quote-everything', textureId: 'grain' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'grain' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'grain' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'grain' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'antique_love_letter',
+      nameId: 'Surat Cinta Antik',
+      nameEn: 'Antique Love Letter',
+      descId: 'Kartu pos hati pink, kertas sobek & kaligrafi',
+      descEn: 'Kartu pos hati pink, kertas sobek & kaligrafi',
+      themeId: 'champagne', textureId: 'img:linen-beige', fontId: 'corm_brittany',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'stamp', stickerId: 'png:stamp-love', textureId: 'img:linen-beige' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:linen-beige' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:linen-beige' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'bold_magazine_cover',
+      nameId: 'Sampul Majalah Modern',
+      nameEn: 'Modern Magazine Cover',
+      descId: 'Judul besar Bebas Neue, garis tipis & foto penuh',
+      descEn: 'Judul besar Bebas Neue, garis tipis & foto penuh',
+      themeId: 'newsprint', textureId: 'grain', fontId: 'bold_zine',
+      carouselSeq: [
+        { tplId: 'c_magazine_cover', frameId: 'hairline', stickerId: 'editorial_rule', textureId: 'grain' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'grain' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'grain' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'grain' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
+        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'noir_high_contrast',
+      nameId: 'Noir Hitam-Putih Tajam',
+      nameEn: 'High-Contrast Noir',
+      descId: 'Gelap obsidian, roll film 35mm & B&W kontras tinggi',
+      descEn: 'Gelap obsidian, roll film 35mm & B&W kontras tinggi',
+      themeId: 'dark', textureId: 'solid', fontId: 'modern',
+      carouselSeq: [
+        { tplId: 'c_filmstrip_3', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'typewriter_zine_log',
+      nameId: 'Zine Mesin Tik Klasik',
+      nameEn: 'Typewriter Editorial Zine',
+      descId: 'Kertas koran, font mesin tik & cap pos bulat',
+      descEn: 'Kertas koran, font mesin tik & cap pos bulat',
+      themeId: 'newsprint', textureId: 'img:paper-cotton', fontId: 'typewriter_zine',
+      carouselSeq: [
+        { tplId: 'c_quote_slide', frameId: 'border', stickerId: 'png:postmark-circle', textureId: 'img:paper-cotton' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cotton' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cotton' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'akad_heritage_gold',
+      nameId: 'Akad & Ngunduh Heritage',
+      nameEn: 'Heritage Ceremony',
+      descId: 'Velvet maroon, mahkota emas, font Cinzel & footer 3-kolom',
+      descEn: 'Velvet maroon, mahkota emas, font Cinzel & footer 3-kolom',
+      themeId: 'velvet', textureId: 'velvet', fontId: 'cinzel_sig',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'double_rule', stickerId: 'wax_seal', textureId: 'velvet' },
+        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'velvet' },
+        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'velvet' },
+        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'velvet' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'sage_botanical',
+      nameId: 'Sage Botanical & Baroque',
+      nameEn: 'Sage Botanical',
+      descId: 'Hijau sage, bingkai oval perunggu, amplop lilin & bunga lembut',
+      descEn: 'Sage green, bronze oval frame, wax envelope & soft florals',
+      themeId: 'sage', textureId: 'linen', fontId: 'classic',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'oval_bronze', stickerId: 'png:env-sage', textureId: 'linen' },
+        { tplId: 'c_hero_1',      frameId: 'double_rule', stickerId: 'png:floral-blush', textureId: 'grain' },
+        { tplId: 'c_story_split', frameId: 'torn', stickerId: 'png:floral-babybreath', textureId: 'linen' },
+        { tplId: 'c_grid_4',      frameId: 'border', stickerId: 'none', textureId: 'linen' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'champagne_signature',
+      nameId: 'Champagne Signature',
+      nameEn: 'Champagne Signature',
+      descId: 'Champagne hangat, tanda tangan kaligrafi & amplop ivory',
+      descEn: 'Warm champagne, signature calligraphy & ivory envelope',
+      themeId: 'champagne', textureId: 'grain', fontId: 'signature',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'oval_gold', stickerId: 'png:env-ivory', textureId: 'grain' },
+        { tplId: 'c_matte_1',     frameId: 'matte', stickerId: 'png:floral-magnolia', textureId: 'grain' },
+        { tplId: 'c_quote_slide', frameId: 'torn', stickerId: 'png:quote-everything', textureId: 'linen' },
+        { tplId: 'c_trio_3',      frameId: 'rounded', stickerId: 'none', textureId: 'grain' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
+        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'clean_gallery_print',
+      nameId: 'Galeri Putih Cetak (Clean)',
+      nameEn: 'Clean Print Gallery',
+      descId: 'Putih bersih tanpa ornamen, margin lega & variasi grid cetak 1–12 foto',
+      descEn: 'Clean white print spread, zero ornaments, 1–12 photo grids',
+      themeId: 'minimal', textureId: 'solid', fontId: 'editorial',
+      carouselSeq: [
+        { tplId: 'c_hero_1',   frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_split_2v', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_trio_3',   frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_grid_4',   frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'velvet_editorial',
+      nameId: 'Velvet Editorial',
+      nameEn: 'Velvet Editorial',
+      descId: 'Maroon velvet, sampul perangko, split horizon & grid 3×2',
+      descEn: 'Velvet maroon, stamp cover, split horizon & 3×2 grid',
+      themeId: 'velvet', textureId: 'velvet', fontId: 'editorial',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'stamp', stickerId: 'none', textureId: 'velvet' },
+        { tplId: 'c_hero_1',      frameId: 'clean', stickerId: 'wax_seal', textureId: 'split_horizon' },
+        { tplId: 'c_overlap_2',   frameId: 'border', stickerId: 'date_badge', textureId: 'grain' },
+        { tplId: 'c_story_split', frameId: 'torn', stickerId: 'floral_corner', textureId: 'solid' },
+        { tplId: 'c_split_2v',    frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_grid_6',      frameId: 'border', stickerId: 'none', textureId: 'velvet' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'midnight_classic',
+      nameId: 'Midnight Classic',
+      nameEn: 'Midnight Classic',
+      descId: 'Navy bertekstur, oval klasik, strip 3 detail & perangko',
+      descEn: 'Textured navy, classic oval, 3-square strip & stamp',
+      themeId: 'navy', textureId: 'grain', fontId: 'classic',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'oval', stickerId: 'monogram_crest', textureId: 'grain' },
+        { tplId: 'c_hero_1',      frameId: 'stamp', stickerId: 'wax_seal', textureId: 'grain' },
+        { tplId: 'c_vstrip_3',    frameId: 'clean', stickerId: 'none', textureId: 'grain' },
+        { tplId: 'c_split_2h',    frameId: 'stamp', stickerId: 'wax_seal', textureId: 'grain' },
+        { tplId: 'c_grid_4',      frameId: 'border', stickerId: 'none', textureId: 'grain' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'swarna_heritage',
+      nameId: 'Swarna Heritage',
+      nameEn: 'Swarna Heritage',
+      descId: 'Espresso hangat, bingkai matte & gaya lookbook elegan',
+      descEn: 'Warm espresso, matte frames & heritage lookbook',
+      themeId: 'espresso', textureId: 'grain', fontId: 'luxury',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'oval', stickerId: 'floral_corner', textureId: 'grain' },
+        { tplId: 'c_matte_1',     frameId: 'matte', stickerId: 'none', textureId: 'grain' },
+        { tplId: 'c_overlap_2',   frameId: 'double_rule', stickerId: 'wax_seal', textureId: 'grain' },
+        { tplId: 'c_grid_4',      frameId: 'border', stickerId: 'none', textureId: 'linen' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'terracotta_boho',
+      nameId: 'Terracotta Scrapbook',
+      nameEn: 'Terracotta Scrapbook',
+      descId: 'Terracotta hangat, washi tape, kertas sobek & kolase miring',
+      descEn: 'Warm terracotta, washi tape, torn paper & tilted collage',
+      themeId: 'terracotta', textureId: 'linen', fontId: 'editorial',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'torn', stickerId: 'washi_tape', textureId: 'linen' },
+        { tplId: 'c_scrapbook_3', frameId: 'polaroid', stickerId: 'washi_tape', textureId: 'grain' },
+        { tplId: 'c_quote_slide', frameId: 'torn', stickerId: 'floral_corner', textureId: 'linen' },
+        { tplId: 'c_polaroid_2',  frameId: 'polaroid', stickerId: 'stamp_heart', textureId: 'grain' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
+        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'dusty_romance',
+      nameId: 'Dusty Blue Romance',
+      nameEn: 'Dusty Blue Romance',
+      descId: 'Biru lembut, bingkai kubah arch, lencana monogram & narasi',
+      descEn: 'Soft dusty blue, arch frames, monogram crest & narrative',
+      themeId: 'dusty_blue', textureId: 'duotone_wash', fontId: 'classic',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'arch', stickerId: 'monogram_crest', textureId: 'duotone_wash' },
+        { tplId: 'c_story_split', frameId: 'double_rule', stickerId: 'editorial_rule', textureId: 'duotone_wash' },
+        { tplId: 'c_split_2h',    frameId: 'arch', stickerId: 'none', textureId: 'grain' },
+        { tplId: 'c_trio_3',      frameId: 'rounded', stickerId: 'none', textureId: 'duotone_wash' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'ivory_minimal',
+      nameId: 'Ivory Minimalist',
+      nameEn: 'Ivory Minimalist',
+      descId: 'Krem bersih, kertas sobek, script romantis & galeri lega',
+      descEn: 'Clean cream, torn paper, romantic script & airy gallery',
+      themeId: 'ivory', textureId: 'grain', fontId: 'romantic',
+      carouselSeq: [
+        { tplId: 'c_cover_stamp', frameId: 'arch', stickerId: 'stamp_heart', textureId: 'grain' },
+        { tplId: 'c_hero_1',      frameId: 'torn', stickerId: 'floral_corner', textureId: 'solid' },
+        { tplId: 'c_split_2v',    frameId: 'polaroid', stickerId: 'none', textureId: 'grain' },
+        { tplId: 'c_trio_3',      frameId: 'rounded', stickerId: 'none', textureId: 'solid' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'zine_newsprint',
+      nameId: 'Editorial Zine / Koran',
+      nameEn: 'Editorial Zine',
+      descId: 'Kertas zine, sampul majalah, roll film 35mm & garis editorial',
+      descEn: 'Zine paper, magazine masthead, 35mm film & editorial rules',
+      themeId: 'newsprint', textureId: 'grain', fontId: 'editorial',
+      carouselSeq: [
+        { tplId: 'c_magazine_cover', frameId: 'border', stickerId: 'editorial_rule', textureId: 'grain' },
+        { tplId: 'c_quote_slide',    frameId: 'clean', stickerId: 'date_badge', textureId: 'grain' },
+        { tplId: 'c_filmstrip_3',    frameId: 'film35', stickerId: 'none', textureId: 'grain' },
+        { tplId: 'c_grid_6',         frameId: 'clean', stickerId: 'none', textureId: 'grain' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    },
+    {
+      id: 'cinema_mono',
+      nameId: 'Cinema Monochrome',
+      nameEn: 'Cinema Monochrome',
+      descId: 'Gelap sinematik, roll film 35mm, strip 4 & B&W kontras',
+      descEn: 'Cinematic dark, 35mm film, 4-strip & high-contrast B&W',
+      themeId: 'dark', textureId: 'solid', fontId: 'modern',
+      carouselSeq: [
+        { tplId: 'c_full_1',      frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'c_filmstrip_3', frameId: 'film35', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
+        { tplId: 'c_cinema_4',    frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
+        { tplId: 'c_split_2h',    frameId: 'border', stickerId: 'date_badge', textureId: 'solid' }
+      ],
+      magazineSeq: [
+        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
+      ]
+    }
+  ];
+
+  function getTemplate(mode, tplId) {
+    const list = TEMPLATES[mode] || TEMPLATES.carousel;
+    return list.find(t => t.id === tplId) || list[0];
+  }
+
+
+  function getAdaptedSlots(tpl, canvasW, canvasH) {
+    const raw = (tpl && tpl.slots) || [];
+    if (!raw.length) return raw;
+    const ar = (canvasW && canvasH) ? (canvasW / Math.max(1, canvasH)) : (tpl.id && tpl.id.startsWith('m_') ? 1.45 : 0.8);
+    const isMag = tpl.id && tpl.id.startsWith('m_');
+
+    if (ar < 0.85) {
+      if (isMag) {
+        if (raw.length === 2 && Math.abs(raw[0][0] - raw[1][0]) > 0.25) {
+          return [[0.06, 0.07, 0.88, 0.41], [0.06, 0.52, 0.88, 0.41]];
+        }
+        if (raw.length === 3 && raw.every(r => r[3] > 0.65)) {
+          return [[0.06, 0.06, 0.88, 0.44], [0.06, 0.53, 0.42, 0.41], [0.52, 0.53, 0.42, 0.41]];
+        }
+        if (raw.length === 4 && raw.every(r => r[3] > 0.50)) {
+          return [[0.06, 0.07, 0.42, 0.41], [0.52, 0.07, 0.42, 0.41], [0.06, 0.52, 0.42, 0.41], [0.52, 0.52, 0.42, 0.41]];
+        }
+      } else {
+        if (ar < 0.65) {
+          if (tpl.id === 'c_split_2h') return [[0.08, 0.14, 0.84, 0.35], [0.08, 0.52, 0.84, 0.35]];
+          return raw.map(r => [r[0], 0.10 + r[1] * 0.80, r[2], r[3] * 0.80, r[4] || 0]);
+        }
+      }
+    }
+
+    if (!isMag && ar > 1.25) {
+      if (tpl.id === 'c_split_2v') return [[0.05, 0.10, 0.43, 0.80], [0.52, 0.10, 0.43, 0.80]];
+      if (tpl.id === 'c_filmstrip_3' || tpl.id === 'c_vstrip_3') {
+        return [[0.05, 0.14, 0.28, 0.72], [0.36, 0.14, 0.28, 0.72], [0.67, 0.14, 0.28, 0.72]];
+      }
+      if (tpl.id === 'c_cinema_4') {
+        return [[0.04, 0.14, 0.215, 0.72], [0.275, 0.14, 0.215, 0.72], [0.51, 0.14, 0.215, 0.72], [0.745, 0.14, 0.215, 0.72]];
+      }
+    }
+
+    return raw;
+  }
+
+  function createEmptySlot(photoId = null, filter = 'color') {
+    return { photoId, zoom: 1, panX: 0, panY: 0, filter };
+  }
+
+  function createPage(mode, tplId, title = '', subtitle = '', overrides = {}) {
+    const tpl = getTemplate(mode, tplId);
+    return {
+      id: 'pg_' + Math.random().toString(36).slice(2, 9),
+      tplId: tpl.id,
+      frameId: overrides.frameId || tpl.forceFrame || null,
+      textureId: overrides.textureId || null,
+      stickerId: overrides.stickerId || 'none',
+      customStickerId: overrides.customStickerId || null,
+      stickerX: 0,
+      stickerY: 0,
+      stickerScale: 1,
+      title,
+      subtitle,
+      quote: overrides.quote || '',
+      edgeText: overrides.edgeText || '',
+      titleScale: 1,
+      titleOffsetX: 0,
+      titleOffsetY: 0,
+      titleColor: '',
+      bgColor: overrides.bgColor || '',
+      slots: tpl.slots.map((_, i) => createEmptySlot(null, overrides.bwPattern === 'alt' && i % 2 === 1 ? 'bw' : 'color'))
+    };
+  }
+
+  function changePageTemplate(page, mode, newTplId) {
+    const tpl = getTemplate(mode, newTplId);
+    const oldSlots = (page.slots || []).filter(s => s && s.photoId);
+    page.tplId = tpl.id;
+    if (tpl.forceFrame) page.frameId = tpl.forceFrame;
+    page.slots = tpl.slots.map((_, idx) => {
+      const prev = oldSlots[idx];
+      return prev ? { ...prev } : createEmptySlot(null);
+    });
+    return page;
+  }
+
+  const MOMENT_TYPES = {
+    wedding: {
+      nameEn: 'Wedding',
+      nameId: 'Pernikahan (Wedding)',
+      chapters: ['The Beginning', 'Sacred Vows', 'Golden Hour', 'Warm Celebration', 'Ever After'],
+      quotes: [
+        'Two hearts, one quiet promise — gathered gently into a timeless story.',
+        'In the softness of this light, every glance became a vow kept forever.',
+        'Surrounded by love and laughter, a new chapter begins with grace.'
+      ],
+      closing: 'Our New Beginning'
+    },
+    prewedding: {
+      nameEn: 'Prewedding',
+      nameId: 'Prewedding',
+      chapters: ['Before Forever', 'Quiet Moments', 'Chasing Light', 'Just Us'],
+      quotes: [
+        'Before the big day arrives, we pause to remember how effortless love feels.',
+        'Every step side by side writes the prelude to our forever.'
+      ],
+      closing: 'Counting the Days'
+    },
+    family: {
+      nameEn: 'Family',
+      nameId: 'Keluarga (Family)',
+      chapters: ['Together at Home', 'Little Laughs', 'Warmth & Kin', 'Heirloom Days'],
+      quotes: [
+        'Home is never just a place — it is the warmth we carry in each other.',
+        'Years pass quickly, yet these small candid smiles stay timeless.'
+      ],
+      closing: 'Always Family'
+    },
+    graduation: {
+      nameEn: 'Graduation',
+      nameId: 'Wisuda (Graduation)',
+      chapters: ['The Milestone', 'Late Nights Paid Off', 'Proud Moments', 'Next Horizon'],
+      quotes: [
+        'Every quiet effort and late night led to this proud, shining milestone.',
+        'Here is to growth, gratitude, and every bold chapter ahead.'
+      ],
+      closing: 'Ready for Tomorrow'
+    },
+    travel: {
+      nameEn: 'Travel & Holiday',
+      nameId: 'Travel & Liburan',
+      chapters: ['Departure', 'Wandering', 'Golden Coast', 'Postcards'],
+      quotes: [
+        'We left with light bags and returned with stories written in sunlight.',
+        'Some places stay on the map; others stay in memory forever.'
+      ],
+      closing: 'Until Next Journey'
+    },
+    product: {
+      nameEn: 'Product & Brand',
+      nameId: 'Produk & Brand',
+      chapters: ['Signature Craft', 'Details Matter', 'In Frame', 'The Collection'],
+      quotes: [
+        'Crafted with quiet precision — designed to elevate everyday rituals.',
+        'Where clean form meets tactile detail in every single frame.'
+      ],
+      closing: 'Discover More'
+    },
+    general: {
+      nameEn: 'General / Editorial',
+      nameId: 'Umum / Editorial',
+      chapters: ['Chapter I', 'Interlude', 'In Focus', 'Epilogue'],
+      quotes: [
+        'Every frame holds a quiet promise — moments gathered gently into one timeless story.',
+        'Light, shadow, and fleeting stillness preserved for years to come.'
+      ],
+      closing: 'To Be Continued'
+    }
+  };
+
+  function autoArrangePages(photos, mode, targetCount, titleText, subtitleText, seriesPreset = null, options = {}) {
+    const tpls = TEMPLATES[mode] || TEMPLATES.carousel;
+    const maxPages = mode === 'carousel' ? 15 : 40;
+    const pool = [...photos];
+    const pages = [];
+    const seq = seriesPreset ? (mode === 'carousel' ? seriesPreset.carouselSeq : seriesPreset.magazineSeq) : null;
+    const preset = resolvePreset(
+      options.presetId || (mode === 'carousel' ? 'carousel_45' : 'mag_20x30'),
+      options.magBasis || 'closed',
+      options.bleedMm || 0
+    );
+    const canvasW = preset.trimCmW ? (preset.w * (preset.trimCmW / preset.cmW)) : preset.w;
+    const canvasH = preset.trimCmH ? (preset.h * (preset.trimCmH / preset.cmH)) : preset.h;
+    const autoCount = options.autoPageCount === true || targetCount == null;
+    const fixedCount = autoCount ? null : Math.max(1, Math.min(maxPages, Number(targetCount) || 1));
+
+    function evaluateTemplate(tpl, remaining, pageIdx, recentTplIds, consecutiveDense, pagesLeftBudget) {
+      const adaptedSlots = getAdaptedSlots(tpl, canvasW, canvasH);
+      const k = adaptedSlots.length;
+      if (k === 0) return null;
+      if (k > remaining.length && remaining.length > 0 && k > 1) {
+        const hasSmaller = tpls.some(t => t.slots.length > 0 && t.slots.length <= remaining.length);
+        if (hasSmaller) return null;
+      }
+
+      const windowSize = Math.min(remaining.length, Math.max(k + 4, 8));
+      const win = remaining.slice(0, windowSize);
+      const used = new Set();
+      const assignments = new Array(k).fill(null);
+      let totalDistortion = 0;
+      let heroMismatch = 0;
+
+      const slotOrder = adaptedSlots
+        .map((r, idx) => ({ idx, r, area: r[2] * r[3] }))
+        .sort((a, b) => b.area - a.area);
+
+      for (const s of slotOrder) {
+        const slotAspect = Math.max(0.15, (s.r[2] * canvasW) / Math.max(1, s.r[3] * canvasH));
+        let bestWinIdx = -1;
+        let bestCost = Infinity;
+
+        for (let wi = 0; wi < win.length; wi++) {
+          if (used.has(wi)) continue;
+          const p = win[wi];
+          const pAspect = (p.w && p.h) ? (p.w / Math.max(1, p.h)) : 1;
+          const logDiff = Math.abs(Math.log(slotAspect / pAspect));
+          const flipPenalty = ((slotAspect > 1.12 && pAspect < 0.88) || (slotAspect < 0.88 && pAspect > 1.12)) ? 2.4 : 0;
+          const orderPenalty = wi * 0.045;
+          const cost = logDiff + flipPenalty + orderPenalty;
+          if (cost < bestCost) {
+            bestCost = cost;
+            bestWinIdx = wi;
+          }
+        }
+
+        if (bestWinIdx !== -1) {
+          used.add(bestWinIdx);
+          assignments[s.idx] = win[bestWinIdx];
+          totalDistortion += bestCost;
+          if (s.area >= 0.30 && bestCost > 1.2) heroMismatch += 1.5;
+        }
+      }
+
+      const avgDistortion = totalDistortion / Math.max(1, k);
+      let score = -avgDistortion - heroMismatch;
+
+      if (recentTplIds.includes(tpl.id)) {
+        score -= (recentTplIds[recentTplIds.length - 1] === tpl.id ? 3.5 : 1.8);
+      }
+
+      if (pageIdx === 0) {
+        if (tpl.hasTitle && k <= 2) score += 2.2;
+        if (tpl.footer3 || tpl.magMasthead || tpl.titleLeft) score += 0.9;
+        if (k >= 5) score -= 2.5;
+      } else {
+        if (tpl.magMasthead || tpl.id === 'c_cover_stamp' || tpl.id === 'm_cover_2') score -= 1.8;
+      }
+
+      const isLikelyLast = remaining.length <= 2 && pageIdx > 0;
+      if (isLikelyLast && (tpl.hasQuote || tpl.bottomTitle || tpl.id === 'm_heritage_2' || tpl.id === 'm_panoramic_quote')) {
+        score += 1.4;
+      }
+
+      if (consecutiveDense >= 2 && k <= 2 && remaining.length > 3) {
+        score += 1.8;
+      } else if (consecutiveDense === 0 && pageIdx > 0 && remaining.length >= 12 && k >= 3 && k <= 6) {
+        score += 0.65;
+      }
+
+      if (pagesLeftBudget > 0) {
+        const neededPerPage = remaining.length / pagesLeftBudget;
+        if (neededPerPage > 3.5 && k >= Math.min(8, Math.ceil(neededPerPage))) score += 1.5;
+        if (neededPerPage > 5.0 && k < 4) score -= 2.0;
+      }
+
+      if (seq && seq.length) {
+        const seqOv = seq[Math.min(pageIdx, seq.length - 1)];
+        if (seqOv && seqOv.tplId === tpl.id) score += 0.55;
+      }
+
+      return { tpl, assignments, score };
+    }
+
+    const recentTplIds = [];
+    let consecutiveDense = 0;
+    let pageIdx = 0;
+    let quoteIdx = 0;
+
+    while (autoCount ? (pool.length > 0 && pages.length < maxPages) : (pages.length < fixedCount)) {
+      const ov = (seq && seq.length) ? (seq[Math.min(pageIdx, seq.length - 1)] || {}) : {};
+      let chosenTpl = null;
+      let assignments = null;
+
+      if (pool.length > 0) {
+        const budget = autoCount ? (maxPages - pages.length) : (fixedCount - pages.length);
+        let best = null;
+        for (const tpl of tpls) {
+          const res = evaluateTemplate(tpl, pool, pageIdx, recentTplIds, consecutiveDense, budget);
+          if (res && (!best || res.score > best.score)) best = res;
+        }
+        if (best) {
+          chosenTpl = best.tpl;
+          assignments = best.assignments;
+          const assignedIds = new Set(assignments.filter(Boolean).map(p => p.id));
+          for (let j = pool.length - 1; j >= 0; j--) {
+            if (assignedIds.has(pool[j].id)) pool.splice(j, 1);
+          }
+        }
+      }
+
+      if (!chosenTpl) {
+        if (ov.tplId) chosenTpl = getTemplate(mode, ov.tplId);
+        else if (pageIdx === 0) chosenTpl = tpls[0];
+        else chosenTpl = tpls.slice(1)[(pageIdx - 1) % Math.max(1, tpls.length - 1)] || tpls[0];
+        assignments = chosenTpl.slots.map(() => null);
+      }
+
+      const moment = MOMENT_TYPES[options.momentType] || MOMENT_TYPES.general;
+      const isFinalWithPhotos = pool.length === 0 && pageIdx > 0;
+      const chapTitle = moment.chapters[(pageIdx - 1) % moment.chapters.length] || ('Chapter ' + (pageIdx + 1));
+      const pgTitle = pageIdx === 0
+        ? titleText
+        : (chosenTpl.hasQuote ? chapTitle : (isFinalWithPhotos && chosenTpl.bottomTitle ? moment.closing : ''));
+      const pgSub = pageIdx === 0 ? subtitleText : (chosenTpl.footer3 && options.location ? options.location : '');
+      const page = createPage(mode, chosenTpl.id, pgTitle, pgSub, ov);
+      if (chosenTpl.hasQuote && !page.quote) {
+        page.quote = moment.quotes[quoteIdx % moment.quotes.length];
+        quoteIdx++;
+      }
+      if (!page.edgeText && (pageIdx === 0 || chosenTpl.hasQuote) && (options.location || subtitleText)) {
+        page.edgeText = [subtitleText, options.location].filter(Boolean).join(' • ').toUpperCase();
+      }
+
+      const chosenAdapted = getAdaptedSlots(chosenTpl, canvasW, canvasH);
+      page.slots = chosenAdapted.map((rect, sIdx) => {
+        const picked = assignments[sIdx];
+        const filter = ov.bwPattern === 'alt' && sIdx % 2 === 1 ? 'bw' : 'color';
+        const slot = createEmptySlot(picked ? picked.id : null, filter);
+        if (picked && picked.w && picked.h) {
+          const slotAspect = Math.max(0.15, (rect[2] * canvasW) / Math.max(1, rect[3] * canvasH));
+          const pAspect = picked.w / Math.max(1, picked.h);
+          if (slotAspect > pAspect * 1.15) {
+            slot.panY = 0.36;
+          }
+        }
+        return slot;
+      });
+
+      pages.push(page);
+      recentTplIds.push(chosenTpl.id);
+      if (recentTplIds.length > 2) recentTplIds.shift();
+      consecutiveDense = chosenTpl.slots.length >= 4 ? consecutiveDense + 1 : 0;
+      pageIdx++;
+    }
+
+    if (!pages.length) {
+      pages.push(createPage(mode, tpls[0].id, titleText, subtitleText, seq ? seq[0] : {}));
+    }
+    return pages;
+  }
+
+  // ==================== SVG Template Thumbnail Generator ====================
+  function renderTemplateSvg(tpl, isSpread, aspectRatio) {
+    const ar = aspectRatio || (isSpread ? 1.6 : 0.8);
+    const vbW = ar >= 1 ? 80 : Math.max(36, Math.round(60 * ar));
+    const vbH = ar >= 1 ? Math.max(26, Math.round(80 / ar)) : 60;
+    const rects = getAdaptedSlots(tpl, vbW, vbH).map(r => {
+      const x = r[0] * vbW, y = r[1] * vbH, w = r[2] * vbW, h = r[3] * vbH, rot = r[4] || 0;
+      const cx = (x + w / 2).toFixed(1), cy = (y + h / 2).toFixed(1);
+      const tf = rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : '';
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1"${tf}/>`;
+    }).join('');
+    let txt = '';
+    if (tpl.hasTitle) {
+      if (tpl.titleLeft) txt = `<line x1="8" y1="22" x2="32" y2="22" stroke="currentColor" stroke-width="2"/><line x1="11" y1="27" x2="29" y2="27" stroke="currentColor" stroke-width="1.2" opacity=".6"/>`;
+      else if (tpl.bottomTitle) txt = `<line x1="14" y1="50" x2="34" y2="50" stroke="currentColor" stroke-width="1.8"/>`;
+      else if (tpl.quoteHero || tpl.quoteBottom) txt = `<line x1="12" y1="38" x2="36" y2="38" stroke="currentColor" stroke-width="1.6"/><line x1="10" y1="43" x2="38" y2="43" stroke="currentColor" stroke-width="1" opacity=".6"/><line x1="14" y1="47" x2="34" y2="47" stroke="currentColor" stroke-width="1" opacity=".6"/>`;
+      else txt = `<line x1="12" y1="6" x2="36" y2="6" stroke="currentColor" stroke-width="1.8"/>`;
+    }
+    const gutter = isSpread ? `<line x1="40" y1="2" x2="40" y2="48" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 2" opacity=".45"/>` : '';
+    return `<svg viewBox="0 0 ${vbW} ${vbH}" width="${isSpread ? 44 : 30}" height="${isSpread ? 28 : 36}" style="display:block;flex:none">${rects}${txt}${gutter}</svg>`;
+  }
+
+  // ==================== Procedural Paths, Filters & Textures ====================
+  function applyRoundedRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function applyArchPath(ctx, x, y, w, h) {
+    const r = Math.min(w / 2, h * 0.45);
+    ctx.beginPath();
+    ctx.moveTo(x, y + h);
+    ctx.lineTo(x, y + r);
+    ctx.arc(x + w / 2, y + r, w / 2, Math.PI, 0, false);
+    ctx.lineTo(x + w, y + h);
+    ctx.closePath();
+  }
+
+  function applyOvalPath(ctx, x, y, w, h) {
+    ctx.beginPath();
+    ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+    ctx.closePath();
+  }
+
+  function applyTornPaperPath(ctx, x, y, w, h) {
+    const amp = Math.max(2.5, Math.min(w, h) * 0.012);
+    const step = Math.max(6, Math.min(w, h) * 0.032);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    let i = 0;
+    for (let px = x; px <= x + w; px += step, i++) {
+      const jit = Math.sin(i * 2.3 + 0.7) * amp + Math.cos(i * 4.1) * (amp * 0.45);
+      ctx.lineTo(px, y + jit);
+    }
+    for (let py = y; py <= y + h; py += step, i++) {
+      const jit = Math.sin(i * 2.7 + 1.2) * amp + Math.cos(i * 3.9) * (amp * 0.45);
+      ctx.lineTo(x + w + jit, py);
+    }
+    for (let px = x + w; px >= x; px -= step, i++) {
+      const jit = Math.sin(i * 2.1 + 2.4) * amp + Math.cos(i * 4.7) * (amp * 0.45);
+      ctx.lineTo(px, y + h + jit);
+    }
+    for (let py = y + h; py >= y; py -= step, i++) {
+      const jit = Math.sin(i * 2.9 + 0.3) * amp + Math.cos(i * 3.5) * (amp * 0.45);
+      ctx.lineTo(x + jit, py);
+    }
+    ctx.closePath();
+  }
+
+  function drawCoverImage(ctx, img, dx, dy, dw, dh, zoom = 1, panX = 0, panY = 0, filter = 'color') {
+    const iw = img.naturalWidth || img.width || 1;
+    const ih = img.naturalHeight || img.height || 1;
+    const baseScale = Math.max(dw / iw, dh / ih);
+    const scale = baseScale * Math.max(1, Math.min(3, zoom || 1));
+    const sw = iw * scale;
+    const sh = ih * scale;
+    const maxOffsetX = Math.max(0, (sw - dw) / 2);
+    const maxOffsetY = Math.max(0, (sh - dh) / 2);
+    const cx = dx + (dw - sw) / 2 + (panX || 0) * maxOffsetX;
+    const cy = dy + (dh - sh) / 2 + (panY || 0) * maxOffsetY;
+
+    ctx.save();
+    if (filter === 'bw') ctx.filter = 'grayscale(100%) contrast(1.06)';
+    else if (filter === 'noir') ctx.filter = 'grayscale(100%) contrast(1.28) brightness(0.95)';
+    else if (filter === 'warm') ctx.filter = 'sepia(18%) saturate(1.08) contrast(1.03)';
+    else if (filter === 'sepia') ctx.filter = 'sepia(58%) contrast(1.05) brightness(0.98)';
+    else if (filter === 'fade') ctx.filter = 'contrast(0.88) brightness(1.06) saturate(0.85)';
+    ctx.drawImage(img, cx, cy, sw, sh);
+    ctx.restore();
+  }
+
+  let _grainPatternCanvas = null;
+  function getGrainCanvas() {
+    if (_grainPatternCanvas) return _grainPatternCanvas;
+    const c = document.createElement('canvas');
+    c.width = 120; c.height = 120;
+    const g = c.getContext('2d');
+    const imgData = g.createImageData(120, 120);
+    for (let i = 0; i < imgData.data.length; i += 4) {
+      const v = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+      const shade = v > 0.5 ? 255 : 0;
+      imgData.data[i] = shade;
+      imgData.data[i + 1] = shade;
+      imgData.data[i + 2] = shade;
+      imgData.data[i + 3] = 10;
+    }
+    g.putImageData(imgData, 0, 0);
+    _grainPatternCanvas = c;
+    return c;
+  }
+
+  let _linenPatternCanvas = null;
+  function getLinenCanvas() {
+    if (_linenPatternCanvas) return _linenPatternCanvas;
+    const c = document.createElement('canvas');
+    c.width = 24; c.height = 24;
+    const g = c.getContext('2d');
+    g.strokeStyle = 'rgba(255,255,255,0.045)';
+    g.lineWidth = 1;
+    for (let p = 0; p < 24; p += 4) {
+      g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 24); g.stroke();
+      g.beginPath(); g.moveTo(0, p); g.lineTo(24, p); g.stroke();
+    }
+    g.strokeStyle = 'rgba(0,0,0,0.045)';
+    for (let p = 2; p < 24; p += 4) {
+      g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 24); g.stroke();
+      g.beginPath(); g.moveTo(0, p); g.lineTo(24, p); g.stroke();
+    }
+    _linenPatternCanvas = c;
+    return c;
+  }
+
+  function drawBackdrop(ctx, W, H, theme, textureId, page, photoMap) {
+    const activeBg = (page && page.bgColor) ? page.bgColor : theme.bg;
+    ctx.fillStyle = activeBg;
+    ctx.fillRect(0, 0, W, H);
+
+    if (textureId === 'gradient') {
+      const grd = ctx.createRadialGradient(W * 0.25, H * 0.2, W * 0.05, W * 0.5, H * 0.5, W * 0.95);
+      grd.addColorStop(0, theme.card);
+      grd.addColorStop(1, activeBg);
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, W, H);
+    } else if (textureId === 'velvet') {
+      if (BUNDLED_ASSETS.velvet_tex && BUNDLED_ASSETS.velvet_tex.complete) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = 0.85;
+        drawCoverImage(ctx, BUNDLED_ASSETS.velvet_tex, 0, 0, W, H, 1, 0, 0, 'color');
+        ctx.restore();
+      } else {
+        const stripeW = Math.max(4, Math.round(W * 0.0085));
+        for (let x = 0; x < W; x += stripeW * 2) {
+          const g = ctx.createLinearGradient(x, 0, x + stripeW * 2, 0);
+          g.addColorStop(0, 'rgba(0,0,0,0.28)');
+          g.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+          g.addColorStop(1, 'rgba(0,0,0,0.28)');
+          ctx.fillStyle = g;
+          ctx.fillRect(x, 0, stripeW * 2, H);
+        }
+      }
+    } else if (textureId === 'grain') {
+      const pat = ctx.createPattern(getGrainCanvas(), 'repeat');
+      if (pat) { ctx.fillStyle = pat; ctx.fillRect(0, 0, W, H); }
+    } else if (textureId === 'linen') {
+      const pat = ctx.createPattern(getLinenCanvas(), 'repeat');
+      if (pat) { ctx.fillStyle = pat; ctx.fillRect(0, 0, W, H); }
+    } else if (textureId === 'duotone_wash') {
+      const grd = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.15, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+      grd.addColorStop(0, (page && page.bgColor) ? activeBg : theme.card);
+      grd.addColorStop(1, theme.isDark ? 'rgba(0,0,0,0.34)' : 'rgba(0,0,0,0.08)');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, W, H);
+      const pat = ctx.createPattern(getGrainCanvas(), 'repeat');
+      if (pat) { ctx.fillStyle = pat; ctx.fillRect(0, 0, W, H); }
+    } else if (textureId && textureId.startsWith('img:')) {
+      const tImg = getLazyAsset('textures/' + textureId.slice(4) + '.jpg');
+      if (tImg && tImg.complete && tImg.naturalWidth > 0) {
+        drawCoverImage(ctx, tImg, 0, 0, W, H, 1, 0, 0, 'color');
+      }
+    } else if (textureId === 'split_horizon') {
+      const firstPhoto = (page.slots || []).map(s => s && s.photoId && photoMap[s.photoId]).find(Boolean);
+      const splitY = H * 0.48;
+      if (firstPhoto && firstPhoto.img && firstPhoto.img.complete) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, splitY);
+        ctx.clip();
+        ctx.filter = `blur(${Math.round(W * 0.018)}px) brightness(0.62)`;
+        drawCoverImage(ctx, firstPhoto.img, -W * 0.05, -H * 0.05, W * 1.1, splitY * 1.15, 1.1, 0, 0, 'color');
+        ctx.restore();
+      }
+      const stripeW = Math.max(4, Math.round(W * 0.0085));
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, splitY, W, H - splitY);
+      ctx.clip();
+      ctx.fillStyle = activeBg;
+      ctx.fillRect(0, splitY, W, H - splitY);
+      if (BUNDLED_ASSETS.velvet_tex && BUNDLED_ASSETS.velvet_tex.complete) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = 0.85;
+        drawCoverImage(ctx, BUNDLED_ASSETS.velvet_tex, 0, 0, W, H, 1, 0, 0, 'color');
+        ctx.restore();
+      } else {
+        for (let x = 0; x < W; x += stripeW * 2) {
+          ctx.fillStyle = 'rgba(0,0,0,0.20)';
+          ctx.fillRect(x, splitY, stripeW, H - splitY);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  function wrapTextLines(ctx, text, maxWidth) {
+    const paragraphs = String(text || '').split('\n');
+    const lines = [];
+    paragraphs.forEach(p => {
+      const words = p.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return;
+      let cur = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const test = cur + ' ' + words[i];
+        if (ctx.measureText(test).width <= maxWidth) cur = test;
+        else { lines.push(cur); cur = words[i]; }
+      }
+      lines.push(cur);
+    });
+    return lines;
+  }
+
+  function drawStickerOverlay(ctx, page, W, H, primaryRect, theme, fonts, customStickerMap) {
+    const stickerId = page.stickerId || 'none';
+    if (stickerId === 'none') return;
+    const offX = (page.stickerX || 0) * W;
+    const offY = (page.stickerY || 0) * H;
+    const sc = Math.max(0.45, Math.min(2.2, page.stickerScale || 1));
+
+    ctx.save();
+    if (stickerId === 'custom_png') {
+      const st = page.customStickerId && customStickerMap && customStickerMap[page.customStickerId];
+      if (st && st.img && st.img.complete) {
+        const baseW = W * 0.18 * sc;
+        const aspect = (st.img.naturalHeight || 1) / (st.img.naturalWidth || 1);
+        const drawW = baseW, drawH = baseW * aspect;
+        const cx = W * 0.5 + offX - drawW / 2;
+        const cy = H * 0.80 + offY - drawH / 2;
+        ctx.drawImage(st.img, cx, cy, drawW, drawH);
+      }
+      ctx.restore();
+      return;
+    }
+    if (stickerId.startsWith('png:')) {
+      const file = stickerId.slice(4) + '.png';
+      const rel = 'stickers/' + file;
+      const img = file === 'floral-peony.png' ? (BUNDLED_ASSETS.floral_peony || getLazyAsset(rel)) : getLazyAsset(rel);
+      const meta = STICKERS[stickerId] || {};
+      if (img && img.complete && img.naturalWidth > 0) {
+        const drawW = W * (meta.scale || 0.20) * sc;
+        const drawH = drawW * (img.naturalHeight / img.naturalWidth);
+        const r = primaryRect || [0.15, 0.15, 0.70, 0.70];
+        let ax = W * 0.5, ay = H * 0.82;
+        if (meta.anchor === 'top_center') { ax = (r[0] + r[2] * 0.5) * W; ay = r[1] * H; }
+        else if (meta.anchor === 'top_right') { ax = (r[0] + r[2]) * W - drawW * 0.12; ay = r[1] * H + drawH * 0.08; }
+        else if (meta.anchor === 'top_left') { ax = r[0] * W + drawW * 0.10; ay = r[1] * H + drawH * 0.10; }
+        else if (meta.anchor === 'bot_left') { ax = Math.max(drawW * 0.55, r[0] * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
+        else if (meta.anchor === 'bot_right') { ax = Math.min(W - drawW * 0.55, (r[0] + r[2]) * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
+        else if (meta.anchor === 'top_edge') { ax = W * 0.5; ay = drawH * 0.45; }
+        ctx.shadowColor = 'rgba(0,0,0,0.24)';
+        ctx.shadowBlur = Math.max(6, W * 0.012);
+        ctx.shadowOffsetY = Math.max(2, W * 0.004);
+        ctx.drawImage(img, ax + offX - drawW / 2, ay + offY - drawH / 2, drawW, drawH);
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (stickerId === 'wax_seal' && primaryRect) {
+      const cx = (primaryRect[0] + primaryRect[2] * 0.5) * W + offX;
+      const cy = (primaryRect[1] + primaryRect[3]) * H + offY;
+      const r = Math.max(18, W * 0.068 * sc);
+      if (BUNDLED_ASSETS.wax_seal && BUNDLED_ASSETS.wax_seal.complete) {
+        ctx.shadowColor = 'rgba(0,0,0,0.38)';
+        ctx.shadowBlur = r * 0.35;
+        ctx.shadowOffsetY = r * 0.14;
+        ctx.drawImage(BUNDLED_ASSETS.wax_seal, cx - r, cy - r, r * 2, r * 2);
+        ctx.restore();
+        return;
+      }
+
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = r * 0.35;
+      ctx.shadowOffsetY = r * 0.15;
+
+      ctx.beginPath();
+      for (let a = 0; a <= 36; a++) {
+        const ang = (a / 36) * Math.PI * 2;
+        const rad = r * (1 + 0.07 * Math.sin(ang * 5) + 0.04 * Math.cos(ang * 3));
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r * 1.1);
+      grad.addColorStop(0, '#F6E29B');
+      grad.addColorStop(0.55, '#C99B3B');
+      grad.addColorStop(1, '#8B651A');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(110, 74, 14, 0.6)';
+      ctx.lineWidth = Math.max(1.5, r * 0.08);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 244, 200, 0.75)';
+      ctx.lineWidth = Math.max(1.2, r * 0.06);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + r * 0.38);
+      ctx.quadraticCurveTo(cx + r * 0.08, cy, cx, cy - r * 0.38);
+      ctx.moveTo(cx, cy + r * 0.1);
+      ctx.quadraticCurveTo(cx - r * 0.25, cy - r * 0.05, cx - r * 0.22, cy - r * 0.22);
+      ctx.moveTo(cx, cy - r * 0.05);
+      ctx.quadraticCurveTo(cx + r * 0.25, cy - r * 0.2, cx + r * 0.22, cy - r * 0.32);
+      ctx.stroke();
+    } else if (stickerId === 'washi_tape' && primaryRect) {
+      const tw = W * 0.14 * sc, th = W * 0.036 * sc;
+      const drawTape = (tx, ty, ang) => {
+        ctx.save();
+        ctx.translate(tx + offX, ty + offY);
+        ctx.rotate(ang);
+        ctx.fillStyle = 'rgba(244, 236, 218, 0.72)';
+        ctx.shadowColor = 'rgba(0,0,0,0.14)';
+        ctx.shadowBlur = 4;
+        ctx.fillRect(-tw / 2, -th / 2, tw, th);
+        ctx.strokeStyle = 'rgba(180, 165, 140, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-tw / 2, -th / 2, tw, th);
+        ctx.restore();
+      };
+      drawTape(primaryRect[0] * W + tw * 0.18, primaryRect[1] * H, -0.52);
+      drawTape((primaryRect[0] + primaryRect[2]) * W - tw * 0.18, primaryRect[1] * H, 0.52);
+    } else if (stickerId === 'monogram_crest') {
+      const cx = W * 0.5 + offX;
+      const cy = H * 0.82 + offY;
+      const r = W * 0.052 * sc;
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = Math.max(1.5, W * 0.0028);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = Math.max(1, W * 0.0014);
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2); ctx.stroke();
+
+      const raw = (page.title || 'K P').trim();
+      const initials = raw.split(/[\s&]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('·') || 'K·P';
+      ctx.fillStyle = theme.accent;
+      ctx.font = `700 ${Math.round(r * 0.62)}px ${fonts.title}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(initials, cx, cy + r * 0.04);
+    } else if (stickerId === 'editorial_rule') {
+      const cx = W * 0.5 + offX;
+      const cy = H * 0.84 + offY;
+      const half = W * 0.16 * sc;
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = Math.max(1, W * 0.002);
+      ctx.beginPath();
+      ctx.moveTo(cx - half, cy); ctx.lineTo(cx - W * 0.02 * sc, cy);
+      ctx.moveTo(cx + W * 0.02 * sc, cy); ctx.lineTo(cx + half, cy);
+      ctx.stroke();
+      ctx.fillStyle = theme.accent;
+      ctx.font = `600 ${Math.round(W * 0.022 * sc)}px Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✦', cx, cy + 1);
+    } else if (stickerId === 'floral_corner' && primaryRect) {
+      const cx = (primaryRect[0] + primaryRect[2]) * W + offX;
+      const cy = primaryRect[1] * H + offY;
+      const sz = W * 0.11 * sc;
+      if (BUNDLED_ASSETS.floral_peony && BUNDLED_ASSETS.floral_peony.complete) {
+        const aspect = BUNDLED_ASSETS.floral_peony.naturalHeight / BUNDLED_ASSETS.floral_peony.naturalWidth;
+        const dw = sz * 2, dh = dw * aspect;
+        ctx.shadowColor = 'rgba(0,0,0,0.22)';
+        ctx.shadowBlur = 10;
+        ctx.drawImage(BUNDLED_ASSETS.floral_peony, cx - dw * 0.52, cy - dh * 0.45, dw, dh);
+        ctx.restore();
+        return;
+      }
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = Math.max(1.5, W * 0.0025);
+      for (let k = 0; k < 5; k++) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((-0.8 + k * 0.38));
+        ctx.beginPath();
+        ctx.ellipse(0, -sz * 0.55, sz * 0.22, sz * 0.55, 0, 0, Math.PI * 2);
+        ctx.fillStyle = theme.accent + '33';
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (stickerId === 'stamp_heart' && primaryRect) {
+      const sx = primaryRect[0] * W - W * 0.02 + offX;
+      const sy = (primaryRect[1] + primaryRect[3]) * H - W * 0.08 + offY;
+      const sw = W * 0.13 * sc, sh = W * 0.13 * sc;
+      if (BUNDLED_ASSETS.heart_stamp && BUNDLED_ASSETS.heart_stamp.complete) {
+        ctx.shadowColor = 'rgba(0,0,0,0.25)';
+        ctx.shadowBlur = 8;
+        ctx.drawImage(BUNDLED_ASSETS.heart_stamp, sx, sy, sw, sh);
+        ctx.restore();
+        return;
+      }
+      ctx.fillStyle = '#F7F1E3';
+      ctx.shadowColor = 'rgba(0,0,0,0.22)';
+      ctx.shadowBlur = 8;
+      ctx.fillRect(sx, sy, sw, sh);
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = '#B94A48';
+      ctx.font = `700 ${Math.round(sw * 0.52)}px Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('♥', sx + sw / 2, sy + sh / 2);
+    } else if (stickerId === 'date_badge') {
+      const bx = W * 0.06 + offX, by = H * 0.66 + offY, bw = W * 0.24 * sc, bh = H * 0.28 * sc;
+      const g = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+      g.addColorStop(0, theme.muted);
+      g.addColorStop(1, theme.bg);
+      ctx.fillStyle = g;
+      ctx.fillRect(bx, by, bw, bh);
+      const parts = (page.subtitle || '12 • 12 • 26').replace(/[^0-9]/g, ' ').trim().split(/\s+/).slice(0, 3);
+      const rows = parts.length === 3 ? parts : ['12', '12', '26'];
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `700 ${Math.round(bh * 0.22)}px Georgia, serif`;
+      ctx.textAlign = 'center';
+      rows.forEach((rTxt, idx) => ctx.fillText(rTxt, bx + bw / 2, by + bh * (0.34 + idx * 0.26)));
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Renders a full page onto a 2D canvas
+   */
+  function renderPageToCanvas(canvas, page, opts) {
+    const {
+      preset, themeId, textureId = 'solid', frameId = 'clean', fontId = 'editorial',
+      photoMap, customStickerMap = {}, brandTitle = '', showGuides = false, selectedSlotIdx = -1,
+      pageNum = 1, totalPages = 1
+    } = opts;
+
+    const theme = THEMES[themeId] || THEMES.velvet;
+    const fonts = FONT_PAIRINGS[fontId] || FONT_PAIRINGS.editorial;
+    const tpl = getTemplate(preset.mode, page.tplId);
+    const activeTex = page.textureId || textureId;
+    const activeFrame = page.frameId || tpl.forceFrame || frameId;
+    const W = canvas.width;
+    const H = canvas.height;
+    const ctx = canvas.getContext('2d');
+
+    // 1. Backdrop
+    drawBackdrop(ctx, W, H, theme, activeTex, page, photoMap);
+
+    if (tpl.matteBg) {
+      const firstPhoto = (page.slots || []).map(s => s && s.photoId && photoMap[s.photoId]).find(Boolean);
+      if (firstPhoto && firstPhoto.img && firstPhoto.img.complete) {
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        drawCoverImage(ctx, firstPhoto.img, 0, 0, W, H, 1.15, 0, 0, 'bw');
+        ctx.restore();
+      }
+    }
+
+    // 2. Render each photo slot (supports optional rotation r[4])
+    const activeSlots = getAdaptedSlots(tpl, W, H);
+    activeSlots.forEach((rect, idx) => {
+      const slot = (page.slots && page.slots[idx]) || createEmptySlot(null);
+      const x = rect[0] * W;
+      const y = rect[1] * H;
+      const w = rect[2] * W;
+      const h = rect[3] * H;
+      const rotRad = ((rect[4] || 0) * Math.PI) / 180;
+      const photo = slot.photoId ? photoMap[slot.photoId] : null;
+
+      ctx.save();
+      if (rotRad) {
+        ctx.translate(x + w / 2, y + h / 2);
+        ctx.rotate(rotRad);
+        ctx.translate(-(x + w / 2), -(y + h / 2));
+      }
+
+      let ix = x, iy = y, iw = w, ih = h;
+
+      if (activeFrame === 'polaroid' || activeFrame === 'polaroid_wide') {
+        const pad = Math.min(w, h) * 0.045;
+        const bot = Math.min(w, h) * (activeFrame === 'polaroid_wide' ? 0.18 : 0.14);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(0,0,0,0.22)';
+        ctx.shadowBlur = Math.max(8, W * 0.018);
+        ctx.shadowOffsetY = Math.max(3, W * 0.008);
+        applyRoundedRectPath(ctx, x, y, w, h, Math.max(4, W * 0.008));
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad - bot;
+      } else if (activeFrame === 'hairline') {
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = Math.max(1, W * 0.0018);
+        ctx.strokeRect(x, y, w, h);
+      } else if (activeFrame === 'corner_brackets') {
+        const bl = Math.min(w, h) * 0.10;
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = Math.max(1.5, W * 0.0025);
+        ctx.beginPath();
+        ctx.moveTo(x, y + bl); ctx.lineTo(x, y); ctx.lineTo(x + bl, y);
+        ctx.moveTo(x + w - bl, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + bl);
+        ctx.moveTo(x, y + h - bl); ctx.lineTo(x, y + h); ctx.lineTo(x + bl, y + h);
+        ctx.moveTo(x + w - bl, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - bl);
+        ctx.stroke();
+        const pad = Math.min(w, h) * 0.03;
+        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
+      } else if (activeFrame === 'matte_dark') {
+        const pad = Math.min(w, h) * 0.075;
+        ctx.fillStyle = '#141418';
+        ctx.fillRect(x, y, w, h);
+        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
+      } else if (false) {
+        const pad = Math.min(w, h) * 0.045;
+        const bot = Math.min(w, h) * 0.14;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(0,0,0,0.22)';
+        ctx.shadowBlur = Math.max(8, W * 0.018);
+        ctx.shadowOffsetY = Math.max(3, W * 0.008);
+        applyRoundedRectPath(ctx, x, y, w, h, Math.max(4, W * 0.008));
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad - bot;
+      } else if (activeFrame === 'matte') {
+        const pad = Math.min(w, h) * 0.08;
+        ctx.fillStyle = theme.card;
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+        ctx.shadowBlur = Math.max(10, W * 0.02);
+        ctx.fillRect(x, y, w, h);
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = Math.max(1, W * 0.002);
+        ctx.strokeRect(x + pad * 0.5, y + pad * 0.5, w - pad, h - pad);
+        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
+      } else if (activeFrame === 'border') {
+        const pad = Math.max(3, Math.min(w, h) * 0.018);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x, y, w, h);
+        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
+      } else if (activeFrame === 'double_rule') {
+        const pad = Math.min(w, h) * 0.035;
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = Math.max(1.5, W * 0.0025);
+        ctx.strokeRect(x, y, w, h);
+        ctx.lineWidth = Math.max(1, W * 0.0012);
+        ctx.strokeRect(x + pad * 0.45, y + pad * 0.45, w - pad * 0.9, h - pad * 0.9);
+        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
+      } else if (activeFrame === 'film35') {
+        const horiz = w >= h * 1.15;
+        const rebate = Math.max(7, Math.min(w, h) * 0.072);
+        const padX = horiz ? Math.max(4, w * 0.022) : rebate;
+        const padY = horiz ? rebate : Math.max(4, h * 0.022);
+        ctx.fillStyle = '#151518';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = (page && page.bgColor) || theme.bg || '#EAE5DC';
+        if (horiz) {
+          const holeH = Math.max(2.5, rebate * 0.44);
+          const holeW = holeH * 1.35;
+          const step = holeW * 2.15;
+          const count = Math.max(3, Math.floor((w - padX * 2) / step));
+          const startX = x + (w - (count - 1) * step - holeW) / 2;
+          for (let k = 0; k < count; k++) {
+            const hx = startX + k * step;
+            applyRoundedRectPath(ctx, hx, y + (rebate - holeH) * 0.5, holeW, holeH, 1.2); ctx.fill();
+            applyRoundedRectPath(ctx, hx, y + h - rebate + (rebate - holeH) * 0.5, holeW, holeH, 1.2); ctx.fill();
+          }
+        } else {
+          const holeW = Math.max(2.5, rebate * 0.44);
+          const holeH = holeW * 1.35;
+          const step = holeH * 2.15;
+          const count = Math.max(3, Math.floor((h - padY * 2) / step));
+          const startY = y + (h - (count - 1) * step - holeH) / 2;
+          for (let k = 0; k < count; k++) {
+            const hy = startY + k * step;
+            applyRoundedRectPath(ctx, x + (rebate - holeW) * 0.5, hy, holeW, holeH, 1.2); ctx.fill();
+            applyRoundedRectPath(ctx, x + w - rebate + (rebate - holeW) * 0.5, hy, holeW, holeH, 1.2); ctx.fill();
+          }
+        }
+        ix = x + padX; iy = y + padY; iw = w - padX * 2; ih = h - padY * 2;
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = Math.max(0.8, W * 0.001);
+        ctx.strokeRect(ix - 0.5, iy - 0.5, iw + 1, ih + 1);
+      } else if (activeFrame === 'stamp') {
+        const pad = Math.min(w, h) * 0.065;
+        const toothR = Math.max(3, Math.min(w, h) * 0.015);
+        const step = toothR * 2.85;
+        // Soft drop shadow behind stamp body
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.34)';
+        ctx.shadowBlur = Math.max(10, W * 0.02);
+        ctx.shadowOffsetY = Math.max(4, W * 0.008);
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillRect(x + toothR, y + toothR, w - toothR * 2, h - toothR * 2);
+        ctx.restore();
+
+        // Clip to exact outer rect so edge circles carve inward perforations only
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        for (let px = x + step * 0.55; px <= x + w - step * 0.45; px += step) {
+          ctx.moveTo(px + toothR, y); ctx.arc(px, y, toothR, 0, Math.PI * 2, true);
+          ctx.moveTo(px + toothR, y + h); ctx.arc(px, y + h, toothR, 0, Math.PI * 2, true);
+        }
+        for (let py = y + step * 0.55; py <= y + h - step * 0.45; py += step) {
+          ctx.moveTo(x + toothR, py); ctx.arc(x, py, toothR, 0, Math.PI * 2, true);
+          ctx.moveTo(x + w + toothR, py); ctx.arc(x + w, py, toothR, 0, Math.PI * 2, true);
+        }
+        ctx.fillStyle = '#F7F4EC';
+        ctx.fill('evenodd');
+        ctx.restore();
+        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
+      }
+
+      const pngFrameMeta = FRAMES[activeFrame] && FRAMES[activeFrame].png ? FRAMES[activeFrame] : null;
+      if (pngFrameMeta) {
+        const bx = pngFrameMeta.box || [0.11, 0.09, 0.78, 0.82];
+        const ox = x + w * bx[0], oy = y + h * bx[1], ow = w * bx[2], oh = h * bx[3];
+        if (pngFrameMeta.isCircle) {
+          const r = Math.min(ow, oh) / 2;
+          ctx.beginPath(); ctx.arc(ox + ow / 2, oy + oh / 2, r, 0, Math.PI * 2); ctx.closePath();
+        } else {
+          applyOvalPath(ctx, ox, oy, ow, oh);
+        }
+        ix = ox; iy = oy; iw = ow; ih = oh;
+      } else if (activeFrame === 'circle') {
+        const r = Math.min(iw, ih) / 2;
+        ctx.beginPath(); ctx.arc(ix + iw / 2, iy + ih / 2, r, 0, Math.PI * 2); ctx.closePath();
+      } else if (activeFrame === 'rounded') applyRoundedRectPath(ctx, ix, iy, iw, ih, Math.min(iw, ih) * 0.05);
+      else if (activeFrame === 'arch') applyArchPath(ctx, ix, iy, iw, ih);
+      else if (activeFrame === 'oval') applyOvalPath(ctx, ix, iy, iw, ih);
+      else if (activeFrame === 'torn') applyTornPaperPath(ctx, ix, iy, iw, ih);
+      else { ctx.beginPath(); ctx.rect(ix, iy, iw, ih); }
+
+      ctx.save();
+      ctx.clip();
+      if (photo && photo.img && photo.img.complete) {
+        drawCoverImage(ctx, photo.img, ix, iy, iw, ih, slot.zoom, slot.panX, slot.panY, slot.filter || 'color');
+      } else {
+        ctx.fillStyle = theme.card;
+        ctx.fillRect(ix, iy, iw, ih);
+        ctx.fillStyle = theme.muted;
+        ctx.font = `600 ${Math.round(Math.min(iw, ih) * 0.08)}px ${fonts.sans}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`Slot ${idx + 1}`, ix + iw / 2, iy + ih / 2);
+      }
+      ctx.restore();
+
+      if (activeFrame === 'arch' || activeFrame === 'oval') {
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = Math.max(2, W * 0.004);
+        ctx.stroke();
+      }
+      if (activeFrame === 'circle') {
+        const r = Math.min(iw, ih) / 2;
+        ctx.beginPath(); ctx.arc(ix + iw / 2, iy + ih / 2, r, 0, Math.PI * 2);
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = Math.max(2, W * 0.004);
+        ctx.stroke();
+      }
+      if (pngFrameMeta) {
+        const fImg = getLazyAsset('frames/' + pngFrameMeta.png);
+        if (fImg && fImg.complete && fImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.34)';
+          ctx.shadowBlur = Math.max(8, W * 0.016);
+          ctx.drawImage(fImg, x, y, w, h);
+          ctx.restore();
+        }
+      }
+
+      if (showGuides && idx === selectedSlotIdx) {
+        ctx.strokeStyle = '#3B82F6';
+        ctx.lineWidth = Math.max(3, W * 0.0045);
+        ctx.strokeRect(x, y, w, h);
+      }
+      ctx.restore();
+    });
+
+    if (tpl.bottomScrim) {
+      const grad = ctx.createLinearGradient(0, H * 0.68, 0, H);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.62)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, H * 0.68, W, H * 0.32);
+    }
+
+    // 3. Title, Subtitle & Editorial Quote Copy (supports user offset, scale & color)
+    const title = (page.title || '').trim();
+    const sub = (page.subtitle || '').trim();
+    const quote = (page.quote || '').trim();
+    const tScale = Math.max(0.6, Math.min(1.8, page.titleScale || 1));
+    const tOffX = (page.titleOffsetX || 0) * W;
+    const tOffY = (page.titleOffsetY || 0) * H;
+    const tColor = (page.titleColor || '').trim() || (tpl.bottomScrim ? '#FFFFFF' : theme.text);
+
+    if (title || sub) {
+      ctx.save();
+      ctx.fillStyle = tColor;
+      if (tpl.titleLeft) {
+        ctx.textAlign = 'center';
+        const ts = Math.round(H * 0.044 * tScale);
+        ctx.font = `700 ${ts}px ${fonts.title}`;
+        const baseY = quote ? H * 0.34 : H * 0.45;
+        ctx.fillText(title, W * 0.265 + tOffX, baseY + tOffY, W * 0.40);
+        if (sub) {
+          ctx.fillStyle = theme.muted;
+          ctx.font = `500 ${Math.round(H * 0.019 * Math.min(1.3, tScale))}px ${fonts.sans}`;
+          ctx.fillText(sub, W * 0.265 + tOffX, baseY + ts * 0.9 + tOffY, W * 0.38);
+        }
+      } else if (tpl.quoteHero) {
+        ctx.textAlign = 'center';
+        const ts = Math.round(H * 0.044 * tScale);
+        ctx.font = `700 ${ts}px ${fonts.title}`;
+        ctx.fillText(title, W / 2 + tOffX, H * 0.56 + tOffY, W * 0.84);
+        if (sub) {
+          ctx.fillStyle = theme.muted;
+          ctx.font = `600 ${Math.round(H * 0.017)}px ${fonts.sans}`;
+          ctx.fillText(sub, W / 2 + tOffX, H * 0.61 + tOffY, W * 0.80);
+        }
+      } else if (tpl.quoteBottom) {
+        ctx.textAlign = 'center';
+        const ts = Math.round(H * 0.038 * tScale);
+        ctx.font = `700 ${ts}px ${fonts.title}`;
+        ctx.fillText(title, W / 2 + tOffX, H * 0.72 + tOffY, W * 0.84);
+      } else if (tpl.bottomTitle) {
+        ctx.textAlign = 'right';
+        ctx.font = `400 ${Math.round(H * 0.038 * tScale)}px ${fonts.script}`;
+        ctx.fillText(title, W * 0.92 + tOffX, H * 0.82 + tOffY, W * 0.80);
+      } else {
+        ctx.textAlign = 'center';
+        const ts = Math.round((tpl.magMasthead ? H * 0.056 : H * 0.042) * tScale);
+        ctx.font = `700 ${ts}px ${fonts.title}`;
+        ctx.fillText(title, W / 2 + tOffX, H * 0.095 + tOffY, W * 0.86);
+        if (sub && !tpl.footer3) {
+          ctx.fillStyle = theme.muted;
+          ctx.font = `500 ${Math.round(H * 0.018 * Math.min(1.3, tScale))}px ${fonts.sans}`;
+          ctx.fillText(sub, W / 2 + tOffX, H * 0.132 + tOffY, W * 0.80);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Editorial Quote / Story Paragraph
+    if (quote) {
+      ctx.save();
+      ctx.fillStyle = theme.muted;
+      const qSize = Math.round(H * (tpl.quoteHero ? 0.022 : 0.0175));
+      ctx.font = `italic 500 ${qSize}px ${fonts.title}`;
+      ctx.textAlign = 'center';
+      let qx = W / 2, qy = H * 0.88, qMaxW = W * 0.76;
+      if (tpl.titleLeft) { qx = W * 0.265 + tOffX; qy = H * 0.52 + tOffY; qMaxW = W * 0.38; }
+      else if (tpl.quoteHero) { qx = W / 2 + tOffX; qy = H * 0.68 + tOffY; qMaxW = W * 0.74; }
+      else if (tpl.quoteBottom) { qx = W / 2 + tOffX; qy = H * 0.78 + tOffY; qMaxW = W * 0.78; }
+      const lines = wrapTextLines(ctx, quote, qMaxW).slice(0, 5);
+      lines.forEach((ln, idx) => ctx.fillText(ln, qx, qy + idx * qSize * 1.42));
+      ctx.restore();
+    }
+
+    // Vertical Side-Edge Typography
+    const edge = (page.edgeText || '').trim();
+    if (edge) {
+      ctx.save();
+      ctx.translate(W * 0.032, H * 0.50);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = theme.muted;
+      ctx.font = `600 ${Math.round(H * 0.012)}px ${fonts.sans}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(edge.toUpperCase(), 0, 0);
+      ctx.restore();
+    }
+
+    // 4. Micro-copy corners or 3-column editorial footer
+    if (tpl.footer3) {
+      ctx.save();
+      const fy = H * 0.945;
+      ctx.fillStyle = theme.muted;
+      ctx.font = `italic 500 ${Math.round(H * 0.015)}px ${fonts.title}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(sub || 'A Timeless Story', W * 0.07, fy, W * 0.26);
+
+      ctx.fillStyle = tColor;
+      ctx.font = `700 ${Math.round(H * 0.018)}px ${fonts.title}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(tpl.footer3 ? '✦' : (title || 'OUR STORY'), W * 0.50, fy, W * 0.30);
+
+      ctx.fillStyle = theme.muted;
+      ctx.font = `italic 500 ${Math.round(H * 0.015)}px ${fonts.title}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(brandTitle ? `Shoot by ${brandTitle}` : '', W * 0.93, fy, W * 0.28);
+      ctx.restore();
+    } else if (tpl.microCorners) {
+      ctx.save();
+      ctx.fillStyle = theme.muted;
+      ctx.font = `500 ${Math.round(H * 0.014)}px ${fonts.sans}`;
+      ctx.textAlign = 'left';
+      ctx.fillText('a story by ' + (brandTitle || 'Studio'), W * 0.08, H * 0.93);
+      ctx.textAlign = 'right';
+      ctx.fillText('the moment', W * 0.92, H * 0.93);
+      ctx.restore();
+    } else if (brandTitle) {
+      ctx.save();
+      ctx.fillStyle = theme.muted;
+      ctx.font = `600 ${Math.round(H * 0.014)}px ${fonts.sans}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        preset.mode === 'carousel' ? `${brandTitle}  •  ${pageNum}/${totalPages}` : brandTitle,
+        W / 2, H * 0.968
+      );
+      ctx.restore();
+    }
+
+    // 5. Ornamental or Custom PNG Sticker
+    drawStickerOverlay(ctx, page, W, H, tpl.slots[0], theme, fonts, customStickerMap);
+
+    // 6. Guides: Bleed/Trim Line, Safe Margin & Center Fold Spine (Preview only)
+    if (showGuides) {
+      ctx.save();
+      const bx = preset.bleedCm ? (preset.bleedCm / preset.cmW) * W : 0;
+      const by = preset.bleedCm ? (preset.bleedCm / preset.cmH) * H : 0;
+      if (bx > 0 && by > 0) {
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.88)';
+        ctx.lineWidth = Math.max(1.5, W * 0.002);
+        ctx.strokeRect(bx, by, W - bx * 2, H - by * 2);
+      }
+      if (preset.isSpread) {
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.82)';
+        ctx.lineWidth = Math.max(2, W * 0.002);
+        ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+        const safeX = bx + W * 0.025, safeY = by + H * 0.035;
+        ctx.strokeStyle = 'rgba(59, 130, 246, 0.55)';
+        ctx.strokeRect(safeX, safeY, W - safeX * 2, H - safeY * 2);
+      } else {
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(59, 130, 246, 0.42)';
+        ctx.lineWidth = Math.max(1.5, W * 0.002);
+        ctx.strokeRect(W * 0.05, H * 0.05, W * 0.90, H * 0.90);
+      }
+      ctx.restore();
+    }
+  }
+
+  function runPreFlight(pages, preset, photoMap) {
+    const warnings = [];
+    let emptySlots = 0, lowResCount = 0;
+    pages.forEach(pg => {
+      const tpl = getTemplate(preset.mode, pg.tplId);
+      const aSlots = getAdaptedSlots(tpl, preset.w, preset.h);
+      (pg.slots || []).forEach((sl, sIdx) => {
+        if (!sl || !sl.photoId || !photoMap[sl.photoId]) emptySlots++;
+        else if (aSlots[sIdx]) {
+          const p = photoMap[sl.photoId];
+          if (p.w < aSlots[sIdx][2] * preset.w * 0.6 || p.h < aSlots[sIdx][3] * preset.h * 0.6) lowResCount++;
+        }
+      });
+    });
+    if (emptySlots > 0) warnings.push({ type: 'empty', count: emptySlots });
+    if (lowResCount > 0) warnings.push({ type: 'lowres', count: lowResCount });
+    return warnings;
+  }
+
+  // Pure-JS ZIP & PDF Writers
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function buildZipBlob(entries) {
+    const enc = new TextEncoder(), localParts = [], centralParts = [];
+    let offset = 0;
+    entries.forEach(({ name, data }) => {
+      const nb = enc.encode(name), crc = crc32(data), sz = data.length;
+      const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, sz, true); lv.setUint32(22, sz, true); lv.setUint16(26, nb.length, true);
+      lh.set(nb, 30); localParts.push(lh, data);
+      const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, sz, true); cv.setUint32(24, sz, true); cv.setUint16(28, nb.length, true);
+      cv.setUint32(42, offset, true); ch.set(nb, 46); centralParts.push(ch);
+      offset += lh.length + sz;
+    });
+    const cs = centralParts.reduce((s, a) => s + a.length, 0);
+    const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cs, true); ev.setUint32(16, offset, true);
+    return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+  }
+  function buildPdfBlob(jpegPages, pageW_pt, pageH_pt) {
+    const enc = new TextEncoder(), chunks = [], offsets = [0];
+    let cursor = 0;
+    const pushBytes = u8 => { chunks.push(u8); cursor += u8.length; };
+    const pushStr = s => pushBytes(enc.encode(s));
+    pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+    const total = jpegPages.length, pageObjIds = [];
+    for (let i = 0; i < total; i++) pageObjIds.push(3 + i * 3);
+    offsets[1] = cursor; pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offsets[2] = cursor; pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map(id => id + ' 0 R').join(' ')}] /Count ${total} >>\nendobj\n`);
+    const wStr = pageW_pt.toFixed(2), hStr = pageH_pt.toFixed(2);
+    jpegPages.forEach((pg, i) => {
+      const pId = 3 + i * 3, cId = pId + 1, imId = pId + 2;
+      offsets[pId] = cursor; pushStr(`${pId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wStr} ${hStr}] /Resources << /XObject << /Im0 ${imId} 0 R >> >> /Contents ${cId} 0 R >>\nendobj\n`);
+      const sc = `q\n${wStr} 0 0 ${hStr} 0 0 cm\n/Im0 Do\nQ\n`;
+      offsets[cId] = cursor; pushStr(`${cId} 0 obj\n<< /Length ${sc.length} >>\nstream\n${sc}endstream\nendobj\n`);
+      offsets[imId] = cursor; pushStr(`${imId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+      pushBytes(pg.bytes); pushStr('\nendstream\nendobj\n');
+    });
+    const xrefStart = cursor, objCount = 3 + total * 3;
+    pushStr(`xref\n0 ${objCount}\n0000000000 65535 f \n`);
+    for (let id = 1; id < objCount; id++) pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+    pushStr(`trailer\n<< /Size ${objCount} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  global.SmartLogStudioEngine = {
+    THEMES, TEXTURES, FRAMES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
+    getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, autoArrangePages, renderTemplateSvg,
+    renderPageToCanvas, runPreFlight, buildZipBlob, buildPdfBlob, onAssetsReady
+  };
+})(window);
