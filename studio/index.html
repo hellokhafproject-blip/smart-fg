@@ -3,51 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Layout — Smart Log</title>
+<title>Studio Layout v3.2 — Smart Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#f4f5f7;--pn:#ffffff;--pn2:#f8fafc;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--pr:#6366f1;--pr2:#4f46e5;--ok:#10b981;--wn:#f59e0b;--er:#ef4444;--r:14px}
+  :root{--bg:#f4f5f7;--pn:#ffffff;--pn2:#f8fafc;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--pr:#6366f1;--pr2:#4f46e5;--ok:#10b981;--wn:#f59e0b;--er:#ef4444}
   html[data-theme="dark"]{--bg:#0d0e12;--pn:#161821;--pn2:#1d202b;--bd:#2a2e3d;--tx:#f1f5f9;--mu:#94a3b8;--pr:#818cf8;--pr2:#6366f1}
   *{box-sizing:border-box}
-  body{margin:0;font:14px/1.45 "Inter",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;display:flex;flex-direction:column}
-  .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--pn);border-bottom:1px solid var(--bd);flex-wrap:wrap}
-  .bar-l,.bar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  body{margin:0;font:13.5px/1.45 "Inter",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;display:flex;flex-direction:column}
+  .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--pn);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+  .bar-l,.bar-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .seg{display:inline-flex;background:var(--pn2);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:3px}
-  .seg button{border:0;background:transparent;color:var(--mu);font:600 12.5px/1 inherit;padding:7px 12px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
+  .seg button{border:0;background:transparent;color:var(--mu);font:600 12px/1 inherit;padding:7px 11px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
   .seg button.act{background:var(--pr);color:#fff}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12.5px/1 inherit;cursor:pointer;text-decoration:none;transition:opacity .15s,border-color .15s}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12px/1 inherit;cursor:pointer;text-decoration:none;transition:opacity .15s,border-color .15s}
   .btn:hover{border-color:var(--pr)}
   .btn.pr{background:var(--pr);border-color:var(--pr);color:#fff}
   .btn.pr:hover{background:var(--pr2)}
-  .btn.sm{min-height:32px;padding:0 10px;font-size:12px}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
-  .ws{flex:1;display:grid;grid-template-columns:260px minmax(0,1fr) 290px;gap:0;min-height:0}
-  .pane{background:var(--pn);border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 58px);overflow-y:auto;padding:14px}
-  .pane.right{border-right:0;border-left:1px solid var(--bd)}
-  .stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px;min-height:0;overflow:auto;background:var(--bg);gap:12px}
-  .canvas-box{position:relative;display:flex;align-items:center;justify-content:center;flex:1;width:100%;min-height:280px}
-  #previewCanvas{max-width:100%;max-height:calc(100dvh - 210px);border-radius:8px;box-shadow:0 12px 34px rgba(0,0,0,.18);cursor:pointer;touch-action:none;background:#fff}
+  .btn.sm{min-height:30px;padding:0 9px;font-size:11.5px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .ws{flex:1;display:grid;grid-template-columns:248px minmax(0,1fr) 326px;min-height:0}
+  .pane{background:var(--pn);border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 52px);overflow-y:auto;padding:12px}
+  .pane.right{border-right:0;border-left:1px solid var(--bd);padding:0}
+  .rtabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--bd);background:var(--pn2);position:sticky;top:0;z-index:5}
+  .rtab{border:0;background:transparent;padding:10px 4px;font:600 11.5px/1 inherit;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent}
+  .rtab.act{color:var(--pr);border-bottom-color:var(--pr);background:var(--pn)}
+  .rbody{padding:12px}
+  .rpanel{display:none}.rpanel.act{display:block}
+  .stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 16px;min-height:0;overflow:auto;background:var(--bg);gap:10px}
+  .canvas-box{position:relative;display:flex;align-items:center;justify-content:center;flex:1;width:100%;min-height:260px}
+  #previewCanvas{max-width:100%;max-height:calc(100dvh - 218px);border-radius:6px;box-shadow:0 14px 38px rgba(0,0,0,.22);cursor:grab;touch-action:none;background:#18181b}
+  #previewCanvas:active{cursor:grabbing}
   .strip{display:flex;align-items:center;gap:8px;overflow-x:auto;max-width:100%;padding:6px 4px}
-  .pg-chip{flex:0 0 auto;min-width:64px;padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12px/1.2 inherit;cursor:pointer;text-align:center}
-  .pg-chip.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn));color:var(--pr)}
+  .pg-thumb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:9px;border:2px solid var(--bd);background:var(--pn);cursor:pointer;transition:border-color .15s}
+  .pg-thumb.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 10%,var(--pn))}
+  .pg-thumb canvas{display:block;border-radius:4px;height:56px;width:auto}
+  .pg-thumb span{font:600 10.5px/1 inherit;color:var(--mu)}
   .tray-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
   .ph-item{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:var(--pn2)}
   .ph-item img{width:100%;height:100%;object-fit:cover;display:block}
   .ph-item:hover{border-color:var(--pr)}
-  .ph-badge{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px}
-  h4{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
-  .grp{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--bd)}
+  .ph-badge{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px}
+  h4{margin:0 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+  .grp{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
   .grp:last-child{border-bottom:0;margin-bottom:0}
-  label.fld{display:block;font-size:12px;font-weight:600;color:var(--mu);margin-bottom:8px}
-  select,input[type="text"],input[type="number"]{width:100%;margin-top:4px;min-height:36px;padding:6px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font:inherit}
+  label.fld{display:block;font-size:11.5px;font-weight:600;color:var(--mu);margin-bottom:8px}
+  select,input[type="text"],input[type="number"],textarea{width:100%;margin-top:4px;min-height:34px;padding:6px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font:inherit}
+  textarea{min-height:66px;resize:vertical}
   input[type="range"]{width:100%;accent-color:var(--pr)}
-  .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .sw-btn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11.5px;font-weight:600;cursor:pointer}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .sw-btn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11.5px;font-weight:600;cursor:pointer;text-align:left}
   .sw-btn.act{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 25%,transparent)}
-  .sw-dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.35);flex:none}
+  .sw-dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.4);flex:none}
   .tpl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-  .tpl-btn{padding:8px;border-radius:9px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11.5px;font-weight:600;cursor:pointer;text-align:left}
-  .tpl-btn.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
-  .pf-box{padding:10px;border-radius:10px;font-size:12px;margin-bottom:10px;border:1px solid var(--bd);background:var(--pn2)}
+  .tpl-btn{display:flex;align-items:center;gap:7px;padding:7px;border-radius:9px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11px;font-weight:600;cursor:pointer;text-align:left}
+  .tpl-btn.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn));color:var(--pr)}
+  .sp-card{width:100%;padding:8px 10px;margin-bottom:6px;border-radius:9px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sp-card:hover,.sp-card.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 10%,var(--pn))}
+  .sp-card b{display:block;font-size:12px}.sp-card small{display:block;font-size:11px;color:var(--mu)}
+  .pf-box{padding:9px;border-radius:9px;font-size:11.5px;margin-bottom:8px;border:1px solid var(--bd);background:var(--pn2)}
   .pf-box.wn{border-color:color-mix(in srgb,var(--wn) 50%,var(--bd));background:color-mix(in srgb,var(--wn) 10%,var(--pn))}
   .pf-box.ok{border-color:color-mix(in srgb,var(--ok) 50%,var(--bd));background:color-mix(in srgb,var(--ok) 10%,var(--pn))}
   .mob-tabs{display:none}
@@ -55,8 +71,8 @@
     .ws{grid-template-columns:1fr;grid-template-rows:auto 1fr}
     .pane{max-height:none;border-right:0;border-left:0;border-bottom:1px solid var(--bd)}
     .pane.hide-mob{display:none}
-    .mob-tabs{display:flex;gap:6px;padding:8px 14px;background:var(--pn);border-bottom:1px solid var(--bd)}
-    #previewCanvas{max-height:54dvh}
+    .mob-tabs{display:flex;gap:6px;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
+    #previewCanvas{max-height:50dvh}
   }
 </style>
 </head>
@@ -68,11 +84,13 @@
       <button type="button" id="modeCarousel" class="act">Carousel Sosmed</button>
       <button type="button" id="modeMagazine">Magazine Cetak</button>
     </div>
+    <button type="button" class="btn sm" id="btnUndo" title="Undo (Ctrl+Z)" disabled>↶</button>
+    <button type="button" class="btn sm" id="btnRedo" title="Redo (Ctrl+Y)" disabled>↷</button>
   </div>
   <div class="bar-r">
     <button type="button" class="btn sm" id="btnAutoArrange">✨ Susun Otomatis</button>
-    <button type="button" class="btn sm" id="btnExportOne">Unduh Halaman (JPG)</button>
-    <button type="button" class="btn sm" id="btnExportZip">Unduh Semua (ZIP)</button>
+    <button type="button" class="btn sm" id="btnExportOne">Unduh JPG</button>
+    <button type="button" class="btn sm" id="btnExportZip">ZIP Semua</button>
     <button type="button" class="btn sm pr" id="btnExportPdf">Ekspor PDF</button>
   </div>
 </header>
@@ -80,28 +98,30 @@
 <div class="mob-tabs">
   <button type="button" class="btn sm pr" data-mpane="stage" style="flex:1">Kanvas</button>
   <button type="button" class="btn sm" data-mpane="left" style="flex:1">Foto (<span id="mobPhCnt">0</span>)</button>
-  <button type="button" class="btn sm" data-mpane="right" style="flex:1">Desain &amp; Slot</button>
+  <button type="button" class="btn sm" data-mpane="right" style="flex:1">Desain</button>
 </div>
 
 <main class="ws">
   <aside class="pane left hide-mob" id="paneLeft">
     <div class="grp">
-      <h4>1. Sumber Foto</h4>
+      <h4>Foto Proyek</h4>
       <input type="file" id="photoInput" accept="image/*" multiple hidden>
       <button type="button" class="btn pr" id="btnAddPhotos" style="width:100%">+ Pilih Foto dari Perangkat</button>
-      <div style="font-size:11.5px;color:var(--mu);margin-top:6px" id="photoHelp">Pilih foto hasil sortir atau galeri. Ketuk foto untuk mengisi slot aktif di kanvas.</div>
+      <div style="font-size:11px;color:var(--mu);margin-top:6px">Ketuk slot di kanvas lalu ketuk foto di bawah. Geser foto langsung di kanvas untuk mengatur posisi.</div>
       <div class="tray-grid" id="photoTray"></div>
     </div>
   </aside>
 
   <section class="stage" id="paneStage">
-    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:860px;gap:8px;flex-wrap:wrap">
-      <span id="stageInfo" style="font-size:12px;font-weight:600;color:var(--mu)">Carousel 4:5 • 1080×1350</span>
-      <div style="display:flex;align-items:center;gap:8px">
-        <label style="font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="chkGuides" checked> Garis Bantu</label>
+    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:860px;gap:6px;flex-wrap:wrap">
+      <span id="stageInfo" style="font-size:12px;font-weight:600;color:var(--mu)">Feed 4:5 • 1080×1350</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="chkGuides" checked> Garis Bantu</label>
+        <button type="button" class="btn sm" id="btnMovePrev" title="Geser ke kiri">◀</button>
+        <button type="button" class="btn sm" id="btnMoveNext" title="Geser ke kanan">▶</button>
         <button type="button" class="btn sm" id="btnSwapMode">Tukar Slot</button>
         <button type="button" class="btn sm" id="btnAddPage">+ Halaman</button>
-        <button type="button" class="btn sm" id="btnDelPage">Hapus Halaman</button>
+        <button type="button" class="btn sm" id="btnDelPage">Hapus</button>
       </div>
     </div>
 
@@ -113,54 +133,145 @@
   </section>
 
   <aside class="pane right hide-mob" id="paneRight">
-    <div class="grp">
-      <h4>2. Format &amp; Tema</h4>
-      <label class="fld">Ukuran / Rasio
-        <select id="selPreset"></select>
-      </label>
-      <label class="fld">Bingkai Foto
-        <select id="selFrame"></select>
-      </label>
-      <div style="font-size:12px;font-weight:600;color:var(--mu);margin:8px 0 6px">Palet Tema</div>
-      <div class="swatches" id="themeSwatches"></div>
+    <div class="rtabs">
+      <button type="button" class="rtab act" data-rtab="layout">Layout</button>
+      <button type="button" class="rtab" data-rtab="style">Gaya</button>
+      <button type="button" class="rtab" data-rtab="text">Teks</button>
+      <button type="button" class="rtab" data-rtab="slot">Slot</button>
     </div>
 
-    <div class="grp">
-      <h4>3. Tata Letak Halaman Ini</h4>
-      <div class="tpl-grid" id="tplGrid"></div>
-    </div>
+    <div class="rbody">
+      <div class="rpanel act" id="rp_layout">
+        <div class="grp">
+          <h4>Format &amp; Rasio</h4>
+          <label class="fld">Ukuran Output
+            <select id="selPreset"></select>
+          </label>
+        </div>
+        <div class="grp">
+          <h4>Series Preset (1-Klik Semua Slide)</h4>
+          <div id="seriesList"></div>
+        </div>
+        <div class="grp">
+          <h4>Tata Letak Halaman Ini</h4>
+          <div class="tpl-grid" id="tplGrid"></div>
+        </div>
+      </div>
 
-    <div class="grp">
-      <h4>4. Teks &amp; Brand</h4>
-      <label class="fld">Judul Halaman
-        <input type="text" id="inpTitle" placeholder="Contoh: Akad &amp; Resepsi">
-      </label>
-      <label class="fld">Subjudul / Tanggal
-        <input type="text" id="inpSub" placeholder="Contoh: 12 Desember 2026">
-      </label>
-      <label class="fld">Watermark Studio (Otomatis dari Smart Log)
-        <input type="text" id="inpBrand" placeholder="Nama Studio">
-      </label>
-    </div>
+      <div class="rpanel" id="rp_style">
+        <div class="grp">
+          <h4>Palet Tema</h4>
+          <div class="swatches" id="themeSwatches"></div>
+        </div>
+        <div class="grp">
+          <h4>Tekstur Latar</h4>
+          <label class="fld">Gaya Latar (Halaman Ini)
+            <select id="selTexture"></select>
+          </label>
+          <button type="button" class="btn sm" id="btnApplyTexAll" style="width:100%">Terapkan Tekstur ke Semua Halaman</button>
+        </div>
+        <div class="grp">
+          <h4>Bingkai Foto</h4>
+          <label class="fld">Bingkai (Halaman Ini)
+            <select id="selFrame"></select>
+          </label>
+          <button type="button" class="btn sm" id="btnApplyFrameAll" style="width:100%">Terapkan Bingkai ke Semua Halaman</button>
+        </div>
+        <div class="grp">
+          <h4>Ornamen &amp; Stiker Kustom</h4>
+          <label class="fld">Pilih Ornamen
+            <select id="selSticker"></select>
+          </label>
+          <input type="file" id="stickerInput" accept="image/png,image/webp,image/svg+xml" hidden>
+          <button type="button" class="btn sm" id="btnAddSticker" style="width:100%;margin-bottom:8px">+ Unggah Stiker / Logo PNG</button>
+          <div id="customStickerWrap" style="display:none;margin-bottom:8px">
+            <label class="fld">Pilih File PNG Tersimpan
+              <select id="selCustomSticker"></select>
+            </label>
+          </div>
+          <div id="stickerPosBox" style="display:none">
+            <div class="row2">
+              <label class="fld">Geser X
+                <input type="range" id="rngStX" min="-0.45" max="0.45" step="0.02" value="0">
+              </label>
+              <label class="fld">Geser Y
+                <input type="range" id="rngStY" min="-0.45" max="0.45" step="0.02" value="0">
+              </label>
+            </div>
+            <label class="fld">Ukuran Ornamen (<span id="lblStScale">1.00×</span>)
+              <input type="range" id="rngStScale" min="0.5" max="2.0" step="0.05" value="1">
+            </label>
+          </div>
+        </div>
+      </div>
 
-    <div class="grp">
-      <h4>5. Crop Slot Aktif (<span id="lblSlotIdx">Slot 1</span>)</h4>
-      <label class="fld">Zoom (<span id="lblZoom">1.0×</span>)
-        <input type="range" id="rngZoom" min="1" max="2.8" step="0.05" value="1">
-      </label>
-      <label class="fld">Geser Horizontal
-        <input type="range" id="rngPanX" min="-1" max="1" step="0.05" value="0">
-      </label>
-      <label class="fld">Geser Vertikal
-        <input type="range" id="rngPanY" min="-1" max="1" step="0.05" value="0">
-      </label>
-      <button type="button" class="btn sm" id="btnResetCrop" style="width:100%">Reset Posisi Foto</button>
-    </div>
+      <div class="rpanel" id="rp_text">
+        <div class="grp">
+          <h4>Tipografi &amp; Konten</h4>
+          <label class="fld">Paket Font Estetik
+            <select id="selFont"></select>
+          </label>
+          <label class="fld">Judul / Nama Pasangan
+            <input type="text" id="inpTitle" placeholder="Contoh: Arga &amp; Salma">
+          </label>
+          <label class="fld">Subjudul / Tanggal (DD.MM.YY)
+            <input type="text" id="inpSub" placeholder="Contoh: 06.10.26">
+          </label>
+          <label class="fld">Kutipan / Narasi Editorial
+            <textarea id="inpQuote" placeholder="Tulis cerita singkat atau kutipan puitis untuk halaman ini..."></textarea>
+          </label>
+          <label class="fld">Teks Vertikal Tepi Halaman
+            <input type="text" id="inpEdgeText" placeholder="Contoh: CHAPTER I • JAKARTA">
+          </label>
+          <label class="fld">Watermark Studio (Dari Smart Log)
+            <input type="text" id="inpBrand" placeholder="Nama Studio">
+          </label>
+        </div>
+        <div class="grp">
+          <h4>Posisi &amp; Ukuran Judul</h4>
+          <label class="fld">Skala Ukuran (<span id="lblTScale">1.00×</span>)
+            <input type="range" id="rngTitleScale" min="0.6" max="1.8" step="0.05" value="1">
+          </label>
+          <div class="row2">
+            <label class="fld">Geser X
+              <input type="range" id="rngTitleOffX" min="-0.35" max="0.35" step="0.02" value="0">
+            </label>
+            <label class="fld">Geser Y
+              <input type="range" id="rngTitleOffY" min="-0.35" max="0.35" step="0.02" value="0">
+            </label>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <label class="fld" style="flex:1;margin:0">Warna Judul Kustom
+              <input type="color" id="inpTitleColor" value="#ffffff" style="height:32px;width:100%;padding:2px;border-radius:6px;border:1px solid var(--bd);background:var(--pn2);margin-top:4px">
+            </label>
+            <button type="button" class="btn sm" id="btnResetTextPos" style="margin-top:16px">Reset Teks</button>
+          </div>
+        </div>
+      </div>
 
-    <div class="grp">
-      <h4>6. Pre-Flight Check</h4>
-      <div id="preFlightBox" class="pf-box ok">Semua slot siap diekspor.</div>
-      <div id="exportProgress" style="font-size:12px;color:var(--pr);font-weight:600;display:none">Memproses...</div>
+      <div class="rpanel" id="rp_slot">
+        <div class="grp">
+          <h4>Slot Aktif (<span id="lblSlotIdx">Slot 1</span>)</h4>
+          <label class="fld">Filter Warna Foto
+            <select id="selSlotFilter"></select>
+          </label>
+          <label class="fld">Zoom (<span id="lblZoom">1.00×</span>)
+            <input type="range" id="rngZoom" min="1" max="2.8" step="0.05" value="1">
+          </label>
+          <label class="fld">Geser Horizontal
+            <input type="range" id="rngPanX" min="-1" max="1" step="0.05" value="0">
+          </label>
+          <label class="fld">Geser Vertikal
+            <input type="range" id="rngPanY" min="-1" max="1" step="0.05" value="0">
+          </label>
+          <button type="button" class="btn sm" id="btnResetCrop" style="width:100%">Reset Posisi &amp; Filter</button>
+        </div>
+        <div class="grp">
+          <h4>Pre-Flight Check</h4>
+          <div id="preFlightBox" class="pf-box ok">Semua slot siap diekspor.</div>
+          <div id="exportProgress" style="font-size:12px;color:var(--pr);font-weight:600;display:none">Memproses...</div>
+        </div>
+      </div>
     </div>
   </aside>
 </main>
@@ -172,7 +283,6 @@
   const E = window.SmartLogStudioEngine;
   const $ = s => document.querySelector(s);
 
-  // Inherit Smart Log theme, language & brand safely
   let slBrand = { title: 'SMART LOG STUDIO', sub: '', theme: 'light', lang: 'id' };
   try {
     const raw = localStorage.getItem('SL_STUDIO_BRAND');
@@ -185,17 +295,58 @@
   const state = {
     mode: 'carousel',
     presetId: 'carousel_45',
-    themeId: slBrand.theme === 'dark' ? 'dark' : 'ivory',
-    frameId: 'clean',
+    themeId: 'velvet',
+    textureId: 'velvet',
+    frameId: 'stamp',
+    fontId: 'editorial',
+    seriesId: 'velvet_editorial',
     brandTitle: slBrand.title || 'SMART LOG STUDIO',
     showGuides: true,
     photos: [],
     photoMap: {},
-    pages: [E.createPage('carousel', 'c_hero_1', L('Momen Spesial','Special Moments'), slBrand.sub || '')],
+    customStickers: [],
+    customStickerMap: {},
+    pages: [E.createPage('carousel', 'c_cover_stamp', L('Momen Spesial','Special Moments'), slBrand.sub || '12.12.26')],
     activePageIdx: 0,
     activeSlotIdx: 0,
     swapSource: null
   };
+
+  // ==================== Undo / Redo History ====================
+  const hist = { stack: [], idx: -1 };
+  function snapshot() {
+    return JSON.stringify({
+      mode: state.mode, presetId: state.presetId, themeId: state.themeId,
+      textureId: state.textureId, frameId: state.frameId, fontId: state.fontId,
+      seriesId: state.seriesId, brandTitle: state.brandTitle,
+      pages: state.pages, activePageIdx: state.activePageIdx
+    });
+  }
+  function pushHistory() {
+    const snap = snapshot();
+    if (hist.stack[hist.idx] === snap) return;
+    hist.stack = hist.stack.slice(0, hist.idx + 1);
+    hist.stack.push(snap);
+    if (hist.stack.length > 25) hist.stack.shift();
+    hist.idx = hist.stack.length - 1;
+    updateUndoUI();
+  }
+  function applyHistory(step) {
+    const next = hist.idx + step;
+    if (next < 0 || next >= hist.stack.length) return;
+    hist.idx = next;
+    const obj = JSON.parse(hist.stack[hist.idx]);
+    Object.assign(state, obj);
+    $('#modeCarousel').classList.toggle('act', state.mode === 'carousel');
+    $('#modeMagazine').classList.toggle('act', state.mode === 'magazine');
+    syncSelectOptions();
+    refreshAll(true);
+    updateUndoUI();
+  }
+  function updateUndoUI() {
+    $('#btnUndo').disabled = hist.idx <= 0;
+    $('#btnRedo').disabled = hist.idx >= hist.stack.length - 1;
+  }
 
   const canvas = $('#previewCanvas');
 
@@ -203,7 +354,13 @@
     try { sessionStorage.setItem('sl_skip_launch', '1'); } catch (e) {}
   });
 
-  // Mobile pane tabs
+  document.querySelectorAll('.rtab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('act', b === btn));
+      document.querySelectorAll('.rpanel').forEach(p => p.classList.toggle('act', p.id === 'rp_' + btn.dataset.rtab));
+    });
+  });
+
   document.querySelectorAll('[data-mpane]').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.mpane;
@@ -214,29 +371,44 @@
     });
   });
 
-  function syncModePresets() {
-    const sel = $('#selPreset');
-    const list = Object.values(E.PRESETS).filter(p => p.mode === state.mode);
-    sel.innerHTML = list.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
-    if (!list.some(p => p.id === state.presetId)) state.presetId = list[0].id;
-    sel.value = state.presetId;
+  function syncSelectOptions() {
+    const pSel = $('#selPreset');
+    const pList = Object.values(E.PRESETS).filter(p => p.mode === state.mode);
+    pSel.innerHTML = pList.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
+    if (!pList.some(p => p.id === state.presetId)) state.presetId = pList[0].id;
+    pSel.value = state.presetId;
 
-    const fSel = $('#selFrame');
-    fSel.innerHTML = Object.values(E.FRAMES).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
-    fSel.value = state.frameId;
+    $('#selTexture').innerHTML = Object.values(E.TEXTURES).map(t => `<option value="${t.id}">${EN ? t.labelEn : t.labelId}</option>`).join('');
+    $('#selFrame').innerHTML = Object.values(E.FRAMES).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
+    $('#selSticker').innerHTML = Object.values(E.STICKERS).map(s => `<option value="${s.id}">${EN ? s.labelEn : s.labelId}</option>`).join('');
+    $('#selFont').innerHTML = Object.values(E.FONT_PAIRINGS).map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+    $('#selSlotFilter').innerHTML = Object.values(E.PHOTO_FILTERS).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
+    $('#selCustomSticker').innerHTML = state.customStickers.length
+      ? state.customStickers.map(s => `<option value="${s.id}">${s.name}</option>`).join('')
+      : `<option value="">${L('(Belum ada PNG diunggah)','(No PNG uploaded yet)')}</option>`;
+  }
+
+  function renderSeriesList() {
+    $('#seriesList').innerHTML = E.SERIES_PRESETS.map(sp =>
+      `<button type="button" class="sp-card ${sp.id === state.seriesId ? 'act' : ''}" data-series="${sp.id}">
+        <div><b>${EN ? sp.nameEn : sp.nameId}</b><small>${EN ? sp.descEn : sp.descId}</small></div>
+        <span class="sw-dot" style="background:${E.THEMES[sp.themeId].bg}"></span>
+      </button>`
+    ).join('');
   }
 
   function renderThemes() {
     $('#themeSwatches').innerHTML = Object.values(E.THEMES).map(t =>
-      `<button type="button" class="sw-btn ${t.id === state.themeId ? 'act' : ''}" data-theme="${t.id}"><span class="sw-dot" style="background:${t.bg}"></span>${t.name.split(' ')[0]}</button>`
+      `<button type="button" class="sw-btn ${t.id === state.themeId ? 'act' : ''}" data-theme="${t.id}"><span class="sw-dot" style="background:${t.bg}"></span>${t.name}</button>`
     ).join('');
   }
 
   function renderTemplates() {
     const pg = state.pages[state.activePageIdx];
+    const isSpread = E.PRESETS[state.presetId].isSpread;
     const list = E.TEMPLATES[state.mode] || [];
     $('#tplGrid').innerHTML = list.map(t =>
-      `<button type="button" class="tpl-btn ${pg && pg.tplId === t.id ? 'act' : ''}" data-tpl="${t.id}">${t.name}</button>`
+      `<button type="button" class="tpl-btn ${pg && pg.tplId === t.id ? 'act' : ''}" data-tpl="${t.id}">${E.renderTemplateSvg(t, isSpread)}<span>${t.name}</span></button>`
     ).join('');
   }
 
@@ -245,24 +417,58 @@
     const usedIds = new Set();
     state.pages.forEach(pg => (pg.slots || []).forEach(s => { if (s && s.photoId) usedIds.add(s.photoId); }));
     $('#photoTray').innerHTML = state.photos.map((p, i) =>
-      `<div class="ph-item" data-ph="${p.id}" title="${p.name} (${p.w}×${p.h})"><img src="${p.url}" alt="">${usedIds.has(p.id) ? '<span class="ph-badge">✓</span>' : `<span class="ph-badge">${i+1}</span>`}</div>`
+      `<div class="ph-item" data-ph="${p.id}" title="${p.name} (${p.w}×${p.h})"><img src="${p.url}" alt=""><span class="ph-badge">${usedIds.has(p.id) ? '✓' : (i + 1)}</span></div>`
     ).join('');
   }
 
   function renderStrip() {
-    $('#pageStrip').innerHTML = state.pages.map((pg, i) =>
-      `<button type="button" class="pg-chip ${i === state.activePageIdx ? 'act' : ''}" data-pg="${i}">${state.mode === 'carousel' ? 'Slide' : 'Spread'} ${i + 1}</button>`
+    const strip = $('#pageStrip');
+    const preset = E.PRESETS[state.presetId];
+    const thumbH = 56;
+    const thumbW = Math.round(thumbH * (preset.w / preset.h));
+    strip.innerHTML = state.pages.map((pg, i) =>
+      `<button type="button" class="pg-thumb ${i === state.activePageIdx ? 'act' : ''}" data-pg="${i}"><canvas width="${thumbW * 2}" height="${thumbH * 2}"></canvas><span>${state.mode === 'carousel' ? 'Slide' : 'Spread'} ${i + 1}</span></button>`
     ).join('');
+    strip.querySelectorAll('.pg-thumb canvas').forEach((tc, i) => {
+      E.renderPageToCanvas(tc, state.pages[i], {
+        preset, themeId: state.themeId, textureId: state.textureId,
+        frameId: state.frameId, fontId: state.fontId,
+        photoMap: state.photoMap, customStickerMap: state.customStickerMap,
+        brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
+        pageNum: i + 1, totalPages: state.pages.length
+      });
+    });
   }
 
   function syncInputs() {
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
+    $('#selTexture').value = pg.textureId || state.textureId;
+    $('#selFrame').value = pg.frameId || state.frameId;
+    $('#selSticker').value = pg.stickerId || 'none';
+    $('#selCustomSticker').value = pg.customStickerId || (state.customStickers[0] ? state.customStickers[0].id : '');
+    $('#customStickerWrap').style.display = pg.stickerId === 'custom_png' ? 'block' : 'none';
+    $('#stickerPosBox').style.display = (pg.stickerId && pg.stickerId !== 'none') ? 'block' : 'none';
+    $('#rngStX').value = pg.stickerX || 0;
+    $('#rngStY').value = pg.stickerY || 0;
+    $('#rngStScale').value = pg.stickerScale || 1;
+    $('#lblStScale').textContent = `${(pg.stickerScale || 1).toFixed(2)}×`;
+
+    $('#selFont').value = state.fontId;
     $('#inpTitle').value = pg.title || '';
     $('#inpSub').value = pg.subtitle || '';
+    $('#inpQuote').value = pg.quote || '';
+    $('#inpEdgeText').value = pg.edgeText || '';
     $('#inpBrand').value = state.brandTitle || '';
-    const slot = (pg.slots && pg.slots[state.activeSlotIdx]) || { zoom: 1, panX: 0, panY: 0 };
+    $('#rngTitleScale').value = pg.titleScale || 1;
+    $('#lblTScale').textContent = `${(pg.titleScale || 1).toFixed(2)}×`;
+    $('#rngTitleOffX').value = pg.titleOffsetX || 0;
+    $('#rngTitleOffY').value = pg.titleOffsetY || 0;
+    $('#inpTitleColor').value = pg.titleColor || E.THEMES[state.themeId].text;
+
+    const slot = (pg.slots && pg.slots[state.activeSlotIdx]) || { zoom: 1, panX: 0, panY: 0, filter: 'color' };
     $('#lblSlotIdx').textContent = `Slot ${state.activeSlotIdx + 1}`;
+    $('#selSlotFilter').value = slot.filter || 'color';
     $('#rngZoom').value = slot.zoom || 1;
     $('#lblZoom').textContent = `${(slot.zoom || 1).toFixed(2)}×`;
     $('#rngPanX').value = slot.panX || 0;
@@ -270,8 +476,7 @@
   }
 
   function renderPreFlight() {
-    const preset = E.PRESETS[state.presetId];
-    const warns = E.runPreFlight(state.pages, preset, state.photoMap);
+    const warns = E.runPreFlight(state.pages, E.PRESETS[state.presetId], state.photoMap);
     const box = $('#preFlightBox');
     if (!warns.length) {
       box.className = 'pf-box ok';
@@ -280,7 +485,7 @@
       box.className = 'pf-box wn';
       box.innerHTML = warns.map(w => w.type === 'empty'
         ? `• ${w.count} ${L('slot foto masih kosong.','photo slot(s) still empty.')}`
-        : `• ${w.count} ${L('foto beresolusi rendah untuk ukuran cetak/ekspor ini.','photo(s) may be low-res for this output size.')}`
+        : `• ${w.count} ${L('foto beresolusi rendah untuk ukuran output ini.','photo(s) may be low-res for this size.')}`
       ).join('<br>');
     }
   }
@@ -296,84 +501,34 @@
     $('#stageInfo').textContent = `${preset.label} • ${state.pages.length} ${state.mode === 'carousel' ? 'Slide' : 'Spread'}`;
 
     E.renderPageToCanvas(canvas, pg, {
-      preset, themeId: state.themeId, frameId: state.frameId,
-      photoMap: state.photoMap, brandTitle: state.brandTitle,
-      showGuides: state.showGuides, selectedSlotIdx: state.activeSlotIdx,
+      preset, themeId: state.themeId, textureId: state.textureId,
+      frameId: state.frameId, fontId: state.fontId,
+      photoMap: state.photoMap, customStickerMap: state.customStickerMap,
+      brandTitle: state.brandTitle, showGuides: state.showGuides,
+      selectedSlotIdx: state.activeSlotIdx,
       pageNum: state.activePageIdx + 1, totalPages: state.pages.length
     });
   }
 
-  function refreshAll() {
+  function refreshAll(skipHistory = false) {
+    renderSeriesList();
     renderThemes();
     renderTemplates();
     renderTray();
-    renderStrip();
     syncInputs();
     renderPreFlight();
     drawPreview();
+    renderStrip();
+    if (!skipHistory) pushHistory();
   }
 
-  // Switch Mode
-  function setMode(newMode) {
-    if (state.mode === newMode) return;
-    state.mode = newMode;
-    state.presetId = newMode === 'carousel' ? 'carousel_45' : 'mag_20x30';
-    $('#modeCarousel').classList.toggle('act', newMode === 'carousel');
-    $('#modeMagazine').classList.toggle('act', newMode === 'magazine');
-    state.pages = state.photos.length
-      ? E.autoArrangePages(state.photos, newMode, newMode === 'carousel' ? Math.min(15, Math.max(3, Math.ceil(state.photos.length / 2))) : Math.min(40, Math.max(2, Math.ceil(state.photos.length / 3))), L('Momen Spesial','Special Moments'), slBrand.sub || '')
-      : [E.createPage(newMode, newMode === 'carousel' ? 'c_hero_1' : 'm_cover_2', L('Momen Spesial','Special Moments'), slBrand.sub || '')];
-    state.activePageIdx = 0;
-    state.activeSlotIdx = 0;
-    syncModePresets();
-    refreshAll();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { drawPreview(); renderStrip(); });
   }
 
-  $('#modeCarousel').addEventListener('click', () => setMode('carousel'));
-  $('#modeMagazine').addEventListener('click', () => setMode('magazine'));
-
-  // Photo Upload
-  $('#btnAddPhotos').addEventListener('click', () => $('#photoInput').click());
-  $('#photoInput').addEventListener('change', async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (!files.length) return;
-    for (const file of files) {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      await new Promise(res => { img.onload = res; img.onerror = res; img.src = url; });
-      const id = 'ph_' + Math.random().toString(36).slice(2, 9);
-      const item = { id, name: file.name, url, img, w: img.naturalWidth || 1000, h: img.naturalHeight || 1000 };
-      state.photos.push(item);
-      state.photoMap[id] = item;
-    }
-    e.target.value = '';
-    // If first batch & slots are empty, auto-fill nicely
-    const anyFilled = state.pages.some(pg => (pg.slots || []).some(s => s && s.photoId));
-    if (!anyFilled && state.photos.length) {
-      const count = state.mode === 'carousel'
-        ? Math.min(15, Math.max(1, Math.ceil(state.photos.length / 2)))
-        : Math.min(40, Math.max(1, Math.ceil(state.photos.length / 3)));
-      state.pages = E.autoArrangePages(state.photos, state.mode, count, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '');
-      state.activePageIdx = 0;
-      state.activeSlotIdx = 0;
-    }
-    refreshAll();
-  });
-
-  // Tray click -> place photo into active slot
-  $('#photoTray').addEventListener('click', (e) => {
-    const item = e.target.closest('[data-ph]');
-    if (!item) return;
-    const pg = state.pages[state.activePageIdx];
-    if (!pg || !pg.slots.length) return;
-    const idx = Math.min(state.activeSlotIdx, pg.slots.length - 1);
-    pg.slots[idx] = { photoId: item.dataset.ph, zoom: 1, panX: 0, panY: 0 };
-    if (idx + 1 < pg.slots.length) state.activeSlotIdx = idx + 1;
-    refreshAll();
-  });
-
-  // Canvas click -> select slot or swap
-  canvas.addEventListener('click', (e) => {
+  // ==================== Direct Canvas Drag-to-Pan & Slot Click ====================
+  let drag = null;
+  canvas.addEventListener('pointerdown', (e) => {
     const rect = canvas.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
@@ -389,106 +544,258 @@
       $('#btnSwapMode').classList.remove('pr');
       state.activeSlotIdx = b;
       refreshAll();
-    } else {
-      state.activeSlotIdx = hitIdx;
-      syncInputs();
-      drawPreview();
+      return;
+    }
+
+    state.activeSlotIdx = hitIdx;
+    syncInputs();
+    drawPreview();
+
+    const sl = pg.slots[hitIdx];
+    if (sl && sl.photoId) {
+      drag = { x: e.clientX, y: e.clientY, px: sl.panX || 0, py: sl.panY || 0, moved: false };
+      canvas.setPointerCapture(e.pointerId);
     }
   });
 
-  $('#btnSwapMode').addEventListener('click', () => {
-    if (state.swapSource) {
-      state.swapSource = null;
-      $('#btnSwapMode').classList.remove('pr');
-    } else {
-      state.swapSource = { pageIdx: state.activePageIdx, slotIdx: state.activeSlotIdx };
-      $('#btnSwapMode').classList.add('pr');
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.moved = true;
+    const pg = state.pages[state.activePageIdx];
+    const sl = pg && pg.slots[state.activeSlotIdx];
+    if (!sl) return;
+    sl.panX = Math.max(-1, Math.min(1, drag.px + dx / 120));
+    sl.panY = Math.max(-1, Math.min(1, drag.py + dy / 120));
+    $('#rngPanX').value = sl.panX;
+    $('#rngPanY').value = sl.panY;
+    drawPreview();
+  });
+
+  canvas.addEventListener('pointerup', () => {
+    if (drag && drag.moved) { renderStrip(); pushHistory(); }
+    drag = null;
+  });
+
+  // ==================== Actions & Listeners ====================
+  function setMode(newMode) {
+    if (state.mode === newMode) return;
+    state.mode = newMode;
+    state.presetId = newMode === 'carousel' ? 'carousel_45' : 'mag_20x30';
+    $('#modeCarousel').classList.toggle('act', newMode === 'carousel');
+    $('#modeMagazine').classList.toggle('act', newMode === 'magazine');
+    const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
+    const count = newMode === 'carousel' ? Math.min(15, Math.max(3, Math.ceil(state.photos.length / 2) || 4)) : Math.min(40, Math.max(2, Math.ceil(state.photos.length / 3) || 3));
+    state.pages = E.autoArrangePages(state.photos, newMode, count, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp);
+    state.activePageIdx = 0; state.activeSlotIdx = 0;
+    syncSelectOptions();
+    refreshAll();
+  }
+
+  $('#modeCarousel').addEventListener('click', () => setMode('carousel'));
+  $('#modeMagazine').addEventListener('click', () => setMode('magazine'));
+  $('#btnUndo').addEventListener('click', () => applyHistory(-1));
+  $('#btnRedo').addEventListener('click', () => applyHistory(1));
+  document.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); applyHistory(-1); }
+    if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); applyHistory(1); }
+  });
+
+  $('#btnAddPhotos').addEventListener('click', () => $('#photoInput').click());
+  $('#photoInput').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    for (const file of files) {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      await new Promise(res => { img.onload = res; img.onerror = res; img.src = url; });
+      const id = 'ph_' + Math.random().toString(36).slice(2, 9);
+      const item = { id, name: file.name, url, img, w: img.naturalWidth || 1000, h: img.naturalHeight || 1000 };
+      state.photos.push(item);
+      state.photoMap[id] = item;
     }
+    e.target.value = '';
+    const anyFilled = state.pages.some(pg => (pg.slots || []).some(s => s && s.photoId));
+    if (!anyFilled && state.photos.length) {
+      const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
+      const count = state.mode === 'carousel' ? Math.min(15, Math.max(3, Math.ceil(state.photos.length / 2))) : Math.min(40, Math.max(2, Math.ceil(state.photos.length / 3)));
+      state.pages = E.autoArrangePages(state.photos, state.mode, count, $('#inpTitle').value, $('#inpSub').value, sp);
+      state.activePageIdx = 0; state.activeSlotIdx = 0;
+    }
+    refreshAll();
+  });
+
+  // Custom PNG Sticker Upload
+  $('#btnAddSticker').addEventListener('click', () => $('#stickerInput').click());
+  $('#stickerInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    await new Promise(res => { img.onload = res; img.onerror = res; img.src = url; });
+    const id = 'st_' + Math.random().toString(36).slice(2, 9);
+    const item = { id, name: file.name, url, img };
+    state.customStickers.push(item);
+    state.customStickerMap[id] = item;
+    e.target.value = '';
+    const pg = state.pages[state.activePageIdx];
+    pg.stickerId = 'custom_png';
+    pg.customStickerId = id;
+    syncSelectOptions();
+    refreshAll();
+  });
+
+  $('#photoTray').addEventListener('click', (e) => {
+    const item = e.target.closest('[data-ph]');
+    if (!item) return;
+    const pg = state.pages[state.activePageIdx];
+    if (!pg || !pg.slots.length) return;
+    const idx = Math.min(state.activeSlotIdx, pg.slots.length - 1);
+    const prevFilter = (pg.slots[idx] && pg.slots[idx].filter) || 'color';
+    pg.slots[idx] = { photoId: item.dataset.ph, zoom: 1, panX: 0, panY: 0, filter: prevFilter };
+    if (idx + 1 < pg.slots.length) state.activeSlotIdx = idx + 1;
+    refreshAll();
+  });
+
+  $('#btnSwapMode').addEventListener('click', () => {
+    state.swapSource = state.swapSource ? null : { pageIdx: state.activePageIdx, slotIdx: state.activeSlotIdx };
+    $('#btnSwapMode').classList.toggle('pr', !!state.swapSource);
   });
 
   $('#btnAutoArrange').addEventListener('click', () => {
     if (!state.photos.length) return alert(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
-    const count = state.mode === 'carousel'
-      ? Math.min(15, Math.max(1, state.pages.length > 1 ? state.pages.length : Math.ceil(state.photos.length / 2)))
-      : Math.min(40, Math.max(1, state.pages.length > 1 ? state.pages.length : Math.ceil(state.photos.length / 3)));
-    state.pages = E.autoArrangePages(state.photos, state.mode, count, $('#inpTitle').value, $('#inpSub').value);
-    state.activePageIdx = 0;
-    state.activeSlotIdx = 0;
+    const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
+    const count = state.mode === 'carousel' ? Math.min(15, Math.max(1, state.pages.length)) : Math.min(40, Math.max(1, state.pages.length));
+    state.pages = E.autoArrangePages(state.photos, state.mode, count, $('#inpTitle').value, $('#inpSub').value, sp);
+    state.activePageIdx = 0; state.activeSlotIdx = 0;
+    refreshAll();
+  });
+
+  $('#seriesList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-series]');
+    if (!btn) return;
+    const sp = E.SERIES_PRESETS.find(x => x.id === btn.dataset.series);
+    if (!sp) return;
+    state.seriesId = sp.id;
+    state.themeId = sp.themeId;
+    state.textureId = sp.textureId;
+    state.fontId = sp.fontId;
+    if (state.photos.length) {
+      const count = state.mode === 'carousel' ? Math.min(15, Math.max(4, state.pages.length)) : Math.min(40, Math.max(3, state.pages.length));
+      state.pages = E.autoArrangePages(state.photos, state.mode, count, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp);
+      state.activePageIdx = 0; state.activeSlotIdx = 0;
+    } else {
+      const seq = state.mode === 'carousel' ? sp.carouselSeq : sp.magazineSeq;
+      state.pages.forEach((pg, i) => {
+        const ov = seq[Math.min(i, seq.length - 1)] || {};
+        if (ov.tplId) E.changePageTemplate(pg, state.mode, ov.tplId);
+        pg.frameId = ov.frameId || null;
+        pg.textureId = ov.textureId || null;
+        pg.stickerId = ov.stickerId || 'none';
+      });
+    }
     refreshAll();
   });
 
   $('#btnAddPage').addEventListener('click', () => {
     const maxP = state.mode === 'carousel' ? 15 : 40;
-    if (state.pages.length >= maxP) return alert(L(`Maksimal ${maxP} halaman.`, `Maximum ${maxP} pages.`));
-    const defTpl = state.mode === 'carousel' ? 'c_split_2v' : 'm_split_2';
-    state.pages.push(E.createPage(state.mode, defTpl));
-    state.activePageIdx = state.pages.length - 1;
-    state.activeSlotIdx = 0;
+    if (state.pages.length >= maxP) return alert(L(`Maksimal ${maxP} halaman.`,`Maximum ${maxP} pages.`));
+    state.pages.push(E.createPage(state.mode, state.mode === 'carousel' ? 'c_split_2v' : 'm_split_2'));
+    state.activePageIdx = state.pages.length - 1; state.activeSlotIdx = 0;
     refreshAll();
   });
 
   $('#btnDelPage').addEventListener('click', () => {
     if (state.pages.length <= 1) return;
     state.pages.splice(state.activePageIdx, 1);
-    state.activePageIdx = Math.max(0, state.activePageIdx - 1);
-    state.activeSlotIdx = 0;
+    state.activePageIdx = Math.max(0, state.activePageIdx - 1); state.activeSlotIdx = 0;
     refreshAll();
   });
+
+  function movePage(dir) {
+    const i = state.activePageIdx, j = i + dir;
+    if (j < 0 || j >= state.pages.length) return;
+    const tmp = state.pages[i]; state.pages[i] = state.pages[j]; state.pages[j] = tmp;
+    state.activePageIdx = j;
+    refreshAll();
+  }
+  $('#btnMovePrev').addEventListener('click', () => movePage(-1));
+  $('#btnMoveNext').addEventListener('click', () => movePage(1));
 
   $('#pageStrip').addEventListener('click', (e) => {
     const chip = e.target.closest('[data-pg]');
     if (!chip) return;
     state.activePageIdx = Number(chip.dataset.pg) || 0;
-    state.activeSlotIdx = 0;
-    state.swapSource = null;
+    state.activeSlotIdx = 0; state.swapSource = null;
     $('#btnSwapMode').classList.remove('pr');
-    refreshAll();
+    refreshAll(true);
   });
 
-  $('#selPreset').addEventListener('change', (e) => { state.presetId = e.target.value; refreshAll(); });
-  $('#selFrame').addEventListener('change', (e) => { state.frameId = e.target.value; drawPreview(); });
-  $('#chkGuides').addEventListener('change', (e) => { state.showGuides = e.target.checked; drawPreview(); });
-
-  $('#themeSwatches').addEventListener('click', (e) => {
+  $('#selPreset').addEventListener('change', e => { state.presetId = e.target.value; refreshAll(); });
+  $('#chkGuides').addEventListener('change', e => { state.showGuides = e.target.checked; drawPreview(); });
+  $('#themeSwatches').addEventListener('click', e => {
     const b = e.target.closest('[data-theme]');
     if (!b) return;
     state.themeId = b.dataset.theme;
-    renderThemes();
-    drawPreview();
+    refreshAll();
   });
-
-  $('#tplGrid').addEventListener('click', (e) => {
+  $('#tplGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-tpl]');
     if (!b) return;
-    const pg = state.pages[state.activePageIdx];
-    E.changePageTemplate(pg, state.mode, b.dataset.tpl);
+    E.changePageTemplate(state.pages[state.activePageIdx], state.mode, b.dataset.tpl);
     state.activeSlotIdx = 0;
     refreshAll();
   });
 
-  $('#inpTitle').addEventListener('input', (e) => { state.pages[state.activePageIdx].title = e.target.value; drawPreview(); });
-  $('#inpSub').addEventListener('input', (e) => { state.pages[state.activePageIdx].subtitle = e.target.value; drawPreview(); });
-  $('#inpBrand').addEventListener('input', (e) => { state.brandTitle = e.target.value; drawPreview(); });
+  $('#selTexture').addEventListener('change', e => { state.pages[state.activePageIdx].textureId = e.target.value; refreshAll(); });
+  $('#btnApplyTexAll').addEventListener('click', () => { const v = $('#selTexture').value; state.textureId = v; state.pages.forEach(p => { p.textureId = v; }); refreshAll(); });
+  $('#selFrame').addEventListener('change', e => { state.pages[state.activePageIdx].frameId = e.target.value; refreshAll(); });
+  $('#btnApplyFrameAll').addEventListener('click', () => { const v = $('#selFrame').value; state.frameId = v; state.pages.forEach(p => { p.frameId = v; }); refreshAll(); });
+  $('#selSticker').addEventListener('change', e => {
+    const pg = state.pages[state.activePageIdx];
+    pg.stickerId = e.target.value;
+    if (pg.stickerId === 'custom_png' && !pg.customStickerId && state.customStickers.length) pg.customStickerId = state.customStickers[0].id;
+    refreshAll();
+  });
+  $('#selCustomSticker').addEventListener('change', e => { state.pages[state.activePageIdx].customStickerId = e.target.value; refreshAll(); });
+  $('#rngStX').addEventListener('input', e => { state.pages[state.activePageIdx].stickerX = Number(e.target.value); drawPreview(); renderStrip(); });
+  $('#rngStY').addEventListener('input', e => { state.pages[state.activePageIdx].stickerY = Number(e.target.value); drawPreview(); renderStrip(); });
+  $('#rngStScale').addEventListener('input', e => { const v = Number(e.target.value); state.pages[state.activePageIdx].stickerScale = v; $('#lblStScale').textContent = `${v.toFixed(2)}×`; drawPreview(); renderStrip(); });
 
+  $('#selFont').addEventListener('change', e => { state.fontId = e.target.value; refreshAll(); });
+  $('#inpTitle').addEventListener('input', e => { state.pages[state.activePageIdx].title = e.target.value; drawPreview(); renderStrip(); });
+  $('#inpSub').addEventListener('input', e => { state.pages[state.activePageIdx].subtitle = e.target.value; drawPreview(); renderStrip(); });
+  $('#inpQuote').addEventListener('input', e => { state.pages[state.activePageIdx].quote = e.target.value; drawPreview(); renderStrip(); });
+  $('#inpEdgeText').addEventListener('input', e => { state.pages[state.activePageIdx].edgeText = e.target.value; drawPreview(); renderStrip(); });
+  $('#inpBrand').addEventListener('input', e => { state.brandTitle = e.target.value; drawPreview(); renderStrip(); });
+  $('#rngTitleScale').addEventListener('input', e => { const v = Number(e.target.value); state.pages[state.activePageIdx].titleScale = v; $('#lblTScale').textContent = `${v.toFixed(2)}×`; drawPreview(); renderStrip(); });
+  $('#rngTitleOffX').addEventListener('input', e => { state.pages[state.activePageIdx].titleOffsetX = Number(e.target.value); drawPreview(); renderStrip(); });
+  $('#rngTitleOffY').addEventListener('input', e => { state.pages[state.activePageIdx].titleOffsetY = Number(e.target.value); drawPreview(); renderStrip(); });
+  $('#inpTitleColor').addEventListener('input', e => { state.pages[state.activePageIdx].titleColor = e.target.value; drawPreview(); renderStrip(); });
+  $('#btnResetTextPos').addEventListener('click', () => {
+    const pg = state.pages[state.activePageIdx];
+    pg.titleScale = 1; pg.titleOffsetX = 0; pg.titleOffsetY = 0; pg.titleColor = '';
+    refreshAll();
+  });
+
+  $('#selSlotFilter').addEventListener('change', e => {
+    const sl = state.pages[state.activePageIdx].slots[state.activeSlotIdx];
+    if (sl) { sl.filter = e.target.value; refreshAll(); }
+  });
   function updateCrop(key, val) {
-    const pg = state.pages[state.activePageIdx];
-    if (!pg || !pg.slots[state.activeSlotIdx]) return;
-    pg.slots[state.activeSlotIdx][key] = Number(val);
+    const sl = state.pages[state.activePageIdx].slots[state.activeSlotIdx];
+    if (!sl) return;
+    sl[key] = Number(val);
     if (key === 'zoom') $('#lblZoom').textContent = `${Number(val).toFixed(2)}×`;
-    drawPreview();
+    drawPreview(); renderStrip();
   }
-  $('#rngZoom').addEventListener('input', (e) => updateCrop('zoom', e.target.value));
-  $('#rngPanX').addEventListener('input', (e) => updateCrop('panX', e.target.value));
-  $('#rngPanY').addEventListener('input', (e) => updateCrop('panY', e.target.value));
+  $('#rngZoom').addEventListener('input', e => updateCrop('zoom', e.target.value));
+  $('#rngPanX').addEventListener('input', e => updateCrop('panX', e.target.value));
+  $('#rngPanY').addEventListener('input', e => updateCrop('panY', e.target.value));
   $('#btnResetCrop').addEventListener('click', () => {
-    const pg = state.pages[state.activePageIdx];
-    if (pg && pg.slots[state.activeSlotIdx]) {
-      pg.slots[state.activeSlotIdx].zoom = 1;
-      pg.slots[state.activeSlotIdx].panX = 0;
-      pg.slots[state.activeSlotIdx].panY = 0;
-      syncInputs();
-      drawPreview();
-    }
+    const sl = state.pages[state.activePageIdx].slots[state.activeSlotIdx];
+    if (sl) { sl.zoom = 1; sl.panX = 0; sl.panY = 0; sl.filter = 'color'; refreshAll(); }
   });
 
   // ==================== Sequential High-Res Export Engine ====================
@@ -498,24 +805,23 @@
     off.width = Math.round(preset.w * scaleFactor);
     off.height = Math.round(preset.h * scaleFactor);
     E.renderPageToCanvas(off, state.pages[pgIndex], {
-      preset, themeId: state.themeId, frameId: state.frameId,
-      photoMap: state.photoMap, brandTitle: state.brandTitle,
-      showGuides: false, selectedSlotIdx: -1,
+      preset, themeId: state.themeId, textureId: state.textureId,
+      frameId: state.frameId, fontId: state.fontId,
+      photoMap: state.photoMap, customStickerMap: state.customStickerMap,
+      brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
       pageNum: pgIndex + 1, totalPages: state.pages.length
     });
     const blob = await new Promise(res => off.toBlob(res, 'image/jpeg', 0.93));
     const buf = await blob.arrayBuffer();
     const w = off.width, h = off.height;
-    off.width = 0; off.height = 0; // release RAM immediately
+    off.width = 0; off.height = 0;
     return { bytes: new Uint8Array(buf), w, h, blob };
   }
 
   function downloadBlob(blob, filename) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
 
@@ -544,8 +850,7 @@
         entries.push({ name: `page-${String(i + 1).padStart(2, '0')}.jpg`, data: bytes });
         await new Promise(r => setTimeout(r, 15));
       }
-      const zip = E.buildZipBlob(entries);
-      downloadBlob(zip, `smartlog-${state.mode}-${state.pages.length}pages.zip`);
+      downloadBlob(E.buildZipBlob(entries), `smartlog-${state.mode}-${state.pages.length}pages.zip`);
     } finally { setBusy(false); }
   });
 
@@ -553,24 +858,20 @@
     setBusy(true, L('Menyusun PDF cetak...','Building PDF...'));
     try {
       const preset = E.PRESETS[state.presetId];
-      // For very large 300DPI spreads on mobile, cap PDF stream at 0.75x if device memory is low
       const lowMem = (navigator.deviceMemory && navigator.deviceMemory <= 4) && preset.w > 3000;
       const scale = lowMem ? 0.72 : 1;
       const jpegPages = [];
       for (let i = 0; i < state.pages.length; i++) {
         $('#exportProgress').textContent = `${L('Menyusun halaman PDF','Building PDF page')} ${i + 1}/${state.pages.length}...`;
-        const res = await renderPageToJpegBytes(i, scale);
-        jpegPages.push(res);
+        jpegPages.push(await renderPageToJpegBytes(i, scale));
         await new Promise(r => setTimeout(r, 15));
       }
-      const ptW = preset.cmW * 72 / 2.54;
-      const ptH = preset.cmH * 72 / 2.54;
-      const pdf = E.buildPdfBlob(jpegPages, ptW, ptH);
+      const pdf = E.buildPdfBlob(jpegPages, preset.cmW * 72 / 2.54, preset.cmH * 72 / 2.54);
       downloadBlob(pdf, `smartlog-${state.mode}-${state.pages.length}pages.pdf`);
     } finally { setBusy(false); }
   });
 
-  syncModePresets();
+  syncSelectOptions();
   refreshAll();
 })();
 </script>
