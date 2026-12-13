@@ -1789,6 +1789,8 @@ html[data-device-tier="1"] #topStatus.top-status {
 .sl-collapse > .sl-collapse-inner {
   overflow: hidden;
   min-height: 0;
+  padding: 3px;
+  margin: -3px;
 }
 .sl-tog-card {
   border: 1px solid var(--ln);

@@ -105,7 +105,7 @@ const Validate = {
   url(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\//i.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '2.9.36';
+const APP_VERSION = '2.9.37';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -3040,8 +3040,9 @@ function syncCatatCrewBox() {
   cb.innerHTML = renderCrewBoxHTML(md, hc, fd);
   enhanceCustomSelects(cb);
   if (wrap) {
-    if (wasOpen || document.documentElement.dataset.anim === 'none') wrap.classList.add('is-open');
-    else requestAnimationFrame(() => { if (wrap) wrap.classList.add('is-open'); });
+    const noAnim = document.documentElement.dataset.anim === 'none' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (wasOpen || noAnim) wrap.classList.add('is-open');
+    else { void wrap.offsetHeight; requestAnimationFrame(() => { if (wrap && !cb._clearTimer) wrap.classList.add('is-open'); }); }
   }
 }
 
@@ -3982,7 +3983,7 @@ function renderSettings() {
     const wrapItem = (tab, i, titleHtml, subHtml, actsHtml, bodyHtml) => {
       const k = tab + ':' + i, isOpen = !!MASTER_OPEN[k];
       if (!isCmp) return `<div class="mst-card"><div class="mst-head"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${subHtml}</div><div class="mst-acts">${actsHtml}</div></div>${bodyHtml}</div>`;
-      return `<div class="mst-row${isOpen?' is-open':''}"><div class="mst-row-top"><div class="mst-row-info"><b>${titleHtml}</b><small>${subHtml}</small></div><div class="mst-acts"><button type="button" class="btn sm ${isOpen?'':'ghost'}" style="min-height:34px;padding:0 12px" data-a="toggleMstEdit" data-v="${k}">${isOpen?L('Tutup','Close'):L('Edit','Edit')}</button>${actsHtml}</div></div><div class="sl-collapse ${isOpen?'is-open':''}"><div class="sl-collapse-inner"><div class="mst-row-body"><div class="mst-card" style="padding:0;border:0;background:transparent">${bodyHtml}</div></div></div></div></div>`;
+      return `<div class="mst-row${isOpen?' is-open':''}"><div class="mst-row-top"><div class="mst-row-info"><b>${titleHtml}</b><small>${subHtml}</small></div><div class="mst-acts"><button type="button" class="btn sm ${isOpen?'':'ghost'}" style="min-height:34px;padding:0 12px" aria-expanded="${isOpen?'true':'false'}" data-a="toggleMstEdit" data-v="${k}">${isOpen?L('Tutup','Close'):L('Edit','Edit')}</button>${actsHtml}</div></div><div class="sl-collapse ${isOpen?'is-open':''}"><div class="sl-collapse-inner"><div class="mst-row-body"><div class="mst-card" style="padding:0;border:0;background:transparent">${bodyHtml}</div></div></div></div></div>`;
     };
     const mTabs = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
       <div class="pills" style="margin:0">
@@ -4369,7 +4370,10 @@ function showConfirm(title, msg, onYes, yesLabel) {
 }
 function animateRemoveRow(triggerEl, done) {
   const row = triggerEl && triggerEl.closest ? triggerEl.closest('li, .row, .srow, tr') : null;
-  if (!row || S.cfg.anim === 'none') { done(); return; }
+  const noAnim = !row || S.cfg.anim === 'none' || document.documentElement.dataset.anim === 'none' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (noAnim) { done(); return; }
+  if (row.dataset.removing === '1') return;
+  row.dataset.removing = '1';
   row.style.maxHeight = row.scrollHeight + 'px';
   void row.offsetHeight;
   row.classList.add('row-removing');
@@ -4878,7 +4882,7 @@ document.addEventListener('click', e => {
   else if (a === 'setBack') { SET_MOB_OPEN = false; render(); }
   else if (a === 'mTab') { SUB_ANIM = true; MASTER_TAB = v; render(); }
   else if (a === 'mView') { SUB_ANIM = true; MASTER_VIEW = v; render(); }
-  else if (a === 'toggleMstEdit') { MASTER_OPEN[v] = !MASTER_OPEN[v]; const row = el.closest('.mst-row'); const col = row && row.querySelector(':scope > .sl-collapse'); if (row && col) { const open = !!MASTER_OPEN[v]; row.classList.toggle('is-open', open); col.classList.toggle('is-open', open); el.classList.toggle('ghost', !open); el.textContent = open ? L('Tutup','Close') : L('Edit','Edit'); } else { render(); } }
+  else if (a === 'toggleMstEdit') { MASTER_OPEN[v] = !MASTER_OPEN[v]; const row = el.closest('.mst-row'); const col = row && row.querySelector(':scope > .sl-collapse'); if (row && col) { const open = !!MASTER_OPEN[v]; row.classList.toggle('is-open', open); col.classList.toggle('is-open', open); el.classList.toggle('ghost', !open); el.setAttribute('aria-expanded', open ? 'true' : 'false'); el.textContent = open ? L('Tutup','Close') : L('Edit','Edit'); } else { render(); } }
   else if (a === 'sumPeriod') { SUB_ANIM = true; SUM_PERIOD = v; render(); }
   else if (a === 'toggleTheme') { switchThemeSmooth(document.documentElement.dataset.theme==='dark'?'light':'dark'); }
   else if (a === 'toggleLang') { window._slLastThemeSwitchAt = Date.now(); S.lang = S.lang==='id'?'en':'id'; save('lang_change'); render(); if (S.cfg.anim !== 'none') { document.querySelectorAll('[data-a="toggleLang"]').forEach(b => { b.classList.remove('lang-pop'); void b.offsetWidth; b.classList.add('lang-pop'); setTimeout(() => b.classList.remove('lang-pop'), 380); }); } }
@@ -5836,7 +5840,7 @@ document.addEventListener('change', e => {
     return;
   }
   if (el.id==='cc_bk_sel') { CC_BOOK_ID = el.value; render(); return; }
-  if (el.id==='cc_bk_paid') { const bk = S.bookings.find(b=>b.id===CC_BOOK_ID); if(bk){ bk.paid = el.checked; save('client_ctrl'); render(); } return; }
+  if (el.id==='cc_bk_paid') { const bk = S.bookings.find(b=>b.id===CC_BOOK_ID); if(bk){ bk.paid = el.checked; save('client_ctrl'); } return; }
   if (el.id==='cc_stage') {
     const bk = CC_BOOK_ID!=='global' ? S.bookings.find(b=>b.id===CC_BOOK_ID) : null;
     if (bk) bk.stage = +el.value||2; else S.cfg.clientCtrl = Object.assign(getClientCtrl(), { sessionStage: +el.value||2 });
