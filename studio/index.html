@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Studio Layout v3.4 — Smart Log</title>
+<link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27%236366f1%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2714%27%20width%3D%2716%27%20height%3D%2722%27%20rx%3D%273%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2714%27%20width%3D%2716%27%20height%3D%2714%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.85%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2740%27%20width%3D%2716%27%20height%3D%2710%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.85%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2732%27%20width%3D%2716%27%20height%3D%2718%27%20rx%3D%273%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E">
 <style>
   @font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Bold.ttf") format("truetype")}
   @font-face{font-family:"Playfair Display";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Italic.ttf") format("truetype")}
@@ -17,26 +18,35 @@
   @font-face{font-family:"Alex Brush";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AlexBrush-Regular.ttf") format("truetype")}
   @font-face{font-family:"Brittany Signature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/BrittanySignature.ttf") format("truetype")}
   @font-face{font-family:"Cerita Senja";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/CeritaSenjaFREE.ttf") format("truetype")}
-  :root{--bg:#f4f5f7;--pn:#ffffff;--pn2:#f8fafc;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--pr:#6366f1;--pr2:#4f46e5;--ok:#10b981;--wn:#f59e0b;--er:#ef4444}
-  html[data-theme="dark"]{--bg:#0d0e12;--pn:#161821;--pn2:#1d202b;--bd:#2a2e3d;--tx:#f1f5f9;--mu:#94a3b8;--pr:#818cf8;--pr2:#6366f1}
+  :root{color-scheme:light;--bg:#f4f5f7;--pn:#ffffff;--pn2:#f8fafc;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--pr:#6366f1;--pr2:#4f46e5;--ok:#10b981;--wn:#f59e0b;--er:#ef4444}
+  html[data-theme="dark"]{color-scheme:dark;--bg:#181a20;--pn:#21242c;--pn2:#2a2e38;--bd:#343947;--tx:#f1f5f9;--mu:#a1a7b3;--pr:#818cf8;--pr2:#6366f1}
   *{box-sizing:border-box}
   body{margin:0;font:13.5px/1.45 "Inter",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;display:flex;flex-direction:column}
   .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--pn);border-bottom:1px solid var(--bd);flex-wrap:wrap}
   .bar-l,.bar-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .seg{display:inline-flex;background:var(--pn2);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:3px}
   .seg button{border:0;background:transparent;color:var(--mu);font:600 12px/1 inherit;padding:7px 11px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
-  .seg button.act{background:var(--pr);color:#fff}
+  .seg button.act{background:var(--pr2);color:#fff}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12px/1 inherit;cursor:pointer;text-decoration:none;transition:opacity .15s,border-color .15s}
   .btn:hover{border-color:var(--pr)}
-  .btn.pr{background:var(--pr);border-color:var(--pr);color:#fff}
+  .btn.pr{background:var(--pr2);border-color:var(--pr2);color:#fff}
   .btn.pr:hover{background:var(--pr2)}
   .btn.sm{min-height:30px;padding:0 9px;font-size:11.5px}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .ws{flex:1;display:grid;grid-template-columns:244px minmax(0,1fr) 348px;min-height:0}
   .pane{background:var(--pn);border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 52px);overflow-y:auto;padding:12px}
   .pane.right{border-right:0;border-left:1px solid var(--bd);padding:0}
-  .rtabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--bd);background:var(--pn2);position:sticky;top:0;z-index:5}
-  .rtab{border:0;background:transparent;padding:10px 4px;font:600 11.5px/1 inherit;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent}
+  .rtabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--bd);background:var(--pn2);position:sticky;top:0;z-index:5}
+  .rtab{border:0;background:transparent;padding:10px 2px;font:600 11px/1 inherit;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent}
+  .layer-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+  .layer-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);cursor:pointer;font-size:11.5px}
+  .layer-row.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 14%,var(--pn2))}
+  .layer-row.locked{opacity:.82}
+  .layer-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .layer-acts{display:flex;align-items:center;gap:2px}
+  .lbtn{border:1px solid var(--bd);background:var(--pn);color:var(--tx);border-radius:6px;width:22px;height:22px;font-size:11px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .lbtn:hover{border-color:var(--pr)}
+  .lbtn.off{opacity:.4}
   .rtab.act{color:var(--pr);border-bottom-color:var(--pr);background:var(--pn)}
   .rbody{padding:12px}
   .rpanel{display:none}.rpanel.act{display:block}
@@ -58,6 +68,7 @@
   .grp{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
   .grp:last-child{border-bottom:0;margin-bottom:0}
   label.fld{display:block;font-size:11.5px;font-weight:600;color:var(--mu);margin-bottom:8px}
+  select option{background:var(--pn);color:var(--tx)}
   select,input[type="text"],input[type="number"],textarea{width:100%;margin-top:4px;min-height:34px;padding:6px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font:inherit}
   textarea{min-height:66px;resize:vertical}
   input[type="range"]{width:100%;accent-color:var(--pr)}
@@ -159,6 +170,7 @@
       <button type="button" class="rtab" data-rtab="style">Gaya</button>
       <button type="button" class="rtab" data-rtab="text">Teks</button>
       <button type="button" class="rtab" data-rtab="slot">Slot</button>
+      <button type="button" class="rtab" data-rtab="layer">Layer</button>
     </div>
 
     <div class="rbody">
@@ -325,12 +337,29 @@
           <div id="exportProgress" style="font-size:12px;color:var(--pr);font-weight:600;display:none">Memproses...</div>
         </div>
       </div>
+
+      <div class="rpanel" id="rp_layer">
+        <div class="grp">
+          <h4>Susunan Layer (Depan → Belakang)</h4>
+          <div class="row2" style="margin-bottom:8px">
+            <button type="button" class="btn sm" id="btnAddExtraText">+ Teks Bebas</button>
+            <button type="button" class="btn sm" id="btnAddExtraSticker">+ Stiker Baru</button>
+          </div>
+          <div class="layer-list" id="layerList"></div>
+          <div class="layer-row locked" style="margin-top:5px;cursor:default">
+            <span>🎨</span>
+            <span class="layer-name" id="lblBgLayerName">Latar Belakang (Terkunci)</span>
+            <span style="font-size:10px;color:var(--mu)">Base</span>
+          </div>
+        </div>
+        <div class="grp" id="layerPropBox"></div>
+      </div>
     </div>
   </aside>
 </main>
 
-<script src="./js/studio-db.js?v=3.5.0"></script>
-<script src="./js/layout-engine.js?v=3.5.0"></script>
+<script src="./js/studio-db.js?v=3.7.5"></script>
+<script src="./js/layout-engine.js?v=3.7.5"></script>
 <script>
 (function () {
   'use strict';
@@ -339,7 +368,7 @@
   const $ = s => document.querySelector(s);
 
   function readSmartLogPrefs() {
-    const out = { title: 'SMART LOG STUDIO', sub: '', theme: 'light', lang: 'id', acc: '' };
+    const out = { title: 'SMART LOG STUDIO', sub: '', theme: 'light', lang: 'id', acc: '', tabIcon: '', brand: null };
     try {
       const b = localStorage.getItem('SL_STUDIO_BRAND');
       if (b) Object.assign(out, JSON.parse(b));
@@ -357,6 +386,8 @@
           }
           if (d.cfg && d.cfg.brandName) out.title = d.cfg.brandName;
           if (d.cfg && d.cfg.acc) out.acc = d.cfg.acc;
+          if (d.cfg && d.cfg.tabIcon) out.tabIcon = d.cfg.tabIcon;
+          if (d.cfg && d.cfg.brand) out.brand = d.cfg.brand;
         }
       }
     } catch (e) {}
@@ -370,7 +401,56 @@
       document.documentElement.style.setProperty('--pr', prefs.acc.trim());
     }
   }
+  function syncStudioFavicon(prefs) {
+    const fav = document.getElementById('appFavicon');
+    if (!fav) return;
+    const accCol = (prefs.acc && /^#[0-9a-f]{3,8}$/i.test(prefs.acc.trim())) ? prefs.acc.trim() : '#6366f1';
+    const brandName = (prefs.title || 'Smart Log').trim();
+    const ini = brandName.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || 'SL';
+    const svgStudio = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${accCol}"/><rect x="14" y="14" width="16" height="22" rx="3" fill="#fff"/><rect x="34" y="14" width="16" height="14" rx="3" fill="#fff" fill-opacity=".85"/><rect x="14" y="40" width="16" height="10" rx="3" fill="#fff" fill-opacity=".85"/><rect x="34" y="32" width="16" height="18" rx="3" fill="#fff"/></svg>`);
+    const svgCam = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${accCol}"/><path d="M18 23h7l3-4h8l3 4h7a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V27a4 4 0 0 1 4-4z" fill="none" stroke="#fff" stroke-width="3.5"/><circle cx="32" cy="36" r="7" fill="none" stroke="#fff" stroke-width="3.5"/></svg>`);
+    const svgIni = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${accCol}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-weight="800" font-size="26">${ini}</text></svg>`);
+    const blankGif = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    const tIcon = prefs.tabIcon || '';
+    if (!tIcon) { fav.setAttribute('href', svgStudio); return; }
+    if (tIcon === 'none') { fav.setAttribute('href', blankGif); return; }
+    if (tIcon === 'cam') { fav.setAttribute('href', svgCam); return; }
+    if (tIcon === 'initials') { fav.setAttribute('href', svgIni); return; }
+    if (tIcon === 'logo') {
+      const br = prefs.brand || {};
+      const logoSrc = (br.mode === 'upload' && br.customDataUrl) ? br.customDataUrl : '';
+      if (!logoSrc) { fav.setAttribute('href', svgCam); return; }
+      const fim = new Image();
+      fim.onload = () => {
+        try {
+          const smp = document.createElement('canvas'); smp.width = 16; smp.height = 16;
+          const sctx = smp.getContext('2d'); sctx.drawImage(fim, 0, 0, 16, 16);
+          const px = sctx.getImageData(0, 0, 16, 16).data;
+          let lumSum = 0, opq = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            if (px[i + 3] > 32) { lumSum += (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]); opq++; }
+          }
+          const avgLum = opq ? (lumSum / opq) : 200;
+          const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+          const ctx = cv.getContext('2d');
+          ctx.save();
+          if (typeof ctx.roundRect === 'function') { ctx.beginPath(); ctx.roundRect(2, 2, 60, 60, 14); ctx.clip(); }
+          ctx.fillStyle = avgLum < 105 ? '#f8fafc' : '#18181f';
+          ctx.fillRect(0, 0, 64, 64);
+          const pad = 7, box = 64 - pad * 2;
+          const sc = Math.min(box / Math.max(1, fim.width), box / Math.max(1, fim.height));
+          const dw = Math.max(1, Math.round(fim.width * sc)), dh = Math.max(1, Math.round(fim.height * sc));
+          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(fim, Math.round((64 - dw) / 2), Math.round((64 - dh) / 2), dw, dh);
+          ctx.restore();
+          fav.setAttribute('href', cv.toDataURL('image/png'));
+        } catch (e) {}
+      };
+      fim.src = logoSrc;
+    }
+  }
   applySmartLogTheme(slBrand);
+  syncStudioFavicon(slBrand);
   let EN = slBrand.lang === 'en';
   let uiTheme = slBrand.theme === 'dark' ? 'dark' : 'light';
   const L = (id, en) => EN ? en : id;
@@ -396,6 +476,7 @@
     pages: [E.createPage('carousel', 'c_cover_stamp', L('Momen Spesial','Special Moments'), slBrand.sub || '12.12.26')],
     activePageIdx: 0,
     activeSlotIdx: 0,
+    selectedLayerUid: 'slot:0',
     tplCat: 'all',
     viewZoom: 1,
     swapSource: null
@@ -630,6 +711,7 @@
       photoMap: state.photoMap, customStickerMap: state.customStickerMap,
       brandTitle: state.brandTitle, showGuides: state.showGuides,
       selectedSlotIdx: state.activeSlotIdx,
+      selectedLayerUid: state.selectedLayerUid,
       pageNum: state.activePageIdx + 1, totalPages: state.pages.length
     });
   }
@@ -640,6 +722,7 @@
     renderTemplates();
     renderTray();
     syncInputs();
+    renderLayerPanel();
     renderPreFlight();
     drawPreview();
     renderStrip();
@@ -652,57 +735,290 @@
     document.fonts.ready.then(() => { drawPreview(); renderStrip(); });
   }
 
-  // ==================== Direct Canvas Drag-to-Pan & Slot Click ====================
+  // ==================== Layer Panel & Direct Canvas Manipulation ====================
+  function openRightTab(tabName) {
+    document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('act', b.dataset.rtab === tabName));
+    document.querySelectorAll('.rpanel').forEach(pn => pn.classList.toggle('act', pn.id === 'rp_' + tabName));
+  }
+
+  function getLayerLabel(pg, layer) {
+    if (layer.kind === 'slot') {
+      const sl = pg.slots && pg.slots[layer.idx];
+      const ph = sl && sl.photoId ? state.photoMap[sl.photoId] : null;
+      return `🖼 Slot ${layer.idx + 1}${ph ? ' · ' + (ph.name || '').slice(0, 14) : ''}`;
+    }
+    if (layer.kind === 'text') return `🔤 ${L('Teks Utama', 'Main Text')}`;
+    if (layer.kind === 'sticker') {
+      const st = E.STICKERS[pg.stickerId];
+      return `✨ ${st ? (EN ? st.labelEn : st.labelId) : L('Ornamen', 'Ornament')}`;
+    }
+    if (layer.kind === 'xtext') {
+      const xt = (pg.extraTexts || []).find(t => t.id === layer.refId);
+      return `🔤 ${(xt && xt.text ? xt.text : L('Teks Bebas', 'Free Text')).slice(0, 18)}`;
+    }
+    if (layer.kind === 'xsticker') {
+      const xs = (pg.extraStickers || []).find(s => s.id === layer.refId);
+      const st = xs && E.STICKERS[xs.stickerId];
+      return `✨ ${st ? (EN ? st.labelEn : st.labelId) : L('Stiker', 'Sticker')}`;
+    }
+    return layer.uid;
+  }
+
+  function renderLayerPanel() {
+    const pg = state.pages[state.activePageIdx];
+    const listEl = $('#layerList');
+    const propEl = $('#layerPropBox');
+    if (!pg || !listEl || !propEl) return;
+    const tpl = E.getTemplate(state.mode, pg.tplId);
+    const layers = E.ensurePageLayers(pg, tpl);
+    const disp = [...layers].reverse();
+
+    listEl.innerHTML = disp.map((l, revIdx) => {
+      const isAct = state.selectedLayerUid === l.uid;
+      const isExtra = l.kind === 'xtext' || l.kind === 'xsticker';
+      return `<div class="layer-row ${isAct ? 'act' : ''} ${l.locked ? 'locked' : ''}" data-luid="${l.uid}">
+        <span class="layer-name">${getLayerLabel(pg, l)}</span>
+        <div class="layer-acts">
+          <button type="button" class="lbtn" data-lact="up" data-luid="${l.uid}" title="${L('Maju','Bring Forward')}" ${revIdx === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="lbtn" data-lact="dn" data-luid="${l.uid}" title="${L('Mundur','Send Backward')}" ${revIdx === disp.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="lbtn ${l.visible === false ? 'off' : ''}" data-lact="vis" data-luid="${l.uid}" title="${L('Tampil/Sembunyi','Show/Hide')}">👁</button>
+          <button type="button" class="lbtn ${l.locked ? 'act' : ''}" data-lact="lock" data-luid="${l.uid}" title="${L('Kunci','Lock')}">${l.locked ? '🔒' : '🔓'}</button>
+          ${isExtra ? `<button type="button" class="lbtn" data-lact="del" data-luid="${l.uid}" title="${L('Hapus','Delete')}">🗑</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    const sel = layers.find(l => l.uid === state.selectedLayerUid) || layers[0];
+    if (!sel) { propEl.innerHTML = ''; return; }
+    const opPct = Math.round((sel.opacity != null ? sel.opacity : 1) * 100);
+    let extraHtml = '';
+    if (sel.kind === 'xtext') {
+      const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
+      if (xt) {
+        extraHtml = `
+          <label class="fld">${L('Isi Teks','Text Content')}
+            <textarea id="xtText" rows="2">${xt.text || ''}</textarea>
+          </label>
+          <div class="row2">
+            <label class="fld">${L('Gaya Font','Font Style')}
+              <select id="xtStyle">
+                <option value="title" ${xt.fontStyle === 'title' ? 'selected' : ''}>Serif</option>
+                <option value="script" ${xt.fontStyle === 'script' ? 'selected' : ''}>Script</option>
+                <option value="sans" ${xt.fontStyle === 'sans' ? 'selected' : ''}>Sans</option>
+              </select>
+            </label>
+            <label class="fld">${L('Warna','Color')}
+              <input type="color" id="xtColor" value="${xt.color || E.THEMES[state.themeId].text}" style="height:34px;width:100%;padding:2px;margin-top:4px">
+            </label>
+          </div>
+          <label class="fld">${L('Ukuran Teks','Font Size')}
+            <input type="range" id="xtSize" min="0.016" max="0.11" step="0.002" value="${xt.fontSize || 0.036}">
+          </label>`;
+      }
+    } else if (sel.kind === 'xsticker') {
+      const xs = (pg.extraStickers || []).find(s => s.id === sel.refId);
+      if (xs) {
+        const optsHtml = Object.values(E.STICKERS)
+          .filter(s => s.id !== 'none' && s.id !== 'custom_png')
+          .map(s => `<option value="${s.id}" ${s.id === xs.stickerId ? 'selected' : ''}>${EN ? s.labelEn : s.labelId}</option>`).join('');
+        extraHtml = `
+          <label class="fld">${L('Pilih Stiker','Sticker')}
+            <select id="xsSticker">${optsHtml}</select>
+          </label>
+          <div class="row2">
+            <label class="fld">${L('Skala','Scale')}
+              <input type="range" id="xsScale" min="0.4" max="2.2" step="0.05" value="${xs.scale || 1}">
+            </label>
+            <label class="fld">${L('Rotasi','Rotate')} (${xs.rot || 0}°)
+              <input type="range" id="xsRot" min="-180" max="180" step="5" value="${xs.rot || 0}">
+            </label>
+          </div>`;
+      }
+    }
+
+    propEl.innerHTML = `
+      <h4>${L('Properti Layer Terpilih','Selected Layer')}</h4>
+      <div style="font-size:11.5px;font-weight:600;margin-bottom:8px">${getLayerLabel(pg, sel)}</div>
+      <label class="fld">${L('Opasitas','Opacity')} (<span id="lblLayerOp">${opPct}%</span>)
+        <input type="range" id="rngLayerOp" min="0.1" max="1" step="0.05" value="${sel.opacity != null ? sel.opacity : 1}">
+      </label>
+      ${extraHtml}`;
+  }
+
   let drag = null;
+  function hitTestPoint(nx, ny) {
+    const rh = canvas._resizeHandle;
+    if (rh && rh.rect) {
+      const [hx, hy, hw, hh] = rh.rect;
+      const pad = 0.015;
+      if (nx >= hx - pad && nx <= hx + hw + pad && ny >= hy - pad && ny <= hy + hh + pad) {
+        return { mode: 'resize', ...rh };
+      }
+    }
+    const boxes = canvas._hitBoxes || [];
+    for (let i = boxes.length - 1; i >= 0; i--) {
+      const b = boxes[i];
+      if (!b || !b.rect) continue;
+      const [rx, ry, rw, rh2] = b.rect;
+      if (nx >= rx && nx <= rx + rw && ny >= ry && ny <= ry + rh2) {
+        return { mode: 'move', ...b };
+      }
+    }
+    return null;
+  }
+
+  canvas.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+
+    if (!drag) {
+      const hit = hitTestPoint(nx, ny);
+      if (!hit) canvas.style.cursor = 'default';
+      else if (hit.locked) canvas.style.cursor = 'not-allowed';
+      else if (hit.mode === 'resize') canvas.style.cursor = 'nwse-resize';
+      else if (hit.kind === 'slot') canvas.style.cursor = 'grab';
+      else canvas.style.cursor = 'move';
+      return;
+    }
+
+    const dx = (e.clientX - drag.x) / rect.width;
+    const dy = (e.clientY - drag.y) / rect.height;
+    if (Math.abs(e.clientX - drag.x) > 3 || Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
+    const pg = state.pages[state.activePageIdx];
+    if (!pg) return;
+
+    if (drag.mode === 'resize') {
+      const delta = (dx + dy) * 1.4;
+      if (drag.kind === 'text') pg.titleScale = Math.max(0.6, Math.min(1.8, drag.origScale + delta));
+      else if (drag.kind === 'sticker') pg.stickerScale = Math.max(0.4, Math.min(2.4, drag.origScale + delta));
+      else if (drag.kind === 'xtext') {
+        const xt = (pg.extraTexts || []).find(t => t.id === drag.refId);
+        if (xt) xt.fontSize = Math.max(0.016, Math.min(0.11, drag.origScale + delta * 0.06));
+      } else if (drag.kind === 'xsticker') {
+        const xs = (pg.extraStickers || []).find(s => s.id === drag.refId);
+        if (xs) xs.scale = Math.max(0.4, Math.min(2.4, drag.origScale + delta));
+      }
+      syncInputs();
+      renderLayerPanel();
+      drawPreview();
+      return;
+    }
+
+    if (drag.kind === 'slot') {
+      const sl = pg.slots[drag.idx];
+      if (!sl) return;
+      sl.panX = Math.max(-1, Math.min(1, drag.ox + (e.clientX - drag.x) / 120));
+      sl.panY = Math.max(-1, Math.min(1, drag.oy + (e.clientY - drag.y) / 120));
+      syncInputs();
+      drawPreview();
+    } else if (drag.kind === 'text') {
+      pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, drag.ox + dx));
+      pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, drag.oy + dy));
+      syncInputs();
+      drawPreview();
+    } else if (drag.kind === 'sticker') {
+      pg.stickerX = Math.max(-0.48, Math.min(0.48, drag.ox + dx));
+      pg.stickerY = Math.max(-0.48, Math.min(0.48, drag.oy + dy));
+      syncInputs();
+      drawPreview();
+    } else if (drag.kind === 'xtext') {
+      const xt = (pg.extraTexts || []).find(t => t.id === drag.refId);
+      if (xt) {
+        xt.x = Math.max(-0.48, Math.min(0.48, drag.ox + dx));
+        xt.y = Math.max(-0.48, Math.min(0.48, drag.oy + dy));
+        drawPreview();
+      }
+    } else if (drag.kind === 'xsticker') {
+      const xs = (pg.extraStickers || []).find(s => s.id === drag.refId);
+      if (xs) {
+        xs.x = Math.max(-0.48, Math.min(0.48, drag.ox + dx));
+        xs.y = Math.max(-0.48, Math.min(0.48, drag.oy + dy));
+        drawPreview();
+      }
+    }
+  });
+
   canvas.addEventListener('pointerdown', (e) => {
     const rect = canvas.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
     const pg = state.pages[state.activePageIdx];
-    const tpl = E.getTemplate(state.mode, pg.tplId);
-    const curPr = getActivePreset();
-    const adapted = E.getAdaptedSlots(tpl, curPr.w, curPr.h);
-    const hitIdx = adapted.findIndex(r => nx >= r[0] && nx <= r[0] + r[2] && ny >= r[1] && ny <= r[1] + r[3]);
-    if (hitIdx === -1) return;
+    if (!pg) return;
 
-    if (state.swapSource && state.swapSource.pageIdx === state.activePageIdx) {
-      const a = state.swapSource.slotIdx, b = hitIdx;
+    const hit = hitTestPoint(nx, ny);
+    if (!hit) return;
+
+    if (hit.kind === 'slot' && state.swapSource && state.swapSource.pageIdx === state.activePageIdx) {
+      const a = state.swapSource.slotIdx, b = hit.idx;
       const tmp = pg.slots[a]; pg.slots[a] = pg.slots[b]; pg.slots[b] = tmp;
       state.swapSource = null;
       $('#btnSwapMode').classList.remove('pr');
       state.activeSlotIdx = b;
+      state.selectedLayerUid = 'slot:' + b;
       refreshAll();
       return;
     }
 
-    state.activeSlotIdx = hitIdx;
+    state.selectedLayerUid = hit.uid;
+    if (hit.kind === 'slot') state.activeSlotIdx = hit.idx;
     syncInputs();
+    renderLayerPanel();
     drawPreview();
 
-    const sl = pg.slots[hitIdx];
-    if (sl && sl.photoId) {
-      drag = { x: e.clientX, y: e.clientY, px: sl.panX || 0, py: sl.panY || 0, moved: false };
+    if (hit.locked) return;
+
+    if (hit.mode === 'resize') {
+      let origScale = 1;
+      if (hit.kind === 'text') origScale = pg.titleScale || 1;
+      else if (hit.kind === 'sticker') origScale = pg.stickerScale || 1;
+      else if (hit.kind === 'xtext') origScale = ((pg.extraTexts || []).find(t => t.id === hit.refId) || {}).fontSize || 0.036;
+      else if (hit.kind === 'xsticker') origScale = ((pg.extraStickers || []).find(s => s.id === hit.refId) || {}).scale || 1;
+      drag = { mode: 'resize', kind: hit.kind, refId: hit.refId, x: e.clientX, y: e.clientY, origScale, moved: false };
       canvas.setPointerCapture(e.pointerId);
+      return;
     }
-  });
 
-  canvas.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.moved = true;
-    const pg = state.pages[state.activePageIdx];
-    const sl = pg && pg.slots[state.activeSlotIdx];
-    if (!sl) return;
-    sl.panX = Math.max(-1, Math.min(1, drag.px + dx / 120));
-    sl.panY = Math.max(-1, Math.min(1, drag.py + dy / 120));
-    $('#rngPanX').value = sl.panX;
-    $('#rngPanY').value = sl.panY;
-    drawPreview();
+    if (hit.kind === 'slot') {
+      const sl = pg.slots[hit.idx];
+      if (sl && sl.photoId) {
+        drag = { mode: 'move', kind: 'slot', idx: hit.idx, x: e.clientX, y: e.clientY, ox: sl.panX || 0, oy: sl.panY || 0, moved: false };
+        canvas.setPointerCapture(e.pointerId);
+      }
+    } else if (hit.kind === 'text') {
+      drag = { mode: 'move', kind: 'text', x: e.clientX, y: e.clientY, ox: pg.titleOffsetX || 0, oy: pg.titleOffsetY || 0, moved: false };
+      canvas.setPointerCapture(e.pointerId);
+    } else if (hit.kind === 'sticker') {
+      drag = { mode: 'move', kind: 'sticker', x: e.clientX, y: e.clientY, ox: pg.stickerX || 0, oy: pg.stickerY || 0, moved: false };
+      canvas.setPointerCapture(e.pointerId);
+    } else if (hit.kind === 'xtext') {
+      const xt = (pg.extraTexts || []).find(t => t.id === hit.refId);
+      if (xt) {
+        drag = { mode: 'move', kind: 'xtext', refId: hit.refId, x: e.clientX, y: e.clientY, ox: xt.x || 0, oy: xt.y || 0, moved: false };
+        canvas.setPointerCapture(e.pointerId);
+      }
+    } else if (hit.kind === 'xsticker') {
+      const xs = (pg.extraStickers || []).find(s => s.id === hit.refId);
+      if (xs) {
+        drag = { mode: 'move', kind: 'xsticker', refId: hit.refId, x: e.clientX, y: e.clientY, ox: xs.x || 0, oy: xs.y || 0, moved: false };
+        canvas.setPointerCapture(e.pointerId);
+      }
+    }
   });
 
   canvas.addEventListener('pointerup', () => {
     if (drag && drag.moved) { renderStrip(); pushHistory(); scheduleAutoSave(); }
     drag = null;
+  });
+
+  canvas.addEventListener('dblclick', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const hit = hitTestPoint((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
+    if (!hit) return;
+    if (hit.kind === 'text') { openRightTab('text'); $('#inpTitle').focus(); }
+    else if (hit.kind === 'xtext') { openRightTab('layer'); setTimeout(() => { const el = $('#xtText'); if (el) el.focus(); }, 20); }
+    else if (hit.kind === 'sticker') { openRightTab('style'); }
+    else if (hit.kind === 'xsticker') { openRightTab('layer'); }
   });
 
   // ==================== Actions & Listeners ====================
@@ -733,7 +1049,38 @@
   $('#btnUndo').addEventListener('click', () => applyHistory(-1));
   $('#btnRedo').addEventListener('click', () => applyHistory(1));
   document.addEventListener('keydown', (e) => {
-    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (state.selectedLayerUid && !state.selectedLayerUid.startsWith('slot:')) {
+      const pg = state.pages[state.activePageIdx];
+      const tpl = pg && E.getTemplate(state.mode, pg.tplId);
+      const layers = pg && E.ensurePageLayers(pg, tpl);
+      const l = layers && layers.find(x => x.uid === state.selectedLayerUid);
+      if (l && !l.locked) {
+        const step = e.shiftKey ? 0.03 : 0.01;
+        let dx = 0, dy = 0;
+        if (e.key === 'ArrowLeft') dx = -step;
+        else if (e.key === 'ArrowRight') dx = step;
+        else if (e.key === 'ArrowUp') dy = -step;
+        else if (e.key === 'ArrowDown') dy = step;
+        if (dx || dy) {
+          e.preventDefault();
+          if (l.kind === 'text') { pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetX || 0) + dx)); pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetY || 0) + dy)); }
+          else if (l.kind === 'sticker') { pg.stickerX = Math.max(-0.48, Math.min(0.48, (pg.stickerX || 0) + dx)); pg.stickerY = Math.max(-0.48, Math.min(0.48, (pg.stickerY || 0) + dy)); }
+          else if (l.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === l.refId); if (xt) { xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx)); xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy)); } }
+          else if (l.kind === 'xsticker') { const xs = (pg.extraStickers || []).find(s => s.id === l.refId); if (xs) { xs.x = Math.max(-0.48, Math.min(0.48, (xs.x || 0) + dx)); xs.y = Math.max(-0.48, Math.min(0.48, (xs.y || 0) + dy)); } }
+          refreshAll();
+          return;
+        }
+        if ((e.key === 'Delete' || e.key === 'Backspace') && (l.kind === 'xtext' || l.kind === 'xsticker')) {
+          e.preventDefault();
+          if (l.kind === 'xtext') pg.extraTexts = (pg.extraTexts || []).filter(t => t.id !== l.refId);
+          else pg.extraStickers = (pg.extraStickers || []).filter(s => s.id !== l.refId);
+          state.selectedLayerUid = 'slot:0';
+          refreshAll();
+          return;
+        }
+      }
+    }
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); applyHistory(-1); }
     if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); applyHistory(1); }
   });
@@ -965,6 +1312,100 @@
   $('#rngTitleOffX').addEventListener('input', e => { state.pages[state.activePageIdx].titleOffsetX = Number(e.target.value); drawPreview(); renderStrip(); });
   $('#rngTitleOffY').addEventListener('input', e => { state.pages[state.activePageIdx].titleOffsetY = Number(e.target.value); drawPreview(); renderStrip(); });
   $('#inpTitleColor').addEventListener('input', e => { state.pages[state.activePageIdx].titleColor = e.target.value; drawPreview(); renderStrip(); });
+  $('#btnAddExtraText').addEventListener('click', () => {
+    const pg = state.pages[state.activePageIdx];
+    if (!pg) return;
+    if (!Array.isArray(pg.extraTexts)) pg.extraTexts = [];
+    const id = 'xt_' + Math.random().toString(36).slice(2, 8);
+    pg.extraTexts.push({ id, text: L('Teks Baru', 'New Text'), x: 0, y: 0, fontSize: 0.04, color: E.THEMES[state.themeId].text, fontStyle: 'title', align: 'center' });
+    state.selectedLayerUid = 'xtext:' + id;
+    refreshAll();
+  });
+
+  $('#btnAddExtraSticker').addEventListener('click', () => {
+    const pg = state.pages[state.activePageIdx];
+    if (!pg) return;
+    if (!Array.isArray(pg.extraStickers)) pg.extraStickers = [];
+    const id = 'xs_' + Math.random().toString(36).slice(2, 8);
+    pg.extraStickers.push({ id, stickerId: 'png:wax-seal', x: 0, y: 0, scale: 1, rot: 0 });
+    state.selectedLayerUid = 'xsticker:' + id;
+    refreshAll();
+  });
+
+  $('#layerList').addEventListener('click', (e) => {
+    const pg = state.pages[state.activePageIdx];
+    if (!pg) return;
+    const tpl = E.getTemplate(state.mode, pg.tplId);
+    const layers = E.ensurePageLayers(pg, tpl);
+    const actBtn = e.target.closest('[data-lact]');
+    if (actBtn) {
+      e.stopPropagation();
+      const uid = actBtn.dataset.luid;
+      const act = actBtn.dataset.lact;
+      const idx = layers.findIndex(l => l.uid === uid);
+      if (idx === -1) return;
+      if (act === 'up' && idx < layers.length - 1) {
+        const tmp = layers[idx]; layers[idx] = layers[idx + 1]; layers[idx + 1] = tmp;
+      } else if (act === 'dn' && idx > 0) {
+        const tmp = layers[idx]; layers[idx] = layers[idx - 1]; layers[idx - 1] = tmp;
+      } else if (act === 'vis') {
+        layers[idx].visible = layers[idx].visible === false;
+      } else if (act === 'lock') {
+        layers[idx].locked = !layers[idx].locked;
+      } else if (act === 'del') {
+        const l = layers[idx];
+        if (l.kind === 'xtext') pg.extraTexts = (pg.extraTexts || []).filter(t => t.id !== l.refId);
+        if (l.kind === 'xsticker') pg.extraStickers = (pg.extraStickers || []).filter(s => s.id !== l.refId);
+        if (state.selectedLayerUid === uid) state.selectedLayerUid = 'slot:0';
+      }
+      refreshAll();
+      return;
+    }
+    const row = e.target.closest('[data-luid]');
+    if (!row) return;
+    state.selectedLayerUid = row.dataset.luid;
+    if (state.selectedLayerUid.startsWith('slot:')) state.activeSlotIdx = parseInt(state.selectedLayerUid.split(':')[1], 10) || 0;
+    syncInputs();
+    renderLayerPanel();
+    drawPreview();
+  });
+
+  $('#layerPropBox').addEventListener('input', (e) => {
+    const pg = state.pages[state.activePageIdx];
+    if (!pg) return;
+    const tpl = E.getTemplate(state.mode, pg.tplId);
+    const layers = E.ensurePageLayers(pg, tpl);
+    const sel = layers.find(l => l.uid === state.selectedLayerUid);
+    if (!sel) return;
+    if (e.target.id === 'rngLayerOp') {
+      sel.opacity = parseFloat(e.target.value);
+      const lbl = $('#lblLayerOp');
+      if (lbl) lbl.textContent = Math.round(sel.opacity * 100) + '%';
+      drawPreview(); renderStrip(); scheduleAutoSave();
+      return;
+    }
+    if (sel.kind === 'xtext') {
+      const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
+      if (!xt) return;
+      if (e.target.id === 'xtText') xt.text = e.target.value;
+      else if (e.target.id === 'xtStyle') xt.fontStyle = e.target.value;
+      else if (e.target.id === 'xtColor') xt.color = e.target.value;
+      else if (e.target.id === 'xtSize') xt.fontSize = parseFloat(e.target.value);
+      drawPreview(); renderStrip(); scheduleAutoSave();
+      if (e.target.id === 'xtText') {
+        const nameEl = document.querySelector(`.layer-row[data-luid="${sel.uid}"] .layer-name`);
+        if (nameEl) nameEl.textContent = getLayerLabel(pg, sel);
+      }
+    } else if (sel.kind === 'xsticker') {
+      const xs = (pg.extraStickers || []).find(s => s.id === sel.refId);
+      if (!xs) return;
+      if (e.target.id === 'xsSticker') xs.stickerId = e.target.value;
+      else if (e.target.id === 'xsScale') xs.scale = parseFloat(e.target.value);
+      else if (e.target.id === 'xsRot') xs.rot = parseInt(e.target.value, 10) || 0;
+      drawPreview(); renderStrip(); scheduleAutoSave();
+    }
+  });
+
   $('#btnResetTextPos').addEventListener('click', () => {
     const pg = state.pages[state.activePageIdx];
     pg.titleScale = 1; pg.titleOffsetX = 0; pg.titleOffsetY = 0; pg.titleColor = '';
@@ -1216,7 +1657,10 @@
     $('#btnApplyFrameAll').textContent = L('Terapkan Bingkai ke Semua Halaman', 'Apply Frame to All Pages');
     $('#btnAddSticker').textContent = L('+ Unggah Stiker / Logo PNG', '+ Upload PNG Sticker / Logo');
     $('#btnResetCrop').textContent = L('Reset Posisi & Filter', 'Reset Crop & Filter');
-    const rtabs = { layout: L('Layout', 'Layout'), style: L('Gaya', 'Style'), text: L('Teks', 'Text'), slot: L('Slot', 'Slot') };
+    const rtabs = { layout: L('Layout', 'Layout'), style: L('Gaya', 'Style'), text: L('Teks', 'Text'), slot: L('Slot', 'Slot'), layer: L('Layer', 'Layers') };
+    if ($('#btnAddExtraText')) $('#btnAddExtraText').textContent = L('+ Teks Bebas', '+ Free Text');
+    if ($('#btnAddExtraSticker')) $('#btnAddExtraSticker').textContent = L('+ Stiker Baru', '+ Add Sticker');
+    if ($('#lblBgLayerName')) $('#lblBgLayerName').textContent = L('Latar Belakang (Terkunci)', 'Background (Locked)');
     document.querySelectorAll('.rtab').forEach(b => { if (rtabs[b.dataset.rtab]) b.textContent = rtabs[b.dataset.rtab]; });
     const mobTabs = { stage: L('Kanvas', 'Canvas'), right: L('Desain', 'Design') };
     document.querySelectorAll('[data-mpane]').forEach(b => { if (mobTabs[b.dataset.mpane]) b.textContent = mobTabs[b.dataset.mpane]; });
@@ -1259,6 +1703,7 @@
     if (e.key === 'smartlog.v4.unified' || e.key === 'SL_STUDIO_BRAND') {
       const next = readSmartLogPrefs();
       applySmartLogTheme(next);
+      syncStudioFavicon(next);
       uiTheme = next.theme;
       const nextEn = next.lang === 'en';
       if (nextEn !== EN) {

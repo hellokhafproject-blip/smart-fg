@@ -196,14 +196,9 @@
     'png:heart-var-2':         { id: 'png:heart-var-2',         labelId: 'Perangko Hati Pos',         labelEn: 'Wave Heart Stamp',     anchor: 'bot_right',  scale: 0.15 },
     'png:heart-var-3':         { id: 'png:heart-var-3',         labelId: 'Perangko Hati Vertikal',    labelEn: 'Tall Heart Stamp',     anchor: 'top_left',   scale: 0.14 },
     'png:wax-seal-sage':       { id: 'png:wax-seal-sage',       labelId: 'Segel Lilin Daun Sage',     labelEn: 'Sage Leaf Wax Seal',   anchor: 'bot_right',  scale: 0.16 },
-    'png:brooch-daisy-gold':   { id: 'png:brooch-daisy-gold',   labelId: 'Bros Daisy Emas',           labelEn: 'Gold Daisy Enamel',    anchor: 'top_right',  scale: 0.15 },
     'png:tag-olive-twine':     { id: 'png:tag-olive-twine',     labelId: 'Label Kraft Olive & Tali',  labelEn: 'Olive Kraft Hangtag',  anchor: 'top_left',   scale: 0.18 },
-    'png:floral-marigold':     { id: 'png:floral-marigold',     labelId: 'Bunga Marigold Oranye',     labelEn: 'Marigold Flower',      anchor: 'bot_left',   scale: 0.19 },
-    'png:floral-lavender-sprig':{ id: 'png:floral-lavender-sprig',labelId: 'Tangkai Lavender Segar',  labelEn: 'Lavender Sprig',       anchor: 'top_right',  scale: 0.22 },
-    'png:clip-brass-vintage':  { id: 'png:clip-brass-vintage',  labelId: 'Klip Kuningan Vintage',     labelEn: 'Vintage Brass Clip',   anchor: 'top_center', scale: 0.12 },
     'png:pack-sage-4':         { id: 'png:pack-sage-4',         labelId: 'Set Sage: Ornamen 4',       labelEn: 'Sage Pack 4',          anchor: 'bot_right',  scale: 0.18 },
     'png:pack-sage-5':         { id: 'png:pack-sage-5',         labelId: 'Set Sage: Ornamen 5',       labelEn: 'Sage Pack 5',          anchor: 'top_left',   scale: 0.18 },
-    'png:pack-sage-6':         { id: 'png:pack-sage-6',         labelId: 'Set Sage: Ornamen 6',       labelEn: 'Sage Pack 6',          anchor: 'bot_left',   scale: 0.18 },
     'png:pack-vintage-5':      { id: 'png:pack-vintage-5',      labelId: 'Set Vintage: Ornamen 5',    labelEn: 'Vintage Pack 5',       anchor: 'bot_right',  scale: 0.18 },
     'png:pack-vintage-7':      { id: 'png:pack-vintage-7',      labelId: 'Set Vintage: Ornamen 7',    labelEn: 'Vintage Pack 7',       anchor: 'top_right',  scale: 0.18 },
     'png:pack-vintage-8':      { id: 'png:pack-vintage-8',      labelId: 'Set Vintage: Ornamen 8',    labelEn: 'Vintage Pack 8',       anchor: 'bot_left',   scale: 0.18 },
@@ -1135,6 +1130,9 @@
       titleOffsetY: 0,
       titleColor: '',
       bgColor: overrides.bgColor || '',
+      extraTexts: [],
+      extraStickers: [],
+      layers: null,
       slots: tpl.slots.map((_, i) => createEmptySlot(null, overrides.bwPattern === 'alt' && i % 2 === 1 ? 'bw' : 'color'))
     };
   }
@@ -1149,6 +1147,49 @@
       return prev ? { ...prev } : createEmptySlot(null);
     });
     return page;
+  }
+
+  function ensurePageLayers(page, tpl) {
+    if (!page) return [];
+    if (!Array.isArray(page.extraTexts)) page.extraTexts = [];
+    if (!Array.isArray(page.extraStickers)) page.extraStickers = [];
+    const slotCount = tpl && tpl.slots ? tpl.slots.length : (page.slots ? page.slots.length : 0);
+    const validMap = new Map();
+    for (let i = 0; i < slotCount; i++) {
+      validMap.set('slot:' + i, { uid: 'slot:' + i, kind: 'slot', idx: i, visible: true, locked: false, opacity: 1 });
+    }
+    validMap.set('text:main', { uid: 'text:main', kind: 'text', key: 'main', visible: true, locked: false, opacity: 1 });
+    validMap.set('sticker:main', { uid: 'sticker:main', kind: 'sticker', key: 'main', visible: true, locked: false, opacity: 1 });
+    page.extraTexts.forEach(xt => {
+      if (xt && xt.id) validMap.set('xtext:' + xt.id, { uid: 'xtext:' + xt.id, kind: 'xtext', refId: xt.id, visible: xt.visible !== false, locked: !!xt.locked, opacity: xt.opacity != null ? xt.opacity : 1 });
+    });
+    page.extraStickers.forEach(xs => {
+      if (xs && xs.id) validMap.set('xsticker:' + xs.id, { uid: 'xsticker:' + xs.id, kind: 'xsticker', refId: xs.id, visible: xs.visible !== false, locked: !!xs.locked, opacity: xs.opacity != null ? xs.opacity : 1 });
+    });
+
+    const existing = Array.isArray(page.layers) ? page.layers : [];
+    const next = [];
+    const seen = new Set();
+    existing.forEach(l => {
+      if (l && validMap.has(l.uid) && !seen.has(l.uid)) {
+        const base = validMap.get(l.uid);
+        next.push({
+          ...base,
+          visible: l.visible !== false,
+          locked: !!l.locked,
+          opacity: typeof l.opacity === 'number' ? Math.max(0.05, Math.min(1, l.opacity)) : base.opacity
+        });
+        seen.add(l.uid);
+      }
+    });
+    validMap.forEach((base, uid) => {
+      if (!seen.has(uid)) {
+        next.push(base);
+        seen.add(uid);
+      }
+    });
+    page.layers = next;
+    return page.layers;
   }
 
   const MOMENT_TYPES = {
@@ -1644,6 +1685,64 @@
     return lines;
   }
 
+  function drawStickerBySpec(ctx, spec, W, H, primaryRect, theme, fonts, customStickerMap) {
+    const stickerId = spec.stickerId;
+    if (!stickerId || stickerId === 'none') return null;
+    const sc = Math.max(0.4, Math.min(2.4, spec.scale || 1));
+    const offX = (spec.x || 0) * W;
+    const offY = (spec.y || 0) * H;
+    const rotRad = ((spec.rot || 0) * Math.PI) / 180;
+    let hitRect = null;
+
+    ctx.save();
+    if (stickerId === 'custom_png') {
+      const st = customStickerMap && spec.customStickerId ? customStickerMap[spec.customStickerId] : null;
+      if (st && st.img && st.img.complete) {
+        const baseW = W * 0.18 * sc;
+        const aspect = (st.img.naturalHeight || 1) / (st.img.naturalWidth || 1);
+        const drawW = baseW, drawH = baseW * aspect;
+        const cx = W * 0.5 + offX;
+        const cy = (spec.isExtra ? H * 0.5 : H * 0.80) + offY;
+        if (rotRad) { ctx.translate(cx, cy); ctx.rotate(rotRad); ctx.translate(-cx, -cy); }
+        ctx.drawImage(st.img, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+        hitRect = [(cx - drawW / 2) / W, (cy - drawH / 2) / H, drawW / W, drawH / H];
+      }
+      ctx.restore();
+      return hitRect;
+    }
+    if (stickerId.startsWith('png:')) {
+      const file = stickerId.slice(4) + '.png';
+      const rel = 'stickers/' + file;
+      const img = file === 'floral-peony.png' ? (BUNDLED_ASSETS.floral_peony || getLazyAsset(rel)) : getLazyAsset(rel);
+      const meta = STICKERS[stickerId] || {};
+      if (img && img.complete && img.naturalWidth > 0) {
+        const drawW = W * (meta.scale || 0.20) * sc;
+        const drawH = drawW * (img.naturalHeight / img.naturalWidth);
+        const r = primaryRect || [0.15, 0.15, 0.70, 0.70];
+        let ax = W * 0.5, ay = spec.isExtra ? H * 0.5 : H * 0.82;
+        if (!spec.isExtra) {
+          if (meta.anchor === 'top_center') { ax = (r[0] + r[2] * 0.5) * W; ay = r[1] * H; }
+          else if (meta.anchor === 'top_right') { ax = (r[0] + r[2]) * W - drawW * 0.12; ay = r[1] * H + drawH * 0.08; }
+          else if (meta.anchor === 'top_left') { ax = r[0] * W + drawW * 0.10; ay = r[1] * H + drawH * 0.10; }
+          else if (meta.anchor === 'bot_left') { ax = Math.max(drawW * 0.55, r[0] * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
+          else if (meta.anchor === 'bot_right') { ax = Math.min(W - drawW * 0.55, (r[0] + r[2]) * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
+          else if (meta.anchor === 'top_edge') { ax = W * 0.5; ay = drawH * 0.45; }
+        }
+        const cx = ax + offX, cy = ay + offY;
+        if (rotRad) { ctx.translate(cx, cy); ctx.rotate(rotRad); ctx.translate(-cx, -cy); }
+        ctx.shadowColor = 'rgba(0,0,0,0.24)';
+        ctx.shadowBlur = Math.max(6, W * 0.012);
+        ctx.shadowOffsetY = Math.max(2, W * 0.004);
+        ctx.drawImage(img, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+        hitRect = [(cx - drawW / 2) / W, (cy - drawH / 2) / H, drawW / W, drawH / H];
+      }
+      ctx.restore();
+      return hitRect;
+    }
+    ctx.restore();
+    return null;
+  }
+
   function drawStickerOverlay(ctx, page, W, H, primaryRect, theme, fonts, customStickerMap) {
     const stickerId = page.stickerId || 'none';
     if (stickerId === 'none') return;
@@ -1800,7 +1899,7 @@
         ctx.shadowBlur = 10;
         ctx.drawImage(BUNDLED_ASSETS.floral_peony, cx - dw * 0.52, cy - dh * 0.45, dw, dh);
         ctx.restore();
-        return;
+        return [(cx - dw * 0.52) / W, (cy - dh * 0.45) / H, dw / W, dh / H];
       }
       ctx.strokeStyle = theme.accent;
       ctx.lineWidth = Math.max(1.5, W * 0.0025);
@@ -1824,7 +1923,7 @@
         ctx.shadowBlur = 8;
         ctx.drawImage(BUNDLED_ASSETS.heart_stamp, sx, sy, sw, sh);
         ctx.restore();
-        return;
+        return [sx / W, sy / H, sw / W, sh / H];
       }
       ctx.fillStyle = '#F7F1E3';
       ctx.shadowColor = 'rgba(0,0,0,0.22)';
@@ -1851,6 +1950,40 @@
       rows.forEach((rTxt, idx) => ctx.fillText(rTxt, bx + bw / 2, by + bh * (0.34 + idx * 0.26)));
     }
     ctx.restore();
+    const sc2 = Math.max(0.4, Math.min(2.4, page.stickerScale || 1));
+    const ox2 = (page.stickerX || 0), oy2 = (page.stickerY || 0);
+    const bw = 0.18 * sc2, bh = 0.14 * sc2;
+    return [0.5 + ox2 - bw / 2, 0.82 + oy2 - bh / 2, bw, bh];
+  }
+
+  function drawExtraTextItem(ctx, xt, W, H, theme, fonts) {
+    const txt = (xt && xt.text ? String(xt.text) : '').trim();
+    if (!txt) return null;
+    const fSize = Math.max(10, Math.round(H * (xt.fontSize || 0.036)));
+    const fam = xt.fontStyle === 'script' ? fonts.script : (xt.fontStyle === 'sans' ? fonts.sans : fonts.title);
+    const cx = (0.5 + (xt.x || 0)) * W;
+    const cy = (0.5 + (xt.y || 0)) * H;
+    const maxW = W * 0.82;
+    ctx.save();
+    ctx.fillStyle = xt.color || theme.text;
+    ctx.font = `${xt.fontStyle === 'sans' ? '600' : (xt.fontStyle === 'script' ? '400' : '700')} ${fSize}px ${fam}`;
+    ctx.textAlign = xt.align || 'center';
+    ctx.textBaseline = 'middle';
+    const lines = wrapTextLines(ctx, txt, maxW).slice(0, 6);
+    const lineH = fSize * 1.32;
+    const totalH = lines.length * lineH;
+    let maxLineW = 0;
+    lines.forEach((ln, i) => {
+      const m = ctx.measureText(ln);
+      if (m.width > maxLineW) maxLineW = m.width;
+      const ly = cy - totalH / 2 + (i + 0.5) * lineH;
+      ctx.fillText(ln, cx, ly, maxW);
+    });
+    ctx.restore();
+    const bw = Math.max(W * 0.12, Math.min(maxW, maxLineW + W * 0.04));
+    const bh = Math.max(H * 0.04, totalH + H * 0.015);
+    const bx = xt.align === 'left' ? cx : (xt.align === 'right' ? cx - bw : cx - bw / 2);
+    return [bx / W, (cy - bh / 2) / H, bw / W, bh / H];
   }
 
   /**
@@ -1885,9 +2018,15 @@
       }
     }
 
-    // 2. Render each photo slot (supports optional rotation r[4])
+    // 2. Build/Sync Z-ordered Layer Stack & HitBoxes
     const activeSlots = getAdaptedSlots(tpl, W, H);
-    activeSlots.forEach((rect, idx) => {
+    const layers = ensurePageLayers(page, tpl);
+    const hitBoxes = [];
+    let scrimDrawn = false;
+
+    function drawSlotAt(idx) {
+      const rect = activeSlots[idx];
+      if (!rect) return null;
       const slot = (page.slots && page.slots[idx]) || createEmptySlot(null);
       const x = rect[0] * W;
       const y = rect[1] * H;
@@ -1937,35 +2076,16 @@
         ctx.fillStyle = '#141418';
         ctx.fillRect(x, y, w, h);
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
-      } else if (false) {
-        const pad = Math.min(w, h) * 0.045;
-        const bot = Math.min(w, h) * 0.14;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.shadowColor = 'rgba(0,0,0,0.22)';
-        ctx.shadowBlur = Math.max(8, W * 0.018);
-        ctx.shadowOffsetY = Math.max(3, W * 0.008);
-        applyRoundedRectPath(ctx, x, y, w, h, Math.max(4, W * 0.008));
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad - bot;
-      } else if (activeFrame === 'matte') {
-        const pad = Math.min(w, h) * 0.08;
-        ctx.fillStyle = theme.card;
-        ctx.shadowColor = 'rgba(0,0,0,0.28)';
-        ctx.shadowBlur = Math.max(10, W * 0.02);
-        ctx.fillRect(x, y, w, h);
-        ctx.shadowColor = 'transparent';
-        ctx.strokeStyle = theme.accent;
-        ctx.lineWidth = Math.max(1, W * 0.002);
-        ctx.strokeRect(x + pad * 0.5, y + pad * 0.5, w - pad, h - pad);
-        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
       } else if (activeFrame === 'border') {
-        const pad = Math.max(3, Math.min(w, h) * 0.018);
-        ctx.fillStyle = '#FFFFFF';
+        const pad = Math.min(w, h) * 0.035;
+        ctx.fillStyle = theme.card;
+        ctx.shadowColor = 'rgba(0,0,0,0.18)';
+        ctx.shadowBlur = Math.max(6, W * 0.012);
         ctx.fillRect(x, y, w, h);
+        ctx.shadowColor = 'transparent';
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
       } else if (activeFrame === 'double_rule') {
-        const pad = Math.min(w, h) * 0.035;
+        const pad = Math.min(w, h) * 0.03;
         ctx.strokeStyle = theme.accent;
         ctx.lineWidth = Math.max(1.5, W * 0.0025);
         ctx.strokeRect(x, y, w, h);
@@ -1973,71 +2093,60 @@
         ctx.strokeRect(x + pad * 0.45, y + pad * 0.45, w - pad * 0.9, h - pad * 0.9);
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
       } else if (activeFrame === 'film35') {
-        const horiz = w >= h * 1.15;
-        const rebate = Math.max(7, Math.min(w, h) * 0.072);
-        const padX = horiz ? Math.max(4, w * 0.022) : rebate;
-        const padY = horiz ? rebate : Math.max(4, h * 0.022);
+        const isLandscape = w >= h * 1.15;
         ctx.fillStyle = '#151518';
         ctx.fillRect(x, y, w, h);
         ctx.fillStyle = (page && page.bgColor) || theme.bg || '#EAE5DC';
-        if (horiz) {
-          const holeH = Math.max(2.5, rebate * 0.44);
-          const holeW = holeH * 1.35;
-          const step = holeW * 2.15;
-          const count = Math.max(3, Math.floor((w - padX * 2) / step));
-          const startX = x + (w - (count - 1) * step - holeW) / 2;
-          for (let k = 0; k < count; k++) {
-            const hx = startX + k * step;
-            applyRoundedRectPath(ctx, hx, y + (rebate - holeH) * 0.5, holeW, holeH, 1.2); ctx.fill();
-            applyRoundedRectPath(ctx, hx, y + h - rebate + (rebate - holeH) * 0.5, holeW, holeH, 1.2); ctx.fill();
+        if (isLandscape) {
+          const band = h * 0.14;
+          const holeW = Math.max(5, h * 0.055);
+          const holeH = Math.max(4, band * 0.50);
+          const step = holeW * 1.95;
+          for (let hx = x + step * 0.4; hx < x + w - holeW; hx += step) {
+            applyRoundedRectPath(ctx, hx, y + (band - holeH) / 2, holeW, holeH, 2); ctx.fill();
+            applyRoundedRectPath(ctx, hx, y + h - band + (band - holeH) / 2, holeW, holeH, 2); ctx.fill();
           }
+          ix = x + w * 0.015; iy = y + band; iw = w * 0.97; ih = h - band * 2;
         } else {
-          const holeW = Math.max(2.5, rebate * 0.44);
-          const holeH = holeW * 1.35;
-          const step = holeH * 2.15;
-          const count = Math.max(3, Math.floor((h - padY * 2) / step));
-          const startY = y + (h - (count - 1) * step - holeH) / 2;
-          for (let k = 0; k < count; k++) {
-            const hy = startY + k * step;
-            applyRoundedRectPath(ctx, x + (rebate - holeW) * 0.5, hy, holeW, holeH, 1.2); ctx.fill();
-            applyRoundedRectPath(ctx, x + w - rebate + (rebate - holeW) * 0.5, hy, holeW, holeH, 1.2); ctx.fill();
+          const band = w * 0.13;
+          const holeW = Math.max(4, band * 0.50);
+          const holeH = Math.max(5, w * 0.052);
+          const step = holeH * 1.95;
+          for (let hy = y + step * 0.4; hy < y + h - holeH; hy += step) {
+            applyRoundedRectPath(ctx, x + (band - holeW) / 2, hy, holeW, holeH, 2); ctx.fill();
+            applyRoundedRectPath(ctx, x + w - band + (band - holeW) / 2, hy, holeW, holeH, 2); ctx.fill();
           }
+          ix = x + band; iy = y + h * 0.015; iw = w - band * 2; ih = h * 0.97;
         }
-        ix = x + padX; iy = y + padY; iw = w - padX * 2; ih = h - padY * 2;
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-        ctx.lineWidth = Math.max(0.8, W * 0.001);
-        ctx.strokeRect(ix - 0.5, iy - 0.5, iw + 1, ih + 1);
       } else if (activeFrame === 'stamp') {
-        const pad = Math.min(w, h) * 0.065;
-        const toothR = Math.max(3, Math.min(w, h) * 0.015);
-        const step = toothR * 2.85;
-        // Soft drop shadow behind stamp body
+        const tooth = Math.max(8, Math.round(W * 0.014));
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.34)';
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
         ctx.shadowBlur = Math.max(10, W * 0.02);
-        ctx.shadowOffsetY = Math.max(4, W * 0.008);
-        ctx.fillStyle = 'rgba(0,0,0,0.12)';
-        ctx.fillRect(x + toothR, y + toothR, w - toothR * 2, h - toothR * 2);
-        ctx.restore();
-
-        // Clip to exact outer rect so edge circles carve inward perforations only
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x, y, w, h);
-        ctx.clip();
-        ctx.beginPath();
-        ctx.rect(x, y, w, h);
-        for (let px = x + step * 0.55; px <= x + w - step * 0.45; px += step) {
-          ctx.moveTo(px + toothR, y); ctx.arc(px, y, toothR, 0, Math.PI * 2, true);
-          ctx.moveTo(px + toothR, y + h); ctx.arc(px, y + h, toothR, 0, Math.PI * 2, true);
-        }
-        for (let py = y + step * 0.55; py <= y + h - step * 0.45; py += step) {
-          ctx.moveTo(x + toothR, py); ctx.arc(x, py, toothR, 0, Math.PI * 2, true);
-          ctx.moveTo(x + w + toothR, py); ctx.arc(x + w, py, toothR, 0, Math.PI * 2, true);
-        }
+        ctx.shadowOffsetY = Math.max(4, W * 0.01);
         ctx.fillStyle = '#F7F4EC';
-        ctx.fill('evenodd');
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        for (let px = x; px < x + w; px += tooth * 2) {
+          ctx.lineTo(Math.min(x + w, px + tooth), y + tooth * 0.55);
+          ctx.lineTo(Math.min(x + w, px + tooth * 2), y);
+        }
+        for (let py = y; py < y + h; py += tooth * 2) {
+          ctx.lineTo(x + w - tooth * 0.55, Math.min(y + h, py + tooth));
+          ctx.lineTo(x + w, Math.min(y + h, py + tooth * 2));
+        }
+        for (let px = x + w; px > x; px -= tooth * 2) {
+          ctx.lineTo(Math.max(x, px - tooth), y + h - tooth * 0.55);
+          ctx.lineTo(Math.max(x, px - tooth * 2), y + h);
+        }
+        for (let py = y + h; py > y; py -= tooth * 2) {
+          ctx.lineTo(x + tooth * 0.55, Math.max(y, py - tooth));
+          ctx.lineTo(x, Math.max(y, py - tooth * 2));
+        }
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
+        const pad = tooth * 1.45;
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
       }
 
@@ -2099,149 +2208,202 @@
         }
       }
 
-      if (showGuides && idx === selectedSlotIdx) {
+      if (showGuides && idx === selectedSlotIdx && (!opts.selectedLayerUid || opts.selectedLayerUid === 'slot:' + idx)) {
         ctx.strokeStyle = '#3B82F6';
         ctx.lineWidth = Math.max(3, W * 0.0045);
         ctx.strokeRect(x, y, w, h);
       }
       ctx.restore();
-    });
-
-    if (tpl.bottomScrim) {
-      const grad = ctx.createLinearGradient(0, H * 0.68, 0, H);
-      grad.addColorStop(0, 'rgba(0,0,0,0)');
-      grad.addColorStop(1, 'rgba(0,0,0,0.62)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, H * 0.68, W, H * 0.32);
+      return [rect[0], rect[1], rect[2], rect[3]];
     }
 
-    // 3. Title, Subtitle & Editorial Quote Copy (supports user offset, scale & color)
-    const title = (page.title || '').trim();
-    const sub = (page.subtitle || '').trim();
-    const quote = (page.quote || '').trim();
-    const tScale = Math.max(0.6, Math.min(1.8, page.titleScale || 1));
-    const tOffX = (page.titleOffsetX || 0) * W;
-    const tOffY = (page.titleOffsetY || 0) * H;
-    const tColor = (page.titleColor || '').trim() || (tpl.bottomScrim ? '#FFFFFF' : theme.text);
+    function drawMainTextLayer() {
+      if (tpl.bottomScrim && !scrimDrawn) {
+        const grad = ctx.createLinearGradient(0, H * 0.68, 0, H);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.62)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, H * 0.68, W, H * 0.32);
+        scrimDrawn = true;
+      }
 
-    if (title || sub) {
-      ctx.save();
-      ctx.fillStyle = tColor;
-      if (tpl.titleLeft) {
-        ctx.textAlign = 'center';
-        const ts = Math.round(H * 0.044 * tScale);
-        ctx.font = `700 ${ts}px ${fonts.title}`;
-        const baseY = quote ? H * 0.34 : H * 0.45;
-        ctx.fillText(title, W * 0.265 + tOffX, baseY + tOffY, W * 0.40);
-        if (sub) {
-          ctx.fillStyle = theme.muted;
-          ctx.font = `500 ${Math.round(H * 0.019 * Math.min(1.3, tScale))}px ${fonts.sans}`;
-          ctx.fillText(sub, W * 0.265 + tOffX, baseY + ts * 0.9 + tOffY, W * 0.38);
+      const title = (page.title || '').trim();
+      const sub = (page.subtitle || '').trim();
+      const quote = (page.quote || '').trim();
+      const tScale = Math.max(0.6, Math.min(1.8, page.titleScale || 1));
+      const tOffX = (page.titleOffsetX || 0) * W;
+      const tOffY = (page.titleOffsetY || 0) * H;
+      const tColor = (page.titleColor || '').trim() || (tpl.bottomScrim ? '#FFFFFF' : theme.text);
+      let box = null;
+
+      if (title || sub) {
+        ctx.save();
+        ctx.fillStyle = tColor;
+        if (tpl.titleLeft) {
+          ctx.textAlign = 'center';
+          const ts = Math.round(H * 0.044 * tScale);
+          ctx.font = `700 ${ts}px ${fonts.title}`;
+          const baseY = quote ? H * 0.34 : H * 0.45;
+          ctx.fillText(title, W * 0.265 + tOffX, baseY + tOffY, W * 0.40);
+          if (sub) {
+            ctx.fillStyle = theme.muted;
+            ctx.font = `500 ${Math.round(H * 0.019 * Math.min(1.3, tScale))}px ${fonts.sans}`;
+            ctx.fillText(sub, W * 0.265 + tOffX, baseY + ts * 0.9 + tOffY, W * 0.38);
+          }
+          box = [(W * 0.065 + tOffX) / W, (baseY - ts + tOffY) / H, 0.40, (ts * 2.1) / H];
+        } else if (tpl.quoteHero) {
+          ctx.textAlign = 'center';
+          const ts = Math.round(H * 0.044 * tScale);
+          ctx.font = `700 ${ts}px ${fonts.title}`;
+          ctx.fillText(title, W / 2 + tOffX, H * 0.56 + tOffY, W * 0.84);
+          if (sub) {
+            ctx.fillStyle = theme.muted;
+            ctx.font = `600 ${Math.round(H * 0.017)}px ${fonts.sans}`;
+            ctx.fillText(sub, W / 2 + tOffX, H * 0.61 + tOffY, W * 0.80);
+          }
+          box = [(W * 0.15 + tOffX) / W, (H * 0.56 - ts + tOffY) / H, 0.70, (ts * 2.2) / H];
+        } else if (tpl.quoteBottom) {
+          ctx.textAlign = 'center';
+          const ts = Math.round(H * 0.038 * tScale);
+          ctx.font = `700 ${ts}px ${fonts.title}`;
+          ctx.fillText(title, W / 2 + tOffX, H * 0.72 + tOffY, W * 0.84);
+          box = [(W * 0.15 + tOffX) / W, (H * 0.72 - ts + tOffY) / H, 0.70, (ts * 1.4) / H];
+        } else if (tpl.bottomTitle) {
+          ctx.textAlign = 'right';
+          const ts = Math.round(H * 0.038 * tScale);
+          ctx.font = `400 ${ts}px ${fonts.script}`;
+          ctx.fillText(title, W * 0.92 + tOffX, H * 0.82 + tOffY, W * 0.80);
+          box = [(W * 0.35 + tOffX) / W, (H * 0.82 - ts + tOffY) / H, 0.58, (ts * 1.4) / H];
+        } else {
+          ctx.textAlign = 'center';
+          const ts = Math.round((tpl.magMasthead ? H * 0.056 : H * 0.042) * tScale);
+          ctx.font = `700 ${ts}px ${fonts.title}`;
+          ctx.fillText(title, W / 2 + tOffX, H * 0.095 + tOffY, W * 0.86);
+          if (sub && !tpl.footer3) {
+            ctx.fillStyle = theme.muted;
+            ctx.font = `500 ${Math.round(H * 0.018 * Math.min(1.3, tScale))}px ${fonts.sans}`;
+            ctx.fillText(sub, W / 2 + tOffX, H * 0.132 + tOffY, W * 0.80);
+          }
+          box = [(W * 0.12 + tOffX) / W, (H * 0.095 - ts + tOffY) / H, 0.76, (ts * 2.1) / H];
         }
-      } else if (tpl.quoteHero) {
+        ctx.restore();
+      }
+
+      if (quote) {
+        ctx.save();
+        ctx.fillStyle = theme.muted;
+        const qSize = Math.round(H * (tpl.quoteHero ? 0.022 : 0.0175));
+        ctx.font = `italic 500 ${qSize}px ${fonts.title}`;
         ctx.textAlign = 'center';
-        const ts = Math.round(H * 0.044 * tScale);
-        ctx.font = `700 ${ts}px ${fonts.title}`;
-        ctx.fillText(title, W / 2 + tOffX, H * 0.56 + tOffY, W * 0.84);
-        if (sub) {
-          ctx.fillStyle = theme.muted;
-          ctx.font = `600 ${Math.round(H * 0.017)}px ${fonts.sans}`;
-          ctx.fillText(sub, W / 2 + tOffX, H * 0.61 + tOffY, W * 0.80);
-        }
-      } else if (tpl.quoteBottom) {
+        let qx = W / 2 + tOffX, qy = H * 0.88 + tOffY, qMaxW = W * 0.76;
+        if (tpl.titleLeft) { qx = W * 0.265 + tOffX; qy = H * 0.52 + tOffY; qMaxW = W * 0.38; }
+        else if (tpl.quoteHero) { qx = W / 2 + tOffX; qy = H * 0.68 + tOffY; qMaxW = W * 0.74; }
+        else if (tpl.quoteBottom) { qx = W / 2 + tOffX; qy = H * 0.78 + tOffY; qMaxW = W * 0.78; }
+        const lines = wrapTextLines(ctx, quote, qMaxW).slice(0, 5);
+        lines.forEach((ln, idx) => ctx.fillText(ln, qx, qy + idx * qSize * 1.42));
+        ctx.restore();
+        if (!box) box = [(qx - qMaxW / 2) / W, (qy - qSize) / H, qMaxW / W, (lines.length * qSize * 1.5) / H];
+      }
+
+      const edge = (page.edgeText || '').trim();
+      if (edge) {
+        ctx.save();
+        ctx.translate(W * 0.032, H * 0.50);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = theme.muted;
+        ctx.font = `600 ${Math.round(H * 0.012)}px ${fonts.sans}`;
         ctx.textAlign = 'center';
-        const ts = Math.round(H * 0.038 * tScale);
-        ctx.font = `700 ${ts}px ${fonts.title}`;
-        ctx.fillText(title, W / 2 + tOffX, H * 0.72 + tOffY, W * 0.84);
-      } else if (tpl.bottomTitle) {
+        ctx.fillText(edge.toUpperCase(), 0, 0);
+        ctx.restore();
+      }
+
+      if (tpl.footer3) {
+        ctx.save();
+        const fy = H * 0.945;
+        ctx.fillStyle = theme.muted;
+        ctx.font = `italic 500 ${Math.round(H * 0.015)}px ${fonts.title}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(sub || 'A Timeless Story', W * 0.07, fy, W * 0.26);
+        ctx.fillStyle = tColor;
+        ctx.font = `700 ${Math.round(H * 0.018)}px ${fonts.title}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(tpl.footer3 ? '✦' : (title || 'OUR STORY'), W * 0.50, fy, W * 0.30);
+        ctx.fillStyle = theme.muted;
+        ctx.font = `italic 500 ${Math.round(H * 0.015)}px ${fonts.title}`;
         ctx.textAlign = 'right';
-        ctx.font = `400 ${Math.round(H * 0.038 * tScale)}px ${fonts.script}`;
-        ctx.fillText(title, W * 0.92 + tOffX, H * 0.82 + tOffY, W * 0.80);
-      } else {
+        ctx.fillText(brandTitle ? `Shoot by ${brandTitle}` : '', W * 0.93, fy, W * 0.28);
+        ctx.restore();
+      } else if (tpl.microCorners) {
+        ctx.save();
+        ctx.fillStyle = theme.muted;
+        ctx.font = `500 ${Math.round(H * 0.014)}px ${fonts.sans}`;
+        ctx.textAlign = 'left';
+        ctx.fillText('a story by ' + (brandTitle || 'Studio'), W * 0.08, H * 0.93);
+        ctx.textAlign = 'right';
+        ctx.fillText('the moment', W * 0.92, H * 0.93);
+        ctx.restore();
+      } else if (brandTitle) {
+        ctx.save();
+        ctx.fillStyle = theme.muted;
+        ctx.font = `600 ${Math.round(H * 0.014)}px ${fonts.sans}`;
         ctx.textAlign = 'center';
-        const ts = Math.round((tpl.magMasthead ? H * 0.056 : H * 0.042) * tScale);
-        ctx.font = `700 ${ts}px ${fonts.title}`;
-        ctx.fillText(title, W / 2 + tOffX, H * 0.095 + tOffY, W * 0.86);
-        if (sub && !tpl.footer3) {
-          ctx.fillStyle = theme.muted;
-          ctx.font = `500 ${Math.round(H * 0.018 * Math.min(1.3, tScale))}px ${fonts.sans}`;
-          ctx.fillText(sub, W / 2 + tOffX, H * 0.132 + tOffY, W * 0.80);
-        }
+        ctx.fillText(
+          preset.mode === 'carousel' ? `${brandTitle}  •  ${pageNum}/${totalPages}` : brandTitle,
+          W / 2, H * 0.968
+        );
+        ctx.restore();
+      }
+      return box;
+    }
+
+    layers.forEach(layer => {
+      if (!layer || layer.visible === false) return;
+      ctx.save();
+      ctx.globalAlpha = layer.opacity != null ? layer.opacity : 1;
+      let box = null;
+      if (layer.kind === 'slot') {
+        box = drawSlotAt(layer.idx);
+      } else if (layer.kind === 'text') {
+        box = drawMainTextLayer();
+      } else if (layer.kind === 'sticker') {
+        box = drawStickerOverlay(ctx, page, W, H, activeSlots[0] || tpl.slots[0], theme, fonts, customStickerMap);
+      } else if (layer.kind === 'xtext') {
+        const xt = (page.extraTexts || []).find(t => t.id === layer.refId);
+        if (xt) box = drawExtraTextItem(ctx, xt, W, H, theme, fonts);
+      } else if (layer.kind === 'xsticker') {
+        const xs = (page.extraStickers || []).find(s => s.id === layer.refId);
+        if (xs) box = drawStickerBySpec(ctx, { ...xs, isExtra: true }, W, H, activeSlots[0] || tpl.slots[0], theme, fonts, customStickerMap);
       }
       ctx.restore();
+      if (box) hitBoxes.push({ uid: layer.uid, kind: layer.kind, idx: layer.idx, refId: layer.refId, rect: box, locked: !!layer.locked });
+    });
+
+    canvas._hitBoxes = hitBoxes;
+    canvas._resizeHandle = null;
+
+    if (showGuides && opts.selectedLayerUid && !opts.selectedLayerUid.startsWith('slot:')) {
+      const selBox = hitBoxes.find(h => h.uid === opts.selectedLayerUid);
+      if (selBox && selBox.rect) {
+        const [rx, ry, rw, rh] = selBox.rect;
+        const sx = rx * W, sy = ry * H, sw = rw * W, sh = rh * H;
+        ctx.save();
+        ctx.strokeStyle = selBox.locked ? '#F59E0B' : '#3B82F6';
+        ctx.lineWidth = Math.max(2, W * 0.003);
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(sx, sy, sw, sh);
+        if (!selBox.locked) {
+          const hs = Math.max(12, W * 0.022);
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#3B82F6';
+          ctx.lineWidth = Math.max(2, W * 0.0025);
+          ctx.fillRect(sx + sw - hs / 2, sy + sh - hs / 2, hs, hs);
+          ctx.strokeRect(sx + sw - hs / 2, sy + sh - hs / 2, hs, hs);
+          canvas._resizeHandle = { uid: selBox.uid, kind: selBox.kind, refId: selBox.refId, rect: [(sx + sw - hs / 2) / W, (sy + sh - hs / 2) / H, hs / W, hs / H] };
+        }
+        ctx.restore();
+      }
     }
-
-    // Editorial Quote / Story Paragraph
-    if (quote) {
-      ctx.save();
-      ctx.fillStyle = theme.muted;
-      const qSize = Math.round(H * (tpl.quoteHero ? 0.022 : 0.0175));
-      ctx.font = `italic 500 ${qSize}px ${fonts.title}`;
-      ctx.textAlign = 'center';
-      let qx = W / 2, qy = H * 0.88, qMaxW = W * 0.76;
-      if (tpl.titleLeft) { qx = W * 0.265 + tOffX; qy = H * 0.52 + tOffY; qMaxW = W * 0.38; }
-      else if (tpl.quoteHero) { qx = W / 2 + tOffX; qy = H * 0.68 + tOffY; qMaxW = W * 0.74; }
-      else if (tpl.quoteBottom) { qx = W / 2 + tOffX; qy = H * 0.78 + tOffY; qMaxW = W * 0.78; }
-      const lines = wrapTextLines(ctx, quote, qMaxW).slice(0, 5);
-      lines.forEach((ln, idx) => ctx.fillText(ln, qx, qy + idx * qSize * 1.42));
-      ctx.restore();
-    }
-
-    // Vertical Side-Edge Typography
-    const edge = (page.edgeText || '').trim();
-    if (edge) {
-      ctx.save();
-      ctx.translate(W * 0.032, H * 0.50);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = theme.muted;
-      ctx.font = `600 ${Math.round(H * 0.012)}px ${fonts.sans}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(edge.toUpperCase(), 0, 0);
-      ctx.restore();
-    }
-
-    // 4. Micro-copy corners or 3-column editorial footer
-    if (tpl.footer3) {
-      ctx.save();
-      const fy = H * 0.945;
-      ctx.fillStyle = theme.muted;
-      ctx.font = `italic 500 ${Math.round(H * 0.015)}px ${fonts.title}`;
-      ctx.textAlign = 'left';
-      ctx.fillText(sub || 'A Timeless Story', W * 0.07, fy, W * 0.26);
-
-      ctx.fillStyle = tColor;
-      ctx.font = `700 ${Math.round(H * 0.018)}px ${fonts.title}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(tpl.footer3 ? '✦' : (title || 'OUR STORY'), W * 0.50, fy, W * 0.30);
-
-      ctx.fillStyle = theme.muted;
-      ctx.font = `italic 500 ${Math.round(H * 0.015)}px ${fonts.title}`;
-      ctx.textAlign = 'right';
-      ctx.fillText(brandTitle ? `Shoot by ${brandTitle}` : '', W * 0.93, fy, W * 0.28);
-      ctx.restore();
-    } else if (tpl.microCorners) {
-      ctx.save();
-      ctx.fillStyle = theme.muted;
-      ctx.font = `500 ${Math.round(H * 0.014)}px ${fonts.sans}`;
-      ctx.textAlign = 'left';
-      ctx.fillText('a story by ' + (brandTitle || 'Studio'), W * 0.08, H * 0.93);
-      ctx.textAlign = 'right';
-      ctx.fillText('the moment', W * 0.92, H * 0.93);
-      ctx.restore();
-    } else if (brandTitle) {
-      ctx.save();
-      ctx.fillStyle = theme.muted;
-      ctx.font = `600 ${Math.round(H * 0.014)}px ${fonts.sans}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(
-        preset.mode === 'carousel' ? `${brandTitle}  •  ${pageNum}/${totalPages}` : brandTitle,
-        W / 2, H * 0.968
-      );
-      ctx.restore();
-    }
-
-    // 5. Ornamental or Custom PNG Sticker
-    drawStickerOverlay(ctx, page, W, H, tpl.slots[0], theme, fonts, customStickerMap);
 
     // 6. Guides: Bleed/Trim Line, Safe Margin & Center Fold Spine (Preview only)
     if (showGuides) {
@@ -2356,6 +2518,6 @@
   global.SmartLogStudioEngine = {
     THEMES, TEXTURES, FRAMES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
     getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, autoArrangePages, renderTemplateSvg,
-    renderPageToCanvas, runPreFlight, buildZipBlob, buildPdfBlob, onAssetsReady
+    ensurePageLayers, renderPageToCanvas, runPreFlight, buildZipBlob, buildPdfBlob, onAssetsReady
   };
 })(window);
