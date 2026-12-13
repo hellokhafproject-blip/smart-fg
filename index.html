@@ -13,7 +13,7 @@
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart Log &amp; Studio Suite V2</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=2.9.39">
+<link rel="stylesheet" href="./css/app.css?v=3.0.0">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -37,6 +37,18 @@ html.sl-skip-launch #app-launch-screen{display:none!important}
 <body>
 <script>
 window.addEventListener('pageshow', function() { window.__slNavigatingOut = false; });
+window.goStudioSmooth = function(e) {
+  try { if (e && typeof e.preventDefault === 'function') e.preventDefault(); } catch (_) {}
+  try {
+    sessionStorage.setItem('sl_skip_launch', '1');
+    const b = typeof getBrand === 'function' ? getBrand() : {};
+    const th = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const lg = (typeof S !== 'undefined' && S.lang === 'en') ? 'en' : 'id';
+    localStorage.setItem('SL_STUDIO_BRAND', JSON.stringify({ title: b.title || 'SMART LOG STUDIO', sub: b.sub || '', theme: th, lang: lg }));
+  } catch (_) {}
+  window.location.href = './studio/index.html';
+  return false;
+};
 window.goSortirSmooth = function(e) {
   try { if (e && typeof e.preventDefault === 'function') e.preventDefault(); } catch (_) {}
   try { sessionStorage.setItem('sl_skip_launch', '1'); } catch (_) {}
@@ -105,7 +117,7 @@ const Validate = {
   url(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\//i.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '2.9.39';
+const APP_VERSION = '3.0.0';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -1815,7 +1827,7 @@ function buildNavItemsHtml() {
     isFeatOn('showSched') ? nav('sched','cal',t('navSched')) : '',
     (!isClient() && isFeatOn('showTasks')) ? nav('tasks','tasks',t('navTasks'), openTasks?`<span class="dot">${openTasks}</span>`:'') : '',
     isFeatOn('showInv') ? nav('inv','file',t('navInv')) : '',
-    !gMode ? `<a class="ni" href="./sortir/" style="text-decoration:none" onclick="return goSortirSmooth(event)" title="${L('Sortir Foto Cerdas','Smart Photo Culling')}">${ic('cam')}<span>${L('Sortir Foto','Photo Culling')}</span></a>` : '',
+    !gMode ? `<a class="ni" href="./sortir/" style="text-decoration:none" onclick="return goSortirSmooth(event)" title="${L('Sortir Foto Cerdas','Smart Photo Culling')}">${ic('cam')}<span>${L('Sortir Foto','Photo Culling')}</span></a>` : '' + (!gMode ? `<a class="ni" href="./studio/" style="text-decoration:none" onclick="return goStudioSmooth(event)" title="${L('Studio Magazine & Carousel','Magazine & Carousel Studio')}">${ic('grid')}<span>${L('Studio Layout','Studio Layout')}</span></a>` : ''),
     (!gMode && isFeatOn('showAi')) ? nav('ai','bot',t('navAi')) : '',
     (!gMode && isFeatOn('showSum')) ? nav('sum','chart',t('navSum')) : ''
   ].filter(Boolean);
@@ -1859,6 +1871,7 @@ function renderMobDrawer() {
     (!tabHas.has('sched') && isFeatOn('showSched')) ? item('sched','cal',t('navSched')) : '',
     (!tabHas.has('tasks') && isFeatOn('showTasks')) ? item('tasks','tasks',t('navTasks'), openTasks?`<span class="nb">${openTasks}</span>`:'') : '',
     `<a class="ni" href="./sortir/" style="text-decoration:none" onclick="return goSortirSmooth(event)">${ic('cam',17)}<span style="flex:1">${L('Sortir Foto','Photo Culling')}</span></a>`,
+    `<a class="ni" href="./studio/" style="text-decoration:none" onclick="return goStudioSmooth(event)">${ic('grid',17)}<span style="flex:1">${L('Studio Layout','Studio Layout')}</span></a>`,
     isFeatOn('showSum') ? item('sum','chart',t('navSum')) : '',
     isFeatOn('showAi') ? item('ai','bot',t('navAi')) : '',
     isFeatOn('showNotif') ? item('notif','bell',t('navNotif'), alertsCount?`<span class="nb">${alertsCount}</span>`:'') : '',

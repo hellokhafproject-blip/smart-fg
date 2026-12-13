@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v2.9.39';
+const OFFLINE_CACHE = 'smartlog-offline-v3.0.0';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
 const SORTIR_SHELL_URL = './sortir/index.html';
@@ -6,6 +6,8 @@ const CORE_ASSETS = [
   OFFLINE_URL,
   APP_SHELL_URL,
   SORTIR_SHELL_URL,
+  './studio/index.html',
+  './studio/js/layout-engine.js',
   './css/app.css',
   './js/device-profiler.js',
   './js/defaults.js',
