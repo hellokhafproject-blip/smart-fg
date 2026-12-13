@@ -13,7 +13,7 @@
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart Log &amp; Studio Suite V2</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=3.4.2">
+<link rel="stylesheet" href="./css/app.css?v=3.5.0">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -117,7 +117,7 @@ const Validate = {
   url(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\//i.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '3.4.2';
+const APP_VERSION = '3.5.0';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';

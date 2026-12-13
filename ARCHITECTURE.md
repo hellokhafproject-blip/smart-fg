@@ -763,3 +763,8 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 - **Auto Page-Count & Zero-Leftover Packing**: Automatically scales page/spread count to fit all uploaded photos (up to 15 Carousel slides / 40 Magazine spreads) with zero leftover photos and zero empty slots.
 - **Dynamic Template Scoring & Editorial Pacing**: Evaluates templates against a lookahead photo window using log-aspect distortion, orientation-flip penalties, hero-slot priority, anti-repeat cooldowns, and breather spacing after dense spreads.
 - **Face-Safe Upper-Third Framing**: Automatically applies `panY = 0.36` when a portrait photo is placed into a wider slot so heads/faces stay framed cleanly.
+
+### v3.5.0 (Fase 4: IndexedDB Auto-Save, Sortir Foto Handoff & 5W+1H Context)
+- **5W+1H Editorial Context (`MOMENT_TYPES`)**: Added event category selector (`wedding`, `prewedding`, `family`, `graduation`, `travel`, `product`, `general`) and Venue/Location (`inpLocation`) in `/studio/` so `autoArrangePages` generates context-aware chapter headings, non-repeating editorial quotes, and vertical edge text (`Date • Location`).
+- **IndexedDB Project Auto-Save (`studio/js/studio-db.js`)**: Automatically persists active Studio project settings, pages, uploaded photo blobs, and custom PNG stickers into `SmartLogStudioDB`, restoring seamlessly on reload with a `Reset` button.
+- **Sortir Foto → Studio Layout Handoff**: Added `Kirim ke Studio Layout` (`#btnSendToStudio`) in `/sortir/` to transfer `Terpilih` photos directly via `SmartLogStudioDB` into `/studio/?from=sortir` and auto-arrange immediately.

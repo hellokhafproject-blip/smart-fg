@@ -137,6 +137,7 @@ const els = {
   btnFaceZoom: $('#btnFaceZoom'),
   btnCompare: $('#btnCompare'),
   btnExportMain: $('#btnExportMain'),
+  btnSendToStudio: $('#btnSendToStudio'),
   btnExportLabel: $('#btnExportLabel'),
   btnToggleSens: $('#btnToggleSens'),
   sensitivityPanel: $('#sensitivityPanel'),
@@ -469,6 +470,7 @@ function updateCountsAndTabs() {
     els.btnClockSync.classList.toggle('hidden', detectedCams.length <= 1);
   }
   els.btnExportMain.disabled = pickedCount === 0 || exportBlocked;
+  if (els.btnSendToStudio) els.btnSendToStudio.disabled = pickedCount === 0 || exportBlocked;
   els.btnExportXmp.disabled = pickedCount === 0 || exportBlocked;
   els.btnLogSheets.disabled = !hasPhotos;
 
@@ -2183,7 +2185,42 @@ if (els.cmpPickerCancelBtn) {
 }
 
 els.exportStageSelect.addEventListener('change', () => updateCountsAndTabs());
+async function handleSendToStudio() {
+  if (state.needsRelink || state.entryMap.size === 0) {
+    showToast('Klik "Pilih Ulang Folder Asli untuk Ekspor" terlebih dahulu.');
+    return;
+  }
+  const picked = getPickedResults();
+  if (!picked.length) {
+    showToast('Belum ada foto berstatus Terpilih untuk dikirim ke Studio Layout.');
+    return;
+  }
+  if (!window.SmartLogStudioDB) {
+    showToast('Modul penyimpanan Studio belum siap.');
+    return;
+  }
+  showToast(`Menyiapkan ${picked.length} foto untuk Studio Layout...`);
+  const items = [];
+  for (const r of picked) {
+    const entry = state.entryMap.get(r.photoId);
+    if (!entry) continue;
+    try {
+      let blob = null;
+      if (entry.isRaw && r.previewBlob) blob = r.previewBlob;
+      else if (typeof entry.getFile === 'function') blob = await entry.getFile();
+      if (blob) items.push({ name: entry.name || 'photo.jpg', blob, isBestShot: !!r.isBestShot });
+    } catch (err) {}
+  }
+  if (!items.length) {
+    showToast('Gagal membaca file foto terpilih.');
+    return;
+  }
+  await window.SmartLogStudioDB.saveSortirHandoff(state.projectName || '', items);
+  window.location.href = '../studio/?from=sortir';
+}
+
 els.btnExportMain.addEventListener('click', handleMainExport);
+if (els.btnSendToStudio) els.btnSendToStudio.addEventListener('click', handleSendToStudio);
 els.btnExportXmp.addEventListener('click', handleExportXmp);
 els.btnLogSheets.addEventListener('click', () => syncSessionLogToSheets(true));
 

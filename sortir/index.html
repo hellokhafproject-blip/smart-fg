@@ -1052,6 +1052,10 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
           <i data-lucide="folder-check" width="16" height="16"></i>
           <span id="btnExportLabel">Simpan ke Folder 'Foto_Terpilih'</span>
         </button>
+        <button type="button" class="btn" id="btnSendToStudio" disabled title="Kirim foto Terpilih langsung ke Studio Layout">
+          <i data-lucide="layout-grid" width="16" height="16"></i>
+          <span>Kirim ke Studio Layout</span>
+        </button>
       </div>
     </header>
 
@@ -1484,6 +1488,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
+  <script src="../studio/js/studio-db.js?v=3.5.0"></script>
   <script type="module" src="./js/studio-ui.js?v=10"></script>
 </body>
 </html>
