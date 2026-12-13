@@ -1040,6 +1040,73 @@
     return page;
   }
 
+  const MOMENT_TYPES = {
+    wedding: {
+      nameId: 'Pernikahan (Wedding)',
+      chapters: ['The Beginning', 'Sacred Vows', 'Golden Hour', 'Warm Celebration', 'Ever After'],
+      quotes: [
+        'Two hearts, one quiet promise — gathered gently into a timeless story.',
+        'In the softness of this light, every glance became a vow kept forever.',
+        'Surrounded by love and laughter, a new chapter begins with grace.'
+      ],
+      closing: 'Our New Beginning'
+    },
+    prewedding: {
+      nameId: 'Prewedding',
+      chapters: ['Before Forever', 'Quiet Moments', 'Chasing Light', 'Just Us'],
+      quotes: [
+        'Before the big day arrives, we pause to remember how effortless love feels.',
+        'Every step side by side writes the prelude to our forever.'
+      ],
+      closing: 'Counting the Days'
+    },
+    family: {
+      nameId: 'Keluarga (Family)',
+      chapters: ['Together at Home', 'Little Laughs', 'Warmth & Kin', 'Heirloom Days'],
+      quotes: [
+        'Home is never just a place — it is the warmth we carry in each other.',
+        'Years pass quickly, yet these small candid smiles stay timeless.'
+      ],
+      closing: 'Always Family'
+    },
+    graduation: {
+      nameId: 'Wisuda (Graduation)',
+      chapters: ['The Milestone', 'Late Nights Paid Off', 'Proud Moments', 'Next Horizon'],
+      quotes: [
+        'Every quiet effort and late night led to this proud, shining milestone.',
+        'Here is to growth, gratitude, and every bold chapter ahead.'
+      ],
+      closing: 'Ready for Tomorrow'
+    },
+    travel: {
+      nameId: 'Travel & Liburan',
+      chapters: ['Departure', 'Wandering', 'Golden Coast', 'Postcards'],
+      quotes: [
+        'We left with light bags and returned with stories written in sunlight.',
+        'Some places stay on the map; others stay in memory forever.'
+      ],
+      closing: 'Until Next Journey'
+    },
+    product: {
+      nameId: 'Produk & Brand',
+      chapters: ['Signature Craft', 'Details Matter', 'In Frame', 'The Collection'],
+      quotes: [
+        'Crafted with quiet precision — designed to elevate everyday rituals.',
+        'Where clean form meets tactile detail in every single frame.'
+      ],
+      closing: 'Discover More'
+    },
+    general: {
+      nameId: 'Umum / Editorial',
+      chapters: ['Chapter I', 'Interlude', 'In Focus', 'Epilogue'],
+      quotes: [
+        'Every frame holds a quiet promise — moments gathered gently into one timeless story.',
+        'Light, shadow, and fleeting stillness preserved for years to come.'
+      ],
+      closing: 'To Be Continued'
+    }
+  };
+
   function autoArrangePages(photos, mode, targetCount, titleText, subtitleText, seriesPreset = null, options = {}) {
     const tpls = TEMPLATES[mode] || TEMPLATES.carousel;
     const maxPages = mode === 'carousel' ? 15 : 40;
@@ -1145,6 +1212,7 @@
     const recentTplIds = [];
     let consecutiveDense = 0;
     let pageIdx = 0;
+    let quoteIdx = 0;
 
     while (autoCount ? (pool.length > 0 && pages.length < maxPages) : (pages.length < fixedCount)) {
       const ov = (seq && seq.length) ? (seq[Math.min(pageIdx, seq.length - 1)] || {}) : {};
@@ -1175,14 +1243,20 @@
         assignments = chosenTpl.slots.map(() => null);
       }
 
+      const moment = MOMENT_TYPES[options.momentType] || MOMENT_TYPES.general;
       const isFinalWithPhotos = pool.length === 0 && pageIdx > 0;
+      const chapTitle = moment.chapters[(pageIdx - 1) % moment.chapters.length] || ('Chapter ' + (pageIdx + 1));
       const pgTitle = pageIdx === 0
         ? titleText
-        : (chosenTpl.hasQuote ? 'Chapter ' + (pageIdx + 1) : (isFinalWithPhotos && chosenTpl.bottomTitle ? 'Our New Beginning' : ''));
-      const pgSub = pageIdx === 0 ? subtitleText : '';
+        : (chosenTpl.hasQuote ? chapTitle : (isFinalWithPhotos && chosenTpl.bottomTitle ? moment.closing : ''));
+      const pgSub = pageIdx === 0 ? subtitleText : (chosenTpl.footer3 && options.location ? options.location : '');
       const page = createPage(mode, chosenTpl.id, pgTitle, pgSub, ov);
       if (chosenTpl.hasQuote && !page.quote) {
-        page.quote = 'Every frame holds a quiet promise — moments gathered gently into one timeless story.';
+        page.quote = moment.quotes[quoteIdx % moment.quotes.length];
+        quoteIdx++;
+      }
+      if (!page.edgeText && (pageIdx === 0 || chosenTpl.hasQuote) && (options.location || subtitleText)) {
+        page.edgeText = [subtitleText, options.location].filter(Boolean).join(' • ').toUpperCase();
       }
 
       page.slots = chosenTpl.slots.map((rect, sIdx) => {
@@ -2126,7 +2200,7 @@
   }
 
   global.SmartLogStudioEngine = {
-    THEMES, TEXTURES, FRAMES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, PRESETS, TEMPLATES, SERIES_PRESETS,
+    THEMES, TEXTURES, FRAMES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
     getTemplate, resolvePreset, createPage, changePageTemplate, autoArrangePages, renderTemplateSvg,
     renderPageToCanvas, runPreFlight, buildZipBlob, buildPdfBlob, onAssetsReady
   };

@@ -101,6 +101,8 @@
     <button type="button" class="btn sm" id="btnRedo" title="Redo (Ctrl+Y)" disabled>↷</button>
   </div>
   <div class="bar-r">
+    <span id="saveStatus" style="font-size:11px;color:var(--mt);margin-right:4px"></span>
+    <button type="button" class="btn sm" id="btnResetProject" title="Mulai proyek baru & hapus auto-save">Reset</button>
     <button type="button" class="btn sm" id="btnAutoArrange">✨ Susun Otomatis</button>
     <button type="button" class="btn sm" id="btnExportOne">Unduh JPG</button>
     <button type="button" class="btn sm" id="btnExportZip">ZIP Semua</button>
@@ -238,6 +240,12 @@
       <div class="rpanel" id="rp_text">
         <div class="grp">
           <h4>Tipografi &amp; Konten</h4>
+          <label class="fld">Kategori Momen (5W+1H)
+            <select id="selMomentType"></select>
+          </label>
+          <label class="fld">Lokasi / Venue (Where)
+            <input type="text" id="inpLocation" placeholder="Contoh: Kudus / Ubud, Bali">
+          </label>
           <label class="fld">Paket Font Estetik
             <select id="selFont"></select>
           </label>
@@ -306,11 +314,13 @@
   </aside>
 </main>
 
-<script src="./js/layout-engine.js"></script>
+<script src="./js/studio-db.js?v=3.5.0"></script>
+<script src="./js/layout-engine.js?v=3.5.0"></script>
 <script>
 (function () {
   'use strict';
   const E = window.SmartLogStudioEngine;
+  const DB = window.SmartLogStudioDB;
   const $ = s => document.querySelector(s);
 
   let slBrand = { title: 'SMART LOG STUDIO', sub: '', theme: 'light', lang: 'id' };
@@ -332,6 +342,8 @@
     frameId: 'stamp',
     fontId: 'editorial',
     seriesId: 'velvet_editorial',
+    momentType: 'wedding',
+    location: '',
     brandTitle: slBrand.title || 'SMART LOG STUDIO',
     showGuides: true,
     photos: [],
@@ -351,7 +363,7 @@
     return JSON.stringify({
       mode: state.mode, presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, themeId: state.themeId,
       textureId: state.textureId, frameId: state.frameId, fontId: state.fontId,
-      seriesId: state.seriesId, brandTitle: state.brandTitle,
+      seriesId: state.seriesId, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle,
       pages: state.pages, activePageIdx: state.activePageIdx
     });
   }
@@ -418,6 +430,7 @@
     $('#selTexture').innerHTML = Object.values(E.TEXTURES).map(t => `<option value="${t.id}">${EN ? t.labelEn : t.labelId}</option>`).join('');
     $('#selFrame').innerHTML = Object.values(E.FRAMES).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
     $('#selSticker').innerHTML = Object.values(E.STICKERS).map(s => `<option value="${s.id}">${EN ? s.labelEn : s.labelId}</option>`).join('');
+    $('#selMomentType').innerHTML = Object.entries(E.MOMENT_TYPES).map(([k, v]) => `<option value="${k}">${v.nameId}</option>`).join('');
     $('#selFont').innerHTML = Object.values(E.FONT_PAIRINGS).map(f => `<option value="${f.id}">${f.name}</option>`).join('');
     $('#selSlotFilter').innerHTML = Object.values(E.PHOTO_FILTERS).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
     $('#selCustomSticker').innerHTML = state.customStickers.length
@@ -516,6 +529,8 @@
     $('#rngStScale').value = pg.stickerScale || 1;
     $('#lblStScale').textContent = `${(pg.stickerScale || 1).toFixed(2)}×`;
 
+    $('#selMomentType').value = state.momentType;
+    $('#inpLocation').value = state.location || '';
     $('#selFont').value = state.fontId;
     $('#inpTitle').value = pg.title || '';
     $('#inpSub').value = pg.subtitle || '';
@@ -582,6 +597,7 @@
     drawPreview();
     renderStrip();
     if (!skipHistory) pushHistory();
+    scheduleAutoSave();
   }
 
   if (E.onAssetsReady) E.onAssetsReady(() => { drawPreview(); renderStrip(); });
@@ -636,7 +652,7 @@
   });
 
   canvas.addEventListener('pointerup', () => {
-    if (drag && drag.moved) { renderStrip(); pushHistory(); }
+    if (drag && drag.moved) { renderStrip(); pushHistory(); scheduleAutoSave(); }
     drag = null;
   });
 
@@ -657,7 +673,7 @@
     }
     const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
     const count = newMode === 'carousel' ? 4 : 4;
-    state.pages = E.autoArrangePages(state.photos, newMode, state.photos.length ? null : count, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: state.photos.length > 0 });
+    state.pages = E.autoArrangePages(state.photos, newMode, state.photos.length ? null : count, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: state.photos.length > 0, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle });
     state.activePageIdx = 0; state.activeSlotIdx = 0;
     syncSelectOptions();
     refreshAll();
@@ -685,12 +701,13 @@
       const item = { id, name: file.name, url, img, w: img.naturalWidth || 1000, h: img.naturalHeight || 1000 };
       state.photos.push(item);
       state.photoMap[id] = item;
+      if (DB) DB.saveMediaItem({ id, kind: 'photo', name: file.name, w: item.w, h: item.h, blob: file }).catch(() => {});
     }
     e.target.value = '';
     const anyFilled = state.pages.some(pg => (pg.slots || []).some(s => s && s.photoId));
     if (!anyFilled && state.photos.length) {
       const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
-      state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true });
+      state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle });
       state.activePageIdx = 0; state.activeSlotIdx = 0;
     }
     refreshAll();
@@ -708,6 +725,7 @@
     const item = { id, name: file.name, url, img };
     state.customStickers.push(item);
     state.customStickerMap[id] = item;
+    if (DB) DB.saveMediaItem({ id, kind: 'sticker', name: file.name, blob: file }).catch(() => {});
     e.target.value = '';
     const pg = state.pages[state.activePageIdx];
     pg.stickerId = 'custom_png';
@@ -736,7 +754,7 @@
   $('#btnAutoArrange').addEventListener('click', () => {
     if (!state.photos.length) return alert(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
     const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
-    state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true });
+    state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle });
     state.activePageIdx = 0; state.activeSlotIdx = 0;
     refreshAll();
   });
@@ -751,7 +769,7 @@
     state.textureId = sp.textureId;
     state.fontId = sp.fontId;
     if (state.photos.length) {
-      state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true });
+      state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle });
       state.activePageIdx = 0; state.activeSlotIdx = 0;
     } else {
       const seq = state.mode === 'carousel' ? sp.carouselSeq : sp.magazineSeq;
@@ -947,8 +965,133 @@
     } finally { setBusy(false); }
   });
 
-  syncSelectOptions();
-  refreshAll();
+  $('#selMomentType').addEventListener('change', (e) => {
+    state.momentType = e.target.value;
+    scheduleAutoSave();
+  });
+  $('#inpLocation').addEventListener('input', (e) => {
+    state.location = e.target.value;
+    scheduleAutoSave();
+  });
+
+  let autoSaveTimer = null;
+  let isHydrating = true;
+  function scheduleAutoSave() {
+    if (isHydrating || !DB) return;
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(async () => {
+      try {
+        await DB.saveProjectState({
+          mode: state.mode,
+          presetId: state.presetId,
+          magBasis: state.magBasis,
+          bleedMm: state.bleedMm,
+          themeId: state.themeId,
+          textureId: state.textureId,
+          frameId: state.frameId,
+          fontId: state.fontId,
+          seriesId: state.seriesId,
+          momentType: state.momentType,
+          location: state.location,
+          brandTitle: state.brandTitle,
+          pages: state.pages,
+          activePageIdx: state.activePageIdx
+        });
+        const lbl = $('#saveStatus');
+        if (lbl) lbl.textContent = L('Tersimpan otomatis', 'Auto-saved');
+      } catch (err) {}
+    }, 450);
+  }
+
+  $('#btnResetProject').addEventListener('click', async () => {
+    if (!confirm(L('Mulai proyek baru? Susunan & foto tersimpan di Studio ini akan dihapus.', 'Start a new project? Saved layout & photos in Studio will be cleared.'))) return;
+    if (DB) await DB.clearProject().catch(() => {});
+    state.photos = []; state.photoMap = {};
+    state.customStickers = []; state.customStickerMap = {};
+    state.location = '';
+    state.pages = [E.createPage(state.mode, state.mode === 'carousel' ? 'c_cover_stamp' : 'm_cover_2', L('Momen Spesial','Special Moments'), slBrand.sub || '12.12.26')];
+    state.activePageIdx = 0; state.activeSlotIdx = 0;
+    const lbl = $('#saveStatus');
+    if (lbl) lbl.textContent = '';
+    refreshAll();
+  });
+
+  async function hydrateMediaItem(m) {
+    const url = URL.createObjectURL(m.blob);
+    const img = new Image();
+    await new Promise(res => { img.onload = res; img.onerror = res; img.src = url; });
+    return { id: m.id, name: m.name, url, img, w: m.w || img.naturalWidth || 1000, h: m.h || img.naturalHeight || 1000 };
+  }
+
+  async function bootStudio() {
+    syncSelectOptions();
+    if (DB) {
+      try {
+        const handoff = await DB.consumeSortirHandoff();
+        if (handoff && Array.isArray(handoff.items) && handoff.items.length) {
+          await DB.clearProject().catch(() => {});
+          for (const hItem of handoff.items) {
+            if (!hItem.blob) continue;
+            const id = 'ph_' + Math.random().toString(36).slice(2, 9);
+            const loaded = await hydrateMediaItem({ id, name: hItem.name || 'photo.jpg', blob: hItem.blob });
+            state.photos.push(loaded);
+            state.photoMap[id] = loaded;
+            await DB.saveMediaItem({ id, kind: 'photo', name: loaded.name, w: loaded.w, h: loaded.h, blob: hItem.blob }).catch(() => {});
+          }
+          if (handoff.projectName) state.brandTitle = slBrand.title || 'SMART LOG STUDIO';
+          const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
+          state.pages = E.autoArrangePages(
+            state.photos, state.mode, null,
+            handoff.projectName || L('Momen Spesial','Special Moments'),
+            slBrand.sub || '12.12.26', sp,
+            { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle }
+          );
+          const lbl = $('#saveStatus');
+          if (lbl) lbl.textContent = L(`${state.photos.length} foto dari Sortir Foto`, `${state.photos.length} photos from Sortir`);
+        } else {
+          const [saved, media] = await Promise.all([DB.loadProjectState(), DB.loadAllMedia()]);
+          if (media && media.length) {
+            for (const m of media) {
+              if (!m.blob) continue;
+              const loaded = await hydrateMediaItem(m);
+              if (m.kind === 'sticker') {
+                state.customStickers.push(loaded);
+                state.customStickerMap[m.id] = loaded;
+              } else {
+                state.photos.push(loaded);
+                state.photoMap[m.id] = loaded;
+              }
+            }
+          }
+          if (saved && Array.isArray(saved.pages) && saved.pages.length) {
+            state.mode = saved.mode || state.mode;
+            state.presetId = saved.presetId || state.presetId;
+            state.magBasis = saved.magBasis || state.magBasis;
+            state.bleedMm = saved.bleedMm != null ? saved.bleedMm : state.bleedMm;
+            state.themeId = saved.themeId || state.themeId;
+            state.textureId = saved.textureId || state.textureId;
+            state.frameId = saved.frameId || state.frameId;
+            state.fontId = saved.fontId || state.fontId;
+            state.seriesId = saved.seriesId || state.seriesId;
+            state.momentType = saved.momentType || state.momentType;
+            state.location = saved.location || '';
+            state.brandTitle = saved.brandTitle || state.brandTitle;
+            state.pages = saved.pages;
+            state.activePageIdx = Math.min(saved.activePageIdx || 0, state.pages.length - 1);
+            $('#modeCarousel').classList.toggle('act', state.mode === 'carousel');
+            $('#modeMagazine').classList.toggle('act', state.mode === 'magazine');
+            syncSelectOptions();
+            const lbl = $('#saveStatus');
+            if (lbl) lbl.textContent = L('Dipulihkan otomatis', 'Restored');
+          }
+        }
+      } catch (err) {}
+    }
+    isHydrating = false;
+    refreshAll();
+  }
+
+  bootStudio();
 })();
 </script>
 </body>
