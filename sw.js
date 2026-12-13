@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v2.9.38';
+const OFFLINE_CACHE = 'smartlog-offline-v2.9.39';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
 const SORTIR_SHELL_URL = './sortir/index.html';
