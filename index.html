@@ -13,7 +13,7 @@
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart Log &amp; Studio Suite V2</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=3.5.1">
+<link rel="stylesheet" href="./css/app.css?v=3.6.3">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -117,7 +117,7 @@ const Validate = {
   url(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\//i.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '3.5.1';
+const APP_VERSION = '3.6.3';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -4901,7 +4901,7 @@ document.addEventListener('click', e => {
   else if (a === 'sumPeriod') { SUB_ANIM = true; SUM_PERIOD = v; render(); }
   else if (a === 'toggleTheme') { switchThemeSmooth(document.documentElement.dataset.theme==='dark'?'light':'dark'); }
   else if (a === 'toggleLang') { window._slLastThemeSwitchAt = Date.now(); S.lang = S.lang==='id'?'en':'id'; save('lang_change'); render(); if (S.cfg.anim !== 'none') { document.querySelectorAll('[data-a="toggleLang"]').forEach(b => { b.classList.remove('lang-pop'); void b.offsetWidth; b.classList.add('lang-pop'); setTimeout(() => b.classList.remove('lang-pop'), 380); }); } }
-  else if (a === 'setLang') { window._slLastThemeSwitchAt = Date.now(); S.lang = v; save('lang_change'); render(); }
+  else if (a === 'setLang') { window._slLastThemeSwitchAt = Date.now(); S.lang = v; try { const cur = JSON.parse(localStorage.getItem('SL_STUDIO_BRAND') || '{}'); cur.lang = v; localStorage.setItem('SL_STUDIO_BRAND', JSON.stringify(cur)); } catch(_){} save('lang_change'); render(); }
   else if (a === 'togglePrivacy') { S.privacyMode = !S.privacyMode; S._localUpdatedAt = Date.now(); try { if (!IS_PUBLIC_BIO_MODE && typeof localStorage !== 'undefined') localStorage.setItem('sl_privacy_mode', S.privacyMode ? '1' : '0'); } catch (_) {} save(); render(); if (S.cfg.anim !== 'none') { document.querySelectorAll('[data-a="togglePrivacy"]').forEach(b => { b.classList.remove('priv-pop'); void b.offsetWidth; b.classList.add('priv-pop'); setTimeout(() => b.classList.remove('priv-pop'), 360); }); } }
   else if (a === 'bookPackageWa') {
     const parts = String(v || '').split(':'); const price = Number(parts.pop() || 0); const pkgName = parts.join(':');

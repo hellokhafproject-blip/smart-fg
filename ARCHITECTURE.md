@@ -768,3 +768,8 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 - **5W+1H Editorial Context (`MOMENT_TYPES`)**: Added event category selector (`wedding`, `prewedding`, `family`, `graduation`, `travel`, `product`, `general`) and Venue/Location (`inpLocation`) in `/studio/` so `autoArrangePages` generates context-aware chapter headings, non-repeating editorial quotes, and vertical edge text (`Date • Location`).
 - **IndexedDB Project Auto-Save (`studio/js/studio-db.js`)**: Automatically persists active Studio project settings, pages, uploaded photo blobs, and custom PNG stickers into `SmartLogStudioDB`, restoring seamlessly on reload with a `Reset` button.
 - **Sortir Foto → Studio Layout Handoff**: Added `Kirim ke Studio Layout` (`#btnSendToStudio`) in `/sortir/` to transfer `Terpilih` photos directly via `SmartLogStudioDB` into `/studio/?from=sortir` and auto-arrange immediately.
+
+### v3.6.0 (Tahap B: Polish Carousel/Magazine, 34 Series Presets & Studio Workspace)
+- **72 Bilingual Templates**: Added `nameEn` to all 18 Carousel and 52+ Magazine templates for complete ID/EN synchronization.
+- **Diversified 34 Series Presets**: Curated distinct 4-step `magazineSeq` print rhythms across all 34 Series Presets (clean editorial, hairline, matte passpartout, border, 35mm filmstrip) while keeping Magazine Cetak free of tacky ornaments.
+- **Studio Workspace & Zoom Polish**: Added Canvas Zoom/Fit (`−`, `Fit`, `+`), 1-click Duplicate Page (`⧉`), wider 348px inspector pane, and complete section header localization.

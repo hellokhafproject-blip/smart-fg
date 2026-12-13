@@ -21,6 +21,10 @@
             root.setProperty('--accent', acc.trim());
             root.setProperty('--accent-soft', 'rgba(' + r + ',' + g + ',' + b + ',0.18)');
           }
+          var th = (d && d.theme === 'light') ? 'light' : ((d && d.theme === 'system' && window.matchMedia && !window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'light' : 'dark');
+          if (th === 'light') document.documentElement.setAttribute('data-theme', 'light');
+          else document.documentElement.removeAttribute('data-theme');
+          if (d && (d.lang === 'en' || d.lang === 'id')) document.documentElement.lang = d.lang;
           var cfg = d && d.cfg ? d.cfg : {};
           var brandName = (cfg.brandName || 'Smart Log').trim();
           var tIcon = cfg.tabIcon || 'none';
@@ -99,6 +103,18 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f4f6;
+  --panel: #ffffff;
+  --panel-2: #f0f1f5;
+  --panel-hover: #e5e7eb;
+  --border: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text: #111827;
+  --muted: #6b7280;
+}
 
 html, body {
   margin: 0;
@@ -1485,6 +1501,38 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
         if (ov && !ev.target.closest('.c-sel-menu')) closeMenu();
       });
       window.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeMenu(); });
+    })();
+  </script>
+  <script>
+    (function(){
+      function applySortirLangAndTheme() {
+        try {
+          var raw = localStorage.getItem('smartlog.v4.unified');
+          if (!raw) return;
+          var d = JSON.parse(raw);
+          if (typeof d === 'string') d = JSON.parse(d);
+          var th = (d && d.theme === 'light') ? 'light' : ((d && d.theme === 'system' && window.matchMedia && !window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'light' : 'dark');
+          if (th === 'light') document.documentElement.setAttribute('data-theme', 'light');
+          else document.documentElement.removeAttribute('data-theme');
+          var isEn = d && d.lang === 'en';
+          document.documentElement.lang = isEn ? 'en' : 'id';
+          var map = {
+            btnPickFolder: isEn ? 'Choose Photo Folder' : 'Pilih Folder Foto',
+            btnSendToStudio: isEn ? 'Send to Studio Layout' : 'Kirim ke Studio Layout'
+          };
+          Object.keys(map).forEach(function(id){
+            var el = document.getElementById(id);
+            if (el) {
+              var sp = el.querySelector('span:last-child');
+              if (sp) sp.textContent = map[id];
+            }
+          });
+        } catch (_) {}
+      }
+      applySortirLangAndTheme();
+      window.addEventListener('storage', function(e){
+        if (e.key === 'smartlog.v4.unified' || e.key === 'SL_STUDIO_BRAND') applySortirLangAndTheme();
+      });
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
