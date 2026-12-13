@@ -13,7 +13,7 @@
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart Log &amp; Studio Suite V2</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=3.6.3">
+<link rel="stylesheet" href="./css/app.css?v=3.7.5">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -117,7 +117,7 @@ const Validate = {
   url(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\//i.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '3.6.3';
+const APP_VERSION = '3.7.5';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -933,7 +933,12 @@ const IC = {
   bot:'<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 2v6M8 14h.01M16 14h.01"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
-  undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>'
+  undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  palette:'<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.56C21.97 6.01 17.46 2 12 2z"/>',
+  sliders:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  sparkles:'<path d="m12 3-1.91 5.81a2 2 0 0 1-1.28 1.28L3 12l5.81 1.91a2 2 0 0 1 1.28 1.28L12 21l1.91-5.81a2 2 0 0 1 1.28-1.28L21 12l-5.81-1.91a2 2 0 0 1-1.28-1.28Z"/><path d="M5 3v4M19 17v4M3 5h4M17 19h4"/>'
 };
 const ic = (n, s=18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 
@@ -1042,7 +1047,7 @@ const HERO_GRADS = [
 ];
 
 const MOODBOARDS = [
-  { id:'studio-default', name:'Studio Default', swatch:'linear-gradient(135deg,#1A1A21 50%,#7C3AED 50%)', theme:'dark', acc:'#7C3AED', heroIdx:0, bg:'#121216', pn:'#1A1A21', p2:'#23232D', ln:'rgba(255,255,255,0.08)', tx:'#F4F4F6', mu:'#9CA3AF' },
+  { id:'studio-default', name:'Studio Default', swatch:'linear-gradient(135deg,#21242C 50%,#7C3AED 50%)', theme:'dark', acc:'#7C3AED', heroIdx:0, bg:'#181A20', pn:'#21242C', p2:'#2A2E38', ln:'rgba(255,255,255,0.10)', tx:'#F4F4F6', mu:'#A1A7B3' },
   { id:'midnight-peach', name:'Midnight Peach', swatch:'linear-gradient(135deg,#211A2B 50%,#F59E0B 50%)', theme:'dark', acc:'#F59E0B', heroIdx:0, bg:'#17121E', pn:'#211A2B', p2:'#2B2238', ln:'rgba(253,186,116,0.14)', tx:'#FAF5F2', mu:'#C4B5C9' },
   { id:'cobalt-cyber', name:'Cobalt Cyber', swatch:'linear-gradient(135deg,#11182B 50%,#2F5BFF 50%)', theme:'dark', acc:'#2F5BFF', heroIdx:3, bg:'#0A0F1C', pn:'#11182B', p2:'#18223C', ln:'rgba(56,189,248,0.16)', tx:'#E2E8F0', mu:'#94A3B8' },
   { id:'velvet-obsidian', name:'Velvet Obsidian', swatch:'linear-gradient(135deg,#171118 50%,#854F6C 50%)', theme:'dark', acc:'#854F6C', heroIdx:2, bg:'#0D0A0E', pn:'#171118', p2:'#221924', ln:'rgba(223,182,178,0.13)', tx:'#F5EFEF', mu:'#A899A1' },

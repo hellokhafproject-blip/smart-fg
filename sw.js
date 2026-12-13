@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v3.6.3';
+const OFFLINE_CACHE = 'smartlog-offline-v3.7.5';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
 const SORTIR_SHELL_URL = './sortir/index.html';
@@ -51,9 +51,9 @@ const CORE_ASSETS = [
   './studio/assets/fonts/BrittanySignature.ttf',
   './studio/assets/fonts/BebasNeue-Regular.ttf',
   './studio/assets/fonts/AlexBrush-Regular.ttf',
-  './studio/assets/heart-stamp.png',
-  './studio/assets/floral-peony.png',
-  './studio/assets/wax-seal.png',
+  './studio/assets/stickers/heart-stamp.png',
+  './studio/assets/stickers/floral-peony.png',
+  './studio/assets/stickers/wax-seal.png',
   './css/app.css',
   './js/device-profiler.js',
   './js/defaults.js',
@@ -85,6 +85,22 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin === self.location.origin && /\/studio\/assets\/.*\.(png|jpg|jpeg|webp|ttf|otf)$/i.test(reqUrl.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(OFFLINE_CACHE);
+      const cached = await cache.match(event.request, { ignoreSearch: true });
+      if (cached) return cached;
+      try {
+        const netRes = await fetch(event.request);
+        if (netRes && netRes.ok) cache.put(event.request, netRes.clone());
+        return netRes;
+      } catch (e) {
+        return new Response('', { status: 503, statusText: 'Offline' });
+      }
+    })());
+    return;
+  }
+
   if (reqUrl.origin === self.location.origin && /(\/js\/[a-z0-9\-_]+\.js|\/css\/[a-z0-9\-_]+\.css)$/i.test(reqUrl.pathname)) {
     event.respondWith((async () => {
       try {
@@ -110,6 +126,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const scopePath = new URL('./', self.location.href).pathname;
     const isSortirShell = reqUrl.pathname === scopePath + 'sortir/' || reqUrl.pathname === scopePath + 'sortir/index.html';
+    const isStudioShell = reqUrl.pathname === scopePath + 'studio/' || reqUrl.pathname === scopePath + 'studio/index.html';
     const isRootShell = !isSortirShell && (
       reqUrl.pathname === scopePath ||
       reqUrl.pathname === scopePath + 'index.html' ||
@@ -121,6 +138,7 @@ self.addEventListener('fetch', event => {
         try {
           const cache = await caches.open(OFFLINE_CACHE);
           if (isSortirShell) cache.put(SORTIR_SHELL_URL, netRes.clone());
+          else if (isStudioShell) cache.put('./studio/index.html', netRes.clone());
           else if (isRootShell) cache.put(APP_SHELL_URL, netRes.clone());
         } catch (ce) {}
       }
@@ -131,6 +149,10 @@ self.addEventListener('fetch', event => {
         if (isSortirShell) {
           const cachedSortir = await cache.match(SORTIR_SHELL_URL, { ignoreSearch: true });
           if (cachedSortir) return cachedSortir;
+        }
+        if (isStudioShell) {
+          const cachedStudio = await cache.match('./studio/index.html', { ignoreSearch: true });
+          if (cachedStudio) return cachedStudio;
         }
         if (reqUrl.searchParams.get('offline') === '1') {
           const cachedShell = await cache.match(APP_SHELL_URL, { ignoreSearch: true });

@@ -81,11 +81,11 @@
 
 :root {
   color-scheme: dark;
-  --bg: #09090b;
-  --panel: #18181b;
-  --panel-2: #202024;
-  --panel-hover: #27272a;
-  --border: rgba(255, 255, 255, 0.09);
+  --bg: #181a20;
+  --panel: #21242c;
+  --panel-2: #2a2e38;
+  --panel-hover: #323744;
+  --border: rgba(255, 255, 255, 0.10);
   --border-strong: rgba(255, 255, 255, 0.18);
   --text: #f4f4f5;
   --muted: #a1a1aa;
@@ -113,7 +113,7 @@
   --border: rgba(15, 23, 42, 0.10);
   --border-strong: rgba(15, 23, 42, 0.18);
   --text: #111827;
-  --muted: #6b7280;
+  --muted: #525866;
 }
 
 html, body {
@@ -129,6 +129,7 @@ html, body {
 }
 
 button, input, select, textarea { font: inherit; color: inherit; }
+select option { background: var(--panel); color: var(--text); }
 button { cursor: pointer; border: 0; background: none; }
 
 @keyframes pageEnter {
