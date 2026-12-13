@@ -3,11 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Layout v3.2 — Smart Log</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Studio Layout v3.4 — Smart Log</title>
 <style>
+  @font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Bold.ttf") format("truetype")}
+  @font-face{font-family:"Playfair Display";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Italic.ttf") format("truetype")}
+  @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url("./assets/fonts/CormorantGaramond-SemiBold.ttf") format("truetype")}
+  @font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/CormorantGaramond-Italic.ttf") format("truetype")}
+  @font-face{font-family:"Cinzel";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/Cinzel-Bold.ttf") format("truetype")}
+  @font-face{font-family:"Dancing Script";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/DancingScript-Bold.ttf") format("truetype")}
+  @font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url("./assets/fonts/Montserrat-Medium.ttf") format("truetype")}
+  @font-face{font-family:"Montserrat";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/Montserrat-Bold.ttf") format("truetype")}
+  @font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/BebasNeue-Regular.ttf") format("truetype")}
+  @font-face{font-family:"Alex Brush";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AlexBrush-Regular.ttf") format("truetype")}
+  @font-face{font-family:"Brittany Signature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/BrittanySignature.ttf") format("truetype")}
+  @font-face{font-family:"Cerita Senja";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/CeritaSenjaFREE.ttf") format("truetype")}
   :root{--bg:#f4f5f7;--pn:#ffffff;--pn2:#f8fafc;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--pr:#6366f1;--pr2:#4f46e5;--ok:#10b981;--wn:#f59e0b;--er:#ef4444}
   html[data-theme="dark"]{--bg:#0d0e12;--pn:#161821;--pn2:#1d202b;--bd:#2a2e3d;--tx:#f1f5f9;--mu:#94a3b8;--pr:#818cf8;--pr2:#6366f1}
   *{box-sizing:border-box}
@@ -74,6 +83,10 @@
     .mob-tabs{display:flex;gap:6px;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
     #previewCanvas{max-height:50dvh}
   }
+  @font-face{font-family:"Thesignature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Thesignature.ttf") format("truetype")}
+  @font-face{font-family:"Aboutheart";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Aboutheart.otf") format("opentype")}
+  @font-face{font-family:"April June";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AprilJune.ttf") format("truetype")}
+  @font-face{font-family:"Authentic Signature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AuthenticSignature.otf") format("opentype")}
 </style>
 </head>
 <body>
@@ -147,13 +160,30 @@
           <label class="fld">Ukuran Output
             <select id="selPreset"></select>
           </label>
+          <div id="magPrintOpts" style="display:none">
+            <label class="fld">Patokan Percetakan Tujuan
+              <select id="selMagBasis">
+                <option value="closed">1 Halaman Tertutup (Bentang ×2)</option>
+                <option value="spread">Bentang 2 Halaman Terbuka (Langsung)</option>
+              </select>
+            </label>
+            <label class="fld">Batas Aman / Bleed (Area Potong)
+              <select id="selBleedMm">
+                <option value="0">Tanpa Bleed (0 mm)</option>
+                <option value="3" selected>Standar Cetak (+3 mm / sisi)</option>
+                <option value="5">Album Tebal (+5 mm / sisi)</option>
+              </select>
+            </label>
+            <div id="printSpecBox" class="pf-box" style="margin-top:6px;line-height:1.4"></div>
+          </div>
         </div>
         <div class="grp">
           <h4>Series Preset (1-Klik Semua Slide)</h4>
-          <div id="seriesList"></div>
+          <div id="seriesList" style="max-height:240px;overflow-y:auto;padding-right:2px"></div>
         </div>
         <div class="grp">
           <h4>Tata Letak Halaman Ini</h4>
+          <div id="tplFilterBar" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px"></div>
           <div class="tpl-grid" id="tplGrid"></div>
         </div>
       </div>
@@ -295,6 +325,8 @@
   const state = {
     mode: 'carousel',
     presetId: 'carousel_45',
+    magBasis: 'closed',
+    bleedMm: 3,
     themeId: 'velvet',
     textureId: 'velvet',
     frameId: 'stamp',
@@ -309,6 +341,7 @@
     pages: [E.createPage('carousel', 'c_cover_stamp', L('Momen Spesial','Special Moments'), slBrand.sub || '12.12.26')],
     activePageIdx: 0,
     activeSlotIdx: 0,
+    tplCat: 'all',
     swapSource: null
   };
 
@@ -316,7 +349,7 @@
   const hist = { stack: [], idx: -1 };
   function snapshot() {
     return JSON.stringify({
-      mode: state.mode, presetId: state.presetId, themeId: state.themeId,
+      mode: state.mode, presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, themeId: state.themeId,
       textureId: state.textureId, frameId: state.frameId, fontId: state.fontId,
       seriesId: state.seriesId, brandTitle: state.brandTitle,
       pages: state.pages, activePageIdx: state.activePageIdx
@@ -371,6 +404,10 @@
     });
   });
 
+  function getActivePreset() {
+    return E.resolvePreset(state.presetId, state.magBasis, state.bleedMm);
+  }
+
   function syncSelectOptions() {
     const pSel = $('#selPreset');
     const pList = Object.values(E.PRESETS).filter(p => p.mode === state.mode);
@@ -405,8 +442,21 @@
 
   function renderTemplates() {
     const pg = state.pages[state.activePageIdx];
-    const isSpread = E.PRESETS[state.presetId].isSpread;
-    const list = E.TEMPLATES[state.mode] || [];
+    const isSpread = getActivePreset().isSpread;
+    const rawList = E.TEMPLATES[state.mode] || [];
+    const cats = state.mode === 'magazine'
+      ? [['all','Semua'],['1','0–1'],['2','2'],['3-4','3–4'],['5-6','5–6'],['7-12','7–12']]
+      : [['all','Semua'],['1','1'],['2','2'],['3','3'],['4+','4–6']];
+    $('#tplFilterBar').innerHTML = cats.map(([k, lbl]) =>
+      `<button type="button" class="btn sm ${state.tplCat === k ? 'pr' : ''}" data-tcat="${k}" style="min-height:26px;padding:0 8px;font-size:11px">${lbl}</button>`
+    ).join('');
+    const list = rawList.filter(t => {
+      if (state.tplCat === 'all') return true;
+      if (state.mode === 'magazine') return t.cat === state.tplCat;
+      const n = t.slots.length;
+      if (state.tplCat === '4+') return n >= 4;
+      return String(n) === state.tplCat;
+    });
     $('#tplGrid').innerHTML = list.map(t =>
       `<button type="button" class="tpl-btn ${pg && pg.tplId === t.id ? 'act' : ''}" data-tpl="${t.id}">${E.renderTemplateSvg(t, isSpread)}<span>${t.name}</span></button>`
     ).join('');
@@ -423,7 +473,7 @@
 
   function renderStrip() {
     const strip = $('#pageStrip');
-    const preset = E.PRESETS[state.presetId];
+    const preset = getActivePreset();
     const thumbH = 56;
     const thumbW = Math.round(thumbH * (preset.w / preset.h));
     strip.innerHTML = state.pages.map((pg, i) =>
@@ -441,6 +491,18 @@
   }
 
   function syncInputs() {
+    const isMag = state.mode === 'magazine';
+    $('#magPrintOpts').style.display = isMag ? 'block' : 'none';
+    if (isMag) {
+      $('#selMagBasis').value = state.magBasis;
+      $('#selBleedMm').value = String(state.bleedMm);
+      const pr = getActivePreset();
+      const sheets = state.pages.length;
+      $('#printSpecBox').innerHTML =
+        `<b>Trim:</b> ${pr.trimCmW}×${pr.trimCmH} cm (${state.magBasis === 'closed' ? '1 Hal Tertutup ' + pr.baseW + '×' + pr.baseH : 'Bentang Langsung'})<br>` +
+        `<b>+Bleed:</b> ${pr.cmW.toFixed(1)}×${pr.cmH.toFixed(1)} cm · ${pr.w}×${pr.h} px<br>` +
+        `<b>Total:</b> ${sheets} Sheet (${sheets * 2} Halaman) · Cek kuota sheet percetakan.`;
+    }
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
     $('#selTexture').value = pg.textureId || state.textureId;
@@ -476,7 +538,7 @@
   }
 
   function renderPreFlight() {
-    const warns = E.runPreFlight(state.pages, E.PRESETS[state.presetId], state.photoMap);
+    const warns = E.runPreFlight(state.pages, getActivePreset(), state.photoMap);
     const box = $('#preFlightBox');
     if (!warns.length) {
       box.className = 'pf-box ok';
@@ -491,14 +553,14 @@
   }
 
   function drawPreview() {
-    const preset = E.PRESETS[state.presetId];
+    const preset = getActivePreset();
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
     const maxPreview = 960;
     const scale = Math.min(1, maxPreview / Math.max(preset.w, preset.h));
     canvas.width = Math.round(preset.w * scale);
     canvas.height = Math.round(preset.h * scale);
-    $('#stageInfo').textContent = `${preset.label} • ${state.pages.length} ${state.mode === 'carousel' ? 'Slide' : 'Spread'}`;
+    $('#stageInfo').textContent = `${preset.mode === 'magazine' ? preset.trimCmW + '×' + preset.trimCmH + ' cm (Trim) · ' + preset.w + '×' + preset.h + ' px' : preset.label} • ${state.pages.length} ${state.mode === 'carousel' ? 'Slide' : 'Sheet (' + (state.pages.length * 2) + ' Hal)'}`;
 
     E.renderPageToCanvas(canvas, pg, {
       preset, themeId: state.themeId, textureId: state.textureId,
@@ -522,6 +584,7 @@
     if (!skipHistory) pushHistory();
   }
 
+  if (E.onAssetsReady) E.onAssetsReady(() => { drawPreview(); renderStrip(); });
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => { drawPreview(); renderStrip(); });
   }
@@ -584,9 +647,17 @@
     state.presetId = newMode === 'carousel' ? 'carousel_45' : 'mag_20x30';
     $('#modeCarousel').classList.toggle('act', newMode === 'carousel');
     $('#modeMagazine').classList.toggle('act', newMode === 'magazine');
+    state.tplCat = 'all';
+    if (newMode === 'magazine') {
+      state.seriesId = 'clean_gallery_print';
+      state.themeId = 'minimal'; state.textureId = 'solid'; state.frameId = 'clean'; state.fontId = 'editorial';
+    } else if (state.seriesId === 'clean_gallery_print') {
+      state.seriesId = 'velvet_editorial';
+      state.themeId = 'velvet'; state.textureId = 'velvet'; state.frameId = 'stamp'; state.fontId = 'editorial';
+    }
     const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
-    const count = newMode === 'carousel' ? Math.min(15, Math.max(3, Math.ceil(state.photos.length / 2) || 4)) : Math.min(40, Math.max(2, Math.ceil(state.photos.length / 3) || 3));
-    state.pages = E.autoArrangePages(state.photos, newMode, count, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp);
+    const count = newMode === 'carousel' ? 4 : 4;
+    state.pages = E.autoArrangePages(state.photos, newMode, state.photos.length ? null : count, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: state.photos.length > 0 });
     state.activePageIdx = 0; state.activeSlotIdx = 0;
     syncSelectOptions();
     refreshAll();
@@ -619,8 +690,7 @@
     const anyFilled = state.pages.some(pg => (pg.slots || []).some(s => s && s.photoId));
     if (!anyFilled && state.photos.length) {
       const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
-      const count = state.mode === 'carousel' ? Math.min(15, Math.max(3, Math.ceil(state.photos.length / 2))) : Math.min(40, Math.max(2, Math.ceil(state.photos.length / 3)));
-      state.pages = E.autoArrangePages(state.photos, state.mode, count, $('#inpTitle').value, $('#inpSub').value, sp);
+      state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true });
       state.activePageIdx = 0; state.activeSlotIdx = 0;
     }
     refreshAll();
@@ -666,8 +736,7 @@
   $('#btnAutoArrange').addEventListener('click', () => {
     if (!state.photos.length) return alert(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
     const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
-    const count = state.mode === 'carousel' ? Math.min(15, Math.max(1, state.pages.length)) : Math.min(40, Math.max(1, state.pages.length));
-    state.pages = E.autoArrangePages(state.photos, state.mode, count, $('#inpTitle').value, $('#inpSub').value, sp);
+    state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true });
     state.activePageIdx = 0; state.activeSlotIdx = 0;
     refreshAll();
   });
@@ -682,8 +751,7 @@
     state.textureId = sp.textureId;
     state.fontId = sp.fontId;
     if (state.photos.length) {
-      const count = state.mode === 'carousel' ? Math.min(15, Math.max(4, state.pages.length)) : Math.min(40, Math.max(3, state.pages.length));
-      state.pages = E.autoArrangePages(state.photos, state.mode, count, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp);
+      state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true });
       state.activePageIdx = 0; state.activeSlotIdx = 0;
     } else {
       const seq = state.mode === 'carousel' ? sp.carouselSeq : sp.magazineSeq;
@@ -733,12 +801,20 @@
   });
 
   $('#selPreset').addEventListener('change', e => { state.presetId = e.target.value; refreshAll(); });
+  $('#selMagBasis').addEventListener('change', e => { state.magBasis = e.target.value; refreshAll(); });
+  $('#selBleedMm').addEventListener('change', e => { state.bleedMm = Number(e.target.value) || 0; refreshAll(); });
   $('#chkGuides').addEventListener('change', e => { state.showGuides = e.target.checked; drawPreview(); });
   $('#themeSwatches').addEventListener('click', e => {
     const b = e.target.closest('[data-theme]');
     if (!b) return;
     state.themeId = b.dataset.theme;
     refreshAll();
+  });
+  $('#tplFilterBar').addEventListener('click', e => {
+    const b = e.target.closest('[data-tcat]');
+    if (!b) return;
+    state.tplCat = b.dataset.tcat;
+    renderTemplates();
   });
   $('#tplGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-tpl]');
@@ -800,7 +876,7 @@
 
   // ==================== Sequential High-Res Export Engine ====================
   async function renderPageToJpegBytes(pgIndex, scaleFactor = 1) {
-    const preset = E.PRESETS[state.presetId];
+    const preset = getActivePreset();
     const off = document.createElement('canvas');
     off.width = Math.round(preset.w * scaleFactor);
     off.height = Math.round(preset.h * scaleFactor);
@@ -857,7 +933,7 @@
   $('#btnExportPdf').addEventListener('click', async () => {
     setBusy(true, L('Menyusun PDF cetak...','Building PDF...'));
     try {
-      const preset = E.PRESETS[state.presetId];
+      const preset = getActivePreset();
       const lowMem = (navigator.deviceMemory && navigator.deviceMemory <= 4) && preset.w > 3000;
       const scale = lowMem ? 0.72 : 1;
       const jpegPages = [];
