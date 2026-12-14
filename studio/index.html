@@ -112,7 +112,6 @@
   .ph-item.sel{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 35%,transparent)}
   .ph-chk{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:5px;border:1.5px solid #fff;background:rgba(15,23,42,.62);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
   .ph-item.sel .ph-chk{background:var(--pr);border-color:var(--pr)}
-  .dpi-sel{width:auto !important;min-height:30px !important;margin:0 !important;padding:0 8px !important;font-size:11.5px !important;font-weight:600;border-radius:8px;cursor:pointer}
   .chk-inline{display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:11.5px;font-weight:600;color:var(--tx);cursor:pointer;line-height:1.35}
   .chk-inline input{margin-top:2px;flex:none;accent-color:var(--pr)}
   @media(pointer:coarse){
@@ -156,29 +155,68 @@
   .layer-row{transition:transform 200ms cubic-bezier(0.2,0,0,1),box-shadow 150ms,background .15s}
   .layer-row.dragging{transform:scale(1.02);box-shadow:0 8px 22px rgba(0,0,0,.28);z-index:4;opacity:.92;background:color-mix(in srgb,var(--pr) 20%,var(--pn2));border-color:var(--pr)}
   .layer-drop-line{height:2px;border-radius:2px;background:var(--pr);box-shadow:0 0 6px var(--pr);margin:2px 0;pointer-events:none}
-  .export-wrap{position:relative;display:inline-flex;align-items:center;gap:6px}
-  .export-toggle{display:none}
-  .export-menu{display:inline-flex;align-items:center;gap:6px}
-  @media(max-width:1023px){
-    .export-toggle{display:inline-flex}
-    .export-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);flex-direction:column;align-items:stretch;min-width:168px;padding:6px;border-radius:12px;background:var(--pn);border:1px solid var(--bd);box-shadow:0 12px 28px rgba(0,0,0,.28);z-index:50}
-    .export-wrap.open .export-menu{display:flex}
-    .export-menu .btn{width:100%;justify-content:flex-start}
+  .rpanel .grp{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px;border-bottom:1px solid var(--bd)}
+  .rpanel .grp:last-child{margin-bottom:0;border-bottom:1px solid var(--bd)}
+  .c-sel{position:relative;width:100%;min-width:0;margin-top:4px}
+  .tray-tools .c-sel{margin-top:0;flex:1}
+  .c-sel-btn{width:100%;min-height:36px;padding:7px 36px 7px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12px/1.25 inherit;display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left;position:relative;touch-action:manipulation;transition:border-color .15s}
+  .c-sel-btn:hover,.c-sel.open .c-sel-btn{border-color:var(--pr)}
+  .c-sel-lbl{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .c-sel-chev{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mu);transition:transform .15s}
+  .c-sel.open .c-sel-chev{transform:translateY(-50%) rotate(180deg);color:var(--pr)}
+  .c-sel-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:55;background:color-mix(in srgb,var(--pn) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:10px;padding:4px;box-shadow:0 12px 28px rgba(0,0,0,.26);max-height:220px;overflow-y:auto}
+  .c-sel.open .c-sel-menu{display:flex;flex-direction:column;gap:2px}
+  .c-sel-opt{border:0;background:transparent;color:var(--tx);font:500 12px/1.3 inherit;padding:8px 10px;border-radius:7px;text-align:left;cursor:pointer;touch-action:manipulation;min-height:34px}
+  .c-sel-opt:hover{background:var(--pn2)}
+  .c-sel-opt.act{background:color-mix(in srgb,var(--pr) 18%,var(--pn));color:var(--pr);font-weight:700}
+  .modal-card{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:18px;max-width:460px;width:100%;margin:auto;color:var(--tx);box-shadow:0 20px 50px rgba(0,0,0,.38);display:flex;flex-direction:column;gap:12px}
+  @keyframes pgSlideNext{from{opacity:.72;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes pgSlidePrev{from{opacity:.72;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes canvasDropSpring{0%{transform:scale(.97)}55%{transform:scale(1.015)}100%{transform:scale(1)}}
+  @keyframes stripRiseIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes modalFadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes modalPopIn{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  @keyframes modalSheetUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+  .pg-anim-next{animation:pgSlideNext 240ms cubic-bezier(0.22,1,0.36,1) both}
+  .pg-anim-prev{animation:pgSlidePrev 240ms cubic-bezier(0.22,1,0.36,1) both}
+  .canvas-drop-spring{animation:canvasDropSpring 250ms cubic-bezier(0.22,1,0.36,1) both}
+  .pg-thumb.stagger-in{animation:stripRiseIn 240ms cubic-bezier(0.22,1,0.36,1) backwards;animation-delay:calc(var(--stagger-i,0) * 28ms)}
+  .btn:active,.seg button:active,.lbtn:active,.rtab:active,.tpl-btn:active,.sw-btn:active,.c-sel-btn:active{transform:scale(0.97)}
+  .grid-ov.open{display:flex;animation:modalFadeIn 200ms ease-out both}
+  .grid-ov.open .modal-card,.grid-ov.open .grid-ov-body,.grid-ov.open .draft-list{animation:modalPopIn 240ms cubic-bezier(0.22,1,0.36,1) both}
+  @media(max-width:767px){
+    .grid-ov{padding:12px}
+    #exportSettingsModal.grid-ov.open{justify-content:flex-end;padding:0}
+    #exportSettingsModal.grid-ov.open .modal-card{margin:0;max-width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom));animation:modalSheetUp 250ms cubic-bezier(0.22,1,0.36,1) both}
   }
+  .pf-jump-wrap{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--wn) 45%,var(--bd));background:color-mix(in srgb,var(--wn) 10%,var(--pn2));max-height:132px;overflow-y:auto}
+  .pf-jump-title{font-size:11px;font-weight:700;color:var(--wn);display:flex;align-items:center;gap:5px}
+  .pf-jump-list{display:flex;flex-wrap:wrap;gap:5px}
+  .pf-jump-chip{border:1px solid color-mix(in srgb,var(--wn) 55%,var(--bd));background:var(--pn);color:var(--tx);border-radius:7px;padding:4px 8px;font:600 11px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;touch-action:manipulation;transition:border-color .15s,background .15s}
+  .pf-jump-chip:hover{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
+  .present-ov{position:fixed;inset:0;z-index:75;background:#090a0e;display:none;flex-direction:column;color:#fff;user-select:none}
+  .present-ov.open{display:flex;animation:modalFadeIn 220ms ease-out both}
+  .present-top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:12px;background:linear-gradient(to bottom,rgba(0,0,0,.72),transparent)}
+  .present-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:12px 54px;touch-action:pan-y}
+  #presentCanvas{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 22px 60px rgba(0,0,0,.65);background:#14151a}
+  .present-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(15,17,23,.72);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px);touch-action:manipulation}
+  .present-nav:hover{background:rgba(255,255,255,.18)}
+  .present-nav.prev{left:12px}.present-nav.next{right:12px}
+  @media(max-width:767px){.present-stage{padding:8px 12px}.present-nav{width:36px;height:36px}.present-nav.prev{left:6px}.present-nav.next{right:6px}}
+  [data-anim="none"] .pg-anim-next,[data-anim="none"] .pg-anim-prev,[data-anim="none"] .canvas-drop-spring,[data-anim="none"] .pg-thumb.stagger-in,[data-anim="none"] .grid-ov.open,[data-anim="none"] .grid-ov.open .modal-card,[data-anim="none"] .grid-ov.open .grid-ov-body,[data-anim="none"] .grid-ov.open .draft-list,[data-anim="none"] .present-ov.open{animation:none !important}
+  [data-anim="none"] .btn:active,[data-anim="none"] .seg button:active,[data-anim="none"] .lbtn:active,[data-anim="none"] .rtab:active,[data-anim="none"] .tpl-btn:active,[data-anim="none"] .sw-btn:active,[data-anim="none"] .c-sel-btn:active{transform:none !important}
+  @media(prefers-reduced-motion:reduce){
+    .pg-anim-next,.pg-anim-prev,.canvas-drop-spring,.pg-thumb.stagger-in,.grid-ov.open,.grid-ov.open .modal-card,.grid-ov.open .grid-ov-body,.grid-ov.open .draft-list,.present-ov.open{animation:none !important}
+    .btn:active,.seg button:active,.lbtn:active,.rtab:active,.tpl-btn:active,.sw-btn:active,.c-sel-btn:active{transform:none !important}
+  }
+  .canvas-box.space-pan,#previewCanvas.space-pan{cursor:grab !important}
+  .canvas-box.space-pan:active,#previewCanvas.space-pan:active{cursor:grabbing !important}
   @media(min-width:1024px){
     body{height:100dvh;overflow:hidden}
     .ws{flex:1;min-height:0}
     .pane{height:100%;max-height:none;align-self:stretch}
   }
-  .c-sel{position:relative;flex:1;min-width:0}
-  .c-sel-btn{width:100%;min-height:30px;padding:4px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font:600 11px/1.2 inherit;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left;touch-action:manipulation}
-  .c-sel-btn:hover,.c-sel.open .c-sel-btn{border-color:var(--pr)}
-  .c-sel-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .c-sel-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:45;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:4px;box-shadow:0 10px 26px rgba(0,0,0,.24)}
-  .c-sel.open .c-sel-menu{display:flex;flex-direction:column;gap:2px}
-  .c-sel-opt{border:0;background:transparent;color:var(--tx);font:500 11.5px/1.3 inherit;padding:7px 9px;border-radius:7px;text-align:left;cursor:pointer;touch-action:manipulation}
-  .c-sel-opt:hover{background:var(--pn2)}
-  .c-sel-opt.act{background:color-mix(in srgb,var(--pr) 16%,var(--pn));color:var(--pr);font-weight:700}
+
   .draft-list{display:flex;flex-direction:column;gap:8px;max-width:680px;width:100%;margin:0 auto}
   .draft-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);flex-wrap:wrap}
   .nudge-pad{display:flex;align-items:center;gap:4px;margin-top:4px;margin-bottom:8px}
@@ -246,18 +284,7 @@
     <button type="button" class="btn sm" id="btnDrafts" title="Kelola hingga 8 draf proyek">Draf (<span id="draftCnt">0</span>)</button>
     <button type="button" class="btn sm" id="btnResetProject" title="Mulai proyek baru (draf tersimpan tetap aman)">Reset</button>
     <button type="button" class="btn sm" id="btnAutoArrange">Susun Otomatis</button>
-    <select id="selExportDpi" class="dpi-sel" title="Resolusi Ekspor">
-      <option value="150">150 DPI (Draft WA)</option>
-      <option value="300">300 DPI (Cetak Lab)</option>
-    </select>
-    <div class="export-wrap" id="exportWrap">
-      <button type="button" class="btn sm pr export-toggle" id="btnExportMenu" aria-expanded="false">Export ▾</button>
-      <div class="export-menu" id="exportMenu">
-        <button type="button" class="btn sm" id="btnExportOne">Unduh JPG</button>
-        <button type="button" class="btn sm" id="btnExportZip">ZIP Semua</button>
-        <button type="button" class="btn sm pr" id="btnExportPdf">Ekspor PDF</button>
-      </div>
-    </div>
+    <button type="button" class="btn sm pr" id="btnOpenExportModal" data-i18n-id="Ekspor &amp; Pengaturan" data-i18n-en="Export &amp; Settings">Ekspor &amp; Pengaturan</button>
   </div>
 </header>
 
@@ -301,7 +328,7 @@
           <option value="name">Nama File (A–Z)</option>
         </select>
         <div class="c-sel" id="traySortWrap">
-          <button type="button" class="c-sel-btn" id="btnTraySort" aria-expanded="false"><span id="lblTraySort">Urutan Upload</span><span>▾</span></button>
+          <button type="button" class="c-sel-btn" id="btnTraySort" aria-expanded="false"><span class="c-sel-lbl" id="lblTraySort">Urutan Upload</span><svg class="c-sel-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="c-sel-menu" id="traySortMenu">
             <button type="button" class="c-sel-opt act" data-sortval="upload" data-i18n-id="Urutan Upload" data-i18n-en="Upload Order">Urutan Upload</button>
             <button type="button" class="c-sel-opt" data-sortval="exif" data-i18n-id="Kronologis EXIF (Terlama → Terbaru)" data-i18n-en="EXIF Chronological (Oldest → Newest)">Kronologis EXIF (Terlama → Terbaru)</button>
@@ -334,6 +361,7 @@
         <button type="button" class="btn sm icon-only" id="btnMovePrev" title="Geser ke kiri"></button>
         <button type="button" class="btn sm icon-only" id="btnMoveNext" title="Geser ke kanan"></button>
         <button type="button" class="btn sm" id="btnNextTpl" title="Coba tata letak berikutnya">Variasi</button>
+        <button type="button" class="btn sm" id="btnPresentation" title="Mode Presentasi Layar Penuh" data-i18n-id="Presentasi" data-i18n-en="Present">Presentasi</button>
         <button type="button" class="btn sm" id="btnSwapMode">Tukar Slot</button>
         <button type="button" class="btn sm icon-only" id="btnDupPage" title="Duplikat Halaman"></button>
         <button type="button" class="btn sm" id="btnAddPage">+ Halaman</button>
@@ -343,7 +371,7 @@
 
     <div class="ctx-bar" id="ctxQuickBar"></div>
 
-    <div class="canvas-box">
+    <div class="canvas-box" id="canvasBox">
       <canvas id="previewCanvas" width="720" height="900"></canvas>
     </div>
 
@@ -363,17 +391,17 @@
       <div class="rpanel act" id="rp_layout">
         <div class="grp">
           <h4 data-i18n-id="Format &amp; Rasio" data-i18n-en="Format &amp; Ratio">Format &amp; Rasio</h4>
-          <label class="fld">Ukuran Output
+          <label class="fld"><span data-i18n-id="Ukuran Output" data-i18n-en="Output Size">Ukuran Output</span>
             <select id="selPreset"></select>
           </label>
           <div id="magPrintOpts" style="display:none">
-            <label class="fld">Patokan Percetakan Tujuan
+            <label class="fld"><span data-i18n-id="Patokan Percetakan Tujuan" data-i18n-en="Target Print Basis">Patokan Percetakan Tujuan</span>
               <select id="selMagBasis">
                 <option value="closed">1 Halaman Tertutup (Bentang ×2)</option>
                 <option value="spread">Bentang 2 Halaman Terbuka (Langsung)</option>
               </select>
             </label>
-            <label class="fld">Batas Aman / Bleed (Area Potong)
+            <label class="fld"><span data-i18n-id="Batas Aman / Bleed (Area Potong)" data-i18n-en="Safe Margin / Bleed">Batas Aman / Bleed (Area Potong)</span>
               <select id="selBleedMm">
                 <option value="0">Tanpa Bleed (0 mm)</option>
                 <option value="3" selected>Standar Cetak (+3 mm / sisi)</option>
@@ -388,6 +416,7 @@
           </div>
         </div>
         <div class="grp">
+          <button type="button" class="btn sm" id="btnFillEmptySlots" style="width:100%;margin-bottom:10px" data-i18n-id="Isi Slot Kosong Saja" data-i18n-en="Fill Empty Slots Only">Isi Slot Kosong Saja</button>
           <h4 data-i18n-id="Series Preset (1-Klik Semua Slide)" data-i18n-en="Series Presets (1-Click All)">Series Preset (1-Klik Semua Slide)</h4>
           <div id="seriesList" style="max-height:240px;overflow-y:auto;padding-right:2px"></div>
         </div>
@@ -401,6 +430,13 @@
       <div class="rpanel" id="rp_style">
         <div class="grp">
           <h4 data-i18n-id="Palet Tema" data-i18n-en="Theme Palette">Palet Tema</h4>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+            <button type="button" class="btn sm pr" id="btnAutoTheme" data-i18n-id="Tema Serasi Foto" data-i18n-en="Match Photo Theme">Tema Serasi Foto</button>
+            <label class="chk-inline" style="margin-top:0;font-size:11px">
+              <input type="checkbox" id="chkAutoTheme">
+              <span data-i18n-id="Auto-Theme saat Susun" data-i18n-en="Auto-Theme on Arrange">Auto-Theme saat Susun</span>
+            </label>
+          </div>
           <div class="swatches" id="themeSwatches"></div>
           <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)">
             <label class="fld" id="lblBgColor"><span data-i18n-id="Warna Latar Kustom (Halaman Ini)" data-i18n-en="Custom Background Color (This Page)">Warna Latar Kustom (Halaman Ini)</span>
@@ -451,7 +487,7 @@
                 <input type="range" id="rngStY" min="-0.45" max="0.45" step="0.02" value="0">
               </label>
             </div>
-            <label class="fld">Ukuran Ornamen (<span id="lblStScale">1.00×</span>)
+            <label class="fld"><span data-i18n-id="Ukuran Ornamen" data-i18n-en="Ornament Size">Ukuran Ornamen</span> (<span id="lblStScale">1.00×</span>)
               <input type="range" id="rngStScale" min="0.5" max="2.0" step="0.05" value="1">
             </label>
           </div>
@@ -492,6 +528,14 @@
             <input type="range" id="rngTitleScale" min="0.6" max="1.8" step="0.05" value="1">
           </label>
           <div class="row2">
+            <label class="fld"><span data-i18n-id="Jarak Baris" data-i18n-en="Line Height">Jarak Baris</span> (<span id="lblLineHeight">1.25</span>)
+              <input type="range" id="rngLineHeight" min="1.0" max="2.0" step="0.05" value="1.25">
+            </label>
+            <label class="fld"><span data-i18n-id="Kerenggangan" data-i18n-en="Letter Spacing">Kerenggangan</span> (<span id="lblLetterSpacing">0.00em</span>)
+              <input type="range" id="rngLetterSpacing" min="-0.02" max="0.30" step="0.01" value="0">
+            </label>
+          </div>
+          <div class="row2">
             <label class="fld"><span data-i18n-id="Geser X" data-i18n-en="Offset X">Geser X</span>
               <input type="range" id="rngTitleOffX" min="-0.35" max="0.35" step="0.02" value="0">
             </label>
@@ -514,7 +558,7 @@
           <label class="fld"><span data-i18n-id="Filter Warna Foto" data-i18n-en="Photo Color Filter">Filter Warna Foto</span>
             <select id="selSlotFilter"></select>
           </label>
-          <label class="fld">Zoom (<span id="lblZoom">1.00×</span>)
+          <label class="fld"><span data-i18n-id="Zoom" data-i18n-en="Zoom">Zoom</span> (<span id="lblZoom">1.00×</span>)
             <input type="range" id="rngZoom" min="1" max="2.8" step="0.05" value="1">
           </label>
           <label class="fld"><span data-i18n-id="Geser Horizontal" data-i18n-en="Pan Horizontal">Geser Horizontal</span>
@@ -528,7 +572,7 @@
         <div class="grp">
           <h4 data-i18n-id="Pre-Flight Check" data-i18n-en="Pre-Flight Check">Pre-Flight Check</h4>
           <div id="preFlightBox" class="pf-box ok">Semua slot siap diekspor.</div>
-          <div id="exportProgress" style="font-size:12px;color:var(--pr);font-weight:600;display:none">Memproses...</div>
+
         </div>
       </div>
 
@@ -563,17 +607,78 @@
 <div class="grid-ov" id="draftModal">
   <div class="grid-ov-head" style="max-width:680px;width:100%;margin:0 auto 14px">
     <div><b id="draftModalTitle" style="font-size:15px" data-i18n-id="Manajer Draf Proyek (Maks. 8)" data-i18n-en="Project Draft Manager (Max 8)">Manajer Draf Proyek (Maks. 8)</b></div>
-    <div style="display:flex;gap:6px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button type="button" class="btn sm pr" id="btnSaveDraftNow" data-i18n-id="+ Simpan Draf Saat Ini" data-i18n-en="+ Save Current Draft">+ Simpan Draf Saat Ini</button>
+      <button type="button" class="btn sm" id="btnExportProjectJson" data-i18n-id="Ekspor .json" data-i18n-en="Export .json">Ekspor .json</button>
+      <button type="button" class="btn sm" id="btnImportProjectJson" data-i18n-id="Impor .json" data-i18n-en="Import .json">Impor .json</button>
+      <button type="button" class="btn sm" id="btnRelinkPhotos" data-i18n-id="Hubungkan Ulang Foto" data-i18n-en="Re-Link Photos">Hubungkan Ulang Foto</button>
       <button type="button" class="btn sm" id="btnCloseDrafts" data-i18n-id="Tutup" data-i18n-en="Close">Tutup</button>
     </div>
+    <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
+    <input type="file" id="relinkFolderInput" webkitdirectory multiple accept="image/*" hidden>
   </div>
+  <div id="relinkBanner" style="display:none;max-width:680px;width:100%;margin:0 auto 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--wn);background:color-mix(in srgb,var(--wn) 14%,var(--pn));color:var(--tx);font-size:12px"></div>
   <div class="draft-list" id="draftListBody" style="overflow-y:auto;flex:1"></div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.2.0"></script>
-<script src="./js/studio-db.js?v=4.2.0"></script>
-<script src="./js/layout-engine.js?v=4.2.0"></script>
+<div class="grid-ov" id="exportSettingsModal">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <b style="font-size:15px" data-i18n-id="Pengaturan Proyek &amp; Ekspor" data-i18n-en="Project &amp; Export Settings">Pengaturan Proyek &amp; Ekspor</b>
+      <button type="button" class="btn sm" id="btnCloseExportModal" data-i18n-id="Tutup" data-i18n-en="Close">Tutup</button>
+    </div>
+    <label class="fld"><span data-i18n-id="Resolusi Ekspor (DPI)" data-i18n-en="Export Resolution (DPI)">Resolusi Ekspor (DPI)</span>
+      <select id="expModalDpi">
+        <option value="150">150 DPI — Draft WA (Cepat &amp; Ringan)</option>
+        <option value="300">300 DPI — Cetak Lab (Standar Percetakan)</option>
+        <option value="custom">Custom DPI (72–600)</option>
+      </select>
+    </label>
+    <label class="fld" id="expCustomDpiWrap" style="display:none"><span data-i18n-id="Nilai Custom DPI (72–600)" data-i18n-en="Custom DPI Value (72–600)">Nilai Custom DPI (72–600)</span>
+      <input type="number" id="inpCustomDpi" min="72" max="600" step="10" value="300">
+    </label>
+    <label class="fld"><span data-i18n-id="Format Output" data-i18n-en="Output Format">Format Output</span>
+      <select id="expModalFormat">
+        <option value="jpg">JPG Halaman Aktif</option>
+        <option value="zip">ZIP Semua Halaman</option>
+        <option value="pdf">PDF Multi-Halaman</option>
+      </select>
+    </label>
+    <label class="chk-inline" id="expModalSplitWrap">
+      <input type="checkbox" id="chkModalSplitSpread">
+      <span data-i18n-id="Split Halaman Kiri &amp; Kanan Terpisah (Magazine)" data-i18n-en="Split Left &amp; Right Single Pages (Magazine)">Split Halaman Kiri &amp; Kanan Terpisah (Magazine)</span>
+    </label>
+    <label class="chk-inline">
+      <input type="checkbox" id="chkModalGuides" checked>
+      <span data-i18n-id="Tampilkan Garis Panduan Cetak (Bleed &amp; Spine)" data-i18n-en="Show Print Guides (Bleed &amp; Spine)">Tampilkan Garis Panduan Cetak (Bleed &amp; Spine)</span>
+    </label>
+    <div id="exportPreFlightBox" style="display:none"></div>
+    <div id="exportProgress" style="font-size:12px;color:var(--pr);font-weight:600;display:none"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+      <button type="button" class="btn sm" id="btnCancelExportModal" data-i18n-id="Batal" data-i18n-en="Cancel">Batal</button>
+      <button type="button" class="btn sm pr" id="btnRunUnifiedExport" data-i18n-id="Mulai Ekspor" data-i18n-en="Start Export">Mulai Ekspor</button>
+    </div>
+  </div>
+</div>
+
+<div class="present-ov" id="presentModal" aria-hidden="true">
+  <div class="present-top">
+    <div style="display:flex;align-items:center;gap:10px">
+      <b style="font-size:14px" id="presentTitle">Smart Log Studio</b>
+      <span id="presentCounter" style="font-size:12px;opacity:.78;font-weight:600">1 / 1</span>
+    </div>
+    <button type="button" class="btn sm" id="btnClosePresent" data-i18n-id="Keluar (Esc)" data-i18n-en="Exit (Esc)">Keluar (Esc)</button>
+  </div>
+  <div class="present-stage" id="presentStage">
+    <button type="button" class="present-nav prev" id="btnPresPrev" title="Sebelumnya"></button>
+    <canvas id="presentCanvas" width="720" height="900"></canvas>
+    <button type="button" class="present-nav next" id="btnPresNext" title="Berikutnya"></button>
+  </div>
+</div>
+
+<script src="../js/device-profiler.js?v=4.3.2"></script>
+<script src="./js/studio-db.js?v=4.3.2"></script>
+<script src="./js/layout-engine.js?v=4.3.2"></script>
 <script>
 (function () {
   'use strict';
@@ -786,6 +891,7 @@
     location: '',
     brandTitle: slBrand.title || 'SMART LOG STUDIO',
     showGuides: true,
+    autoTheme: false,
     photos: [],
     photoMap: {},
     customStickers: [],
@@ -878,6 +984,47 @@
     return E.resolvePreset(state.presetId, state.magBasis, state.bleedMm);
   }
 
+  const SKIP_CSEL_IDS = new Set(['selTraySort', 'selTexture', 'selFrame', 'selSticker', 'selFont']);
+  function syncCustomSelectUI(sel) {
+    if (!sel || SKIP_CSEL_IDS.has(sel.id)) return;
+    sel.style.display = 'none';
+    let wrap = sel.nextElementSibling;
+    if (!wrap || !wrap.classList.contains('c-sel') || wrap.dataset.forId !== sel.id) {
+      wrap = document.createElement('div');
+      wrap.className = 'c-sel';
+      wrap.dataset.forId = sel.id;
+      wrap.innerHTML = `<button type="button" class="c-sel-btn" aria-expanded="false"><span class="c-sel-lbl"></span><svg class="c-sel-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="c-sel-menu"></div>`;
+      sel.insertAdjacentElement('afterend', wrap);
+      const btn = wrap.querySelector('.c-sel-btn');
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !wrap.classList.contains('open');
+        document.querySelectorAll('.c-sel.open').forEach(w => { w.classList.remove('open'); const b = w.querySelector('.c-sel-btn'); if (b) b.setAttribute('aria-expanded', 'false'); });
+        if (willOpen) { wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+      });
+      wrap.querySelector('.c-sel-menu').addEventListener('click', (e) => {
+        const opt = e.target.closest('.c-sel-opt');
+        if (!opt) return;
+        sel.value = opt.dataset.val;
+        wrap.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        syncCustomSelectUI(sel);
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
+    const opts = Array.from(sel.options || []);
+    const activeOpt = opts.find(o => o.value === sel.value) || opts[0];
+    const lblEl = wrap.querySelector('.c-sel-lbl');
+    if (lblEl) lblEl.textContent = activeOpt ? activeOpt.textContent : '';
+    const menuEl = wrap.querySelector('.c-sel-menu');
+    if (menuEl) {
+      menuEl.innerHTML = opts.map(o => `<button type="button" class="c-sel-opt ${o.value === sel.value ? 'act' : ''}" data-val="${String(o.value).replace(/"/g, '&quot;')}">${o.textContent}</button>`).join('');
+    }
+  }
+  function syncAllCustomSelects(root = document) {
+    root.querySelectorAll('select').forEach(syncCustomSelectUI);
+  }
+
   function syncSelectOptions() {
     const pSel = $('#selPreset');
     const pList = Object.values(E.PRESETS).filter(p => p.mode === state.mode);
@@ -894,6 +1041,7 @@
     $('#selCustomSticker').innerHTML = state.customStickers.length
       ? state.customStickers.map(s => `<option value="${s.id}">${s.name}</option>`).join('')
       : `<option value="">${L('(Belum ada PNG diunggah)','(No PNG uploaded yet)')}</option>`;
+    syncAllCustomSelects();
   }
 
   function renderSeriesList() {
@@ -1002,14 +1150,27 @@
     if (fng) {
       fng.innerHTML = Object.values(E.FONT_PAIRINGS).map(f => {
         const fw = /black/i.test(f.id) ? 900 : (/light|airy/i.test(f.id) ? 300 : (/reg|fine/i.test(f.id) ? 400 : 700));
-        return `<button type="button" class="font-card ${f.id === state.fontId ? 'act' : ''}" data-vfnt="${f.id}" title="${f.name}">
+        const fst = /italic/i.test(f.id) ? 'italic' : 'normal';
+        const famName = String(f.title || '').split(',')[0].replace(/['"]/g, '').trim();
+        const loaded = !document.fonts || !famName || document.fonts.check(`${fst} ${fw} 16px "${famName}"`);
+        return `<button type="button" class="font-card ${f.id === state.fontId ? 'act' : ''}" data-vfnt="${f.id}" title="${f.name}${loaded ? '' : ' (' + L('Memuat font...','Loading font...') + ')'}">
           <div class="font-card-pair">
-            <span class="font-card-sample" style="font-family:${f.title};font-weight:${fw}">Aa Bb</span>
+            <span class="font-card-sample" style="font-family:${f.title};font-weight:${fw};font-style:${fst}">${loaded ? 'Aa Bb' : 'Aa…'}</span>
             <span class="font-card-script" style="font-family:${f.script}">Story</span>
           </div>
           <span class="font-card-name" style="font-family:${f.sans}">${f.name}</span>
         </button>`;
       }).join('');
+      if (document.fonts && typeof document.fonts.load === 'function' && !fng.dataset.fontsTriggered) {
+        fng.dataset.fontsTriggered = '1';
+        Promise.allSettled(
+          Object.values(E.FONT_PAIRINGS).map(f => {
+            const fw = /black/i.test(f.id) ? 900 : (/light|airy/i.test(f.id) ? 300 : (/reg|fine/i.test(f.id) ? 400 : 700));
+            const famName = String(f.title || '').split(',')[0].replace(/['"]/g, '').trim();
+            return famName ? document.fonts.load(`${fw} 18px "${famName}"`) : Promise.resolve();
+          })
+        ).then(() => { renderVisualPickers(); drawPreview(); });
+      }
     }
   }
 
@@ -1084,13 +1245,22 @@
     }).join('');
   }
 
-  function renderStrip() {
+  function triggerCanvasAnim(cls) {
+    const box = $('#canvasBox');
+    if (!box || document.documentElement.dataset.anim === 'none') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    box.classList.remove('pg-anim-next', 'pg-anim-prev', 'canvas-drop-spring');
+    void box.offsetWidth;
+    box.classList.add(cls);
+  }
+
+  function renderStrip(stagger = false) {
     const strip = $('#pageStrip');
     const preset = getActivePreset();
     const thumbH = 56;
     const thumbW = Math.round(thumbH * (preset.w / preset.h));
     strip.innerHTML = state.pages.map((pg, i) =>
-      `<button type="button" class="pg-thumb ${i === state.activePageIdx ? 'act' : ''}" draggable="true" data-pg="${i}"><canvas width="${thumbW * 2}" height="${thumbH * 2}"></canvas><span>${state.mode === 'carousel' ? 'Slide' : 'Spread'} ${i + 1}</span></button>`
+      `<button type="button" class="pg-thumb ${i === state.activePageIdx ? 'act' : ''}${stagger ? ' stagger-in' : ''}"${stagger ? ` style="--stagger-i:${i}"` : ''} draggable="true" data-pg="${i}"><canvas width="${thumbW * 2}" height="${thumbH * 2}"></canvas><span>${state.mode === 'carousel' ? L('Slide','Slide') : L('Spread','Spread')} ${i + 1}</span></button>`
     ).join('');
     strip.querySelectorAll('.pg-thumb canvas').forEach((tc, i) => {
       E.renderPageToCanvas(tc, state.pages[i], {
@@ -1105,7 +1275,7 @@
 
   function syncInputs() {
     const isMag = state.mode === 'magazine';
-    if ($('#selExportDpi')) $('#selExportDpi').value = String(state.exportDpi || 300);
+    syncAllCustomSelects();
     if ($('#selTraySort')) $('#selTraySort').value = state.traySort || 'upload';
     if ($('#chkSplitSpread')) $('#chkSplitSpread').checked = !!state.splitSpread;
     $('#magPrintOpts').style.display = isMag ? 'block' : 'none';
@@ -1141,6 +1311,17 @@
     $('#inpEdgeText').value = pg.edgeText || '';
     $('#inpBrand').value = state.brandTitle || '';
     $('#rngTitleScale').value = pg.titleScale || 1;
+    if ($('#rngLineHeight')) {
+      const lh = pg.titleLineHeight || 1.25;
+      $('#rngLineHeight').value = lh;
+      if ($('#lblLineHeight')) $('#lblLineHeight').textContent = lh.toFixed(2);
+    }
+    if ($('#rngLetterSpacing')) {
+      const ls = pg.titleLetterSpacing || 0;
+      $('#rngLetterSpacing').value = ls;
+      if ($('#lblLetterSpacing')) $('#lblLetterSpacing').textContent = (ls >= 0 ? '+' : '') + ls.toFixed(2) + 'em';
+    }
+    if ($('#chkAutoTheme')) $('#chkAutoTheme').checked = !!state.autoTheme;
     $('#lblTScale').textContent = `${(pg.titleScale || 1).toFixed(2)}×`;
     $('#rngTitleOffX').value = pg.titleOffsetX || 0;
     $('#rngTitleOffY').value = pg.titleOffsetY || 0;
@@ -1233,7 +1414,8 @@
     const scale = Math.min(1, maxPreview / Math.max(preset.w, preset.h));
     canvas.width = Math.round(preset.w * scale);
     canvas.height = Math.round(preset.h * scale);
-    $('#stageInfo').textContent = `${preset.mode === 'magazine' ? preset.trimCmW + '×' + preset.trimCmH + ' cm (Trim) · ' + preset.w + '×' + preset.h + ' px' : preset.label} • ${state.pages.length} ${state.mode === 'carousel' ? 'Slide' : 'Sheet (' + (state.pages.length * 2) + ' Hal)'}`;
+    applyCanvasZoom();
+    $('#stageInfo').textContent = `${preset.mode === 'magazine' ? preset.trimCmW + '×' + preset.trimCmH + ' cm (Trim) · ' + preset.w + '×' + preset.h + ' px' : (EN ? (preset.labelEn || preset.label) : preset.label)} • ${state.pages.length} ${state.mode === 'carousel' ? 'Slide' : (L('Sheet', 'Sheet') + ' (' + (state.pages.length * 2) + ' ' + L('Hal', 'Pages') + ')')}`;
 
     E.renderPageToCanvas(canvas, pg, {
       preset, themeId: state.themeId, textureId: state.textureId,
@@ -1242,6 +1424,7 @@
       brandTitle: state.brandTitle, showGuides: state.showGuides,
       selectedSlotIdx: state.activeSlotIdx,
       selectedLayerUid: state.selectedLayerUid,
+      swapTargetIdx: (drag && drag.mode === 'swap') ? drag.targetIdx : -1,
       snapGuides: activeSnapGuides,
       pageNum: state.activePageIdx + 1, totalPages: state.pages.length
     });
@@ -1504,6 +1687,7 @@
         <input type="range" id="rngLayerOp" min="0.1" max="1" step="0.05" value="${sel.opacity != null ? sel.opacity : 1}">
       </label>
       ${extraHtml}`;
+    syncAllCustomSelects(propEl);
   }
 
   let drag = null;
@@ -1584,6 +1768,16 @@
       return;
     }
 
+    if (drag.mode === 'swap' && drag.kind === 'slot') {
+      const over = hitTestPoint(nx, ny, e.pointerType === 'touch');
+      const nextTarget = (over && over.kind === 'slot' && over.idx !== drag.idx) ? over.idx : -1;
+      if (drag.targetIdx !== nextTarget) {
+        drag.targetIdx = nextTarget;
+        drawPreview();
+      }
+      return;
+    }
+
     if (drag.kind === 'slot') {
       if (drag.boxMode && drag.origBox) {
         pg.slotBoxes = pg.slotBoxes || {};
@@ -1646,6 +1840,14 @@
     const hit = hitTestPoint(nx, ny, e.pointerType === 'touch');
     if (!hit) return;
 
+    if (hit.kind === 'slot' && e.shiftKey) {
+      drag = { mode: 'swap', kind: 'slot', idx: hit.idx, targetIdx: -1, x: e.clientX, y: e.clientY, moved: false };
+      state.activeSlotIdx = hit.idx;
+      state.selectedLayerUid = 'slot:' + hit.idx;
+      canvas.setPointerCapture(e.pointerId);
+      drawPreview();
+      return;
+    }
     if (hit.kind === 'slot' && state.swapSource && state.swapSource.pageIdx === state.activePageIdx) {
       const a = state.swapSource.slotIdx, b = hit.idx;
       const tmp = pg.slots[a]; pg.slots[a] = pg.slots[b]; pg.slots[b] = tmp;
@@ -1654,6 +1856,7 @@
       state.activeSlotIdx = b;
       state.selectedLayerUid = 'slot:' + b;
       refreshAll();
+      triggerCanvasAnim('canvas-drop-spring');
       return;
     }
 
@@ -1726,8 +1929,25 @@
   canvas.addEventListener('pointerup', () => {
     const hadSnap = !!activeSnapGuides;
     activeSnapGuides = null;
-    if (drag && drag.moved) { renderLayerPanel(); renderStrip(); drawPreview(); pushHistory(); scheduleAutoSave(); }
-    else if (hadSnap) drawPreview();
+    if (drag && drag.mode === 'swap' && drag.moved && drag.targetIdx >= 0) {
+      const pg = state.pages[state.activePageIdx];
+      if (pg && pg.slots && pg.slots[drag.idx] && pg.slots[drag.targetIdx]) {
+        const tmp = pg.slots[drag.idx];
+        pg.slots[drag.idx] = pg.slots[drag.targetIdx];
+        pg.slots[drag.targetIdx] = tmp;
+        state.activeSlotIdx = drag.targetIdx;
+        state.selectedLayerUid = 'slot:' + drag.targetIdx;
+        state.swapSource = null;
+        if ($('#btnSwapMode')) $('#btnSwapMode').classList.remove('pr');
+        drag = null;
+        refreshAll();
+        triggerCanvasAnim('canvas-drop-spring');
+        return;
+      }
+    }
+    const wasSwap = drag && drag.mode === 'swap';
+    if (drag && drag.moved && !wasSwap) { renderLayerPanel(); renderStrip(); drawPreview(); pushHistory(); scheduleAutoSave(); }
+    else if (hadSnap || wasSwap) drawPreview();
     drag = null;
   });
   canvas.addEventListener('pointercancel', () => { activeSnapGuides = null; drag = null; drawPreview(); });
@@ -1786,6 +2006,7 @@
         state.activeSlotIdx = targetIdx;
         state.selectedLayerUid = 'slot:' + targetIdx;
         refreshAll();
+        triggerCanvasAnim('canvas-drop-spring');
       }
       return;
     }
@@ -1799,6 +2020,7 @@
       state.activeSlotIdx = targetIdx;
       state.selectedLayerUid = 'slot:' + targetIdx;
       refreshAll();
+      triggerCanvasAnim('canvas-drop-spring');
     }
   });
 
@@ -1896,10 +2118,59 @@
         }
       }
     }
+    if ($('#presentModal') && $('#presentModal').classList.contains('open')) {
+      if (e.key === 'Escape') { closePresentationMode(); return; }
+      if (e.key === 'ArrowRight' && presentIdx < state.pages.length - 1) { e.preventDefault(); presentIdx++; renderPresentationPage(); return; }
+      if (e.key === 'ArrowLeft' && presentIdx > 0) { e.preventDefault(); presentIdx--; renderPresentationPage(); return; }
+      return;
+    }
     if (e.key === 'Escape' && $('#gridModal').classList.contains('open')) { toggleGridModal(false); return; }
+    if (e.key === 'Escape' && $('#exportSettingsModal').classList.contains('open')) { $('#exportSettingsModal').classList.remove('open'); return; }
+    if (e.key === 'Escape' && $('#draftModal').classList.contains('open')) { $('#draftModal').classList.remove('open'); return; }
     if (!e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'g') { e.preventDefault(); toggleGridModal(); return; }
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); applyHistory(-1); }
     if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); applyHistory(1); }
+    if (e.key === 'ArrowRight' && state.activePageIdx < state.pages.length - 1) {
+      e.preventDefault();
+      state.activePageIdx++;
+      state.activeSlotIdx = 0;
+      refreshAll(true);
+      triggerCanvasAnim('pg-anim-next');
+      return;
+    }
+    if (e.key === 'ArrowLeft' && state.activePageIdx > 0) {
+      e.preventDefault();
+      state.activePageIdx--;
+      state.activeSlotIdx = 0;
+      refreshAll(true);
+      triggerCanvasAnim('pg-anim-prev');
+      return;
+    }
+    if (e.key === '0' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      fitCanvasToViewport();
+      return;
+    }
+    if ((e.key === '[' || e.key === ']') && state.selectedLayerUid) {
+      const pg = state.pages[state.activePageIdx];
+      if (!pg) return;
+      const tpl = E.getTemplate(state.mode, pg.tplId);
+      const layers = E.ensurePageLayers(pg, tpl);
+      const idx = layers.findIndex(l => l.uid === state.selectedLayerUid);
+      if (idx >= 0) {
+        const target = e.key === ']' ? idx + 1 : idx - 1;
+        if (target >= 0 && target < layers.length) {
+          e.preventDefault();
+          const [moved] = layers.splice(idx, 1);
+          layers.splice(target, 0, moved);
+          renderLayerPanel();
+          drawPreview();
+          renderStrip();
+          pushHistory();
+          scheduleAutoSave();
+        }
+      }
+    }
   });
 
   function parseExifDateString(str) {
@@ -2169,11 +2440,14 @@
     }
     const card = e.target.closest('[data-gpg]');
     if (!card) return;
-    state.activePageIdx = parseInt(card.dataset.gpg, 10) || 0;
+    const prevPg = state.activePageIdx;
+    const nextPg = parseInt(card.dataset.gpg, 10) || 0;
+    state.activePageIdx = nextPg;
     state.activeSlotIdx = 0;
     state.selectedLayerUid = 'slot:0';
     toggleGridModal(false);
     refreshAll(true);
+    if (nextPg !== prevPg) triggerCanvasAnim(nextPg > prevPg ? 'pg-anim-next' : 'pg-anim-prev');
   });
 
   // Custom PNG Sticker Upload
@@ -2297,12 +2571,74 @@
     $('#btnSwapMode').classList.toggle('pr', !!state.swapSource);
   });
 
+  function applyAutoThemeFromPhotos() {
+    if (!state.photos.length || typeof E.analyzePhotoPalette !== 'function') return null;
+    const res = E.analyzePhotoPalette(state.photos);
+    if (res && res.themeId) {
+      state.themeId = res.themeId;
+      state.pages.forEach(pg => { pg.bgColor = ''; });
+    }
+    return res;
+  }
+
+  if ($('#chkAutoTheme')) {
+    $('#chkAutoTheme').addEventListener('change', (e) => {
+      state.autoTheme = !!e.target.checked;
+      scheduleAutoSave();
+    });
+  }
+  if ($('#btnAutoTheme')) {
+    $('#btnAutoTheme').addEventListener('click', () => {
+      if (!state.photos.length) return alert(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
+      applyAutoThemeFromPhotos();
+      refreshAll();
+      triggerCanvasAnim('canvas-drop-spring');
+    });
+  }
+  if ($('#btnFillEmptySlots')) {
+    $('#btnFillEmptySlots').addEventListener('click', () => {
+      if (!state.photos.length) return alert(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
+      const usedIds = new Set();
+      state.pages.forEach(pg => (pg.slots || []).forEach(sl => {
+        if (sl && sl.photoId && state.photoMap[sl.photoId]) usedIds.add(sl.photoId);
+      }));
+      const unused = getSortedPhotos().filter(p => !usedIds.has(p.id));
+      if (!unused.length) return alert(L('Semua foto sudah terpasang di halaman.', 'All photos are already placed on pages.'));
+      const preset = getActivePreset();
+      let uIdx = 0;
+      let filled = 0;
+      state.pages.forEach(pg => {
+        const tpl = E.getTemplate(state.mode, pg.tplId);
+        const aSlots = E.getAdaptedSlots(tpl, preset.w, preset.h);
+        (pg.slots || []).forEach((sl, sIdx) => {
+          if (uIdx >= unused.length) return;
+          if (!sl.photoId || !state.photoMap[sl.photoId]) {
+            const ph = unused[uIdx++];
+            sl.photoId = ph.id;
+            sl.zoom = 1;
+            const autoPan = E.computeFaceAutoPan(ph, aSlots[sIdx] || [0.1, 0.1, 0.8, 0.8], preset.w, preset.h);
+            sl.panX = autoPan.panX;
+            sl.panY = autoPan.panY;
+            filled++;
+          }
+        });
+      });
+      if (filled > 0) {
+        refreshAll();
+        triggerCanvasAnim('canvas-drop-spring');
+      }
+    });
+  }
+
   $('#btnAutoArrange').addEventListener('click', () => {
     if (!state.photos.length) return alert(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
+    if (state.autoTheme) applyAutoThemeFromPhotos();
     const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
     state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle });
     state.activePageIdx = 0; state.activeSlotIdx = 0;
     refreshAll();
+    renderStrip(true);
+    triggerCanvasAnim('pg-anim-next');
   });
 
   $('#seriesList').addEventListener('click', (e) => {
@@ -2331,25 +2667,122 @@
     refreshAll();
   });
 
+  function fitCanvasToViewport() {
+    const box = $('#canvasBox');
+    const preset = getActivePreset();
+    const ar = preset.w / Math.max(1, preset.h);
+    const pad = window.innerWidth < 768 ? 16 : 28;
+    const availW = Math.max(180, (box ? box.clientWidth : window.innerWidth - 40) - pad);
+    const availH = Math.max(160, (box ? box.clientHeight : window.innerHeight - 240) - pad);
+    let fitW = availW;
+    let fitH = fitW / ar;
+    if (fitH > availH) {
+      fitH = availH;
+      fitW = fitH * ar;
+    }
+    return { fitW: Math.max(120, Math.round(fitW)), fitH: Math.max(120, Math.round(fitH)) };
+  }
+
   function applyCanvasZoom() {
     const cv = $('#previewCanvas');
     if (!cv) return;
-    if (state.viewZoom === 1) {
-      cv.style.width = '';
-      cv.style.maxWidth = '100%';
-      cv.style.maxHeight = 'calc(100dvh - 218px)';
-      $('#btnZoomFit').textContent = 'Fit';
-    } else {
-      const rectW = Math.round(520 * state.viewZoom);
-      cv.style.maxWidth = 'none';
-      cv.style.maxHeight = 'none';
-      cv.style.width = rectW + 'px';
-      $('#btnZoomFit').textContent = Math.round(state.viewZoom * 100) + '%';
-    }
+    const { fitW, fitH } = fitCanvasToViewport();
+    const z = Math.max(0.25, Math.min(3.0, Number(state.viewZoom) || 1));
+    state.viewZoom = z;
+    cv.style.maxWidth = 'none';
+    cv.style.maxHeight = 'none';
+    cv.style.width = Math.round(fitW * z) + 'px';
+    cv.style.height = Math.round(fitH * z) + 'px';
+    $('#btnZoomFit').textContent = Math.abs(z - 1) < 0.01 ? 'Fit' : Math.round(z * 100) + '%';
   }
-  $('#btnZoomIn').addEventListener('click', () => { state.viewZoom = Math.min(2.2, +(state.viewZoom + 0.25).toFixed(2)); applyCanvasZoom(); drawPreview(); });
-  $('#btnZoomOut').addEventListener('click', () => { state.viewZoom = Math.max(0.5, +(state.viewZoom - 0.25).toFixed(2)); applyCanvasZoom(); });
-  $('#btnZoomFit').addEventListener('click', () => { state.viewZoom = 1; applyCanvasZoom(); });
+
+  function setCanvasZoom(nextZoom, redraw = false) {
+    state.viewZoom = Math.max(0.25, Math.min(3.0, +Number(nextZoom).toFixed(2)));
+    applyCanvasZoom();
+    if (redraw && state.viewZoom > 1) drawPreview();
+  }
+
+  $('#btnZoomIn').addEventListener('click', () => setCanvasZoom(state.viewZoom + 0.25, true));
+  $('#btnZoomOut').addEventListener('click', () => setCanvasZoom(state.viewZoom - 0.25, false));
+  $('#btnZoomFit').addEventListener('click', () => setCanvasZoom(1, false));
+
+  if (typeof ResizeObserver === 'function' && $('#canvasBox')) {
+    new ResizeObserver(() => applyCanvasZoom()).observe($('#canvasBox'));
+  }
+
+  if ($('#canvasBox')) {
+    $('#canvasBox').addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      setCanvasZoom(state.viewZoom + delta, true);
+    }, { passive: false });
+
+    const pinchPts = new Map();
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    $('#canvasBox').addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') {
+        pinchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinchPts.size === 2) {
+          const pts = Array.from(pinchPts.values());
+          pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          pinchStartZoom = state.viewZoom;
+        }
+      }
+    });
+    $('#canvasBox').addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' && pinchPts.has(e.pointerId)) {
+        pinchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinchPts.size === 2 && pinchStartDist > 10) {
+          const pts = Array.from(pinchPts.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          setCanvasZoom(pinchStartZoom * (dist / pinchStartDist), false);
+        }
+      }
+    });
+    const endPinch = (e) => { pinchPts.delete(e.pointerId); if (pinchPts.size < 2) pinchStartDist = 0; };
+    $('#canvasBox').addEventListener('pointerup', endPinch);
+    $('#canvasBox').addEventListener('pointercancel', endPinch);
+  }
+
+  let spacePanDown = false;
+  let spacePanDrag = null;
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement && document.activeElement.tagName) || '')) {
+      e.preventDefault();
+      if (!spacePanDown) {
+        spacePanDown = true;
+        if ($('#canvasBox')) $('#canvasBox').classList.add('space-pan');
+        canvas.classList.add('space-pan');
+      }
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space') {
+      spacePanDown = false;
+      spacePanDrag = null;
+      if ($('#canvasBox')) $('#canvasBox').classList.remove('space-pan');
+      canvas.classList.remove('space-pan');
+    }
+  });
+  if ($('#canvasBox')) {
+    $('#canvasBox').addEventListener('pointerdown', (e) => {
+      if (!spacePanDown && e.button !== 1) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const box = $('#canvasBox');
+      spacePanDrag = { x: e.clientX, y: e.clientY, sl: box.scrollLeft, st: box.scrollTop };
+    }, true);
+    window.addEventListener('pointermove', (e) => {
+      if (!spacePanDrag) return;
+      const box = $('#canvasBox');
+      if (!box) return;
+      box.scrollLeft = spacePanDrag.sl - (e.clientX - spacePanDrag.x);
+      box.scrollTop = spacePanDrag.st - (e.clientY - spacePanDrag.y);
+    });
+    window.addEventListener('pointerup', () => { spacePanDrag = null; });
+  }
 
   $('#btnDupPage').addEventListener('click', () => {
     const maxP = state.mode === 'carousel' ? 15 : 40;
@@ -2391,10 +2824,13 @@
   $('#pageStrip').addEventListener('click', (e) => {
     const chip = e.target.closest('[data-pg]');
     if (!chip) return;
-    state.activePageIdx = Number(chip.dataset.pg) || 0;
+    const prevPg = state.activePageIdx;
+    const nextPg = Number(chip.dataset.pg) || 0;
+    state.activePageIdx = nextPg;
     state.activeSlotIdx = 0; state.swapSource = null;
     $('#btnSwapMode').classList.remove('pr');
     refreshAll(true);
+    if (nextPg !== prevPg) triggerCanvasAnim(nextPg > prevPg ? 'pg-anim-next' : 'pg-anim-prev');
   });
 
   $('#selPreset').addEventListener('change', e => { state.presetId = e.target.value; refreshAll(); });
@@ -2486,6 +2922,18 @@
   $('#inpEdgeText').addEventListener('input', e => { state.pages[state.activePageIdx].edgeText = e.target.value; drawPreview(); renderStrip(); });
   $('#inpBrand').addEventListener('input', e => { state.brandTitle = e.target.value; drawPreview(); renderStrip(); });
   $('#rngTitleScale').addEventListener('input', e => { const v = Number(e.target.value); state.pages[state.activePageIdx].titleScale = v; $('#lblTScale').textContent = `${v.toFixed(2)}×`; drawPreview(); renderStrip(); });
+  if ($('#rngLineHeight')) $('#rngLineHeight').addEventListener('input', e => {
+    const v = Number(e.target.value);
+    state.pages[state.activePageIdx].titleLineHeight = v;
+    if ($('#lblLineHeight')) $('#lblLineHeight').textContent = v.toFixed(2);
+    drawPreview(); renderStrip(); scheduleAutoSave();
+  });
+  if ($('#rngLetterSpacing')) $('#rngLetterSpacing').addEventListener('input', e => {
+    const v = Number(e.target.value);
+    state.pages[state.activePageIdx].titleLetterSpacing = v;
+    if ($('#lblLetterSpacing')) $('#lblLetterSpacing').textContent = (v >= 0 ? '+' : '') + v.toFixed(2) + 'em';
+    drawPreview(); renderStrip(); scheduleAutoSave();
+  });
   $('#rngTitleOffX').addEventListener('input', e => { state.pages[state.activePageIdx].titleOffsetX = Number(e.target.value); drawPreview(); renderStrip(); });
   $('#rngTitleOffY').addEventListener('input', e => { state.pages[state.activePageIdx].titleOffsetY = Number(e.target.value); drawPreview(); renderStrip(); });
   $('#inpTitleColor').addEventListener('input', e => { state.pages[state.activePageIdx].titleColor = e.target.value; drawPreview(); renderStrip(); });
@@ -2846,10 +3294,13 @@
 
   function setBusy(busy, msg = '') {
     isExporting = busy;
-    ['#btnExportOne', '#btnExportZip', '#btnExportPdf'].forEach(s => { $(s).disabled = busy; });
+    if ($('#btnRunUnifiedExport')) $('#btnRunUnifiedExport').disabled = busy;
+    if ($('#btnOpenExportModal')) $('#btnOpenExportModal').disabled = busy;
     const prog = $('#exportProgress');
-    prog.style.display = busy ? 'block' : 'none';
-    prog.textContent = msg;
+    if (prog) {
+      prog.style.display = busy ? 'block' : 'none';
+      prog.textContent = msg;
+    }
   }
 
   async function ensureFontsAndBreath(ms = 35) {
@@ -2858,7 +3309,8 @@
   }
 
   function getExportScale() {
-    return Number(state.exportDpi) === 150 ? 0.5 : 1;
+    const dpi = Math.max(72, Math.min(600, Number(state.exportDpi) || 300));
+    return dpi / 300;
   }
 
   async function renderPageToSplitJpegBytes(pgIndex, scaleFactor = 1) {
@@ -2893,80 +3345,229 @@
     return [left, right];
   }
 
-  if ($('#selExportDpi')) {
-    $('#selExportDpi').addEventListener('change', (e) => {
-      state.exportDpi = Number(e.target.value) === 150 ? 150 : 300;
-      scheduleAutoSave();
-    });
-  }
   if ($('#chkSplitSpread')) {
     $('#chkSplitSpread').addEventListener('change', (e) => {
       state.splitSpread = !!e.target.checked;
+      if ($('#chkModalSplitSpread')) $('#chkModalSplitSpread').checked = state.splitSpread;
       scheduleAutoSave();
     });
   }
 
-  $('#btnExportOne').addEventListener('click', async () => {
-    setBusy(true, L('Merender halaman aktif...','Rendering active page...'));
-    try {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      const scale = getExportScale();
-      const dpiTag = state.exportDpi === 150 ? '150dpi' : '300dpi';
-      const pNum = state.activePageIdx + 1;
-      if (state.mode === 'magazine' && state.splitSpread) {
-        const [left, right] = await renderPageToSplitJpegBytes(state.activePageIdx, scale);
-        downloadBlob(left.blob, `smartlog-magazine-page-${pNum}L-${dpiTag}.jpg`);
-        await ensureFontsAndBreath(240);
-        downloadBlob(right.blob, `smartlog-magazine-page-${pNum}R-${dpiTag}.jpg`);
+  function openExportModal() {
+    const m = $('#exportSettingsModal');
+    if (!m) return;
+    const isStd = state.exportDpi === 150 || state.exportDpi === 300;
+    if ($('#expModalDpi')) $('#expModalDpi').value = isStd ? String(state.exportDpi) : 'custom';
+    if ($('#inpCustomDpi')) $('#inpCustomDpi').value = String(state.exportDpi || 300);
+    if ($('#expCustomDpiWrap')) $('#expCustomDpiWrap').style.display = isStd ? 'none' : 'block';
+    if ($('#expModalSplitWrap')) $('#expModalSplitWrap').style.display = state.mode === 'magazine' ? 'flex' : 'none';
+    if ($('#chkModalSplitSpread')) $('#chkModalSplitSpread').checked = !!state.splitSpread;
+    if ($('#chkModalGuides')) $('#chkModalGuides').checked = !!state.showGuides;
+    const pfBox = $('#exportPreFlightBox');
+    if (pfBox) {
+      const warns = E.runPreFlight(state.pages, getActivePreset(), state.photoMap);
+      const flat = [];
+      warns.forEach(w => {
+        if (Array.isArray(w.items)) w.items.forEach(it => flat.push(it));
+      });
+      if (flat.length) {
+        pfBox.className = 'pf-jump-wrap';
+        pfBox.style.display = 'flex';
+        const pgLbl = state.mode === 'carousel' ? 'Slide' : 'Spread';
+        pfBox.innerHTML =
+          `<div class="pf-jump-title">${ic('alert', 13)} ${L('Klik item untuk langsung perbaiki:', 'Click an item to jump & fix:')}</div>` +
+          `<div class="pf-jump-list">` +
+          flat.map(it => {
+            const tag = it.type === 'empty'
+              ? L('Kosong', 'Empty')
+              : `${it.dpi || '?'} DPI`;
+            return `<button type="button" class="pf-jump-chip" data-pfpage="${it.pageIdx}" data-pfslot="${it.slotIdx}">${pgLbl} ${it.pageIdx + 1} · Slot ${it.slotIdx + 1} (${tag})</button>`;
+          }).join('') +
+          `</div>`;
       } else {
-        const { blob } = await renderPageToJpegBytes(state.activePageIdx, scale);
-        downloadBlob(blob, `smartlog-${state.mode}-page-${pNum}-${dpiTag}.jpg`);
+        pfBox.style.display = 'none';
+        pfBox.innerHTML = '';
       }
-    } finally { setBusy(false); }
-  });
+    }
+    syncAllCustomSelects(m);
+    m.classList.add('open');
+  }
 
-  $('#btnExportZip').addEventListener('click', async () => {
-    setBusy(true, L('Menyiapkan paket ZIP...','Preparing ZIP pack...'));
-    try {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  if ($('#exportPreFlightBox')) {
+    $('#exportPreFlightBox').addEventListener('click', (e) => {
+      const chip = e.target.closest('.pf-jump-chip');
+      if (!chip) return;
+      const pIdx = parseInt(chip.dataset.pfpage, 10);
+      const sIdx = parseInt(chip.dataset.pfslot, 10);
+      if (Number.isNaN(pIdx) || Number.isNaN(sIdx)) return;
+      const prevPg = state.activePageIdx;
+      state.activePageIdx = Math.max(0, Math.min(state.pages.length - 1, pIdx));
+      state.activeSlotIdx = Math.max(0, sIdx);
+      state.selectedLayerUid = 'slot:' + state.activeSlotIdx;
+      $('#exportSettingsModal').classList.remove('open');
+      refreshAll(true);
+      if (state.activePageIdx !== prevPg) triggerCanvasAnim(state.activePageIdx > prevPg ? 'pg-anim-next' : 'pg-anim-prev');
+      document.querySelector('.ws').classList.remove('hide-right');
+      openRightTab('slot');
+      if (window.innerWidth < 1024 && document.querySelector('[data-mpane="right"]')) {
+        document.querySelector('[data-mpane="right"]').click();
+      }
+    });
+  }
+
+  let presentIdx = 0;
+  function renderPresentationPage() {
+    const ov = $('#presentModal');
+    const pc = $('#presentCanvas');
+    if (!ov || !pc || !ov.classList.contains('open')) return;
+    presentIdx = Math.max(0, Math.min(state.pages.length - 1, presentIdx));
+    const preset = getActivePreset();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const maxDim = window.innerWidth < 768 ? 1280 : 1920;
+    const scale = Math.min(maxDim / preset.w, maxDim / preset.h, (1080 * dpr) / Math.min(preset.w, preset.h));
+    pc.width = Math.max(400, Math.round(preset.w * scale));
+    pc.height = Math.max(400, Math.round(preset.h * scale));
+    E.renderPageToCanvas(pc, state.pages[presentIdx], {
+      preset, themeId: state.themeId, textureId: state.textureId,
+      frameId: state.frameId, fontId: state.fontId,
+      photoMap: state.photoMap, customStickerMap: state.customStickerMap,
+      brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
+      pageNum: presentIdx + 1, totalPages: state.pages.length
+    });
+    if ($('#presentTitle')) $('#presentTitle').textContent = state.brandTitle || 'Smart Log Studio';
+    if ($('#presentCounter')) $('#presentCounter').textContent = `${presentIdx + 1} / ${state.pages.length}`;
+    if ($('#btnPresPrev')) $('#btnPresPrev').style.opacity = presentIdx > 0 ? '1' : '.32';
+    if ($('#btnPresNext')) $('#btnPresNext').style.opacity = presentIdx < state.pages.length - 1 ? '1' : '.32';
+  }
+
+  function openPresentationMode(startIdx) {
+    const ov = $('#presentModal');
+    if (!ov) return;
+    presentIdx = Number.isFinite(startIdx) ? startIdx : state.activePageIdx;
+    ov.classList.add('open');
+    ov.setAttribute('aria-hidden', 'false');
+    renderPresentationPage();
+  }
+
+  function closePresentationMode() {
+    const ov = $('#presentModal');
+    if (!ov) return;
+    ov.classList.remove('open');
+    ov.setAttribute('aria-hidden', 'true');
+  }
+
+  if ($('#btnPresentation')) $('#btnPresentation').addEventListener('click', () => openPresentationMode(state.activePageIdx));
+  if ($('#btnClosePresent')) $('#btnClosePresent').addEventListener('click', closePresentationMode);
+  if ($('#btnPresPrev')) $('#btnPresPrev').addEventListener('click', () => {
+    if (presentIdx > 0) { presentIdx--; renderPresentationPage(); }
+  });
+  if ($('#btnPresNext')) $('#btnPresNext').addEventListener('click', () => {
+    if (presentIdx < state.pages.length - 1) { presentIdx++; renderPresentationPage(); }
+  });
+  if ($('#presentStage')) {
+    let swipeX = null;
+    $('#presentStage').addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      swipeX = e.clientX;
+    });
+    $('#presentStage').addEventListener('pointerup', (e) => {
+      if (swipeX == null) return;
+      const dx = e.clientX - swipeX;
+      swipeX = null;
+      if (Math.abs(dx) < 42) return;
+      if (dx < 0 && presentIdx < state.pages.length - 1) { presentIdx++; renderPresentationPage(); }
+      else if (dx > 0 && presentIdx > 0) { presentIdx--; renderPresentationPage(); }
+    });
+  }
+
+  if ($('#btnOpenExportModal')) $('#btnOpenExportModal').addEventListener('click', openExportModal);
+  if ($('#btnCloseExportModal')) $('#btnCloseExportModal').addEventListener('click', () => $('#exportSettingsModal').classList.remove('open'));
+  if ($('#btnCancelExportModal')) $('#btnCancelExportModal').addEventListener('click', () => $('#exportSettingsModal').classList.remove('open'));
+  if ($('#expModalDpi')) {
+    $('#expModalDpi').addEventListener('change', (e) => {
+      const v = e.target.value;
+      if (v === 'custom') {
+        $('#expCustomDpiWrap').style.display = 'block';
+        state.exportDpi = Math.max(72, Math.min(600, Number($('#inpCustomDpi').value) || 300));
+      } else {
+        $('#expCustomDpiWrap').style.display = 'none';
+        state.exportDpi = Number(v) === 150 ? 150 : 300;
+      }
+      scheduleAutoSave();
+    });
+  }
+  if ($('#inpCustomDpi')) {
+    $('#inpCustomDpi').addEventListener('input', (e) => {
+      state.exportDpi = Math.max(72, Math.min(600, Number(e.target.value) || 300));
+      scheduleAutoSave();
+    });
+  }
+  if ($('#chkModalSplitSpread')) {
+    $('#chkModalSplitSpread').addEventListener('change', (e) => {
+      state.splitSpread = !!e.target.checked;
+      if ($('#chkSplitSpread')) $('#chkSplitSpread').checked = state.splitSpread;
+      scheduleAutoSave();
+    });
+  }
+  if ($('#chkModalGuides')) {
+    $('#chkModalGuides').addEventListener('change', (e) => {
+      state.showGuides = !!e.target.checked;
+      if ($('#chkGuides')) $('#chkGuides').checked = state.showGuides;
+      drawPreview();
+    });
+  }
+
+  if ($('#btnRunUnifiedExport')) {
+    $('#btnRunUnifiedExport').addEventListener('click', async () => {
+      const fmt = ($('#expModalFormat') && $('#expModalFormat').value) || 'jpg';
       const scale = getExportScale();
-      const dpiTag = state.exportDpi === 150 ? '150dpi' : '300dpi';
+      const dpiTag = `${Math.round(state.exportDpi || 300)}dpi`;
       const doSplit = state.mode === 'magazine' && state.splitSpread;
-      const entries = [];
-      for (let i = 0; i < state.pages.length; i++) {
-        $('#exportProgress').textContent = `${L('Merender','Rendering')} ${i + 1}/${state.pages.length} (${state.exportDpi} DPI)...`;
-        if (doSplit) {
-          const [left, right] = await renderPageToSplitJpegBytes(i, scale);
-          const pTag = String(i + 1).padStart(2, '0');
-          entries.push({ name: `page-${pTag}-L.jpg`, data: left.bytes });
-          entries.push({ name: `page-${pTag}-R.jpg`, data: right.bytes });
+      setBusy(true, L('Mempersiapkan ekspor...', 'Preparing export...'));
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        if (fmt === 'jpg') {
+          const pNum = state.activePageIdx + 1;
+          if (doSplit) {
+            const [left, right] = await renderPageToSplitJpegBytes(state.activePageIdx, scale);
+            downloadBlob(left.blob, `smartlog-magazine-page-${pNum}L-${dpiTag}.jpg`);
+            await ensureFontsAndBreath(240);
+            downloadBlob(right.blob, `smartlog-magazine-page-${pNum}R-${dpiTag}.jpg`);
+          } else {
+            const { blob } = await renderPageToJpegBytes(state.activePageIdx, scale);
+            downloadBlob(blob, `smartlog-${state.mode}-page-${pNum}-${dpiTag}.jpg`);
+          }
+        } else if (fmt === 'zip') {
+          const entries = [];
+          for (let i = 0; i < state.pages.length; i++) {
+            $('#exportProgress').textContent = `${L('Merender','Rendering')} ${i + 1}/${state.pages.length} (${state.exportDpi} DPI)...`;
+            if (doSplit) {
+              const [left, right] = await renderPageToSplitJpegBytes(i, scale);
+              const pTag = String(i + 1).padStart(2, '0');
+              entries.push({ name: `page-${pTag}-L.jpg`, data: left.bytes });
+              entries.push({ name: `page-${pTag}-R.jpg`, data: right.bytes });
+            } else {
+              const { bytes } = await renderPageToJpegBytes(i, scale);
+              entries.push({ name: `page-${String(i + 1).padStart(2, '0')}.jpg`, data: bytes });
+            }
+            await ensureFontsAndBreath(40);
+          }
+          downloadBlob(E.buildZipBlob(entries), `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}${doSplit ? '-split' : ''}.zip`);
         } else {
-          const { bytes } = await renderPageToJpegBytes(i, scale);
-          entries.push({ name: `page-${String(i + 1).padStart(2, '0')}.jpg`, data: bytes });
+          const preset = getActivePreset();
+          const jpegPages = [];
+          for (let i = 0; i < state.pages.length; i++) {
+            $('#exportProgress').textContent = `${L('Menyusun halaman PDF','Building PDF page')} ${i + 1}/${state.pages.length} (${state.exportDpi} DPI)...`;
+            jpegPages.push(await renderPageToJpegBytes(i, scale));
+            await ensureFontsAndBreath(40);
+          }
+          const pdf = E.buildPdfBlob(jpegPages, preset.cmW * 72 / 2.54, preset.cmH * 72 / 2.54);
+          downloadBlob(pdf, `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}.pdf`);
         }
-        await ensureFontsAndBreath(40);
-      }
-      downloadBlob(E.buildZipBlob(entries), `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}${doSplit ? '-split' : ''}.zip`);
-    } finally { setBusy(false); }
-  });
-
-  $('#btnExportPdf').addEventListener('click', async () => {
-    setBusy(true, L('Menyusun PDF cetak...','Building PDF...'));
-    try {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      const preset = getActivePreset();
-      const scale = getExportScale();
-      const dpiTag = state.exportDpi === 150 ? '150dpi' : '300dpi';
-      const jpegPages = [];
-      for (let i = 0; i < state.pages.length; i++) {
-        $('#exportProgress').textContent = `${L('Menyusun halaman PDF','Building PDF page')} ${i + 1}/${state.pages.length} (${state.exportDpi} DPI)...`;
-        jpegPages.push(await renderPageToJpegBytes(i, scale));
-        await ensureFontsAndBreath(40);
-      }
-      const pdf = E.buildPdfBlob(jpegPages, preset.cmW * 72 / 2.54, preset.cmH * 72 / 2.54);
-      downloadBlob(pdf, `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}.pdf`);
-    } finally { setBusy(false); }
-  });
+        $('#exportSettingsModal').classList.remove('open');
+      } finally { setBusy(false); }
+    });
+  }
 
   $('#selMomentType').addEventListener('change', (e) => {
     state.momentType = e.target.value;
@@ -3008,15 +3609,7 @@
     }, 450);
   }
 
-  // Export Popover (< 1024px) & Custom Tray Sort Dropdown
-  if ($('#btnExportMenu')) {
-    $('#btnExportMenu').addEventListener('click', (e) => {
-      e.stopPropagation();
-      const wrap = $('#exportWrap');
-      const open = wrap.classList.toggle('open');
-      $('#btnExportMenu').setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-  }
+  // Custom Tray Sort Dropdown
   if ($('#btnTraySort')) {
     $('#btnTraySort').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -3038,8 +3631,11 @@
     });
   }
   document.addEventListener('click', () => {
-    if ($('#exportWrap')) $('#exportWrap').classList.remove('open');
-    if ($('#traySortWrap')) $('#traySortWrap').classList.remove('open');
+    document.querySelectorAll('.c-sel.open').forEach(w => {
+      w.classList.remove('open');
+      const b = w.querySelector('.c-sel-btn');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
   });
 
   // Copy Page Style (Next Page / All Pages)
@@ -3053,6 +3649,8 @@
       pg.titleFont = srcPg.titleFont || '';
       pg.titleColor = srcPg.titleColor || '';
       pg.titleScale = srcPg.titleScale || 1;
+      pg.titleLineHeight = srcPg.titleLineHeight || 1.25;
+      pg.titleLetterSpacing = srcPg.titleLetterSpacing || 0;
       pg.quoteColor = srcPg.quoteColor || '';
       pg.quoteScale = srcPg.quoteScale || 1;
       pg.footerColor = srcPg.footerColor || '';
@@ -3113,6 +3711,129 @@
   }
   if ($('#btnCloseDrafts')) {
     $('#btnCloseDrafts').addEventListener('click', () => $('#draftModal').classList.remove('open'));
+  }
+  if ($('#btnExportProjectJson')) {
+    $('#btnExportProjectJson').addEventListener('click', () => {
+      const payload = {
+        version: '4.3.2',
+        exportedAt: new Date().toISOString(),
+        mode: state.mode,
+        presetId: state.presetId,
+        magBasis: state.magBasis,
+        bleedMm: state.bleedMm,
+        themeId: state.themeId,
+        textureId: state.textureId,
+        frameId: state.frameId,
+        fontId: state.fontId,
+        seriesId: state.seriesId,
+        momentType: state.momentType,
+        location: state.location,
+        brandTitle: state.brandTitle,
+        exportDpi: state.exportDpi,
+        splitSpread: state.splitSpread,
+        autoTheme: state.autoTheme,
+        pages: state.pages,
+        photoManifest: state.photos.map(ph => ({
+          id: ph.id, name: ph.name, w: ph.w, h: ph.h, exifTs: ph.exifTs, uploadSeq: ph.uploadSeq,
+          faceBoxes: ph.faceBoxes || [], primaryFaceBox: ph.primaryFaceBox || null
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const slug = ($('#inpTitle').value || 'smartlog-project').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) || 'smartlog-project';
+      downloadBlob(blob, `${slug}-studio.json`);
+    });
+  }
+  function updateRelinkBanner() {
+    const b = $('#relinkBanner');
+    if (!b) return;
+    const missing = state.photos.filter(ph => ph.missing);
+    if (!missing.length) { b.style.display = 'none'; b.textContent = ''; return; }
+    b.style.display = 'block';
+    b.textContent = L(
+      `${missing.length} foto belum terhubung di perangkat ini. Klik "Hubungkan Ulang Foto" dan pilih folder foto aslinya.`,
+      `${missing.length} photo(s) unlinked on this device. Click "Re-Link Photos" and select the original photo folder.`
+    );
+  }
+  if ($('#btnImportProjectJson') && $('#importJsonInput')) {
+    $('#btnImportProjectJson').addEventListener('click', () => $('#importJsonInput').click());
+    $('#importJsonInput').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (!data || !Array.isArray(data.pages)) throw new Error('Invalid project JSON');
+        state.mode = data.mode === 'magazine' ? 'magazine' : 'carousel';
+        state.presetId = data.presetId || state.presetId;
+        state.magBasis = data.magBasis || state.magBasis;
+        state.bleedMm = Number(data.bleedMm) || 0;
+        state.themeId = data.themeId || state.themeId;
+        state.textureId = data.textureId || state.textureId;
+        state.frameId = data.frameId || state.frameId;
+        state.fontId = data.fontId || state.fontId;
+        state.seriesId = data.seriesId || state.seriesId;
+        state.momentType = data.momentType || 'general';
+        state.location = data.location || '';
+        state.brandTitle = data.brandTitle || state.brandTitle;
+        state.exportDpi = Number(data.exportDpi) || 300;
+        state.splitSpread = !!data.splitSpread;
+        state.autoTheme = !!data.autoTheme;
+        state.pages = data.pages;
+        state.activePageIdx = 0;
+        state.activeSlotIdx = 0;
+        const manifest = Array.isArray(data.photoManifest) ? data.photoManifest : [];
+        const existingByName = new Map(state.photos.map(ph => [String(ph.name || '').toLowerCase(), ph]));
+        state.photos = [];
+        state.photoMap = {};
+        for (const m of manifest) {
+          const match = existingByName.get(String(m.name || '').toLowerCase());
+          if (match && !match.missing) {
+            const linked = { ...match, id: m.id, faceBoxes: m.faceBoxes || match.faceBoxes || [], primaryFaceBox: m.primaryFaceBox || match.primaryFaceBox || null };
+            state.photos.push(linked);
+            state.photoMap[linked.id] = linked;
+          } else {
+            const ph = { id: m.id, name: m.name || m.id, url: '', img: null, w: m.w || 1000, h: m.h || 1000, exifTs: m.exifTs || 0, uploadSeq: m.uploadSeq || 0, faceBoxes: m.faceBoxes || [], primaryFaceBox: m.primaryFaceBox || null, missing: true };
+            state.photos.push(ph);
+            state.photoMap[ph.id] = ph;
+          }
+        }
+        updateRelinkBanner();
+        refreshAll();
+      } catch (err) {
+        alert(L('Gagal membaca file proyek .json.', 'Failed to parse project .json file.'));
+      }
+    });
+  }
+  if ($('#btnRelinkPhotos') && $('#relinkFolderInput')) {
+    $('#btnRelinkPhotos').addEventListener('click', () => $('#relinkFolderInput').click());
+    $('#relinkFolderInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+      e.target.value = '';
+      if (!files.length) return;
+      const byName = new Map(files.map(f => [f.name.toLowerCase(), f]));
+      let relinked = 0;
+      for (const ph of state.photos) {
+        if (!ph.missing && ph.img) continue;
+        const file = byName.get(String(ph.name || '').toLowerCase());
+        if (!file) continue;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        await new Promise(res => { img.onload = res; img.onerror = res; img.src = url; });
+        ph.url = url;
+        ph.img = img;
+        ph.w = img.naturalWidth || ph.w || 1000;
+        ph.h = img.naturalHeight || ph.h || 1000;
+        ph.missing = false;
+        state.photoMap[ph.id] = ph;
+        if (DB) DB.saveMediaItem({ id: ph.id, kind: 'photo', name: ph.name, w: ph.w, h: ph.h, exifTs: ph.exifTs || 0, uploadSeq: ph.uploadSeq || 0, faceBoxes: ph.faceBoxes || [], primaryFaceBox: ph.primaryFaceBox || null, blob: file }).catch(() => {});
+        relinked++;
+      }
+      updateRelinkBanner();
+      if (relinked > 0) {
+        refreshAll();
+        triggerCanvasAnim('canvas-drop-spring');
+      }
+    });
   }
   if ($('#btnSaveDraftNow')) {
     $('#btnSaveDraftNow').addEventListener('click', async () => {
@@ -3316,12 +4037,38 @@
     $('#modeMagazine').textContent = L('Magazine Cetak', 'Print Magazine');
     $('#btnResetProject').textContent = L('Reset', 'Reset');
     setBtnIco('#btnAutoArrange', 'sparkles', L('Susun Otomatis', 'Auto Arrange'));
-    $('#btnExportOne').textContent = L('Unduh JPG', 'Download JPG');
-    $('#btnExportZip').textContent = L('ZIP Semua', 'Export ZIP');
-    $('#btnExportPdf').textContent = L('Ekspor PDF', 'Export PDF');
+    if ($('#btnOpenExportModal')) $('#btnOpenExportModal').title = L('Pengaturan & Ekspor Proyek', 'Project Settings & Export');
+    if ($('#btnUndo')) $('#btnUndo').title = L('Urungkan (Ctrl+Z)', 'Undo (Ctrl+Z)');
+    if ($('#btnRedo')) $('#btnRedo').title = L('Ulangi (Ctrl+Y)', 'Redo (Ctrl+Y)');
+    if ($('#btnZoomOut')) $('#btnZoomOut').title = L('Perkecil', 'Zoom Out');
+    if ($('#btnZoomFit')) $('#btnZoomFit').title = L('Pas Layar', 'Fit to Screen');
+    if ($('#btnZoomIn')) $('#btnZoomIn').title = L('Perbesar', 'Zoom In');
+    if ($('#btnMovePrev')) $('#btnMovePrev').title = L('Geser ke kiri', 'Move Left');
+    if ($('#btnMoveNext')) $('#btnMoveNext').title = L('Geser ke kanan', 'Move Right');
+    if ($('#btnDupPage')) $('#btnDupPage').title = L('Duplikat Halaman', 'Duplicate Page');
+    if ($('#btnNextTpl')) $('#btnNextTpl').title = L('Coba tata letak berikutnya', 'Try Next Layout');
+    if ($('#btnGridOverview')) $('#btnGridOverview').title = L('Semua Halaman (G)', 'All Pages (G)');
+    if ($('#btnResetProject')) $('#btnResetProject').title = L('Mulai proyek baru (draf tersimpan tetap aman)', 'Start new project (saved drafts stay safe)');
+    if ($('#btnDrafts')) $('#btnDrafts').title = L('Kelola hingga 8 draf proyek', 'Manage up to 8 project drafts');
+    const emDpi = $('#expModalDpi');
+    if (emDpi && emDpi.options.length >= 3) {
+      emDpi.options[0].textContent = L('150 DPI — Draft WA (Cepat & Ringan)', '150 DPI — Fast Draft (Lightweight)');
+      emDpi.options[1].textContent = L('300 DPI — Cetak Lab (Standar Percetakan)', '300 DPI — Print Lab (Standard)');
+      emDpi.options[2].textContent = L('Custom DPI (72–600)', 'Custom DPI (72–600)');
+    }
+    const emFmt = $('#expModalFormat');
+    if (emFmt && emFmt.options.length >= 3) {
+      emFmt.options[0].textContent = L('JPG Halaman Aktif', 'Active Page JPG');
+      emFmt.options[1].textContent = L('ZIP Semua Halaman', 'All Pages ZIP');
+      emFmt.options[2].textContent = L('PDF Multi-Halaman', 'Multi-Page PDF');
+    }
     setBtnIco('#btnAddPhotos', 'plus', L('Pilih Foto dari Perangkat', 'Add Photos from Device'));
     $('#btnSwapMode').textContent = L('Tukar Slot', 'Swap Slots');
     setBtnIco('#btnNextTpl', 'refresh', L('Variasi', 'Next Layout'));
+    setBtnIco('#btnPresentation', 'eye', L('Presentasi', 'Present'));
+    setBtnIco('#btnPresPrev', 'chevL', '');
+    setBtnIco('#btnPresNext', 'chevR', '');
+    if ($('#btnPresentation')) $('#btnPresentation').title = L('Mode Presentasi Layar Penuh', 'Fullscreen Presentation Mode');
     if ($('#trayHint')) $('#trayHint').textContent = L('Seret foto langsung ke slot kanvas, atau ketuk slot lalu pilih foto.', 'Drag photos directly onto canvas slots, or tap slot then photo.');
     setBtnIco('#btnAddPage', 'plus', L('Halaman', 'Page'));
     $('#btnDelPage').textContent = L('Hapus', 'Delete');
@@ -3353,11 +4100,7 @@
     $('#inpEdgeText').placeholder = L('Contoh: CHAPTER I • JAKARTA', 'e.g. CHAPTER I • BALI');
     $('#inpBrand').placeholder = L('Nama Studio', 'Studio Name');
     const lg = $('#lblGuides'); if (lg) lg.textContent = L('Garis Bantu', 'Guides');
-    const sDpi = $('#selExportDpi');
-    if (sDpi && sDpi.options.length >= 2) {
-      sDpi.options[0].textContent = L('150 DPI (Draft WA)', '150 DPI (Fast Draft)');
-      sDpi.options[1].textContent = L('300 DPI (Cetak Lab)', '300 DPI (Print Lab)');
-    }
+
     const sSort = $('#selTraySort');
     if (sSort && sSort.options.length >= 3) {
       sSort.options[0].textContent = L('Urutan Upload', 'Upload Order');

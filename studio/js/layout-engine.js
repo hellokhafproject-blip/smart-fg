@@ -1431,12 +1431,215 @@
     return { panX: 0, panY: slotAspect > pAspect * 1.15 ? 0.36 : 0 };
   }
 
+  const MOMENT_ART_DIRECTIONS = {
+    wedding: {
+      frames: ['clean', 'hairline', 'double_rule', 'arch', 'matte'],
+      textures: ['img:paper-cotton', 'img:paper-cream', 'velvet', 'linen'],
+      stickers: ['wax_seal', 'png:floral-peony', 'png:floral-blush', 'png:env-ivory', 'png:wax-seal-sage', 'monogram_crest', 'editorial_rule'],
+      filters: ['color', 'warm', 'fade', 'bw']
+    },
+    prewedding: {
+      frames: ['clean', 'hairline', 'film35', 'arch', 'oval'],
+      textures: ['img:paper-cream', 'img:linen-beige', 'grain', 'velvet'],
+      stickers: ['png:floral-babybreath', 'png:floral-dried', 'editorial_rule', 'png:env-sage', 'monogram_crest'],
+      filters: ['color', 'warm', 'bw', 'fade']
+    },
+    family: {
+      frames: ['clean', 'border', 'polaroid', 'rounded', 'matte'],
+      textures: ['img:paper-cotton', 'img:linen-beige', 'linen', 'img:paper-cream'],
+      stickers: ['washi_tape', 'png:heart-var-1', 'png:pack-sage-1', 'png:stamp-daisy', 'date_badge'],
+      filters: ['color', 'warm', 'fade']
+    },
+    graduation: {
+      frames: ['clean', 'border', 'hairline', 'double_rule', 'matte'],
+      textures: ['img:paper-plaster', 'solid', 'img:paper-cotton', 'linen'],
+      stickers: ['monogram_crest', 'editorial_rule', 'date_badge', 'wax_seal'],
+      filters: ['color', 'bw', 'warm']
+    },
+    travel: {
+      frames: ['clean', 'film35', 'polaroid', 'polaroid_wide', 'stamp'],
+      textures: ['img:paper-cream', 'img:linen-beige', 'grain', 'img:paper-plaster'],
+      stickers: ['washi_tape', 'png:postmark-circle', 'png:paper-post', 'png:stamp-wildflower', 'png:kraft-parcel', 'date_badge'],
+      filters: ['color', 'warm', 'fade', 'bw']
+    },
+    product: {
+      frames: ['clean', 'hairline', 'matte', 'corner_brackets'],
+      textures: ['solid', 'img:paper-plaster', 'img:paper-cotton', 'gradient'],
+      stickers: ['editorial_rule', 'none'],
+      filters: ['color', 'noir', 'fade']
+    },
+    general: {
+      frames: ['clean', 'hairline', 'matte', 'border', 'film35'],
+      textures: ['solid', 'img:paper-cream', 'grain', 'img:paper-cotton'],
+      stickers: ['editorial_rule', 'washi_tape', 'png:botanical-weave', 'date_badge'],
+      filters: ['color', 'bw', 'warm', 'fade']
+    }
+  };
+
+  function rectsOverlapNorm(a, b) {
+    return a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+  }
+
+  function getPageFaceRectsNorm(assignments, adaptedSlots) {
+    const out = [];
+    for (let i = 0; i < adaptedSlots.length; i++) {
+      const p = assignments[i];
+      const r = adaptedSlots[i];
+      if (!p || !r) continue;
+      const faces = Array.isArray(p.faceBoxes) ? p.faceBoxes.filter(fb => fb && Number.isFinite(fb.x) && Number.isFinite(fb.y)) : [];
+      if (!faces.length && p.primaryFaceBox && Number.isFinite(p.primaryFaceBox.x)) faces.push(p.primaryFaceBox);
+      for (const f of faces) {
+        const pad = 0.025;
+        const fx = Math.max(0, r[0] + f.x * r[2] - pad);
+        const fy = Math.max(0, r[1] + f.y * r[3] - pad);
+        const fw = Math.min(1 - fx, Math.max(0.06, (f.w || 0.14) * r[2]) + pad * 2);
+        const fh = Math.min(1 - fy, Math.max(0.08, (f.h || 0.16) * r[3]) + pad * 2);
+        out.push([fx, fy, fw, fh]);
+      }
+    }
+    return out;
+  }
+
+  function getStickerBoundsNorm(stickerId, primaryRect, offX = 0, offY = 0, scale = 1) {
+    if (!stickerId || stickerId === 'none') return [];
+    const r = primaryRect || [0.15, 0.15, 0.70, 0.70];
+    const sc = Math.max(0.45, Math.min(2.4, scale || 1));
+    if (stickerId.startsWith('png:')) {
+      const meta = STICKERS[stickerId] || {};
+      const dw = (meta.scale || 0.20) * sc;
+      const dh = dw;
+      let ax = 0.5, ay = 0.82;
+      if (meta.anchor === 'top_center') { ax = r[0] + r[2] * 0.5; ay = r[1]; }
+      else if (meta.anchor === 'top_right') { ax = r[0] + r[2] - dw * 0.12; ay = r[1] + dh * 0.08; }
+      else if (meta.anchor === 'top_left') { ax = r[0] + dw * 0.10; ay = r[1] + dh * 0.10; }
+      else if (meta.anchor === 'bot_left') { ax = Math.max(dw * 0.55, r[0]); ay = Math.min(1 - dh * 0.55, r[1] + r[3]); }
+      else if (meta.anchor === 'bot_right') { ax = Math.min(1 - dw * 0.55, r[0] + r[2]); ay = Math.min(1 - dh * 0.55, r[1] + r[3]); }
+      else if (meta.anchor === 'top_edge') { ax = 0.5; ay = dh * 0.45; }
+      return [[ax + offX - dw / 2, ay + offY - dh / 2, dw, dh]];
+    }
+    if (stickerId === 'wax_seal') {
+      const sz = 0.136 * sc;
+      return [[r[0] + r[2] * 0.5 + offX - sz / 2, r[1] + r[3] + offY - sz / 2, sz, sz]];
+    }
+    if (stickerId === 'floral_corner') {
+      const sz = 0.22 * sc;
+      return [[r[0] + r[2] + offX - sz * 0.52, r[1] + offY - sz * 0.45, sz, sz]];
+    }
+    if (stickerId === 'washi_tape') {
+      const tw = 0.14 * sc, th = 0.05 * sc;
+      return [
+        [r[0] + offX - tw * 0.35, r[1] + offY - th * 0.5, tw, th],
+        [r[0] + r[2] + offX - tw * 0.65, r[1] + offY - th * 0.5, tw, th]
+      ];
+    }
+    if (stickerId === 'stamp_heart') {
+      const sw = 0.13 * sc;
+      return [[r[0] - 0.02 + offX, r[1] + r[3] - 0.08 + offY, sw, sw]];
+    }
+    if (stickerId === 'monogram_crest') {
+      const sz = 0.104 * sc;
+      return [[0.5 + offX - sz / 2, 0.82 + offY - sz / 2, sz, sz]];
+    }
+    if (stickerId === 'editorial_rule') {
+      return [[0.5 + offX - 0.16 * sc, 0.81 + offY, 0.32 * sc, 0.06]];
+    }
+    if (stickerId === 'date_badge') {
+      return [[0.06 + offX, 0.66 + offY, 0.24 * sc, 0.28 * sc]];
+    }
+    return [];
+  }
+
+  function pickFaceSafeSticker(candidates, primaryRect, faceRects, tpl, pageIdx) {
+    const list = (candidates || []).filter(id => id && id !== 'none' && STICKERS[id]);
+    if (!list.length) return { stickerId: 'none', stickerX: 0, stickerY: 0, stickerScale: 1 };
+    const nudgeOffsets = [
+      [0, 0],
+      [0.05, 0.04],
+      [-0.05, 0.04],
+      [0.05, -0.04],
+      [-0.05, -0.04],
+      [0, 0.07]
+    ];
+    const startIdx = pageIdx % list.length;
+    for (let i = 0; i < list.length; i++) {
+      const stId = list[(startIdx + i) % list.length];
+      if (tpl && tpl.hasTitle && pageIdx === 0 && (STICKERS[stId].anchor === 'top_edge' || STICKERS[stId].anchor === 'top_center')) {
+        continue;
+      }
+      for (const [ox, oy] of nudgeOffsets) {
+        const boxes = getStickerBoundsNorm(stId, primaryRect, ox, oy, 0.92);
+        const outOfBounds = boxes.some(b => b[0] < 0.01 || b[1] < 0.01 || b[0] + b[2] > 0.99 || b[1] + b[3] > 0.99);
+        if (outOfBounds) continue;
+        const collides = boxes.some(b => faceRects.some(fr => rectsOverlapNorm(b, fr)));
+        if (!collides) {
+          return { stickerId: stId, stickerX: ox, stickerY: oy, stickerScale: 0.92 };
+        }
+      }
+    }
+    return { stickerId: 'none', stickerX: 0, stickerY: 0, stickerScale: 1 };
+  }
+
+  function analyzePhotoPalette(photos) {
+    const list = (Array.isArray(photos) ? photos : []).filter(p => p && p.img && p.img.complete && p.img.naturalWidth > 0).slice(0, 8);
+    if (!list.length || typeof document === 'undefined') {
+      return { profile: 'default', avgLuma: 128, warmth: 0, greenScore: 0, themeId: 'velvet', themeName: THEMES.velvet.name };
+    }
+    let totalR = 0, totalG = 0, totalB = 0, count = 0;
+    try {
+      const c = document.createElement('canvas');
+      c.width = 32; c.height = 32;
+      const cx = c.getContext('2d', { willReadFrequently: true });
+      for (const ph of list) {
+        cx.clearRect(0, 0, 32, 32);
+        cx.drawImage(ph.img, 0, 0, 32, 32);
+        const data = cx.getImageData(0, 0, 32, 32).data;
+        for (let i = 0; i < data.length; i += 16) {
+          totalR += data[i];
+          totalG += data[i + 1];
+          totalB += data[i + 2];
+          count++;
+        }
+      }
+    } catch (e) {}
+    if (!count) {
+      return { profile: 'default', avgLuma: 128, warmth: 0, greenScore: 0, themeId: 'velvet', themeName: THEMES.velvet.name };
+    }
+    const r = totalR / count, g = totalG / count, b = totalB / count;
+    const avgLuma = 0.299 * r + 0.587 * g + 0.114 * b;
+    const warmth = r - b;
+    const greenScore = g - (r + b) * 0.5;
+    let profile = 'warm', themeId = 'kinfolk';
+    if (avgLuma < 82) {
+      profile = 'dark';
+      themeId = Math.abs(warmth) < 10 ? 'vogue_noir' : 'velvet_gold';
+    } else if (greenScore > 12) {
+      profile = 'green';
+      themeId = avgLuma < 120 ? 'sage' : 'botanical';
+    } else if (warmth > 16) {
+      profile = 'warm';
+      themeId = avgLuma > 152 ? 'kinfolk' : (avgLuma > 115 ? 'champagne' : 'tuscan');
+    } else if (warmth < -10) {
+      profile = 'cool';
+      themeId = avgLuma > 150 ? 'kyoto' : 'dusty_blue';
+    } else if (avgLuma > 170) {
+      profile = 'airy';
+      themeId = 'ivory';
+    } else {
+      profile = 'editorial';
+      themeId = 'velvet';
+    }
+    const th = THEMES[themeId] || THEMES.velvet;
+    return { profile, avgLuma: Math.round(avgLuma), warmth: Math.round(warmth), greenScore: Math.round(greenScore), themeId: th.id, themeName: th.name };
+  }
+
   function autoArrangePages(photos, mode, targetCount, titleText, subtitleText, seriesPreset = null, options = {}) {
     const tpls = TEMPLATES[mode] || TEMPLATES.carousel;
     const maxPages = mode === 'carousel' ? 15 : 40;
     const pool = [...photos];
     const pages = [];
     const seq = seriesPreset ? (mode === 'carousel' ? seriesPreset.carouselSeq : seriesPreset.magazineSeq) : null;
+    const momentKey = MOMENT_TYPES[options.momentType] ? options.momentType : 'general';
+    const artDir = MOMENT_ART_DIRECTIONS[momentKey] || MOMENT_ART_DIRECTIONS.general;
     const preset = resolvePreset(
       options.presetId || (mode === 'carousel' ? 'carousel_45' : 'mag_20x30'),
       options.magBasis || 'closed',
@@ -1479,7 +1682,11 @@
           const logDiff = Math.abs(Math.log(slotAspect / pAspect));
           const flipPenalty = ((slotAspect > 1.12 && pAspect < 0.88) || (slotAspect < 0.88 && pAspect > 1.12)) ? 2.4 : 0;
           const orderPenalty = wi * 0.045;
-          const cost = logDiff + flipPenalty + orderPenalty;
+          const faceCount = Array.isArray(p.faceBoxes) ? p.faceBoxes.length : (p.primaryFaceBox ? 1 : 0);
+          let faceBonus = 0;
+          if (s.area >= 0.30 && faceCount > 0) faceBonus = faceCount >= 2 ? -0.75 : -0.55;
+          else if (s.area < 0.14 && faceCount >= 2) faceBonus = 0.45;
+          const cost = logDiff + flipPenalty + orderPenalty + faceBonus;
           if (cost < bestCost) {
             bestCost = cost;
             bestWinIdx = wi;
@@ -1509,9 +1716,9 @@
         if (tpl.magMasthead || tpl.id === 'c_cover_stamp' || tpl.id === 'm_cover_2') score -= 1.8;
       }
 
-      const isLikelyLast = remaining.length <= 2 && pageIdx > 0;
+      const isLikelyLast = autoCount ? (remaining.length <= 2 && pageIdx > 0) : (pagesLeftBudget === 1 && pageIdx > 0);
       if (isLikelyLast && (tpl.hasQuote || tpl.bottomTitle || tpl.id === 'm_heritage_2' || tpl.id === 'm_panoramic_quote')) {
-        score += 1.4;
+        score += 1.65;
       }
 
       if (consecutiveDense >= 2 && k <= 2 && remaining.length > 3) {
@@ -1522,7 +1729,7 @@
         score += 0.75;
       }
       if (tpl.overlapInset && pageIdx > 0 && !recentTplIds.includes(tpl.id)) {
-        score += 0.35;
+        score += 0.45;
       }
 
       if (pagesLeftBudget > 0) {
@@ -1573,14 +1780,44 @@
         assignments = chosenTpl.slots.map(() => null);
       }
 
-      const moment = MOMENT_TYPES[options.momentType] || MOMENT_TYPES.general;
-      const isFinalWithPhotos = pool.length === 0 && pageIdx > 0;
+      const moment = MOMENT_TYPES[momentKey] || MOMENT_TYPES.general;
+      const isFinalWithPhotos = autoCount ? (pool.length === 0 && pageIdx > 0) : (pages.length === fixedCount - 1 && pageIdx > 0);
       const chapTitle = moment.chapters[(pageIdx - 1) % moment.chapters.length] || ('Chapter ' + (pageIdx + 1));
       const pgTitle = pageIdx === 0
         ? titleText
         : (chosenTpl.hasQuote ? chapTitle : (isFinalWithPhotos && chosenTpl.bottomTitle ? moment.closing : ''));
       const pgSub = pageIdx === 0 ? subtitleText : (chosenTpl.footer3 && options.location ? options.location : '');
-      const page = createPage(mode, chosenTpl.id, pgTitle, pgSub, ov);
+
+      const chosenAdapted = getAdaptedSlots(chosenTpl, canvasW, canvasH);
+      const faceRects = getPageFaceRectsNorm(assignments, chosenAdapted);
+      const primaryRect = chosenAdapted[0] || [0.15, 0.15, 0.70, 0.70];
+
+      const pageOv = { ...ov };
+      if (!pageOv.frameId && artDir.frames.length) {
+        pageOv.frameId = artDir.frames[pageIdx % artDir.frames.length];
+      }
+      if (!pageOv.textureId && artDir.textures.length) {
+        pageOv.textureId = artDir.textures[pageIdx % artDir.textures.length];
+      }
+
+      const isNoirSeries = seriesPreset && (seriesPreset.id === 'vogue_noir_editorial' || seriesPreset.themeId === 'vogue_noir');
+      const wantsAccentSticker = (pageOv.stickerId && pageOv.stickerId !== 'none') ||
+        (!isNoirSeries && chosenAdapted.length <= 4 && (pageIdx === 0 || isFinalWithPhotos || chosenTpl.breather || pageIdx % 2 === 1));
+
+      let safeSticker = { stickerId: 'none', stickerX: 0, stickerY: 0, stickerScale: 1 };
+      if (wantsAccentSticker) {
+        const stickerPool = (pageOv.stickerId && pageOv.stickerId !== 'none')
+          ? [pageOv.stickerId, ...artDir.stickers]
+          : artDir.stickers;
+        safeSticker = pickFaceSafeSticker(stickerPool, primaryRect, faceRects, chosenTpl, pageIdx);
+      }
+      pageOv.stickerId = safeSticker.stickerId;
+
+      const page = createPage(mode, chosenTpl.id, pgTitle, pgSub, pageOv);
+      page.stickerX = safeSticker.stickerX;
+      page.stickerY = safeSticker.stickerY;
+      page.stickerScale = safeSticker.stickerScale;
+
       if (chosenTpl.hasQuote && !page.quote) {
         page.quote = moment.quotes[quoteIdx % moment.quotes.length];
         quoteIdx++;
@@ -1589,10 +1826,16 @@
         page.edgeText = [subtitleText, options.location].filter(Boolean).join(' • ').toUpperCase();
       }
 
-      const chosenAdapted = getAdaptedSlots(chosenTpl, canvasW, canvasH);
       page.slots = chosenAdapted.map((rect, sIdx) => {
         const picked = assignments[sIdx];
-        const filter = ov.bwPattern === 'alt' && sIdx % 2 === 1 ? 'bw' : 'color';
+        let filter = 'color';
+        if (ov.bwPattern === 'alt' && sIdx % 2 === 1) filter = 'bw';
+        else if (isNoirSeries) filter = sIdx % 2 === 0 ? 'noir' : 'bw';
+        else if (chosenTpl.breather && pageIdx > 0 && artDir.filters.length > 1) {
+          filter = artDir.filters[(pageIdx + sIdx) % artDir.filters.length];
+        } else if (seriesPreset && seriesPreset.id === 'kodachrome_cinema') {
+          filter = sIdx % 3 === 2 ? 'bw' : 'warm';
+        }
         const slot = createEmptySlot(picked ? picked.id : null, filter);
         if (picked && picked.w && picked.h) {
           const autoPan = computeFaceAutoPan(picked, rect, canvasW, canvasH);
@@ -2147,19 +2390,45 @@
     return [0.5 + ox2 - bw / 2, 0.82 + oy2 - bh / 2, bw, bh];
   }
 
-  function drawFittedText(ctx, text, x, y, maxW, fontStylePrefix, basePx, fontFamily) {
+  function measureTrackedWidth(ctx, str, trackingPx) {
+    if (!trackingPx) return ctx.measureText(str).width;
+    let w = 0;
+    for (let i = 0; i < str.length; i++) {
+      w += ctx.measureText(str[i]).width + (i < str.length - 1 ? trackingPx : 0);
+    }
+    return w;
+  }
+
+  function drawFittedText(ctx, text, x, y, maxW, fontStylePrefix, basePx, fontFamily, letterSpacingEm = 0) {
     const str = String(text || '');
     if (!str) return 0;
     let px = Math.max(8, Math.round(basePx));
+    const ls = Number(letterSpacingEm) || 0;
     ctx.font = `${fontStylePrefix} ${px}px ${fontFamily}`;
     if (maxW && maxW > 0) {
-      const w = ctx.measureText(str).width;
+      const w = measureTrackedWidth(ctx, str, px * ls);
       if (w > maxW) {
         px = Math.max(8, Math.floor(px * (maxW / w)));
         ctx.font = `${fontStylePrefix} ${px}px ${fontFamily}`;
       }
     }
-    ctx.fillText(str, x, y);
+    const trackingPx = px * ls;
+    if (!trackingPx || Math.abs(trackingPx) < 0.25) {
+      ctx.fillText(str, x, y);
+      return px;
+    }
+    const totalW = measureTrackedWidth(ctx, str, trackingPx);
+    const prevAlign = ctx.textAlign;
+    let curX = x;
+    if (prevAlign === 'center') curX = x - totalW / 2;
+    else if (prevAlign === 'right' || prevAlign === 'end') curX = x - totalW;
+    ctx.textAlign = 'left';
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      ctx.fillText(ch, curX, y);
+      curX += ctx.measureText(ch).width + trackingPx;
+    }
+    ctx.textAlign = prevAlign;
     return px;
   }
 
@@ -2470,7 +2739,16 @@
         }
       }
 
-      if (showGuides && idx === selectedSlotIdx && (!opts.selectedLayerUid || opts.selectedLayerUid === 'slot:' + idx)) {
+      if (showGuides && opts.swapTargetIdx === idx) {
+        ctx.save();
+        ctx.strokeStyle = '#06B6D4';
+        ctx.lineWidth = Math.max(4, W * 0.006);
+        ctx.setLineDash([8, 5]);
+        ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.16)';
+        ctx.fillRect(x, y, w, h);
+        ctx.restore();
+      } else if (showGuides && idx === selectedSlotIdx && (!opts.selectedLayerUid || opts.selectedLayerUid === 'slot:' + idx)) {
         ctx.strokeStyle = '#3B82F6';
         ctx.lineWidth = Math.max(3, W * 0.0045);
         ctx.strokeRect(x, y, w, h);
@@ -2504,6 +2782,8 @@
       const tScale = Math.max(0.6, Math.min(2.0, page.titleScale || 1));
       const tOffX = (page.titleOffsetX || 0) * W;
       const tOffY = (page.titleOffsetY || 0) * H;
+      const tLineH = Math.max(1.0, Math.min(2.0, page.titleLineHeight || 1.25));
+      const tTrack = Math.max(-0.02, Math.min(0.30, page.titleLetterSpacing || 0));
       const tColor = (page.titleColor || '').trim() || (tpl.bottomScrim ? '#FFFFFF' : theme.text);
       const tFontPack = (page.titleFont && FONT_PAIRINGS[page.titleFont]) ? FONT_PAIRINGS[page.titleFont] : fonts;
       let box = null;
@@ -2517,38 +2797,38 @@
           const ts = Math.round(H * 0.044 * tScale);
           const ax = align === 'left' ? W * 0.065 : (align === 'right' ? W * 0.465 : W * 0.265);
           const baseY = quote ? H * 0.34 : H * 0.45;
-          drawFittedText(ctx, title, ax + tOffX, baseY + tOffY, W * 0.40, '700', ts, tFontPack.title);
+          drawFittedText(ctx, title, ax + tOffX, baseY + tOffY, W * 0.40, '700', ts, tFontPack.title, tTrack);
           if (sub) {
             ctx.fillStyle = theme.muted;
-            drawFittedText(ctx, sub, ax + tOffX, baseY + ts * 0.9 + tOffY, W * 0.38, '500', Math.round(H * 0.019 * Math.min(1.3, tScale)), tFontPack.sans);
+            drawFittedText(ctx, sub, ax + tOffX, baseY + ts * (0.72 * tLineH) + tOffY, W * 0.38, '500', Math.round(H * 0.019 * Math.min(1.3, tScale)), tFontPack.sans, tTrack * 0.6);
           }
           box = [(W * 0.065 + tOffX) / W, (baseY - ts + tOffY) / H, 0.40, (ts * 2.1) / H];
         } else if (tpl.quoteHero) {
           const ts = Math.round(H * 0.044 * tScale);
           const ax = align === 'left' ? W * 0.08 : (align === 'right' ? W * 0.92 : W / 2);
-          drawFittedText(ctx, title, ax + tOffX, H * 0.56 + tOffY, W * 0.84, '700', ts, tFontPack.title);
+          drawFittedText(ctx, title, ax + tOffX, H * 0.56 + tOffY, W * 0.84, '700', ts, tFontPack.title, tTrack);
           if (sub) {
             ctx.fillStyle = theme.muted;
-            drawFittedText(ctx, sub, ax + tOffX, H * 0.61 + tOffY, W * 0.80, '600', Math.round(H * 0.017), tFontPack.sans);
+            drawFittedText(ctx, sub, ax + tOffX, H * 0.56 + ts * (0.9 * tLineH) + tOffY, W * 0.80, '600', Math.round(H * 0.017), tFontPack.sans, tTrack * 0.6);
           }
           box = [(W * 0.15 + tOffX) / W, (H * 0.56 - ts + tOffY) / H, 0.70, (ts * 2.2) / H];
         } else if (tpl.quoteBottom) {
           const ts = Math.round(H * 0.038 * tScale);
           const ax = align === 'left' ? W * 0.08 : (align === 'right' ? W * 0.92 : W / 2);
-          drawFittedText(ctx, title, ax + tOffX, H * 0.72 + tOffY, W * 0.84, '700', ts, tFontPack.title);
+          drawFittedText(ctx, title, ax + tOffX, H * 0.72 + tOffY, W * 0.84, '700', ts, tFontPack.title, tTrack);
           box = [(W * 0.15 + tOffX) / W, (H * 0.72 - ts + tOffY) / H, 0.70, (ts * 1.4) / H];
         } else if (tpl.bottomTitle) {
           const ts = Math.round(H * 0.038 * tScale);
           const ax = align === 'left' ? W * 0.08 : (align === 'center' ? W / 2 : W * 0.92);
-          drawFittedText(ctx, title, ax + tOffX, H * 0.82 + tOffY, W * 0.80, '400', ts, tFontPack.script);
+          drawFittedText(ctx, title, ax + tOffX, H * 0.82 + tOffY, W * 0.80, '400', ts, tFontPack.script, tTrack * 0.4);
           box = [(W * 0.35 + tOffX) / W, (H * 0.82 - ts + tOffY) / H, 0.58, (ts * 1.4) / H];
         } else {
           const ts = Math.round((tpl.magMasthead ? H * 0.056 : H * 0.042) * tScale);
           const ax = align === 'left' ? W * 0.07 : (align === 'right' ? W * 0.93 : W / 2);
-          drawFittedText(ctx, title, ax + tOffX, H * 0.095 + tOffY, W * 0.86, '700', ts, tFontPack.title);
+          drawFittedText(ctx, title, ax + tOffX, H * 0.095 + tOffY, W * 0.86, '700', ts, tFontPack.title, tTrack);
           if (sub && !tpl.footer3) {
             ctx.fillStyle = theme.muted;
-            drawFittedText(ctx, sub, ax + tOffX, H * 0.132 + tOffY, W * 0.80, '500', Math.round(H * 0.018 * Math.min(1.3, tScale)), tFontPack.sans);
+            drawFittedText(ctx, sub, ax + tOffX, H * 0.095 + ts * (0.72 * tLineH) + tOffY, W * 0.80, '500', Math.round(H * 0.018 * Math.min(1.3, tScale)), tFontPack.sans, tTrack * 0.6);
           }
           box = [(W * 0.12 + tOffX) / W, (H * 0.095 - ts + tOffY) / H, 0.76, (ts * 2.1) / H];
         }
@@ -2576,11 +2856,13 @@
       else if (tpl.quoteBottom) { qx = W / 2 + qOffX; qy = H * 0.78 + qOffY; qMaxW = W * 0.78; }
       if (qAlign === 'left') qx -= qMaxW / 2;
       else if (qAlign === 'right') qx += qMaxW / 2;
+      const qLineH = Math.max(1.0, Math.min(2.0, page.titleLineHeight || 1.42));
+      const qTrack = Math.max(-0.02, Math.min(0.30, page.titleLetterSpacing || 0)) * 0.5;
       const lines = wrapTextLines(ctx, quote, qMaxW).slice(0, 5);
-      lines.forEach((ln, idx) => ctx.fillText(ln, qx, qy + idx * qSize * 1.42));
+      lines.forEach((ln, idx) => drawFittedText(ctx, ln, qx, qy + idx * qSize * qLineH, qMaxW, 'italic 500', qSize, fonts.title, qTrack));
       ctx.restore();
       const bx = qAlign === 'left' ? qx : (qAlign === 'right' ? qx - qMaxW : qx - qMaxW / 2);
-      return [bx / W, (qy - qSize) / H, qMaxW / W, (lines.length * qSize * 1.5) / H];
+      return [bx / W, (qy - qSize) / H, qMaxW / W, (lines.length * qSize * Math.max(1.3, qLineH)) / H];
     }
 
     function drawFooterLayer() {
@@ -2753,20 +3035,52 @@
 
   function runPreFlight(pages, preset, photoMap) {
     const warnings = [];
-    let emptySlots = 0, lowResCount = 0;
-    pages.forEach(pg => {
+    const emptyItems = [];
+    const lowResItems = [];
+    pages.forEach((pg, pageIdx) => {
       const tpl = getTemplate(preset.mode, pg.tplId);
       const aSlots = getAdaptedSlots(tpl, preset.w, preset.h);
       (pg.slots || []).forEach((sl, sIdx) => {
-        if (!sl || !sl.photoId || !photoMap[sl.photoId]) emptySlots++;
-        else if (aSlots[sIdx]) {
+        if (!sl || !sl.photoId || !photoMap[sl.photoId]) {
+          emptyItems.push({ pageIdx, slotIdx: sIdx, type: 'empty', dpi: 0 });
+        } else if (aSlots[sIdx]) {
           const p = photoMap[sl.photoId];
-          if (p.w < aSlots[sIdx][2] * preset.w * 0.6 || p.h < aSlots[sIdx][3] * preset.h * 0.6) lowResCount++;
+          const zoom = Math.max(1, sl.zoom || 1);
+          if (preset.mode === 'magazine' && preset.cmW) {
+            const inchW = Math.max(0.5, aSlots[sIdx][2] * preset.cmW / 2.54);
+            const inchH = Math.max(0.5, aSlots[sIdx][3] * preset.cmH / 2.54);
+            const effDpi = Math.round(Math.min((p.w || 0) / inchW, (p.h || 0) / inchH) / zoom);
+            if (effDpi < 180) lowResItems.push({ pageIdx, slotIdx: sIdx, type: 'lowres', dpi: effDpi });
+          } else {
+            const needW = Math.max(320, aSlots[sIdx][2] * preset.w);
+            const needH = Math.max(320, aSlots[sIdx][3] * preset.h);
+            const ratio = Math.min((p.w || 0) / (needW * zoom), (p.h || 0) / (needH * zoom));
+            if (ratio < 0.7) {
+              const effDpi = Math.max(40, Math.round(ratio * 150));
+              lowResItems.push({ pageIdx, slotIdx: sIdx, type: 'lowres', dpi: effDpi });
+            }
+          }
         }
       });
     });
-    if (emptySlots > 0) warnings.push({ type: 'empty', count: emptySlots });
-    if (lowResCount > 0) warnings.push({ type: 'lowres', count: lowResCount });
+    if (emptyItems.length > 0) {
+      warnings.push({
+        type: 'empty',
+        count: emptyItems.length,
+        pageIdx: emptyItems[0].pageIdx,
+        slotIdx: emptyItems[0].slotIdx,
+        items: emptyItems
+      });
+    }
+    if (lowResItems.length > 0) {
+      warnings.push({
+        type: 'lowres',
+        count: lowResItems.length,
+        pageIdx: lowResItems[0].pageIdx,
+        slotIdx: lowResItems[0].slotIdx,
+        items: lowResItems
+      });
+    }
     return warnings;
   }
 
@@ -2834,7 +3148,7 @@
 
   global.SmartLogStudioEngine = {
     THEMES, TEXTURES, FRAMES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
-    getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, computeFaceAutoPan, autoArrangePages, renderTemplateSvg,
+    getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, analyzePhotoPalette, computeFaceAutoPan, autoArrangePages, renderTemplateSvg,
     ensurePageLayers, renderPageToCanvas, runPreFlight, buildZipBlob, buildPdfBlob, onAssetsReady
   };
 })(window);

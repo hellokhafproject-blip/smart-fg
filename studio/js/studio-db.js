@@ -1,6 +1,7 @@
 /**
  * studio-db.js
- * IndexedDB persistence, Multi-Draft Manager (up to 8 projects) & Sortir Foto -> Studio Layout handoff.
+ * IndexedDB persistence, Multi-Draft Manager (up to 8 projects),
+ * fingerprint-based blob deduplication across drafts & Sortir Foto -> Studio Layout handoff.
  */
 (function (global) {
   'use strict';
@@ -35,6 +36,18 @@
     });
   }
 
+  function computeMediaFingerprint(item) {
+    if (!item) return '';
+    if (item.fingerprint) return String(item.fingerprint);
+    const name = String(item.name || 'media').trim();
+    const size = item.blob && typeof item.blob.size === 'number' ? item.blob.size : (Number(item.size) || 0);
+    const lm = item.blob && typeof item.blob.lastModified === 'number'
+      ? item.blob.lastModified
+      : (Number(item.lastModified) || 0);
+    const dims = (item.w || 0) + 'x' + (item.h || 0);
+    return `${name}|${size}|${lm}|${dims}`;
+  }
+
   async function saveProjectState(data, projectId = 'active') {
     const db = await openDB();
     return new Promise((resolve, reject) => {
@@ -57,9 +70,41 @@
 
   async function saveMediaItem(item) {
     const db = await openDB();
+    const draftId = item.draftId || 'active';
+    const fp = computeMediaFingerprint(item);
+    const blobRefId = item.blob && fp ? ('blob::' + fp) : (item.blobRefId || null);
+
+    let existingBlobRec = null;
+    if (blobRefId) {
+      existingBlobRec = await new Promise((resolve) => {
+        const tx = db.transaction(STORE_MEDIA, 'readonly');
+        const req = tx.objectStore(STORE_MEDIA).get(blobRefId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_MEDIA, 'readwrite');
-      tx.objectStore(STORE_MEDIA).put({ draftId: 'active', ...item });
+      const store = tx.objectStore(STORE_MEDIA);
+      if (blobRefId && item.blob) {
+        const refs = Array.isArray(existingBlobRec && existingBlobRec.draftRefs)
+          ? [...existingBlobRec.draftRefs]
+          : [];
+        if (!refs.includes(draftId)) refs.push(draftId);
+        store.put({
+          id: blobRefId,
+          isBlobStore: true,
+          fingerprint: fp,
+          blob: (existingBlobRec && existingBlobRec.blob) ? existingBlobRec.blob : item.blob,
+          draftRefs: refs
+        });
+        const pointer = { ...item, draftId, fingerprint: fp, blobRefId };
+        delete pointer.blob;
+        store.put(pointer);
+      } else {
+        store.put({ draftId, ...item, fingerprint: fp || undefined });
+      }
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => reject(tx.error);
     });
@@ -72,7 +117,20 @@
       const req = tx.objectStore(STORE_MEDIA).getAll();
       req.onsuccess = () => {
         const all = req.result || [];
-        resolve(all.filter(m => (m.draftId || 'active') === draftId));
+        const blobMap = new Map();
+        for (const rec of all) {
+          if (rec && rec.isBlobStore && rec.blob) {
+            blobMap.set(rec.id, rec.blob);
+          }
+        }
+        const out = all
+          .filter(m => m && !m.isBlobStore && (m.draftId || 'active') === draftId)
+          .map(m => {
+            if (m.blob) return m;
+            const resolvedBlob = m.blobRefId ? blobMap.get(m.blobRefId) : null;
+            return resolvedBlob ? { ...m, blob: resolvedBlob } : m;
+          });
+        resolve(out);
       };
       req.onerror = () => reject(req.error);
     });
@@ -86,12 +144,24 @@
       req.onsuccess = () => resolve(req.result || []);
       req.onerror = () => reject(req.error);
     });
-    const targets = all.filter(m => (m.draftId || 'active') === draftId);
-    if (!targets.length) return true;
+    const targets = all.filter(m => m && !m.isBlobStore && (m.draftId || 'active') === draftId);
+    const blobStores = all.filter(m => m && m.isBlobStore);
+    if (!targets.length && !blobStores.some(b => Array.isArray(b.draftRefs) && b.draftRefs.includes(draftId))) {
+      return true;
+    }
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_MEDIA, 'readwrite');
       const store = tx.objectStore(STORE_MEDIA);
       targets.forEach(m => store.delete(m.id));
+      blobStores.forEach(b => {
+        if (!Array.isArray(b.draftRefs) || !b.draftRefs.includes(draftId)) return;
+        const nextRefs = b.draftRefs.filter(r => r !== draftId);
+        if (nextRefs.length === 0) {
+          store.delete(b.id);
+        } else {
+          store.put({ ...b, draftRefs: nextRefs });
+        }
+      });
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => reject(tx.error);
     });
@@ -141,6 +211,17 @@
     const draftId = 'draft:' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     const activeMedia = await loadAllMedia('active');
     const db = await openDB();
+    const existingAll = await new Promise((resolve) => {
+      const tx = db.transaction(STORE_MEDIA, 'readonly');
+      const req = tx.objectStore(STORE_MEDIA).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+    const blobStoreMap = new Map();
+    for (const rec of existingAll) {
+      if (rec && rec.isBlobStore) blobStoreMap.set(rec.id, rec);
+    }
+
     await new Promise((resolve, reject) => {
       const tx = db.transaction([STORE_PROJECT, STORE_MEDIA], 'readwrite');
       tx.objectStore(STORE_PROJECT).put({
@@ -152,7 +233,34 @@
       });
       const mStore = tx.objectStore(STORE_MEDIA);
       activeMedia.forEach(m => {
-        mStore.put({ ...m, id: draftId + '::' + m.id, origId: m.origId || m.id, draftId });
+        const fp = computeMediaFingerprint(m);
+        const blobRefId = m.blobRefId || (m.blob && fp ? ('blob::' + fp) : null);
+        if (blobRefId && m.blob) {
+          const prevBlobRec = blobStoreMap.get(blobRefId);
+          const refs = Array.isArray(prevBlobRec && prevBlobRec.draftRefs)
+            ? [...prevBlobRec.draftRefs]
+            : ['active'];
+          if (!refs.includes(draftId)) refs.push(draftId);
+          const updatedBlobRec = {
+            id: blobRefId,
+            isBlobStore: true,
+            fingerprint: fp,
+            blob: (prevBlobRec && prevBlobRec.blob) ? prevBlobRec.blob : m.blob,
+            draftRefs: refs
+          };
+          blobStoreMap.set(blobRefId, updatedBlobRec);
+          mStore.put(updatedBlobRec);
+        }
+        const ptr = {
+          ...m,
+          id: draftId + '::' + m.id,
+          origId: m.origId || m.id,
+          draftId,
+          fingerprint: fp || undefined,
+          blobRefId: blobRefId || undefined
+        };
+        if (blobRefId) delete ptr.blob;
+        mStore.put(ptr);
       });
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => reject(tx.error);
@@ -173,6 +281,17 @@
     const draftMedia = await loadAllMedia(key);
     await clearProject();
     const db = await openDB();
+    const existingAll = await new Promise((resolve) => {
+      const tx = db.transaction(STORE_MEDIA, 'readonly');
+      const req = tx.objectStore(STORE_MEDIA).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+    const blobStoreMap = new Map();
+    for (const rec of existingAll) {
+      if (rec && rec.isBlobStore) blobStoreMap.set(rec.id, rec);
+    }
+
     await new Promise((resolve, reject) => {
       const tx = db.transaction([STORE_PROJECT, STORE_MEDIA], 'readwrite');
       const cleanProj = { ...draft, id: 'active', updatedAt: Date.now() };
@@ -182,7 +301,33 @@
       const mStore = tx.objectStore(STORE_MEDIA);
       draftMedia.forEach(m => {
         const restId = m.origId || m.id.replace(key + '::', '');
-        mStore.put({ ...m, id: restId, draftId: 'active' });
+        const fp = computeMediaFingerprint(m);
+        const blobRefId = m.blobRefId || (m.blob && fp ? ('blob::' + fp) : null);
+        if (blobRefId && m.blob) {
+          const prevBlobRec = blobStoreMap.get(blobRefId);
+          const refs = Array.isArray(prevBlobRec && prevBlobRec.draftRefs)
+            ? [...prevBlobRec.draftRefs]
+            : [key];
+          if (!refs.includes('active')) refs.push('active');
+          const updatedBlobRec = {
+            id: blobRefId,
+            isBlobStore: true,
+            fingerprint: fp,
+            blob: (prevBlobRec && prevBlobRec.blob) ? prevBlobRec.blob : m.blob,
+            draftRefs: refs
+          };
+          blobStoreMap.set(blobRefId, updatedBlobRec);
+          mStore.put(updatedBlobRec);
+        }
+        const ptr = {
+          ...m,
+          id: restId,
+          draftId: 'active',
+          fingerprint: fp || undefined,
+          blobRefId: blobRefId || undefined
+        };
+        if (blobRefId) delete ptr.blob;
+        mStore.put(ptr);
       });
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => reject(tx.error);
