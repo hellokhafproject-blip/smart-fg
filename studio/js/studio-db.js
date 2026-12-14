@@ -35,7 +35,12 @@
           db.createObjectStore(STORE_FONTS, { keyPath: 'id' });
         }
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => { try { db.close(); } catch (_) {} };
+        resolve(db);
+      };
+      req.onblocked = () => reject(new Error('IndexedDB sedang digunakan tab lain'));
       req.onerror = () => reject(req.error || new Error('Gagal membuka IndexedDB'));
     });
   }
@@ -58,6 +63,7 @@
       const tx = db.transaction(STORE_PROJECT, 'readwrite');
       tx.objectStore(STORE_PROJECT).put({ ...data, id: projectId, updatedAt: Date.now() });
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
   }
@@ -110,6 +116,7 @@
         store.put({ draftId, ...item, fingerprint: fp || undefined });
       }
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
   }
@@ -167,6 +174,7 @@
         }
       });
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
   }
@@ -177,6 +185,7 @@
       const tx = db.transaction(STORE_PROJECT, 'readwrite');
       tx.objectStore(STORE_PROJECT).delete('active');
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
     await clearMediaByDraft('active');
@@ -205,6 +214,7 @@
       const tx = db.transaction(STORE_PROJECT, 'readwrite');
       tx.objectStore(STORE_PROJECT).delete(key);
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
     await clearMediaByDraft(key);
@@ -267,6 +277,7 @@
         mStore.put(ptr);
       });
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
     const drafts = await listDrafts();
@@ -334,6 +345,7 @@
         mStore.put(ptr);
       });
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
     return draft;
@@ -350,6 +362,7 @@
         createdAt: Date.now()
       });
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
   }
@@ -367,7 +380,8 @@
         const tx = db.transaction(STORE_HANDOFF, 'readwrite');
         tx.objectStore(STORE_HANDOFF).delete('sortir_pending');
         tx.oncomplete = () => resolve(true);
-        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
+      tx.onerror = () => reject(tx.error);
       });
     }
     return data;
@@ -387,6 +401,7 @@
         createdAt: fontRec.createdAt || Date.now()
       });
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
   }
@@ -411,6 +426,7 @@
       const tx = db.transaction(STORE_FONTS, 'readwrite');
       tx.objectStore(STORE_FONTS).delete(String(fontId));
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
   }
@@ -483,6 +499,7 @@
           orphanBytes
         });
       };
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
   }
@@ -494,6 +511,7 @@
       const pReq = tx.objectStore(STORE_PROJECT).getAll();
       const mReq = tx.objectStore(STORE_MEDIA).getAll();
       tx.oncomplete = () => resolve({ projects: pReq.result || [], media: mReq.result || [] });
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
 
@@ -545,6 +563,7 @@
       });
       blobsToTrim.forEach(b => store.put(b));
       tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
       tx.onerror = () => reject(tx.error);
     });
 

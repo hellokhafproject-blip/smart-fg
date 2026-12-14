@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `4.3.13`
+* **App Version**: `4.3.22`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-log/`)
 
@@ -18,7 +18,7 @@
 | `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 160 lines (\~9.7 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 196 lines (\~11.5 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.3.13` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 224 lines (\~9.9 KB) |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.3.22` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 224 lines (\~9.9 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`), `getProfile()`/`getTier()`, `data-device-tier`, `data-input-mode`, `data-viewport`, & `data-low-spec` | 244 lines (\~7.5 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
 | `js/defaults.js` | Kamus `I18N` (ID/EN), `UMK_REGIONS`, `GL_DATA`/`GL_LABELS`, `STD_CATS`, dan `defaultState()` (`SmartLogDefaults`) | 221 lines (\~21.3 KB) |
@@ -33,9 +33,9 @@
 | `sortir/js/culling-worker.js` | Module Web Worker (adaptive `aiAnalysisDim` `640`–`1280px`, single-truth `imageOrientation: 'from-image'`): Face-ROI brightness, MediaPipe Face Landmarker WASM (`numFaces: 12`, `EAR < 0.18`), `computeSharpnessHotspot4x4` fallback, 64-bit `dHash` | 581 lines (\~17.7 KB) |
 | `sortir/js/worker-pool.js` | Adaptive Parallel Web Worker pool (`2`–`8` workers per Tier + `aiAnalysisDim`), `detectBatteryThermalGuard()` (`navigator.getBattery()` <= 20% cap 1–2 workers + `40ms` pause), Transferable `ArrayBuffer` + `clusterBurstPhotos` | 520 lines (\~17.8 KB) |
 | `sortir/js/studio-ui.js` | `IntersectionObserver` + 4-concurrent thumb queue, Adaptive Tier Cache (`60`–`250` / `3`–`12`), Instant Thumbnail-First + Cancelable Async Upgrade (`++navRequestId`/`++cmpRequestId`), `150ms` nav throttle, Wrapper-Locked Face Reticle, Adaptive Split-Compare (`2`–`4` slots), Multi-Camera Clock Drift Sync, Battery Saver Badge, Tier 1–2 `>1.500` RAW Folder Guard, WhatsApp Client Matcher, dynamic `beforeunload` (`isScanning`/`isExporting`) | 2,453 lines (\~94.2 KB) |
-| `studio/index.html` | **Studio Layout** SPA (`Carousel Sosmed` & `Magazine Cetak`): 3-step Workflow Bar (`#wfBar`), collapsible sidebars, Contextual Quick Bar (`#ctxQuickBar`), Filmstrip + Grid Overview (`G`) drag-reorder, interactive Canvas manipulation (`pointerdown/move/up`, resize handles, Z-order Layer panel), Drag-and-Drop tray/OS files, SVG icon system (`IC`/`ic()`), 300 DPI JPG/ZIP/PDF exporter, ID/EN & `smartlog.v4.unified` theme/favicon sync | 5,609 lines (\~307.0 KB) |
-| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames, `42` Font Pairings, `53` PNG Stickers, `16` Output Presets (`5` Carousel + `11` Magazine), `50` Carousel Templates, `60` Magazine Spreads, `39` Art-Direction Series Presets, Anti-Monotony `autoArrangePages`, live DPI badge & bleed/spine guides | 3,510 lines (\~207.6 KB) |
-| `studio/js/studio-db.js` | IndexedDB persistence (`SmartLogStudioDB`) for Studio project auto-save, photo/custom-sticker blobs, and `/sortir/` → `/studio/` photo handoff | 576 lines (\~20.3 KB) |
+| `studio/index.html` | **Studio Layout** SPA (`Carousel Sosmed` & `Magazine Cetak`): 3-step Workflow Bar (`#wfBar`), collapsible sidebars, Contextual Quick Bar (`#ctxQuickBar`), Filmstrip + Grid Overview (`G`) drag-reorder, interactive Canvas manipulation (`pointerdown/move/up`, resize handles, Z-order Layer panel), Drag-and-Drop tray/OS files, SVG icon system (`IC`/`ic()`), 300 DPI JPG/ZIP/PDF exporter, ID/EN & `smartlog.v4.unified` theme/favicon sync | 6,173 lines (\~335.1 KB) |
+| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames, `42` Font Pairings, `53` PNG Stickers, `16` Output Presets (`5` Carousel + `11` Magazine), `50` Carousel Templates, `60` Magazine Spreads, `39` Art-Direction Series Presets, Anti-Monotony `autoArrangePages`, live DPI badge & bleed/spine guides | 3,630 lines (\~212.4 KB) |
+| `studio/js/studio-db.js` | IndexedDB persistence (`SmartLogStudioDB`) for Studio project auto-save, photo/custom-sticker blobs, and `/sortir/` → `/studio/` photo handoff | 595 lines (\~21.6 KB) |
 
 ## 2. State, Storage & Multi-Device Sync Contract
 
@@ -959,3 +959,71 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 ### Update Log `v4.3.13` (Auto-Reveal Right Sidebar & Full Inventory Sync)
 * **Auto-Reveal Panel Kanan di Mobile/Tablet & Desktop (`studio/index.html`)**: `openRightTab()` kini otomatis membuka `#paneRight` baik saat tersembunyi di mode mobile/tablet (`< 1024px`) maupun saat collapsed di desktop (`hide-right`), sehingga aksi dari kanvas atau quick bar (`Edit Properti`, `Urutan Layer`, double-click elemen) selalu langsung menampilkan tab terkait.
 * **Sinkronisasi Penuh `ARCHITECTURE.md` & `sw.js`**: Menyelaraskan seluruh metrik baris dan ukuran KB pada tabel *File Inventory* (termasuk `404.html`, `offline.html`, dan `studio/index.html`) serta menaikkan cache `sw.js` ke `smartlog-offline-v4.3.13`.
+
+### Update Log `v4.3.14` (Right Sidebar Deduplication Cleanup)
+* **Penghapusan Kontrol Duplikat di Tab `Layout` (`studio/index.html`)**: Menghapus tombol pengalih mode (`#rpModeCarousel`, `#rpModeMagazine`) yang sudah ada di Topbar serta kartu *Quick Automation* (`#rpBtnAutoArrange` yang sudah ada di Topbar dan `#rpBtnAutoTheme` yang sudah ada di Tab `Style`), menyatukan `#btnFillEmptySlots` langsung di bagian *1. Ukuran Output & Cetak* sehingga Right Sidebar lebih ringkas, bebas duplikasi fungsi, dan efisien secara ruang.
+* **Sinkronisasi Cache (`sw.js`)**: Versi cache dinaikkan ke `smartlog-offline-v4.3.14`.
+
+### Update Log `v4.3.15` (Unique Non-Duplicate Layout Productivity Tools)
+* **3 Fitur Fungsional Unik di Tab `Layout` (`studio/index.html`)**:
+  * **Kunci Halaman (`#btnTogglePageLock` / `pg.locked`)**: Melindungi halaman final (mis. Cover) agar tidak ikut teracak ulang saat menjalankan *Susun Otomatis* (`#btnAutoArrange`), lengkap dengan indikator `🔒` di Filmstrip bawah.
+  * **Putar Komposisi Foto (`#btnRotatePagePhotos`)**: Merotasi posisi foto antar-slot di halaman aktif dalam 1 klik tanpa memengaruhi halaman lain atau mengganti layout.
+  * **Terapkan Tata Letak ke Semua Halaman (`#btnApplyLayoutAll`)**: Menyalin struktur tata letak (`tplId` dan `slotBoxes`) dari halaman aktif ke seluruh halaman lain yang tidak dikunci sambil tetap menjaga foto-foto yang sudah terpasang.
+* **Sinkronisasi Cache (`sw.js`)**: Versi cache dinaikkan ke `smartlog-offline-v4.3.15`.
+
+### Update Log `v4.3.16` (Selected Layer Dropdown & Event Fixes)
+* **Perbaikan Event Dropdown `change` di `#layerPropBox` (`studio/index.html`)**: Memasang handler `handleLayerPropUpdate()` pada event `input` **dan** `change` (karena custom select `.c-sel` memicu event `change`), sehingga seluruh 7 dropdown di **Selected Layer** (`#lpSlotFilter`, `#lpSlotFrame`, `#lpTitleFont`, `#lpTitleAlign`, `#lpQuoteAlign`, `#xtStyle`, `#xsSticker`) kembali responsif penuh beserta dukungan Undo/Redo (`pushHistory()`), serta menghapus `sl.frameId` dengan bersih saat memilih `"Ikuti Halaman"`.
+* **Perbaikan Posisi & Clipping Menu Dropdown `.c-sel-menu` (`studio/index.html`)**: Mengubah `#layerPropBox` menjadi `overflow: visible` agar menu dropdown tidak terpotong di dalam kartu, serta menyempurnakan perhitungan ruang atas/bawah di `syncCustomSelectUI()` (ambang `230px` + `maxHeight` dinamis) agar menu otomatis membuka ke atas dan tidak pernah terpotong tepi bawah layar.
+* **Sinkronisasi Cache (`sw.js`)**: Versi cache dinaikkan ke `smartlog-offline-v4.3.16`.
+
+### Update Log `v4.3.17` (Universal Layer Delete, Freeform Photo Slot, Decoupled Slot Shapes & Editing Exploration)
+* **Tombol Hapus Universal & Layer Stack Bersih (`studio/index.html`, `studio/js/layout-engine.js`)**:
+  * Seluruh layer non-background di `#layerList` (`slot:*`, `text:main`, `quote:main`, `footer:main`, `sticker:main`, `xtext:*`, `xsticker:*`) kini memiliki tombol hapus (`data-lact="del"`). Menghapus `slot:*` melakukan splice aman pada `pg.slots`, menggeser indeks `pg.slotBoxes` dan `pg.layers` secara otomatis, serta memperbarui `pg.slotCount`; menghapus `text:main`, `quote:main`, atau `footer:main` menyembunyikan elemen dengan bersih (`hideMainText`/`hideQuote`/`hideFooter`) dan otomatis aktif kembali saat pengguna mengetik ulang di tab Teks.
+  * `ensurePageLayers()` kini tidak lagi menampilkan layer `sticker:main` (`✨ None`) apabila `pg.stickerId === 'none'`.
+* **Tambah `+ Slot Foto` Bebas ke Kanvas (`studio/index.html`, `studio/js/layout-engine.js`)**: Menambahkan tombol `#btnAddExtraSlot` di panel **Layers** (grid 3 tombol bersama `+ Teks Bebas` dan `+ Stiker Baru`) untuk menambah slot foto baru langsung di tengah kanvas beserta `pg.slotBoxes` bebas yang dapat digeser, diubah ukurannya, dan diisi foto.
+* **Dekopel Bentuk Slot (`SLOT_SHAPES`) dari Bingkai (`FRAMES`) (`studio/js/layout-engine.js`, `studio/index.html`)**:
+  * Menambahkan 10 variasi bentuk slot (`auto`, `rect`, `rounded`, `pill`, `circle`, `oval`, `arch`, `diamond`, `hexagon`, `torn`) via `applySlotShapePath()` yang bekerja baik **tanpa bingkai** (`clean`) maupun **dengan bingkai** (bingkai prosedural seperti Polaroid/Matte/Stamp/Film35 hingga bingkai PNG Baroque).
+* **Ekplorasi Editing Slot di *Selected Layer* (`studio/index.html`, `studio/js/layout-engine.js`)**: Menambahkan kontrol `#lpSlotShape` (Bentuk Slot), `#lpSlotRot` (`-180°`–`180°` + tombol `Reset 0°`), `Flip Horizontal` (`sl.flipX`), `#lpSlotShadow` (`none` / `soft` / `editorial`), serta garis tepi kustom (`#lpSlotBorderW` `0–16px` & `#lpSlotBorderC`) yang mengikuti bentuk slot aktif.
+* **Sinkronisasi Cache (`sw.js`)**: Versi cache dinaikkan ke `smartlog-offline-v4.3.17`.
+
+### Update Log `v4.3.18` (Slot Metadata Preservation, 2-Way Slot Tab Sync, Rotated Hit-Box & 0-Slot Pre-Flight)
+* **Preservasi `slotMeta` pada Custom Layout & `applyLayoutAll` (`studio/js/layout-engine.js`, `studio/index.html`)**:
+  * `extractTemplateFromPage()` kini menyimpan `slotMeta` (`shape`, `rot`, `shadow`, `flipX`, `borderWidth`, `borderColor`, `frameId`) dan menghormati `pg.slotCount` serta `pg.slotBoxes` berbasis objek/array.
+  * `createPage()`, `changePageTemplate()`, dan `#btnApplyLayoutAll` otomatis memulihkan `slotMeta` dan `slotCount` tersebut saat memilih atau menyalin layout kustom.
+* **Sinkronisasi Penuh Tab `Slot` (`#rp_slot`), Rasio Cepat, & `Duplikat Slot` (`studio/index.html`)**:
+  * Menambahkan `#slSlotShape`, `#rngSlotRot` + `#btnSlotResetRot`, `#btnSlotFlipX`, `#selSlotShadow`, `#rngSlotBorderW` + `#inpSlotBorderC`, tombol rasio cepat (`1:1`, `4:5`, `3:2`, `16:9` via `applySlotAspectRatio()` yang menjaga titik tengah & batas kanvas), dan `#btnDupSlot` (`duplicateSlotAt()`) di Tab `Slot` maupun `#layerPropBox`, dengan sinkronisasi 2 arah penuh di `syncDynamicRightControls()` dan `syncSelectOptions()`.
+* **Akurasi Hit-Box, Selection Outline, & Resize Handle pada Slot yang Diputar (`studio/js/layout-engine.js`, `studio/index.html`)**:
+  * `drawSlotAt()` mengembalikan `totalRotDeg`; `renderPageToCanvas()` menggambar bingkai seleksi biru & *resize handle* mengikuti sudut rotasi dengan koordinat dunia tertransformasi (`canvas._resizeHandle`); `hitTestPoint()` dan `drag.mode === 'resize'` melakukan inversi transformasi rotasi (`ar = canvas.width / canvas.height`) sehingga klik, geser, dan *resize* slot miring tetap presisi.
+* **Validasi `runPreFlight()` pada Halaman 0-Slot (`studio/js/layout-engine.js`)**: `runPreFlight()` kini menghormati `pg.slotCount` dan membaca `pg.slotBoxes[sIdx]` agar halaman kosong (`0 slot`) tidak memicu peringatan palsu.
+* **Sinkronisasi Cache (`sw.js`)**: Versi cache dinaikkan ke `smartlog-offline-v4.3.18`.
+
+### Update Log `v4.3.19` (8-Scenario Stress-Test Audit & Surgical Fixes)
+* **Kanvas 0-Slot & Quick Bar (`studio/index.html`)**: `syncDynamicRightControls()` kini menonaktifkan `#btnSlotPickPhoto` saat `slotCount === 0`, dan `renderCtxQuickBar()` menampilkan status *"Kanvas Kosong"* yang mengarahkan ke tab **Layers** alih-alih menampilkan `Slot 1` saat seluruh slot dihapus.
+* **Proteksi Halaman Terkunci pada `Isi Slot Kosong Saja` (`studio/index.html`)**: `#btnFillEmptySlots` kini melewati halaman dengan `pg.locked === true` agar halaman terkunci tetap utuh 100%.
+* **Sinkronisasi Target Scope `Pilih Halaman` untuk Warna Latar (`studio/index.html`)**: `#bgSwatchBar`, `#inpBgColor`, dan `#btnResetBgColor` kini menggunakan `getStyleTargetPageIndices()` sehingga perubahan warna latar kustom hanya mengenai halaman yang dipilih.
+* **Guard Ekspor Ganda pada `#btnExportPsdQuick` & `#btnRunUnifiedExport` (`studio/index.html`)**: `setBusy(busy)` kini turut menonaktifkan `#btnExportPsdQuick` selama proses ekspor berlangsung, dan `#btnRunUnifiedExport` menambahkan guard awal `if (isExporting) return;`.
+* **Sinkronisasi Versi & Cache (`sw.js`, `studio/js/layout-engine.js`, `ARCHITECTURE.md`)**: Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.19`.
+
+### Update Log `v4.3.20` (Wave-2 Extreme Stress-Test & GitHub Pages Pre-Flight Audit)
+* **Reset `selectedLayerUid` saat Pindah Mode (`studio/index.html`)**: `setMode()` kini mereset `state.selectedLayerUid = 'slot:0'` agar perpindahan *Carousel ↔ Print Magazine* tidak menyisakan UID layer lama (`xtext:*` / `slot:N`).
+* **Perbaikan Sinkronisasi Opasitas & Quick Bar `sticker:main` (`studio/index.html`)**: Menyelaraskan lookup UID layer stiker utama menjadi `l.uid === 'sticker:main' || l.uid === 'sticker'` pada `syncInputs()`, `#rngStOp`, dan `#ctxQuickBar` (`editLayer`) sehingga opasitas stiker utama dan aksi edit properti selalu sinkron dengan Z-Order Layer Stack.
+* **Ketahanan Unggah File Bermasalah di `addPhotoFiles()` (`studio/index.html`)**: Menambahkan guard `file.size === 0`, filter MIME non-gambar, `try/catch` per file, serta validasi `img.naturalWidth > 0 && img.naturalHeight > 0` (dengan `URL.revokeObjectURL(url)` otomatis jika gagal decode) dan notifikasi jumlah file yang dilewati di `#saveStatus`.
+* **Pembersihan Parameter `?from=sortir` & Persistensi Handoff (`studio/index.html`)**: `bootStudio()` kini membersihkan parameter `?from=sortir` via `window.history.replaceState()` setelah `consumeSortirHandoff()` selesai dan memicu `scheduleAutoSave()` segera setelah `isHydrating = false`.
+* **Sinkronisasi Versi & Cache (`sw.js`, `studio/js/layout-engine.js`, `ARCHITECTURE.md`)**: Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.20` (100% siap deploy ke GitHub Pages `/smart-log/`).
+### Update Log `v4.3.21` (Wave-3 Final Extreme Stress-Test & GitHub Pages Release Sign-Off)
+* **Sanitasi Impor Proyek `.JSON` & Anti-XSS Textarea (`studio/index.html`)**: Handler impor `.json` kini melakukan sanitasi penuh pada `tplId` (fallback otomatis ke template valid), `slotCount`, dan `slotBoxes` (clamping `[0..1]` serta pemulihan nilai non-numerik/negatif), sementara `renderLayerPanel()` kini meng-escape `pg.quote` dan `xt.text` via `escHtml()` di dalam `<textarea>` agar tidak rentan injeksi HTML.
+* **Ketahanan Konflik Multi-Tab IndexedDB (`studio/js/studio-db.js`)**: `openDB()` kini menangani `db.onversionchange` (menutup koneksi lama secara aman dan mereset `dbPromise`) serta `req.onblocked` dan `tx.onabort` agar tidak terjadi `InvalidStateError` / `AbortError` saat 2 tab browser terbuka bersamaan.
+* **Penanganan `QuotaExceededError` Saat Auto-Save & Preset (`studio/index.html`)**: `persistPresetLibrary()` dan `scheduleAutoSave()` kini menangkap `QuotaExceededError` (`code === 22`) secara anggun dengan pesan status informatif di `#saveStatus` tanpa mengganggu proses editing kanvas yang sedang berjalan.
+* **Keamanan Hapus Halaman & Unikisasi ID Duplikasi Halaman (`studio/index.html`)**: `#btnDelPage` kini otomatis berstatus `disabled` saat hanya tersisa 1 halaman (`state.pages.length <= 1`), mereset `state.selectedLayerUid` ke `'slot:0'` setelah penghapusan halaman, dan `#btnDupPage` kini menghasilkan ID baru yang unik (`xt_*` / `xs_*`) beserta remapping `layers` agar edit/hapus di halaman duplikat tidak bertabrakan.
+* **Sinkronisasi Versi & Cache (`sw.js`, `studio/js/layout-engine.js`, `ARCHITECTURE.md`)**: Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.21` (`116/116` aset `CORE_ASSETS` terverifikasi ada di disk, 0 path absolut, 100% siap deploy ke GitHub Pages `/smart-log/`).
+### Update Log `v4.3.22` (Live Testing Bug-Fix Release — Photo Frames, Ornaments/Stickers & Page Layout)
+* **Kalibrasi Presisi 11 Bingkai PNG Baroque/Scrapbook & Bingkai Prosedural (`studio/js/layout-engine.js`)**:
+  * Seluruh koordinat `box: [bx, by, bw, bh]` pada 11 bingkai `.webp` (`oval_gold`, `oval_gold_2`, `oval_crest`, `oval_bronze`, `oval_silver`, `oval_champagne`, `oval_rosegold`, `oval_ivory`, `oval_floral_blue`, `oval_floral_cream`, `round_scrapbook`) dikalibrasi ulang terhadap lubang transparan aktual file `.webp` dengan *bleed overlap* tipis (~0.7%) agar foto masuk rapat tanpa celah maupun bocor keluar ukiran.
+  * Menambahkan cabang `matte` (*Matte Passepartout* `#FBF9F5`) yang sebelumnya terlewat di `drawSlotAt()`, serta memindahkan penggambaran stroke `hairline`, `corner_brackets`, dan `double_rule` ke **setelah** foto di-clip agar tepi foto tidak pernah menimpa garis bingkai.
+* **Unifikasi Siklus Hidup Ornamen & Stiker (`studio/js/layout-engine.js`, `studio/index.html`)**:
+  * `drawStickerBySpec()` kini menangani seluruh jenis stiker (`custom_png`, `png:*`, serta seluruh stiker vektor prosedural `wax_seal`, `washi_tape`, `date_badge`, `monogram_crest`, `editorial_rule`, `floral_corner`, `stamp_heart`) dan merotasi setiap stiker pada titik pusatnya sendiri (`cx, cy`), sementara `drawStickerOverlay()` mendelegasikan penuh ke `drawStickerBySpec()`.
+  * Memperbaiki klik kanvas `sticker:main` (`state.activeOrnamentUid`), menyinkronkan `selectedLayerUid` (`'sticker:main'`) pada `#btnAddOrnamentItem` & `#ornamentChips`, menyalin `customStickerId` & opasitas pada `#btnDupOrnament`, serta mendukung `custom_png` & sinkronisasi silang di `#layerPropBox` (`#xsSticker`, `#xsCustomSticker`) dan `#selCustomSticker`.
+* **Perbaikan Bug Tersembunyi Page Layout (`studio/js/layout-engine.js`, `studio/index.html`)**:
+  * Memperbaiki bug rotasi ganda (`2× sl.rot`) pada `extractTemplateFromPage()` saat menyimpan atau menimpa layout kustom dengan `slotMeta`.
+  * `changePageTemplate()` kini langsung memanggil `ensurePageLayers(page, tpl)` untuk menyinkronkan Z-order layer; `#btnApplyLayoutAll` menjaga foto yang sudah terpasang tetap aman meski slot sebelumnya kosong dan memanggil `E.ensurePageLayers(pg, tpl)`; penghapusan template di `#tplGrid` kini menjaga minimal 1 template tersisa dan me-remap `pg.tplId` yang terhapus.
+* **Sinkronisasi Versi & Cache (`sw.js`, `studio/js/layout-engine.js`, `studio/index.html`, `ARCHITECTURE.md`)**: Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.22`.

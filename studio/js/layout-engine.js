@@ -1,5 +1,5 @@
 /**
- * studio/js/layout-engine.js (v4.3.6)
+ * studio/js/layout-engine.js (v4.3.22)
  * Smart Log Studio Layout Engine — Magazine Cetak & Carousel Sosmed (4:5 & 3:4)
  * 100% Client-Side, Offline-Ready (Procedural Frames, Textures, Editorial Typography, Custom PNG Stickers, ZIP & PDF)
  */
@@ -103,18 +103,31 @@
     arch:              { id: 'arch',              labelId: 'Arch / Kubah',           labelEn: 'Arch' },
     oval:              { id: 'oval',              labelId: 'Oval Klasik',            labelEn: 'Classic Oval' },
     circle:            { id: 'circle',            labelId: 'Lingkaran Medali',       labelEn: 'Circle Medallion' },
-    oval_gold:         { id: 'oval_gold',         labelId: 'Baroque Emas I',         labelEn: 'Baroque Gold I',       png: 'oval-gold.webp',         box: [0.11, 0.09, 0.78, 0.82] },
-    oval_gold_2:       { id: 'oval_gold_2',       labelId: 'Baroque Emas II',        labelEn: 'Baroque Gold II',      png: 'oval-gold-2.webp',       box: [0.12, 0.10, 0.76, 0.80] },
-    oval_crest:        { id: 'oval_crest',        labelId: 'Baroque Mahkota Emas',   labelEn: 'Baroque Gold Crest',   png: 'oval-crest.webp',        box: [0.15, 0.15, 0.70, 0.72] },
-    oval_bronze:       { id: 'oval_bronze',       labelId: 'Baroque Perunggu Antik', labelEn: 'Baroque Bronze',       png: 'oval-bronze.webp',       box: [0.11, 0.09, 0.78, 0.82] },
-    oval_silver:       { id: 'oval_silver',       labelId: 'Baroque Perak Klasik',   labelEn: 'Baroque Silver',       png: 'oval-silver.webp',       box: [0.11, 0.09, 0.78, 0.82] },
-    oval_champagne:    { id: 'oval_champagne',    labelId: 'Baroque Champagne',      labelEn: 'Baroque Champagne',    png: 'oval-champagne.webp',    box: [0.12, 0.10, 0.76, 0.80] },
-    oval_rosegold:     { id: 'oval_rosegold',     labelId: 'Baroque Rose Gold',      labelEn: 'Baroque Rose Gold',    png: 'oval-rosegold.webp',     box: [0.15, 0.15, 0.70, 0.72] },
-    oval_ivory:        { id: 'oval_ivory',        labelId: 'Baroque Gading Ivory',   labelEn: 'Baroque Ivory',        png: 'oval-ivory.webp',        box: [0.12, 0.10, 0.76, 0.80] },
-    oval_floral_blue:  { id: 'oval_floral_blue',  labelId: 'Baroque Bunga Biru',     labelEn: 'Floral Blue Baroque',  png: 'oval-floral-blue.webp',  box: [0.27, 0.17, 0.54, 0.58] },
-    oval_floral_cream: { id: 'oval_floral_cream', labelId: 'Baroque Bunga Krem',     labelEn: 'Floral Cream Baroque', png: 'oval-floral-cream.webp', box: [0.23, 0.17, 0.56, 0.62] },
-    round_scrapbook:   { id: 'round_scrapbook',   labelId: 'Kolase Bulat Scrapbook', labelEn: 'Round Scrapbook',      png: 'round-scrapbook.webp',   box: [0.23, 0.25, 0.54, 0.54], isCircle: true }
+    oval_gold:         { id: 'oval_gold',         labelId: 'Baroque Emas I',         labelEn: 'Baroque Gold I',       png: 'oval-gold.webp',         box: [0.163, 0.185, 0.674, 0.649] },
+    oval_gold_2:       { id: 'oval_gold_2',       labelId: 'Baroque Emas II',        labelEn: 'Baroque Gold II',      png: 'oval-gold-2.webp',       box: [0.168, 0.191, 0.662, 0.621] },
+    oval_crest:        { id: 'oval_crest',        labelId: 'Baroque Mahkota Emas',   labelEn: 'Baroque Gold Crest',   png: 'oval-crest.webp',        box: [0.236, 0.249, 0.505, 0.476] },
+    oval_bronze:       { id: 'oval_bronze',       labelId: 'Baroque Perunggu Antik', labelEn: 'Baroque Bronze',       png: 'oval-bronze.webp',       box: [0.149, 0.174, 0.702, 0.722] },
+    oval_silver:       { id: 'oval_silver',       labelId: 'Baroque Perak Klasik',   labelEn: 'Baroque Silver',       png: 'oval-silver.webp',       box: [0.163, 0.185, 0.674, 0.649] },
+    oval_champagne:    { id: 'oval_champagne',    labelId: 'Baroque Champagne',      labelEn: 'Baroque Champagne',    png: 'oval-champagne.webp',    box: [0.168, 0.191, 0.662, 0.621] },
+    oval_rosegold:     { id: 'oval_rosegold',     labelId: 'Baroque Rose Gold',      labelEn: 'Baroque Rose Gold',    png: 'oval-rosegold.webp',     box: [0.236, 0.249, 0.505, 0.476] },
+    oval_ivory:        { id: 'oval_ivory',        labelId: 'Baroque Gading Ivory',   labelEn: 'Baroque Ivory',        png: 'oval-ivory.webp',        box: [0.168, 0.191, 0.662, 0.621] },
+    oval_floral_blue:  { id: 'oval_floral_blue',  labelId: 'Baroque Bunga Biru',     labelEn: 'Floral Blue Baroque',  png: 'oval-floral-blue.webp',  box: [0.273, 0.151, 0.457, 0.661] },
+    oval_floral_cream: { id: 'oval_floral_cream', labelId: 'Baroque Bunga Krem',     labelEn: 'Floral Cream Baroque', png: 'oval-floral-cream.webp', box: [0.216, 0.156, 0.542, 0.654] },
+    round_scrapbook:   { id: 'round_scrapbook',   labelId: 'Kolase Bulat Scrapbook', labelEn: 'Round Scrapbook',      png: 'round-scrapbook.webp',   box: [0.226, 0.206, 0.548, 0.576], isCircle: true }
     };
+
+  const SLOT_SHAPES = {
+    auto:    { id: 'auto',    labelId: 'Otomatis (Ikuti Bingkai)', labelEn: 'Auto (Follow Frame)' },
+    rect:    { id: 'rect',    labelId: 'Persegi / Kotak',          labelEn: 'Rectangle' },
+    rounded: { id: 'rounded', labelId: 'Sudut Halus',              labelEn: 'Rounded' },
+    pill:    { id: 'pill',    labelId: 'Kapsul / Pill',            labelEn: 'Pill / Capsule' },
+    circle:  { id: 'circle',  labelId: 'Lingkaran',                labelEn: 'Circle' },
+    oval:    { id: 'oval',    labelId: 'Oval / Elips',             labelEn: 'Oval' },
+    arch:    { id: 'arch',    labelId: 'Kubah / Arch',             labelEn: 'Arch' },
+    diamond: { id: 'diamond', labelId: 'Berlian (Diamond)',        labelEn: 'Diamond' },
+    hexagon: { id: 'hexagon', labelId: 'Segi Enam (Hexagon)',      labelEn: 'Hexagon' },
+    torn:    { id: 'torn',    labelId: 'Kertas Sobek',             labelEn: 'Torn Paper' }
+  };
 
   const FONT_PAIRINGS = {
     editorial: { id: 'editorial', name: 'Playfair Display Bold', title: '"Playfair Display", Georgia, serif', script: '"Dancing Script", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
@@ -1229,17 +1242,38 @@
     const baseTpl = getTemplate(m, page && page.tplId);
     const cleanName = String(name || baseTpl.name || 'Custom Layout').trim().slice(0, 64) || 'Custom Layout';
     const baseSlots = Array.isArray(baseTpl.slots) ? baseTpl.slots : [];
-    const customLen = Array.isArray(page && page.slotBoxes) ? page.slotBoxes.length : 0;
-    const slotCount = Math.max(baseSlots.length, customLen);
+    const boxKeys = (page && page.slotBoxes && typeof page.slotBoxes === 'object') ? Object.keys(page.slotBoxes).map(k => parseInt(k, 10)).filter(n => !isNaN(n)) : [];
+    const maxBoxIdx = boxKeys.length ? Math.max(...boxKeys) + 1 : 0;
+    const pgSlotsLen = Array.isArray(page && page.slots) ? page.slots.length : 0;
+    const slotCount = (page && typeof page.slotCount === 'number')
+      ? Math.max(0, page.slotCount)
+      : Math.max(baseSlots.length, maxBoxIdx, pgSlotsLen);
     const slots = [];
+    const slotMeta = [];
     for (let idx = 0; idx < slotCount; idx++) {
       const cb = page && page.slotBoxes && page.slotBoxes[idx];
       const def = baseSlots[idx];
+      const sl = page && page.slots && page.slots[idx];
+      const slRot = (sl && sl.rot) ? Number(sl.rot) : 0;
       if (Array.isArray(cb) && cb.length >= 4) {
-        slots.push(cb.slice(0, 5).map(n => Number(n) || 0));
+        const boxArr = cb.slice(0, 5).map(n => Number(n) || 0);
+        slots.push(boxArr);
       } else if (Array.isArray(def) && def.length >= 4) {
         slots.push(def.slice());
+      } else {
+        slots.push([0.15, 0.15, 0.5, 0.5]);
       }
+      const meta = {};
+      if (sl) {
+        if (sl.shape && sl.shape !== 'auto') meta.shape = sl.shape;
+        if (sl.rot) meta.rot = Number(sl.rot) || 0;
+        if (sl.shadow && sl.shadow !== 'none') meta.shadow = sl.shadow;
+        if (sl.flipX) meta.flipX = true;
+        if (Number(sl.borderWidth) > 0) meta.borderWidth = Number(sl.borderWidth);
+        if (sl.borderColor) meta.borderColor = sl.borderColor;
+        if (sl.frameId) meta.frameId = sl.frameId;
+      }
+      slotMeta.push(meta);
     }
     const out = {
       id: existingId || ((m === 'magazine' ? 'm_custom_' : 'c_custom_') + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5)),
@@ -1249,6 +1283,7 @@
       hasTitle: Boolean((page && page.title && String(page.title).trim()) || baseTpl.hasTitle),
       isCustom: true
     };
+    if (slotMeta.some(mObj => Object.keys(mObj).length > 0)) out.slotMeta = slotMeta;
     if (m === 'magazine') out.cat = inferMagCat(slots.length);
     const boolFlags = ['bottomTitle', 'bottomScrim', 'titleLeft', 'titleRight', 'hasQuote', 'quoteBottom', 'quoteHero', 'footer3', 'magMasthead', 'matteBg', 'microCorners', 'breather', 'overlapInset', 'letterbox', 'contactStrip'];
     boolFlags.forEach(k => { if (baseTpl[k]) out[k] = true; });
@@ -1373,7 +1408,12 @@
       extraTexts: [],
       extraStickers: [],
       layers: null,
-      slots: tpl.slots.map((_, i) => createEmptySlot(null, overrides.bwPattern === 'alt' && i % 2 === 1 ? 'bw' : 'color'))
+      slots: tpl.slots.map((_, i) => {
+        const s = createEmptySlot(null, overrides.bwPattern === 'alt' && i % 2 === 1 ? 'bw' : 'color');
+        const m = tpl.slotMeta && tpl.slotMeta[i];
+        if (m) Object.assign(s, m);
+        return s;
+      })
     };
   }
 
@@ -1382,10 +1422,21 @@
     const oldSlots = (page.slots || []).filter(s => s && s.photoId);
     page.tplId = tpl.id;
     if (tpl.forceFrame) page.frameId = tpl.forceFrame;
+    delete page.slotCount;
+    delete page.slotBoxes;
+    delete page.hideMainText;
+    delete page.hideFooter;
+    delete page.hideQuote;
     page.slots = tpl.slots.map((_, idx) => {
       const prev = oldSlots[idx];
-      return prev ? { ...prev } : createEmptySlot(null);
+      const base = prev
+        ? { photoId: prev.photoId, zoom: prev.zoom || 1, panX: prev.panX || 0, panY: prev.panY || 0, filter: prev.filter || 'color' }
+        : createEmptySlot(null);
+      const m = tpl.slotMeta && tpl.slotMeta[idx];
+      if (m) Object.assign(base, m);
+      return base;
     });
+    ensurePageLayers(page, tpl);
     return page;
   }
 
@@ -1393,17 +1444,30 @@
     if (!page) return [];
     if (!Array.isArray(page.extraTexts)) page.extraTexts = [];
     if (!Array.isArray(page.extraStickers)) page.extraStickers = [];
-    const slotCount = tpl && tpl.slots ? tpl.slots.length : (page.slots ? page.slots.length : 0);
+    if (!Array.isArray(page.slots)) page.slots = [];
+    const tplSlotLen = (tpl && tpl.slots) ? tpl.slots.length : 0;
+    const slotCount = typeof page.slotCount === 'number'
+      ? Math.max(0, page.slotCount)
+      : Math.max(tplSlotLen, page.slots.length);
+    while (page.slots.length < slotCount) page.slots.push(createEmptySlot(null));
     const validMap = new Map();
     for (let i = 0; i < slotCount; i++) {
       validMap.set('slot:' + i, { uid: 'slot:' + i, kind: 'slot', idx: i, visible: true, locked: false, opacity: 1 });
     }
-    validMap.set('text:main', { uid: 'text:main', kind: 'text', key: 'main', visible: true, locked: false, opacity: 1 });
-    if ((page.quote && String(page.quote).trim()) || (tpl && (tpl.quoteHero || tpl.quoteBottom || tpl.titleLeft))) {
+    const hasMainText = !!((page.title && String(page.title).trim()) || (page.subtitle && String(page.subtitle).trim()));
+    if (!page.hideMainText || hasMainText) {
+      validMap.set('text:main', { uid: 'text:main', kind: 'text', key: 'main', visible: true, locked: false, opacity: 1 });
+    }
+    const hasQuote = !!(page.quote && String(page.quote).trim());
+    if (hasQuote || (!page.hideQuote && tpl && (tpl.quoteHero || tpl.quoteBottom || tpl.titleLeft))) {
       validMap.set('quote:main', { uid: 'quote:main', kind: 'quote', key: 'main', visible: true, locked: false, opacity: 1 });
     }
-    validMap.set('footer:main', { uid: 'footer:main', kind: 'footer', key: 'main', visible: true, locked: false, opacity: 1 });
-    validMap.set('sticker:main', { uid: 'sticker:main', kind: 'sticker', key: 'main', visible: true, locked: false, opacity: 1 });
+    if (!page.hideFooter) {
+      validMap.set('footer:main', { uid: 'footer:main', kind: 'footer', key: 'main', visible: true, locked: false, opacity: 1 });
+    }
+    if (page.stickerId && page.stickerId !== 'none') {
+      validMap.set('sticker:main', { uid: 'sticker:main', kind: 'sticker', key: 'main', visible: true, locked: false, opacity: 1 });
+    }
     page.extraTexts.forEach(xt => {
       if (xt && xt.id) validMap.set('xtext:' + xt.id, { uid: 'xtext:' + xt.id, kind: 'xtext', refId: xt.id, visible: xt.visible !== false, locked: !!xt.locked, opacity: xt.opacity != null ? xt.opacity : 1 });
     });
@@ -2036,6 +2100,56 @@
     ctx.closePath();
   }
 
+  function applyPillPath(ctx, x, y, w, h) {
+    applyRoundedRectPath(ctx, x, y, w, h, Math.min(w, h) / 2);
+  }
+
+  function applyDiamondPath(ctx, x, y, w, h) {
+    ctx.beginPath();
+    ctx.moveTo(x + w / 2, y);
+    ctx.lineTo(x + w, y + h / 2);
+    ctx.lineTo(x + w / 2, y + h);
+    ctx.lineTo(x, y + h / 2);
+    ctx.closePath();
+  }
+
+  function applyHexagonPath(ctx, x, y, w, h) {
+    const cx = x + w / 2, cy = y + h / 2;
+    const rx = w / 2, ry = h / 2;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      const px = cx + rx * Math.cos(a);
+      const py = cy + ry * Math.sin(a);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function applySlotShapePath(ctx, shape, x, y, w, h) {
+    if (shape === 'circle') {
+      const r = Math.min(w, h) / 2;
+      ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, r, 0, Math.PI * 2); ctx.closePath();
+    } else if (shape === 'rounded') {
+      applyRoundedRectPath(ctx, x, y, w, h, Math.min(w, h) * 0.08);
+    } else if (shape === 'pill') {
+      applyPillPath(ctx, x, y, w, h);
+    } else if (shape === 'arch') {
+      applyArchPath(ctx, x, y, w, h);
+    } else if (shape === 'oval') {
+      applyOvalPath(ctx, x, y, w, h);
+    } else if (shape === 'diamond') {
+      applyDiamondPath(ctx, x, y, w, h);
+    } else if (shape === 'hexagon') {
+      applyHexagonPath(ctx, x, y, w, h);
+    } else if (shape === 'torn') {
+      applyTornPaperPath(ctx, x, y, w, h);
+    } else {
+      ctx.beginPath(); ctx.rect(x, y, w, h);
+    }
+  }
+
   function applyTornPaperPath(ctx, x, y, w, h) {
     const amp = Math.max(2.5, Math.min(w, h) * 0.012);
     const step = Math.max(6, Math.min(w, h) * 0.032);
@@ -2224,27 +2338,33 @@
     return lines;
   }
 
-  function drawStickerBySpec(ctx, spec, W, H, primaryRect, theme, fonts, customStickerMap) {
-    const stickerId = spec.stickerId;
+  function drawStickerBySpec(ctx, spec, W, H, primaryRect, theme, fonts, customStickerMap, page) {
+    const stickerId = spec && spec.stickerId;
     if (!stickerId || stickerId === 'none') return null;
-    const sc = Math.max(0.4, Math.min(2.4, spec.scale || 1));
+    const sc = Math.max(0.25, Math.min(2.5, spec.scale || 1));
     const offX = (spec.x || 0) * W;
     const offY = (spec.y || 0) * H;
-    const rotRad = ((spec.rot || 0) * Math.PI) / 180;
+    const rotDeg = Number(spec.rot) || 0;
+    const rotRad = (rotDeg * Math.PI) / 180;
+    const rRect = primaryRect || [0.15, 0.15, 0.70, 0.70];
     let hitRect = null;
+
+    const applyLocalRotate = (cx, cy) => {
+      if (rotRad) { ctx.translate(cx, cy); ctx.rotate(rotRad); ctx.translate(-cx, -cy); }
+    };
 
     ctx.save();
     if (stickerId === 'custom_png') {
       const st = customStickerMap && spec.customStickerId ? customStickerMap[spec.customStickerId] : null;
-      if (st && st.img && st.img.complete) {
+      if (st && st.img && st.img.complete && st.img.naturalWidth > 0) {
         const baseW = W * 0.18 * sc;
         const aspect = (st.img.naturalHeight || 1) / (st.img.naturalWidth || 1);
         const drawW = baseW, drawH = baseW * aspect;
         const cx = W * 0.5 + offX;
         const cy = (spec.isExtra ? H * 0.5 : H * 0.80) + offY;
-        if (rotRad) { ctx.translate(cx, cy); ctx.rotate(rotRad); ctx.translate(-cx, -cy); }
+        applyLocalRotate(cx, cy);
         ctx.drawImage(st.img, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
-        hitRect = [(cx - drawW / 2) / W, (cy - drawH / 2) / H, drawW / W, drawH / H];
+        hitRect = [(cx - drawW / 2) / W, (cy - drawH / 2) / H, drawW / W, drawH / H, rotDeg];
       }
       ctx.restore();
       return hitRect;
@@ -2257,101 +2377,32 @@
       if (img && img.complete && img.naturalWidth > 0) {
         const drawW = W * (meta.scale || 0.20) * sc;
         const drawH = drawW * (img.naturalHeight / img.naturalWidth);
-        const r = primaryRect || [0.15, 0.15, 0.70, 0.70];
         let ax = W * 0.5, ay = spec.isExtra ? H * 0.5 : H * 0.82;
         if (!spec.isExtra) {
-          if (meta.anchor === 'top_center') { ax = (r[0] + r[2] * 0.5) * W; ay = r[1] * H; }
-          else if (meta.anchor === 'top_right') { ax = (r[0] + r[2]) * W - drawW * 0.12; ay = r[1] * H + drawH * 0.08; }
-          else if (meta.anchor === 'top_left') { ax = r[0] * W + drawW * 0.10; ay = r[1] * H + drawH * 0.10; }
-          else if (meta.anchor === 'bot_left') { ax = Math.max(drawW * 0.55, r[0] * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
-          else if (meta.anchor === 'bot_right') { ax = Math.min(W - drawW * 0.55, (r[0] + r[2]) * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
+          if (meta.anchor === 'top_center') { ax = (rRect[0] + rRect[2] * 0.5) * W; ay = rRect[1] * H; }
+          else if (meta.anchor === 'top_right') { ax = (rRect[0] + rRect[2]) * W - drawW * 0.12; ay = rRect[1] * H + drawH * 0.08; }
+          else if (meta.anchor === 'top_left') { ax = rRect[0] * W + drawW * 0.10; ay = rRect[1] * H + drawH * 0.10; }
+          else if (meta.anchor === 'bot_left') { ax = Math.max(drawW * 0.55, rRect[0] * W); ay = Math.min(H - drawH * 0.55, (rRect[1] + rRect[3]) * H); }
+          else if (meta.anchor === 'bot_right') { ax = Math.min(W - drawW * 0.55, (rRect[0] + rRect[2]) * W); ay = Math.min(H - drawH * 0.55, (rRect[1] + rRect[3]) * H); }
           else if (meta.anchor === 'top_edge') { ax = W * 0.5; ay = Math.max(drawH * 0.52, H * 0.06); }
         }
         const cx = ax + offX, cy = ay + offY;
-        if (rotRad) { ctx.translate(cx, cy); ctx.rotate(rotRad); ctx.translate(-cx, -cy); }
+        applyLocalRotate(cx, cy);
         ctx.shadowColor = 'rgba(0,0,0,0.24)';
         ctx.shadowBlur = Math.max(6, W * 0.012);
         ctx.shadowOffsetY = Math.max(2, W * 0.004);
         ctx.drawImage(img, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
-        hitRect = [(cx - drawW / 2) / W, (cy - drawH / 2) / H, drawW / W, drawH / H];
+        hitRect = [(cx - drawW / 2) / W, (cy - drawH / 2) / H, drawW / W, drawH / H, rotDeg];
       }
       ctx.restore();
       return hitRect;
     }
-    ctx.restore();
-    return null;
-  }
-
-  function drawStickerOverlay(ctx, page, W, H, primaryRect, theme, fonts, customStickerMap) {
-    const stickerId = page.stickerId || 'none';
-    if (stickerId === 'none') return;
-    const offX = (page.stickerX || 0) * W;
-    const offY = (page.stickerY || 0) * H;
-    const sc = Math.max(0.25, Math.min(2.5, page.stickerScale || 1));
-    const stRotRad = ((page.stickerRot || 0) * Math.PI) / 180;
-
-    ctx.save();
-    if (stRotRad && stickerId !== 'custom_png' && !stickerId.startsWith('png:')) {
-      ctx.translate(W * 0.5 + offX, H * 0.5 + offY);
-      ctx.rotate(stRotRad);
-      ctx.translate(-(W * 0.5 + offX), -(H * 0.5 + offY));
-    }
-    if (stickerId === 'custom_png') {
-      const st = page.customStickerId && customStickerMap && customStickerMap[page.customStickerId];
-      let hr = null;
-      if (st && st.img && st.img.complete) {
-        const baseW = W * 0.18 * sc;
-        const aspect = (st.img.naturalHeight || 1) / (st.img.naturalWidth || 1);
-        const drawW = baseW, drawH = baseW * aspect;
-        const cx = W * 0.5 + offX - drawW / 2;
-        const cy = H * 0.80 + offY - drawH / 2;
-        ctx.drawImage(st.img, cx, cy, drawW, drawH);
-        hr = [cx / W, cy / H, drawW / W, drawH / H];
-      }
-      ctx.restore();
-      return hr;
-    }
-    if (stickerId.startsWith('png:')) {
-      const file = stickerId.slice(4) + '.webp';
-      const rel = 'stickers/' + file;
-      const img = file === 'floral-peony.webp' ? (BUNDLED_ASSETS.floral_peony || getLazyAsset(rel)) : getLazyAsset(rel);
-      const meta = STICKERS[stickerId] || {};
-      let hr = null;
-      if (img && img.complete && img.naturalWidth > 0) {
-        const drawW = W * (meta.scale || 0.20) * sc;
-        const drawH = drawW * (img.naturalHeight / img.naturalWidth);
-        const r = primaryRect || [0.15, 0.15, 0.70, 0.70];
-        let ax = W * 0.5, ay = H * 0.82;
-        if (meta.anchor === 'top_center') { ax = (r[0] + r[2] * 0.5) * W; ay = r[1] * H; }
-        else if (meta.anchor === 'top_right') { ax = (r[0] + r[2]) * W - drawW * 0.12; ay = r[1] * H + drawH * 0.08; }
-        else if (meta.anchor === 'top_left') { ax = r[0] * W + drawW * 0.10; ay = r[1] * H + drawH * 0.10; }
-        else if (meta.anchor === 'bot_left') { ax = Math.max(drawW * 0.55, r[0] * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
-        else if (meta.anchor === 'bot_right') { ax = Math.min(W - drawW * 0.55, (r[0] + r[2]) * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
-        else if (meta.anchor === 'top_edge') { ax = W * 0.5; ay = Math.max(drawH * 0.52, H * 0.06); }
-        ctx.shadowColor = 'rgba(0,0,0,0.24)';
-        ctx.shadowBlur = Math.max(6, W * 0.012);
-        ctx.shadowOffsetY = Math.max(2, W * 0.004);
-        const dx = ax + offX - drawW / 2, dy = ay + offY - drawH / 2;
-        if (stRotRad) {
-          ctx.save();
-          ctx.translate(dx + drawW / 2, dy + drawH / 2);
-          ctx.rotate(stRotRad);
-          ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
-          ctx.restore();
-        } else {
-          ctx.drawImage(img, dx, dy, drawW, drawH);
-        }
-        hr = [dx / W, dy / H, drawW / W, drawH / H];
-      }
-      ctx.restore();
-      return hr;
-    }
 
     if (stickerId === 'wax_seal') {
-      const rRect = primaryRect || [0.15, 0.15, 0.70, 0.70];
-      const cx = (rRect[0] + rRect[2] * 0.5) * W + offX;
-      const cy = (rRect[1] + rRect[3]) * H + offY;
+      const cx = (spec.isExtra ? W * 0.5 : (rRect[0] + rRect[2] * 0.5) * W) + offX;
+      const cy = (spec.isExtra ? H * 0.5 : (rRect[1] + rRect[3]) * H) + offY;
       const r = Math.max(18, W * 0.068 * sc);
+      applyLocalRotate(cx, cy);
       if (BUNDLED_ASSETS.wax_seal && BUNDLED_ASSETS.wax_seal.complete && BUNDLED_ASSETS.wax_seal.naturalWidth > 0) {
         const aspect = BUNDLED_ASSETS.wax_seal.naturalHeight / BUNDLED_ASSETS.wax_seal.naturalWidth;
         const dw = r * 2, dh = dw * aspect;
@@ -2360,13 +2411,11 @@
         ctx.shadowOffsetY = r * 0.14;
         ctx.drawImage(BUNDLED_ASSETS.wax_seal, cx - dw / 2, cy - dh / 2, dw, dh);
         ctx.restore();
-        return [(cx - dw / 2) / W, (cy - dh / 2) / H, dw / W, dh / H];
+        return [(cx - dw / 2) / W, (cy - dh / 2) / H, dw / W, dh / H, rotDeg];
       }
-
       ctx.shadowColor = 'rgba(0,0,0,0.35)';
       ctx.shadowBlur = r * 0.35;
       ctx.shadowOffsetY = r * 0.15;
-
       ctx.beginPath();
       for (let a = 0; a <= 36; a++) {
         const ang = (a / 36) * Math.PI * 2;
@@ -2383,13 +2432,11 @@
       ctx.fillStyle = grad;
       ctx.fill();
       ctx.shadowColor = 'transparent';
-
       ctx.beginPath();
       ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(110, 74, 14, 0.6)';
       ctx.lineWidth = Math.max(1.5, r * 0.08);
       ctx.stroke();
-
       ctx.strokeStyle = 'rgba(255, 244, 200, 0.75)';
       ctx.lineWidth = Math.max(1.2, r * 0.06);
       ctx.beginPath();
@@ -2401,13 +2448,20 @@
       ctx.quadraticCurveTo(cx + r * 0.25, cy - r * 0.2, cx + r * 0.22, cy - r * 0.32);
       ctx.stroke();
       ctx.restore();
-      return [(cx - r) / W, (cy - r) / H, (r * 2) / W, (r * 2) / H];
+      return [(cx - r) / W, (cy - r) / H, (r * 2) / W, (r * 2) / H, rotDeg];
     } else if (stickerId === 'washi_tape') {
-      const rRect = primaryRect || [0.15, 0.15, 0.70, 0.70];
       const tw = W * 0.14 * sc, th = W * 0.036 * sc;
-      const drawTape = (tx, ty, ang) => {
+      const baseTop = spec.isExtra ? H * 0.5 : rRect[1] * H;
+      const baseLeft = spec.isExtra ? W * 0.35 : rRect[0] * W;
+      const baseRight = spec.isExtra ? W * 0.65 : (rRect[0] + rRect[2]) * W;
+      const tx1 = baseLeft + tw * 0.18 + offX;
+      const tx2 = baseRight - tw * 0.18 + offX;
+      const ty = baseTop + offY;
+      const midX = (tx1 + tx2) / 2;
+      applyLocalRotate(midX, ty);
+      const drawTape = (tx, tyy, ang) => {
         ctx.save();
-        ctx.translate(tx + offX, ty + offY);
+        ctx.translate(tx, tyy);
         ctx.rotate(ang);
         ctx.fillStyle = 'rgba(244, 236, 218, 0.72)';
         ctx.shadowColor = 'rgba(0,0,0,0.14)';
@@ -2418,27 +2472,24 @@
         ctx.strokeRect(-tw / 2, -th / 2, tw, th);
         ctx.restore();
       };
-      const tx1 = rRect[0] * W + tw * 0.18 + offX;
-      const tx2 = (rRect[0] + rRect[2]) * W - tw * 0.18 + offX;
-      const ty = rRect[1] * H + offY;
-      drawTape(rRect[0] * W + tw * 0.18, rRect[1] * H, -0.52);
-      drawTape((rRect[0] + rRect[2]) * W - tw * 0.18, rRect[1] * H, 0.52);
+      drawTape(tx1, ty, -0.52);
+      drawTape(tx2, ty, 0.52);
       ctx.restore();
       const leftX = tx1 - tw * 0.55;
       const rightX = tx2 + tw * 0.55;
       const padH = Math.max(th * 1.4, H * 0.06);
-      return [leftX / W, (ty - padH / 2) / H, Math.max(tw, rightX - leftX) / W, padH / H];
+      return [leftX / W, (ty - padH / 2) / H, Math.max(tw, rightX - leftX) / W, padH / H, rotDeg];
     } else if (stickerId === 'monogram_crest') {
       const cx = W * 0.5 + offX;
-      const cy = H * 0.82 + offY;
+      const cy = (spec.isExtra ? H * 0.5 : H * 0.82) + offY;
       const r = W * 0.052 * sc;
+      applyLocalRotate(cx, cy);
       ctx.strokeStyle = theme.accent;
       ctx.lineWidth = Math.max(1.5, W * 0.0028);
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
       ctx.lineWidth = Math.max(1, W * 0.0014);
       ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2); ctx.stroke();
-
-      const raw = (page.title || 'K P').trim();
+      const raw = ((page && page.title) || 'K P').trim();
       const initials = raw.split(/[\s&]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('·') || 'K·P';
       ctx.fillStyle = theme.accent;
       ctx.font = `700 ${Math.round(r * 0.62)}px ${fonts.title}`;
@@ -2446,11 +2497,12 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(initials, cx, cy + r * 0.04);
       ctx.restore();
-      return [(cx - r) / W, (cy - r) / H, (r * 2) / W, (r * 2) / H];
+      return [(cx - r) / W, (cy - r) / H, (r * 2) / W, (r * 2) / H, rotDeg];
     } else if (stickerId === 'editorial_rule') {
       const cx = W * 0.5 + offX;
-      const cy = H * 0.84 + offY;
+      const cy = (spec.isExtra ? H * 0.5 : H * 0.84) + offY;
       const half = W * 0.16 * sc;
+      applyLocalRotate(cx, cy);
       ctx.strokeStyle = theme.accent;
       ctx.lineWidth = Math.max(1, W * 0.002);
       ctx.beginPath();
@@ -2464,12 +2516,12 @@
       ctx.fillText('✦', cx, cy + 1);
       ctx.restore();
       const bh = Math.max(H * 0.05, W * 0.04 * sc);
-      return [(cx - half) / W, (cy - bh / 2) / H, (half * 2) / W, bh / H];
+      return [(cx - half) / W, (cy - bh / 2) / H, (half * 2) / W, bh / H, rotDeg];
     } else if (stickerId === 'floral_corner') {
-      const rRect = primaryRect || [0.15, 0.15, 0.70, 0.70];
-      const cx = (rRect[0] + rRect[2]) * W + offX;
-      const cy = rRect[1] * H + offY;
+      const cx = (spec.isExtra ? W * 0.5 : (rRect[0] + rRect[2]) * W) + offX;
+      const cy = (spec.isExtra ? H * 0.5 : rRect[1] * H) + offY;
       const sz = W * 0.11 * sc;
+      applyLocalRotate(cx, cy);
       if (BUNDLED_ASSETS.floral_peony && BUNDLED_ASSETS.floral_peony.complete) {
         const aspect = BUNDLED_ASSETS.floral_peony.naturalHeight / BUNDLED_ASSETS.floral_peony.naturalWidth;
         const dw = sz * 2, dh = dw * aspect;
@@ -2477,7 +2529,7 @@
         ctx.shadowBlur = 10;
         ctx.drawImage(BUNDLED_ASSETS.floral_peony, cx - dw * 0.52, cy - dh * 0.45, dw, dh);
         ctx.restore();
-        return [(cx - dw * 0.52) / W, (cy - dh * 0.45) / H, dw / W, dh / H];
+        return [(cx - dw * 0.52) / W, (cy - dh * 0.45) / H, dw / W, dh / H, rotDeg];
       }
       ctx.strokeStyle = theme.accent;
       ctx.lineWidth = Math.max(1.5, W * 0.0025);
@@ -2493,21 +2545,22 @@
         ctx.restore();
       }
       ctx.restore();
-      return [(cx - sz) / W, (cy - sz) / H, (sz * 2) / W, (sz * 2) / H];
+      return [(cx - sz) / W, (cy - sz) / H, (sz * 2) / W, (sz * 2) / H, rotDeg];
     } else if (stickerId === 'stamp_heart') {
-      const rRect = primaryRect || [0.15, 0.15, 0.70, 0.70];
-      const sx = rRect[0] * W - W * 0.02 + offX;
-      const sy = (rRect[1] + rRect[3]) * H - W * 0.08 + offY;
       const sw = W * 0.13 * sc, sh = W * 0.13 * sc;
+      const sx = (spec.isExtra ? W * 0.5 - sw / 2 : rRect[0] * W - W * 0.02) + offX;
+      const sy = (spec.isExtra ? H * 0.5 - sh / 2 : (rRect[1] + rRect[3]) * H - W * 0.08) + offY;
       if (BUNDLED_ASSETS.heart_stamp && BUNDLED_ASSETS.heart_stamp.complete && BUNDLED_ASSETS.heart_stamp.naturalWidth > 0) {
         const aspect = BUNDLED_ASSETS.heart_stamp.naturalHeight / BUNDLED_ASSETS.heart_stamp.naturalWidth;
         const dh = sw * aspect;
+        applyLocalRotate(sx + sw / 2, sy + dh / 2);
         ctx.shadowColor = 'rgba(0,0,0,0.25)';
         ctx.shadowBlur = 8;
         ctx.drawImage(BUNDLED_ASSETS.heart_stamp, sx, sy, sw, dh);
         ctx.restore();
-        return [sx / W, sy / H, sw / W, dh / H];
+        return [sx / W, sy / H, sw / W, dh / H, rotDeg];
       }
+      applyLocalRotate(sx + sw / 2, sy + sh / 2);
       ctx.fillStyle = '#F7F1E3';
       ctx.shadowColor = 'rgba(0,0,0,0.22)';
       ctx.shadowBlur = 8;
@@ -2519,28 +2572,42 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('♥', sx + sw / 2, sy + sh / 2);
       ctx.restore();
-      return [sx / W, sy / H, sw / W, sh / H];
+      return [sx / W, sy / H, sw / W, sh / H, rotDeg];
     } else if (stickerId === 'date_badge') {
-      const bx = W * 0.06 + offX, by = H * 0.66 + offY, bw = W * 0.24 * sc, bh = H * 0.28 * sc;
+      const bw = W * 0.24 * sc, bh = H * 0.28 * sc;
+      const bx = (spec.isExtra ? W * 0.5 - bw / 2 : W * 0.06) + offX;
+      const by = (spec.isExtra ? H * 0.5 - bh / 2 : H * 0.66) + offY;
+      applyLocalRotate(bx + bw / 2, by + bh / 2);
       const g = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
       g.addColorStop(0, theme.muted);
       g.addColorStop(1, theme.bg);
       ctx.fillStyle = g;
       ctx.fillRect(bx, by, bw, bh);
-      const parts = (page.subtitle || '12 • 12 • 26').replace(/[^0-9]/g, ' ').trim().split(/\s+/).slice(0, 3);
+      const parts = ((page && page.subtitle) || '12 • 12 • 26').replace(/[^0-9]/g, ' ').trim().split(/\s+/).slice(0, 3);
       const rows = parts.length === 3 ? parts : ['12', '12', '26'];
       ctx.fillStyle = '#FFFFFF';
       ctx.font = `700 ${Math.round(bh * 0.22)}px Georgia, serif`;
       ctx.textAlign = 'center';
       rows.forEach((rTxt, idx) => ctx.fillText(rTxt, bx + bw / 2, by + bh * (0.34 + idx * 0.26)));
       ctx.restore();
-      return [bx / W, by / H, bw / W, bh / H];
+      return [bx / W, by / H, bw / W, bh / H, rotDeg];
     }
     ctx.restore();
-    const sc2 = Math.max(0.25, Math.min(2.5, page.stickerScale || 1));
-    const ox2 = (page.stickerX || 0), oy2 = (page.stickerY || 0);
-    const bw = 0.18 * sc2, bh = 0.14 * sc2;
-    return [0.5 + ox2 - bw / 2, 0.82 + oy2 - bh / 2, bw, bh];
+    return null;
+  }
+
+  function drawStickerOverlay(ctx, page, W, H, primaryRect, theme, fonts, customStickerMap) {
+    const stickerId = page && page.stickerId ? page.stickerId : 'none';
+    if (stickerId === 'none') return null;
+    return drawStickerBySpec(ctx, {
+      stickerId,
+      x: page.stickerX || 0,
+      y: page.stickerY || 0,
+      scale: page.stickerScale || 1,
+      rot: page.stickerRot || 0,
+      customStickerId: page.customStickerId,
+      isExtra: false
+    }, W, H, primaryRect, theme, fonts, customStickerMap, page);
   }
 
   function measureTrackedWidth(ctx, str, trackingPx) {
@@ -2675,16 +2742,19 @@
     let scrimDrawn = false;
 
     function drawSlotAt(idx) {
+      if (typeof page.slotCount === 'number' && idx >= page.slotCount) return null;
       const customBox = page.slotBoxes && page.slotBoxes[idx];
       const rect = (Array.isArray(customBox) && customBox.length >= 4) ? customBox : activeSlots[idx];
       if (!rect) return null;
       const slot = (page.slots && page.slots[idx]) || createEmptySlot(null);
       const slotFrame = slot.frameId || activeFrame;
+      const slotShape = slot.shape || 'auto';
       const x = rect[0] * W;
       const y = rect[1] * H;
       const w = rect[2] * W;
       const h = rect[3] * H;
-      const rotRad = ((rect[4] || 0) * Math.PI) / 180;
+      const totalRotDeg = (rect[4] || 0) + (slot.rot || 0);
+      const rotRad = (totalRotDeg * Math.PI) / 180;
       const photo = slot.photoId ? photoMap[slot.photoId] : null;
 
       ctx.save();
@@ -2717,21 +2787,18 @@
         ctx.fill();
         ctx.shadowColor = 'transparent';
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad - bot;
-      } else if (slotFrame === 'hairline') {
-        ctx.strokeStyle = theme.accent;
-        ctx.lineWidth = Math.max(1, W * 0.0018);
-        ctx.strokeRect(x, y, w, h);
       } else if (slotFrame === 'corner_brackets') {
-        const bl = Math.min(w, h) * 0.10;
-        ctx.strokeStyle = theme.accent;
-        ctx.lineWidth = Math.max(1.5, W * 0.0025);
-        ctx.beginPath();
-        ctx.moveTo(x, y + bl); ctx.lineTo(x, y); ctx.lineTo(x + bl, y);
-        ctx.moveTo(x + w - bl, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + bl);
-        ctx.moveTo(x, y + h - bl); ctx.lineTo(x, y + h); ctx.lineTo(x + bl, y + h);
-        ctx.moveTo(x + w - bl, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - bl);
-        ctx.stroke();
-        const pad = Math.min(w, h) * 0.03;
+        const pad = Math.min(w, h) * 0.035;
+        ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
+      } else if (slotFrame === 'matte') {
+        const pad = Math.min(w, h) * 0.085;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.16)';
+        ctx.shadowBlur = Math.max(6, W * 0.014);
+        ctx.shadowOffsetY = Math.max(2, W * 0.005);
+        ctx.fillStyle = '#FBF9F5';
+        ctx.fillRect(x, y, w, h);
+        ctx.restore();
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
       } else if (slotFrame === 'matte_dark') {
         const pad = Math.min(w, h) * 0.075;
@@ -2747,12 +2814,7 @@
         ctx.shadowColor = 'transparent';
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
       } else if (slotFrame === 'double_rule') {
-        const pad = Math.min(w, h) * 0.03;
-        ctx.strokeStyle = theme.accent;
-        ctx.lineWidth = Math.max(1.5, W * 0.0025);
-        ctx.strokeRect(x, y, w, h);
-        ctx.lineWidth = Math.max(1, W * 0.0012);
-        ctx.strokeRect(x + pad * 0.45, y + pad * 0.45, w - pad * 0.9, h - pad * 0.9);
+        const pad = Math.min(w, h) * 0.032;
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
       } else if (slotFrame === 'film35') {
         const isLandscape = w >= h * 1.15;
@@ -2813,6 +2875,10 @@
       }
 
       const pngFrameMeta = FRAMES[slotFrame] && FRAMES[slotFrame].png ? FRAMES[slotFrame] : null;
+      const frameShapeMap = { circle: 'circle', rounded: 'rounded', arch: 'arch', oval: 'oval', torn: 'torn' };
+      const effectiveShape = (slotShape && slotShape !== 'auto')
+        ? slotShape
+        : (pngFrameMeta ? (pngFrameMeta.isCircle ? 'circle' : 'oval') : (frameShapeMap[slotFrame] || 'rect'));
       let fBox = null;
       if (pngFrameMeta) {
         const fImg = getLazyAsset('frames/' + pngFrameMeta.png);
@@ -2824,25 +2890,28 @@
         const fx = x + (w - fw) / 2, fy = y + (h - fh) / 2;
         fBox = { fImg, fx, fy, fw, fh };
         const bx = pngFrameMeta.box || [0.11, 0.09, 0.78, 0.82];
-        const ox = fx + fw * bx[0], oy = fy + fh * bx[1], ow = fw * bx[2], oh = fh * bx[3];
-        if (pngFrameMeta.isCircle) {
-          const r = Math.min(ow, oh) / 2;
-          ctx.beginPath(); ctx.arc(ox + ow / 2, oy + oh / 2, r, 0, Math.PI * 2); ctx.closePath();
-        } else {
-          applyOvalPath(ctx, ox, oy, ow, oh);
-        }
-        ix = ox; iy = oy; iw = ow; ih = oh;
-      } else if (slotFrame === 'circle') {
-        const r = Math.min(iw, ih) / 2;
-        ctx.beginPath(); ctx.arc(ix + iw / 2, iy + ih / 2, r, 0, Math.PI * 2); ctx.closePath();
-      } else if (slotFrame === 'rounded') applyRoundedRectPath(ctx, ix, iy, iw, ih, Math.min(iw, ih) * 0.05);
-      else if (slotFrame === 'arch') applyArchPath(ctx, ix, iy, iw, ih);
-      else if (slotFrame === 'oval') applyOvalPath(ctx, ix, iy, iw, ih);
-      else if (slotFrame === 'torn') applyTornPaperPath(ctx, ix, iy, iw, ih);
-      else { ctx.beginPath(); ctx.rect(ix, iy, iw, ih); }
+        ix = fx + fw * bx[0]; iy = fy + fh * bx[1]; iw = fw * bx[2]; ih = fh * bx[3];
+      }
 
+      if (slot.shadow && slot.shadow !== 'none') {
+        ctx.save();
+        ctx.shadowColor = slot.shadow === 'editorial' ? 'rgba(0,0,0,0.38)' : 'rgba(0,0,0,0.22)';
+        ctx.shadowBlur = Math.max(10, W * (slot.shadow === 'editorial' ? 0.032 : 0.016));
+        ctx.shadowOffsetY = Math.max(4, W * (slot.shadow === 'editorial' ? 0.014 : 0.007));
+        ctx.fillStyle = theme.card || '#FFFFFF';
+        applySlotShapePath(ctx, effectiveShape, ix, iy, iw, ih);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      applySlotShapePath(ctx, effectiveShape, ix, iy, iw, ih);
       ctx.save();
       ctx.clip();
+      if (slot.flipX) {
+        ctx.translate(ix + iw / 2, 0);
+        ctx.scale(-1, 1);
+        ctx.translate(-(ix + iw / 2), 0);
+      }
       if (photo && photo.img && photo.img.complete) {
         drawCoverImage(ctx, photo.img, ix, iy, iw, ih, slot.zoom, slot.panX, slot.panY, slot.filter || 'color');
       } else {
@@ -2856,17 +2925,55 @@
       }
       ctx.restore();
 
-      if (slotFrame === 'arch' || slotFrame === 'oval') {
+      const customBw = Number(slot.borderWidth) || 0;
+      if (customBw > 0) {
+        ctx.save();
+        applySlotShapePath(ctx, effectiveShape, ix, iy, iw, ih);
+        ctx.strokeStyle = slot.borderColor || theme.accent || '#FFFFFF';
+        ctx.lineWidth = Math.max(1, customBw * (W / 1080));
+        ctx.stroke();
+        ctx.restore();
+      } else if (slotFrame === 'arch' || slotFrame === 'oval' || slotFrame === 'circle') {
+        ctx.save();
+        applySlotShapePath(ctx, effectiveShape, ix, iy, iw, ih);
         ctx.strokeStyle = theme.accent;
         ctx.lineWidth = Math.max(2, W * 0.004);
         ctx.stroke();
-      }
-      if (slotFrame === 'circle') {
-        const r = Math.min(iw, ih) / 2;
-        ctx.beginPath(); ctx.arc(ix + iw / 2, iy + ih / 2, r, 0, Math.PI * 2);
+        ctx.restore();
+      } else if (slotFrame === 'hairline') {
+        ctx.save();
+        const lw = Math.max(1.2, W * 0.002);
         ctx.strokeStyle = theme.accent;
-        ctx.lineWidth = Math.max(2, W * 0.004);
+        ctx.lineWidth = lw;
+        ctx.strokeRect(x + lw * 0.5, y + lw * 0.5, w - lw, h - lw);
+        ctx.restore();
+      } else if (slotFrame === 'corner_brackets') {
+        const bl = Math.min(w, h) * 0.10;
+        ctx.save();
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = Math.max(1.5, W * 0.0025);
+        ctx.beginPath();
+        ctx.moveTo(x, y + bl); ctx.lineTo(x, y); ctx.lineTo(x + bl, y);
+        ctx.moveTo(x + w - bl, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + bl);
+        ctx.moveTo(x, y + h - bl); ctx.lineTo(x, y + h); ctx.lineTo(x + bl, y + h);
+        ctx.moveTo(x + w - bl, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - bl);
         ctx.stroke();
+        ctx.restore();
+      } else if (slotFrame === 'double_rule') {
+        const pad = Math.min(w, h) * 0.032;
+        ctx.save();
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = Math.max(1.5, W * 0.0025);
+        ctx.strokeRect(x, y, w, h);
+        ctx.lineWidth = Math.max(1, W * 0.0012);
+        ctx.strokeRect(x + pad * 0.45, y + pad * 0.45, w - pad * 0.9, h - pad * 0.9);
+        ctx.restore();
+      } else if (slotFrame === 'matte') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = Math.max(1, W * 0.0015);
+        ctx.strokeRect(ix, iy, iw, ih);
+        ctx.restore();
       }
       if (pngFrameMeta && fBox) {
         const fImg = fBox.fImg;
@@ -2935,7 +3042,7 @@
         ctx.restore();
       }
       ctx.restore();
-      return [rect[0], rect[1], rect[2], rect[3]];
+      return [rect[0], rect[1], rect[2], rect[3], totalRotDeg];
     }
 
     function drawMainTextLayer() {
@@ -3142,7 +3249,7 @@
         if (xt) box = drawExtraTextItem(ctx, xt, W, H, theme, fonts);
       } else if (layer.kind === 'xsticker') {
         const xs = (page.extraStickers || []).find(s => s.id === layer.refId);
-        if (xs) box = drawStickerBySpec(ctx, { ...xs, isExtra: true }, W, H, activeSlots[0] || tpl.slots[0], theme, fonts, customStickerMap);
+        if (xs) box = drawStickerBySpec(ctx, { ...xs, isExtra: true }, W, H, activeSlots[0] || tpl.slots[0], theme, fonts, customStickerMap, page);
       }
       ctx.restore();
       if (captureLayers) {
@@ -3157,7 +3264,7 @@
         }
         layerPair[0].width = 0; layerPair[0].height = 0;
       }
-      if (box) hitBoxes.push({ uid: layer.uid, kind: layer.kind, idx: layer.idx, refId: layer.refId, rect: box, locked: !!layer.locked });
+      if (box) hitBoxes.push({ uid: layer.uid, kind: layer.kind, idx: layer.idx, refId: layer.refId, rect: box.slice(0, 4), rotDeg: box[4] || 0, locked: !!layer.locked });
     });
 
     canvas._hitBoxes = hitBoxes;
@@ -3168,7 +3275,15 @@
       if (selBox && selBox.rect) {
         const [rx, ry, rw, rh] = selBox.rect;
         const sx = rx * W, sy = ry * H, sw = rw * W, sh = rh * H;
+        const rotDeg = selBox.rotDeg || 0;
+        const rad = (rotDeg * Math.PI) / 180;
+        const cx = sx + sw / 2, cy = sy + sh / 2;
         ctx.save();
+        if (rad) {
+          ctx.translate(cx, cy);
+          ctx.rotate(rad);
+          ctx.translate(-cx, -cy);
+        }
         ctx.strokeStyle = selBox.locked ? '#F59E0B' : '#3B82F6';
         ctx.lineWidth = Math.max(2, W * 0.003);
         ctx.setLineDash([6, 4]);
@@ -3181,7 +3296,9 @@
           ctx.lineWidth = Math.max(2, W * 0.0025);
           ctx.fillRect(sx + sw - hs / 2, sy + sh - hs / 2, hs, hs);
           ctx.strokeRect(sx + sw - hs / 2, sy + sh - hs / 2, hs, hs);
-          canvas._resizeHandle = { uid: selBox.uid, kind: selBox.kind, idx: selBox.idx, refId: selBox.refId, rect: [(sx + sw - hs / 2) / W, (sy + sh - hs / 2) / H, hs / W, hs / H] };
+          const wx = cx + (sw / 2) * Math.cos(rad) - (sh / 2) * Math.sin(rad);
+          const wy = cy + (sw / 2) * Math.sin(rad) + (sh / 2) * Math.cos(rad);
+          canvas._resizeHandle = { uid: selBox.uid, kind: selBox.kind, idx: selBox.idx, refId: selBox.refId, rotDeg, rect: [(wx - hs / 2) / W, (wy - hs / 2) / H, hs / W, hs / H] };
         }
         ctx.restore();
       }
@@ -3241,20 +3358,23 @@
     pages.forEach((pg, pageIdx) => {
       const tpl = getTemplate(preset.mode, pg.tplId);
       const aSlots = getAdaptedSlots(tpl, preset.w, preset.h);
+      const maxSlots = typeof pg.slotCount === 'number' ? Math.max(0, pg.slotCount) : (pg.slots || []).length;
       (pg.slots || []).forEach((sl, sIdx) => {
+        if (sIdx >= maxSlots) return;
+        const box = (pg.slotBoxes && pg.slotBoxes[sIdx]) || aSlots[sIdx];
         if (!sl || !sl.photoId || !photoMap[sl.photoId]) {
           emptyItems.push({ pageIdx, slotIdx: sIdx, type: 'empty', dpi: 0 });
-        } else if (aSlots[sIdx]) {
+        } else if (box) {
           const p = photoMap[sl.photoId];
           const zoom = Math.max(1, sl.zoom || 1);
           if (preset.mode === 'magazine' && preset.cmW) {
-            const inchW = Math.max(0.5, aSlots[sIdx][2] * preset.cmW / 2.54);
-            const inchH = Math.max(0.5, aSlots[sIdx][3] * preset.cmH / 2.54);
+            const inchW = Math.max(0.5, box[2] * preset.cmW / 2.54);
+            const inchH = Math.max(0.5, box[3] * preset.cmH / 2.54);
             const effDpi = Math.round(Math.min((p.w || 0) / inchW, (p.h || 0) / inchH) / zoom);
             if (effDpi < 180) lowResItems.push({ pageIdx, slotIdx: sIdx, type: 'lowres', dpi: effDpi });
           } else {
-            const needW = Math.max(320, aSlots[sIdx][2] * preset.w);
-            const needH = Math.max(320, aSlots[sIdx][3] * preset.h);
+            const needW = Math.max(320, box[2] * preset.w);
+            const needH = Math.max(320, box[3] * preset.h);
             const ratio = Math.min((p.w || 0) / (needW * zoom), (p.h || 0) / (needH * zoom));
             if (ratio < 0.7) {
               const effDpi = Math.max(40, Math.round(ratio * 150));
@@ -3502,7 +3622,7 @@
   }
 
   global.SmartLogStudioEngine = {
-    THEMES, TEXTURES, FRAMES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
+    THEMES, TEXTURES, FRAMES, SLOT_SHAPES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
     getDefaultTemplates, getDefaultSeriesPresets, applyPresetLibrary, restoreDefaultPresets, extractTemplateFromPage, extractSeriesPresetFromState,
     getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, analyzePhotoPalette, computeFaceAutoPan, autoArrangePages, renderTemplateSvg,
     ensurePageLayers, renderPageToCanvas, ensureAssetsForPages, runPreFlight, buildZipBlob, buildPdfBlob, buildPsdBlob, onAssetsReady
