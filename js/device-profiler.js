@@ -87,26 +87,42 @@
     return 'mouse';
   }
 
+  function detectViewportBucket(vw) {
+    if (vw < 375) return 'xs';
+    if (vw < 640) return 'sm';
+    if (vw < 1024) return 'md';
+    if (vw < 1440) return 'lg';
+    if (vw < 1920) return 'xl';
+    return '4k';
+  }
+
   function detectDeviceProfile() {
     var nav = global.navigator || {};
+    var conn = nav.connection || nav.mozConnection || nav.webkitConnection || null;
+    var saveData = !!(conn && conn.saveData);
+    var effectiveType = (conn && conn.effectiveType) ? String(conn.effectiveType) : '';
     var mem = Number(nav.deviceMemory) || 0;
     var cores = Math.max(1, Number(nav.hardwareConcurrency) || 4);
     var vw = Number(global.innerWidth) || (global.screen && Number(global.screen.width)) || 1280;
     var vh = Number(global.innerHeight) || (global.screen && Number(global.screen.height)) || 720;
     var dpr = Number(global.devicePixelRatio) || 1;
     var inputMode = detectInputMode();
+    var viewportBucket = detectViewportBucket(vw);
+    var rmMq = safeMatchMedia('(prefers-reduced-motion: reduce)');
+    var reducedMotion = !!(rmMq && rmMq.matches);
 
     var tier = 3;
-    if ((mem > 0 && mem <= 3) || (cores <= 4 && vw < 768)) {
+    if ((mem > 0 && mem <= 3) || cores <= 2 || (cores <= 4 && vw < 768) || saveData || effectiveType === '2g' || effectiveType === 'slow-2g') {
       tier = 1;
     } else if ((mem > 0 && mem <= 6) || vw < 1024) {
       tier = 2;
-    } else if (vw >= 1920) {
+    } else if (vw >= 1920 && cores >= 6 && (mem === 0 || mem >= 8)) {
       tier = 4;
     } else {
       tier = 3;
     }
 
+    var lowSpec = (tier === 1) || (mem > 0 && mem <= 2) || cores <= 2 || saveData;
     var base = TIER_CONFIGS[tier];
     var maxWorkers = base.maxWorkers;
     if (tier === 3) {
@@ -118,6 +134,10 @@
     return {
       tier: tier,
       label: base.label,
+      lowSpec: lowSpec,
+      saveData: saveData,
+      reducedMotion: reducedMotion,
+      viewportBucket: viewportBucket,
       maxWorkers: maxWorkers,
       aiAnalysisDim: base.aiAnalysisDim,
       maxPreviewPx: base.maxPreviewPx,
@@ -132,7 +152,8 @@
         hardwareConcurrency: cores,
         viewportWidth: vw,
         viewportHeight: vh,
-        devicePixelRatio: dpr
+        devicePixelRatio: dpr,
+        effectiveType: effectiveType || null
       }
     };
   }
@@ -148,6 +169,8 @@
       var htmlEl = global.document.documentElement;
       htmlEl.setAttribute('data-device-tier', String(p.tier));
       htmlEl.setAttribute('data-input-mode', p.inputMode);
+      htmlEl.setAttribute('data-viewport', p.viewportBucket || 'lg');
+      htmlEl.setAttribute('data-low-spec', p.lowSpec ? '1' : '0');
     }
     return p;
   }
@@ -162,8 +185,9 @@
   function refreshDeviceProfile() {
     var prevTier = currentProfile ? currentProfile.tier : null;
     var prevMode = currentProfile ? currentProfile.inputMode : null;
+    var prevVp = currentProfile ? currentProfile.viewportBucket : null;
     var next = applyDeviceAttributes(detectDeviceProfile());
-    if (prevTier !== next.tier || prevMode !== next.inputMode) {
+    if (prevTier !== next.tier || prevMode !== next.inputMode || prevVp !== next.viewportBucket) {
       for (var i = 0; i < listeners.length; i++) {
         try {
           listeners[i](next);
@@ -211,6 +235,8 @@
     detectInputMode: detectInputMode,
     detectDeviceProfile: detectDeviceProfile,
     getDeviceProfile: getDeviceProfile,
+    getProfile: getDeviceProfile,
+    getTier: function () { return getDeviceProfile().tier; },
     applyDeviceAttributes: applyDeviceAttributes,
     refreshDeviceProfile: refreshDeviceProfile,
     onProfileChange: onProfileChange

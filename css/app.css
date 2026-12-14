@@ -1852,3 +1852,17 @@ html[data-device-tier="1"] .sl-tog-card.is-active {
     animation: none !important;
   }
 }
+
+/* === v4.3.11 Low-Spec & Ultra-Narrow Viewport Guards === */
+html[data-low-spec="1"] .top,
+html[data-low-spec="1"] .modal,
+html[data-low-spec="1"] .drawer,
+html[data-low-spec="1"] #mobile-nav-scrim {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+@media (max-width: 380px) {
+  .top { padding: 8px 10px; gap: 6px; }
+  .g2, .g3, .g4 { grid-template-columns: 1fr !important; }
+  .btn.sm { padding: 0 8px; font-size: 11.5px; }
+}

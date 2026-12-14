@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `4.3.8`
+* **App Version**: `4.3.11`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-log/`)
 
@@ -18,7 +18,7 @@
 | `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 145 lines (\~9.3 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 180 lines (\~10.7 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.3.8` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 217 lines (\~9.7 KB) |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.3.11` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 217 lines (\~9.7 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`) & `data-device-tier` / `data-input-mode` (`touch` / `hybrid` / `desktop`) | 218 lines (\~6.2 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
 | `js/defaults.js` | Kamus `I18N` (ID/EN), `UMK_REGIONS`, `GL_DATA`/`GL_LABELS`, `STD_CATS`, dan `defaultState()` (`SmartLogDefaults`) | 221 lines (\~21.3 KB) |
@@ -920,3 +920,28 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 ### Update Log `v4.3.8` (Studio Layout Runtime Audit & Critical ReferenceError Fixes)
 * **Perbaikan Runtime Crash `escHtml`, `getSortedPhotos`, & `addPhotos` (`studio/index.html`)**: Menambahkan definisi helper `escHtml()` yang sebelumnya hilang sehingga sempat menghentikan eksekusi `renderSeriesList()`, `renderTemplates()`, `renderVisualPickers()`, dan `refreshAll()` saat startup; memperbaiki pemanggilan `getSortedPhotos()` pada `#btnFillEmptySlots` menjadi `getSortedFilteredPhotos().list`; serta memperbaiki pemanggilan `addPhotos([f], idx)` pada `#btnSlotPickPhoto` menjadi `addPhotoFiles([f], idx)` dengan dukungan penempatan langsung ke slot terpilih.
 * **Sinkronisasi Cache (`sw.js`)**: Versi cache dinaikkan ke `smartlog-offline-v4.3.7`.
+
+### Update Log `v4.3.9` (Right Sidebar Design UI/UX Overhaul)
+* **Hierarki Navigasi & Sticky Tab Bar (`studio/index.html`)**: Tab bar `.rtabs` ditingkatkan menjadi `position: sticky; top: 0; z-index: 15` berlatar *frosted glass*, tinggi sentuh ergonomis (`min-height: 40px`), dan gulir horizontal mulus di layar sempit `320px`.
+* **Restrukturisasi 5 Panel Right Sidebar (`#rp_layout`, `#rp_style`, `#rp_text`, `#rp_slot`, `#rp_layer`)**:
+  * **Tab `Layout`**: Disusun ulang menjadi 4 tahap alur kerja (*1. Ukuran & Mode Kanvas* dengan cermin switcher mode + grid 2-kolom Print Basis/Bleed → *2. Aksi Cepat Otomasi* `✨ Susun Otomatis`, `Isi Slot Kosong`, `Tema Serasi Foto` → *3. Tata Letak Halaman Ini* dengan sticky filter bar `.sticky-subbar` → *4. Series Preset*).
+  * **Tab `Style`**: Target Cakupan Gaya terkunci *sticky* (`.sticky-scope-grp`) tepat di bawah tab bar, serta galeri Tekstur, Bingkai (lengkap dengan catatan standar cetak bersih `#magCleanFrameNote` di mode *Print Magazine*), dan Ornamen dibungkus accordion `<details class="r-acc">` anti-scroll panjang.
+  * **Tab `Text`**: Dikelompokkan menjadi 4 kartu terstruktur (*Judul & Subjudul + Perataan Kiri/Tengah/Kanan & Warna* → *Paket Font Estetik* → *Tipografi & Posisi 2-kolom* → *Accordion Kutipan, Momen & Teks Pinggir*).
+  * **Tab `Slot`**: Dilengkapi kartu status `#slotStatusCard` (thumbnail mini, dimensi px, `Ganti Foto`, `Kosongkan Slot`), kontrol *Zoom/Pan* 2-kolom, tombol `Pusatkan Wajah` (`#btnSlotCenterFace`), `Override Bingkai Slot` (`#selSlotFrameOverride`), dan `Tukar Posisi Slot` (`#selSlotSwap`).
+  * **Tab `Layers`**: Peningkatan target sentuh `.lbtn` (`26px`) dan pembatasan overflow horizontal `#layerPropBox`.
+* **Sinkronisasi Cache (`sw.js`)**: Versi cache dinaikkan ke `smartlog-offline-v4.3.9`.
+
+### Update Log `v4.3.10` (True 100% Full-Monitor Presentation Mode)
+* **Fullscreen API & Edge-to-Edge Stage (`studio/index.html`)**: `openPresentationMode()` kini memicu `requestFullscreen({ navigationUI: 'hide' })` (dengan fallback `webkitRequestFullscreen`) pada `#presentModal` agar presentasi langsung mengisi 100% satu monitor penuh tanpa address bar, tab browser, atau taskbar OS.
+* **Floating Overlay Header & Kanvas Penuh**: `.present-top` diubah menjadi *floating overlay* di atas `.present-stage` (`padding: 0`) dan `#presentCanvas` dirender dinamis hingga dimensi layar aktual (`vw × vh × dpr`, maks `3840px`) dengan `object-fit: contain` tanpa ruang kosong berlebih.
+* **Sinkronisasi `Esc`, `resize`, & Tombol Layar Penuh**: Listener `fullscreenchange` / `webkitfullscreenchange` otomatis menutup modal saat keluar dari fullscreen browser melalui `Esc`, `closePresentationMode()` otomatis keluar dari fullscreen bila aktif, serta ditambahkan tombol `#btnTogglePresentFs` dan auto re-render saat `resize`.
+* **Sinkronisasi Cache (`sw.js`)**: Versi cache dinaikkan ke `smartlog-offline-v4.3.10`.
+
+### Update Log `v4.3.11` (All-Screen & All-Device-Spec Adaptive Optimization)
+* **Perbaikan API & Deteksi Hardware/Jaringan (`js/device-profiler.js`)**: Menambahkan alias `getProfile()` dan `getTier()` agar sinkron dengan `studio/index.html` (memperbaiki bug lama di mana `getTier` jatuh ke `4`); menambahkan deteksi `navigator.connection` (`saveData`, `effectiveType`), `cores <= 2`, `prefers-reduced-motion`, serta atribut `<html data-viewport="xs|sm|md|lg|xl|4k" data-low-spec="1|0">`.
+* **Optimasi Semua Ukuran Layar `320px–4K` (`studio/index.html`, `css/app.css`)**:
+  * **Ultra-Mini (`<= 380px`)**: Penyesuaian grid `.vpick-grid` (2 kolom), `.font-grid` (1 kolom), `.row2` (1 kolom), `.tray-grid` (2 kolom), serta guard anti-overflow horizontal.
+  * **Laptop Ringkas (`1024px–1279px`)**: Lebar sidebar studio disesuaikan menjadi `216px / 304px` agar ruang kanvas tengah tetap lega.
+  * **Layar Besar & `4K` (`>= 1680px`)**: Lebar sidebar studio `276px / 384px`, area stage `max-width: 1120px`, dan resolusi preview kanvas hingga `2560px` (`3840px` di mode Presentasi).
+* **Optimasi Semua Spesifikasi Perangkat (`Tier 1–4`)**: Pada perangkat `data-device-tier="1"` atau `data-low-spec="1"`, `backdrop-filter: blur(...)` berat dinonaktifkan secara otomatis, DPR preview dibatasi ke `1.25x`, dan batas dimensi kanvas disesuaikan (`960–1080px` preview, `1600px` Presentasi) agar tetap mulus tanpa lag atau OOM.
+* **Sinkronisasi Cache (`sw.js`)**: Versi cache dinaikkan ke `smartlog-offline-v4.3.11`.
