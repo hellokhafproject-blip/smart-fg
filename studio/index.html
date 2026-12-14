@@ -266,6 +266,10 @@
     body{height:100dvh;overflow:hidden}
     .ws{flex:1;min-height:0}
     .pane{height:100%;max-height:none;align-self:stretch}
+    .pane.right{overflow:hidden;display:flex;flex-direction:column}
+    .pane.right .rtabs{position:relative;top:auto;flex:none}
+    .pane.right .rbody{flex:1;min-height:0;overflow-y:auto}
+    .sticky-scope-grp,.sticky-subbar{top:0}
   }
 
   .draft-list{display:flex;flex-direction:column;gap:8px;max-width:680px;width:100%;margin:0 auto}
@@ -307,6 +311,7 @@
     .canvas-box{min-height:200px;padding:4px}
     .strip{padding-bottom:max(8px,env(safe-area-inset-bottom))}
     #previewCanvas{max-height:48dvh}
+    .sticky-scope-grp,.sticky-subbar{position:relative;top:auto;z-index:1;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   }
   @media(min-width:600px) and (max-width:1023px){
     .tray-grid{grid-template-columns:repeat(4,1fr)}
@@ -943,9 +948,9 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.3.11"></script>
-<script src="./js/studio-db.js?v=4.3.11"></script>
-<script src="./js/layout-engine.js?v=4.3.11"></script>
+<script src="../js/device-profiler.js?v=4.3.13"></script>
+<script src="./js/studio-db.js?v=4.3.13"></script>
+<script src="./js/layout-engine.js?v=4.3.13"></script>
 <script>
 (function () {
   'use strict';
@@ -1274,10 +1279,7 @@
   });
 
   document.querySelectorAll('.rtab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('act', b === btn));
-      document.querySelectorAll('.rpanel').forEach(p => p.classList.toggle('act', p.id === 'rp_' + btn.dataset.rtab));
-    });
+    btn.addEventListener('click', () => openRightTab(btn.dataset.rtab));
   });
 
   document.querySelectorAll('[data-mpane]').forEach(btn => {
@@ -1352,6 +1354,49 @@
     root.querySelectorAll('select').forEach(syncCustomSelectUI);
   }
 
+  function syncDynamicRightControls() {
+    const pg = state.pages[state.activePageIdx];
+    const slotCount = pg && pg.slots ? pg.slots.length : 0;
+    if (slotCount > 0) state.activeSlotIdx = Math.max(0, Math.min(slotCount - 1, state.activeSlotIdx || 0));
+    else state.activeSlotIdx = 0;
+
+    if ($('#rpModeCarousel')) $('#rpModeCarousel').classList.toggle('act', state.mode === 'carousel');
+    if ($('#rpModeMagazine')) $('#rpModeMagazine').classList.toggle('act', state.mode === 'magazine');
+    if ($('#magCleanFrameNote')) $('#magCleanFrameNote').style.display = state.mode === 'magazine' ? 'block' : 'none';
+
+    const curAlign = (pg && pg.titleAlign) || 'center';
+    document.querySelectorAll('#txtAlignSeg [data-talign]').forEach(b => b.classList.toggle('act', b.dataset.talign === curAlign));
+
+    if ($('#lblSlotIdx')) $('#lblSlotIdx').textContent = `${L('Slot', 'Slot')} ${state.activeSlotIdx + 1}/${Math.max(1, slotCount)}`;
+    const thumbEl = $('#slotStatusThumb');
+    const nameEl = $('#lblSlotPhotoName');
+    const dimEl = $('#lblSlotPhotoDim');
+    const activeSlot = pg && pg.slots && pg.slots[state.activeSlotIdx];
+    const activePh = activeSlot && activeSlot.photoId ? state.photoMap[activeSlot.photoId] : null;
+    if (thumbEl && nameEl && dimEl) {
+      if (activePh && activePh.url) {
+        thumbEl.innerHTML = `<img src="${activePh.url}" alt="">`;
+        nameEl.textContent = activePh.name || L('Foto Terpasang', 'Placed Photo');
+        dimEl.textContent = `${activePh.w || '?'} × ${activePh.h || '?'} px`;
+      } else {
+        thumbEl.textContent = L('Kosong', 'Empty');
+        nameEl.textContent = L('Slot masih kosong', 'Slot is empty');
+        dimEl.textContent = L('Seret foto atau klik Ganti Foto', 'Drop photo or click Replace Photo');
+      }
+    }
+    if ($('#btnSlotClearPhoto')) $('#btnSlotClearPhoto').disabled = !activePh;
+    if ($('#btnSlotCenterFace')) $('#btnSlotCenterFace').disabled = !activePh;
+    if ($('#selSlotFrameOverride')) $('#selSlotFrameOverride').value = (activeSlot && activeSlot.frameId) || '';
+    if ($('#selSlotSwap')) {
+      const opts = [`<option value="">${L('Tukar dengan...', 'Swap with...')}</option>`];
+      for (let i = 0; i < slotCount; i++) {
+        if (i !== state.activeSlotIdx) opts.push(`<option value="${i}">${L('Slot', 'Slot')} ${i + 1}</option>`);
+      }
+      $('#selSlotSwap').innerHTML = opts.join('');
+      $('#selSlotSwap').value = '';
+    }
+  }
+
   function syncSelectOptions() {
     const pSel = $('#selPreset');
     const pList = Object.values(E.PRESETS).filter(p => p.mode === state.mode);
@@ -1370,40 +1415,9 @@
       : `<option value="">${L('(Belum ada PNG diunggah)','(No PNG uploaded yet)')}</option>`;
     const sfOv = $('#selSlotFrameOverride');
     if (sfOv) {
-      sfOv.innerHTML = `<option value="">${L('Ikuti Halaman', 'Follow Page')}</option>` + Object.values(E.FRAMES).map(f => `<option value="${f.id}">${EN ? (f.nameEn || f.name) : f.name}</option>`).join('');
+      sfOv.innerHTML = `<option value="">${L('Ikuti Halaman', 'Follow Page')}</option>` + Object.values(E.FRAMES).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
     }
-    if ($('#rpModeCarousel')) $('#rpModeCarousel').classList.toggle('act', state.mode === 'carousel');
-    if ($('#rpModeMagazine')) $('#rpModeMagazine').classList.toggle('act', state.mode === 'magazine');
-    if ($('#magCleanFrameNote')) $('#magCleanFrameNote').style.display = state.mode === 'magazine' ? 'block' : 'none';
-    const curAlign = (pg && pg.titleAlign) || 'center';
-    document.querySelectorAll('#txtAlignSeg [data-talign]').forEach(b => b.classList.toggle('act', b.dataset.talign === curAlign));
-    const slotCount = pg && pg.slots ? pg.slots.length : 0;
-    if ($('#lblSlotIdx')) $('#lblSlotIdx').textContent = `${L('Slot', 'Slot')} ${state.activeSlotIdx + 1}/${Math.max(1, slotCount)}`;
-    const thumbEl = $('#slotStatusThumb');
-    const nameEl = $('#lblSlotPhotoName');
-    const dimEl = $('#lblSlotPhotoDim');
-    const activeSlot = pg && pg.slots && pg.slots[state.activeSlotIdx];
-    const activePh = activeSlot && activeSlot.photoId ? state.photoMap[activeSlot.photoId] : null;
-    if (thumbEl && nameEl && dimEl) {
-      if (activePh && activePh.url) {
-        thumbEl.innerHTML = `<img src="${activePh.url}" alt="">`;
-        nameEl.textContent = activePh.name || L('Foto Terpasang', 'Placed Photo');
-        dimEl.textContent = `${activePh.w || '?'} × ${activePh.h || '?'} px`;
-      } else {
-        thumbEl.textContent = L('Kosong', 'Empty');
-        nameEl.textContent = L('Slot masih kosong', 'Slot is empty');
-        dimEl.textContent = L('Seret foto atau klik Ganti Foto', 'Drop photo or click Replace Photo');
-      }
-    }
-    if ($('#selSlotFrameOverride')) $('#selSlotFrameOverride').value = (activeSlot && activeSlot.frameId) || '';
-    if ($('#selSlotSwap')) {
-      const opts = [`<option value="">${L('Tukar dengan...', 'Swap with...')}</option>`];
-      for (let i = 0; i < slotCount; i++) {
-        if (i !== state.activeSlotIdx) opts.push(`<option value="${i}">${L('Slot', 'Slot')} ${i + 1}</option>`);
-      }
-      $('#selSlotSwap').innerHTML = opts.join('');
-      $('#selSlotSwap').value = '';
-    }
+    syncDynamicRightControls();
     syncAllCustomSelects();
   }
 
@@ -1790,7 +1804,6 @@
 
   function syncInputs() {
     const isMag = state.mode === 'magazine';
-    syncAllCustomSelects();
     if ($('#selTraySort')) $('#selTraySort').value = state.traySort || 'upload';
     if ($('#chkSplitSpread')) $('#chkSplitSpread').checked = !!state.splitSpread;
     $('#magPrintOpts').style.display = isMag ? 'block' : 'none';
@@ -1866,13 +1879,14 @@
     $('#inpBgColor').value = curBgHex;
     renderColorSwatchBars(curBgHex, curTitleHex);
 
+    syncDynamicRightControls();
     const slot = (pg.slots && pg.slots[state.activeSlotIdx]) || { zoom: 1, panX: 0, panY: 0, filter: 'color' };
-    $('#lblSlotIdx').textContent = `Slot ${state.activeSlotIdx + 1}`;
     $('#selSlotFilter').value = slot.filter || 'color';
     $('#rngZoom').value = slot.zoom || 1;
     $('#lblZoom').textContent = `${(slot.zoom || 1).toFixed(2)}×`;
     $('#rngPanX').value = slot.panX || 0;
     $('#rngPanY').value = slot.panY || 0;
+    syncAllCustomSelects();
   }
 
   function renderPreFlight() {
@@ -1995,8 +2009,20 @@
 
   // ==================== Layer Panel & Direct Canvas Manipulation ====================
   function openRightTab(tabName) {
+    if (window.innerWidth < 1024) {
+      const mr = document.querySelector('[data-mpane="right"]');
+      const prEl = $('#paneRight');
+      if (mr && prEl && prEl.classList.contains('hide-mob')) mr.click();
+    } else {
+      const ws = document.querySelector('.ws');
+      if (ws && ws.classList.contains('hide-right')) ws.classList.remove('hide-right');
+    }
     document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('act', b.dataset.rtab === tabName));
     document.querySelectorAll('.rpanel').forEach(pn => pn.classList.toggle('act', pn.id === 'rp_' + tabName));
+    const rb = document.querySelector('#paneRight .rbody');
+    if (rb) rb.scrollTop = 0;
+    const pr = $('#paneRight');
+    if (pr) pr.scrollTop = 0;
   }
 
   function getLayerLabel(pg, layer) {
@@ -2305,7 +2331,6 @@
         if (xs) xs.scale = Math.max(0.25, Math.min(2.5, drag.origScale + delta));
       }
       syncInputs();
-      renderLayerPanel();
       drawPreview();
       return;
     }
@@ -2655,7 +2680,8 @@
       const preset = getActivePreset();
       const tpl = E.getTemplate(state.mode, pg.tplId);
       const aSlots = E.getAdaptedSlots(tpl, preset.w, preset.h);
-      const autoPan = E.computeFaceAutoPan(ph, aSlots[state.activeSlotIdx] || [0.1, 0.1, 0.8, 0.8], preset.w, preset.h);
+      const slotBox = (pg.slotBoxes && pg.slotBoxes[state.activeSlotIdx]) || aSlots[state.activeSlotIdx] || [0.1, 0.1, 0.8, 0.8];
+      const autoPan = E.computeFaceAutoPan(ph, slotBox, preset.w, preset.h);
       sl.panX = autoPan.panX;
       sl.panY = autoPan.panY;
       refreshAll();
@@ -4414,20 +4440,24 @@
 
   $('#btnResetTextPos').addEventListener('click', () => {
     const pg = state.pages[state.activePageIdx];
+    if (!pg) return;
     pg.titleScale = 1; pg.titleOffsetX = 0; pg.titleOffsetY = 0; pg.titleColor = '';
+    pg.titleLineHeight = 1.25; pg.titleLetterSpacing = 0; pg.titleAlign = 'center';
     refreshAll();
   });
 
   $('#selSlotFilter').addEventListener('change', e => {
-    const sl = state.pages[state.activePageIdx].slots[state.activeSlotIdx];
+    const pg = state.pages[state.activePageIdx];
+    const sl = pg && pg.slots && pg.slots[state.activeSlotIdx];
     if (sl) { sl.filter = e.target.value; refreshAll(); }
   });
   function updateCrop(key, val) {
-    const sl = state.pages[state.activePageIdx].slots[state.activeSlotIdx];
+    const pg = state.pages[state.activePageIdx];
+    const sl = pg && pg.slots && pg.slots[state.activeSlotIdx];
     if (!sl) return;
     sl[key] = Number(val);
     if (key === 'zoom') $('#lblZoom').textContent = `${Number(val).toFixed(2)}×`;
-    drawPreview(); renderStrip();
+    drawPreview(); renderStrip(); scheduleAutoSave();
   }
   $('#rngZoom').addEventListener('input', e => updateCrop('zoom', e.target.value));
   $('#rngPanX').addEventListener('input', e => updateCrop('panX', e.target.value));
@@ -5498,6 +5528,9 @@
     $('#btnDelPage').textContent = L('Hapus', 'Delete');
     $('#btnApplyTexAll').textContent = L('Terapkan Tekstur ke Semua Halaman', 'Apply Texture to All Pages');
     $('#btnApplyFrameAll').textContent = L('Terapkan Bingkai ke Semua Halaman', 'Apply Frame to All Pages');
+    document.querySelectorAll('[data-i18n-id]').forEach(el => {
+      el.textContent = EN ? el.getAttribute('data-i18n-en') : el.getAttribute('data-i18n-id');
+    });
     setBtnIco('#btnAddSticker', 'plus', L('Unggah Stiker / Logo PNG', 'Upload PNG Sticker / Logo'));
     $('#btnResetCrop').textContent = L('Reset Posisi & Filter', 'Reset Crop & Filter');
     const rtabs = { layout: L('Layout', 'Layout'), style: L('Gaya', 'Style'), text: L('Teks', 'Text'), slot: L('Slot', 'Slot'), layer: L('Layer', 'Layers') };
@@ -5537,10 +5570,6 @@
     if ($('#btnDrafts')) $('#btnDrafts').innerHTML = `${L('Draf','Drafts')} (<span id="draftCnt">${($('#draftCnt') && $('#draftCnt').textContent) || '0'}</span>)`;
     const activeSortOpt = document.querySelector(`#traySortMenu [data-sortval="${state.traySort || 'upload'}"]`);
     if (activeSortOpt && $('#lblTraySort')) $('#lblTraySort').textContent = EN ? activeSortOpt.getAttribute('data-i18n-en') : activeSortOpt.getAttribute('data-i18n-id');
-    document.querySelectorAll('[data-i18n-id]').forEach(el => {
-      el.textContent = EN ? el.getAttribute('data-i18n-en') : el.getAttribute('data-i18n-id');
-    });
-
     syncSelectOptions();
   }
 
