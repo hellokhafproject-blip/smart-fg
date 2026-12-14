@@ -2208,7 +2208,31 @@ async function handleSendToStudio() {
       let blob = null;
       if (entry.isRaw && r.previewBlob) blob = r.previewBlob;
       else if (typeof entry.getFile === 'function') blob = await entry.getFile();
-      if (blob) items.push({ name: entry.name || 'photo.jpg', blob, isBestShot: !!r.isBestShot });
+      if (blob) {
+        const rawFaces = getItemFaces(r);
+        const faceBoxes = rawFaces
+          .filter(fb => fb && Number.isFinite(fb.x) && Number.isFinite(fb.y) && Number.isFinite(fb.w) && Number.isFinite(fb.h))
+          .slice(0, 6)
+          .map(fb => ({
+            x: Math.max(0, Math.min(1, Number(fb.x))),
+            y: Math.max(0, Math.min(1, Number(fb.y))),
+            w: Math.max(0.01, Math.min(1, Number(fb.w))),
+            h: Math.max(0.01, Math.min(1, Number(fb.h)))
+          }));
+        let primaryFaceBox = null;
+        if (faceBoxes.length) {
+          primaryFaceBox = faceBoxes.reduce((best, cur) => ((cur.w * cur.h) > (best.w * best.h) ? cur : best), faceBoxes[0]);
+        }
+        const exifTs = Number(r.timestamp) || Number(entry.lastModified) || 0;
+        items.push({
+          name: entry.name || 'photo.jpg',
+          blob,
+          isBestShot: !!r.isBestShot,
+          faceBoxes,
+          primaryFaceBox,
+          exifTs
+        });
+      }
     } catch (err) {}
   }
   if (!items.length) {
