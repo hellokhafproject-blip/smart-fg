@@ -12,21 +12,23 @@
   body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) clamp(16px,4vw,32px) calc(24px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--pr) 15%,transparent),transparent 62%),var(--bg);color:var(--tx);font:clamp(14px,1.2vw,16.5px)/1.6 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
   .scene{width:min(100%,560px);padding:16px 8px;text-align:center;animation:fadeIn .24s ease both}
   .illus{width:clamp(175px,36vw,290px);height:auto;margin:0 auto clamp(14px,2.2vw,24px);display:block;overflow:visible;cursor:pointer;transition:transform .2s ease;touch-action:manipulation}
-  .illus.is-pulse .anim-cloud{transform:translateY(-14px) scale(1.04)!important;transition:transform .22s cubic-bezier(.2,1.4,.4,1)}
-  .illus.is-pulse .anim-bolt{filter:drop-shadow(0 0 12px var(--pr));transform:scale(1.25)!important}
+  .pulse-cloud,.pulse-bolt{transform-box:fill-box;transform-origin:center;transition:transform .22s cubic-bezier(.2,1.4,.4,1),filter .22s ease}
+  .illus.is-pulse .pulse-cloud{transform:translateY(-10px) scale(1.04)}
+  .illus.is-pulse .pulse-bolt{filter:drop-shadow(0 0 14px var(--pr));transform:scale(1.22)}
   @keyframes fadeIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
-  @keyframes cloudFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-  @keyframes boltFlash{0%,100%{opacity:.48;transform:scale(.92)}50%{opacity:1;transform:scale(1.1)}}
-  @keyframes wifiPing{0%,100%{opacity:.16;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+  @keyframes cloudFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  @keyframes boltFlash{0%,100%{opacity:.45;transform:scale(.92);filter:drop-shadow(0 0 0 transparent)}50%{opacity:1;transform:scale(1.1);filter:drop-shadow(0 0 10px var(--pr))}}
+  @keyframes wifiPing{0%,100%{opacity:.18;transform:translateY(0)}50%{opacity:1;transform:translateY(-3.5px)}}
   @keyframes ringSpin{to{transform:rotate(360deg)}}
-  @keyframes sparkPulse{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.32)}}
-  .anim-cloud{animation:cloudFloat 2.6s ease-in-out infinite;will-change:transform}
-  .anim-bolt{animation:boltFlash 1.45s ease-in-out infinite;transform-origin:center;transform-box:fill-box;will-change:transform,opacity}
-  .anim-w1{animation:wifiPing 1.5s ease-in-out infinite 0s;will-change:transform,opacity}
-  .anim-w2{animation:wifiPing 1.5s ease-in-out infinite .25s;will-change:transform,opacity}
-  .anim-w3{animation:wifiPing 1.5s ease-in-out infinite .5s;will-change:transform,opacity}
-  .anim-ring{animation:ringSpin 8s linear infinite;transform-origin:center;transform-box:fill-box;will-change:transform}
-  .anim-spark{animation:sparkPulse 1.25s ease-in-out infinite;transform-origin:center;transform-box:fill-box;will-change:transform,opacity}
+  @keyframes sparkPulse{0%,100%{opacity:.28;transform:scale(.72);filter:drop-shadow(0 0 0 transparent)}50%{opacity:1;transform:scale(1.3);filter:drop-shadow(0 0 8px var(--pr))}}
+  @keyframes glowOnly{0%,100%{opacity:.28;filter:drop-shadow(0 0 0 transparent)}50%{opacity:1;filter:drop-shadow(0 0 8px var(--pr))}}
+  .anim-cloud{animation:cloudFloat 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .anim-bolt{animation:boltFlash 1.45s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .anim-w1{animation:wifiPing 1.5s ease-in-out infinite 0s;transform-box:fill-box;transform-origin:center}
+  .anim-w2{animation:wifiPing 1.5s ease-in-out infinite .25s;transform-box:fill-box;transform-origin:center}
+  .anim-w3{animation:wifiPing 1.5s ease-in-out infinite .5s;transform-box:fill-box;transform-origin:center}
+  .anim-ring{animation:ringSpin 8s linear infinite;transform-box:fill-box;transform-origin:center}
+  .anim-spark{animation:sparkPulse 1.25s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   .status-pill{display:inline-flex;align-items:center;gap:8px;margin:0 auto 10px;padding:5px 13px;border-radius:999px;background:var(--p2);border:1px solid var(--ln);font-size:12px;font-weight:700;color:var(--mu)}
   .status-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 8px color-mix(in srgb,var(--warn) 70%,transparent)}
   .status-pill.is-online .status-dot{background:var(--ok);box-shadow:0 0 8px color-mix(in srgb,var(--ok) 70%,transparent)}
@@ -42,15 +44,26 @@
   .btn:focus-visible{outline:2px solid var(--pr);outline-offset:3px}
   .hint{margin-top:16px;font-size:12.5px;color:var(--warn);min-height:18px;font-weight:600}
   @media(max-width:639px){.acts{flex-direction:column;align-items:center}.btn{width:min(100%,290px)}}
-  @media(prefers-reduced-motion:reduce){.scene,.anim-cloud,.anim-bolt,.anim-w1,.anim-w2,.anim-w3,.anim-ring,.anim-spark{animation:none!important;transition:none!important}}
+  @media(prefers-reduced-motion:reduce){
+    .scene,.anim-cloud,.anim-ring{animation:none!important}
+    .illus,.pulse-cloud,.pulse-bolt{transition:none!important}
+    .anim-bolt,.anim-spark{animation:glowOnly 1.8s ease-in-out infinite!important}
+    .anim-w1{animation:glowOnly 1.5s ease-in-out infinite 0s!important}
+    .anim-w2{animation:glowOnly 1.5s ease-in-out infinite .25s!important}
+    .anim-w3{animation:glowOnly 1.5s ease-in-out infinite .5s!important}
+  }
 </style>
 </head>
 <body>
 <main class="scene">
   <svg class="illus" id="illusOffline" viewBox="0 0 240 165" fill="none" aria-hidden="true">
-    <g class="anim-cloud">
-      <path d="M62 118 H172 C188 118 200 105 200 89 C200 74 189 62 174 60 C168 41 150 28 129 28 C104 28 84 47 82 71 C64 72 49 85 49 101 C49 111 55 118 62 118 Z" fill="var(--p2)" stroke="var(--pr)" stroke-opacity=".55" stroke-width="2.5"/>
-      <path class="anim-bolt" d="M128 80 L112 108 H127 L120 136 L146 102 H130 L138 80 Z" fill="var(--pr)"/>
+    <g class="pulse-cloud">
+      <g class="anim-cloud">
+        <path d="M62 118 H172 C188 118 200 105 200 89 C200 74 189 62 174 60 C168 41 150 28 129 28 C104 28 84 47 82 71 C64 72 49 85 49 101 C49 111 55 118 62 118 Z" fill="var(--p2)" stroke="var(--pr)" stroke-opacity=".55" stroke-width="2.5"/>
+        <g class="pulse-bolt">
+          <path class="anim-bolt" d="M128 80 L112 108 H127 L120 136 L146 102 H130 L138 80 Z" fill="var(--pr)"/>
+        </g>
+      </g>
     </g>
     <g>
       <path class="anim-w3" d="M52 28 C64 16, 84 16, 96 28" stroke="var(--pr)" stroke-width="3" stroke-linecap="round"/>
@@ -153,17 +166,20 @@
 
   retryBtn.addEventListener('click', tryReconnect);
   const illusOff = document.getElementById('illusOffline');
-  if (illusOff && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    illusOff.addEventListener('pointermove', (e) => {
-      const r = illusOff.getBoundingClientRect();
-      const dx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 10;
-      const dy = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 8;
-      illusOff.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-    });
-    illusOff.addEventListener('pointerleave', () => { illusOff.style.transform = ''; });
+  if (illusOff) {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      illusOff.addEventListener('pointermove', (e) => {
+        const r = illusOff.getBoundingClientRect();
+        const dx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 10;
+        const dy = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 8;
+        illusOff.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+      });
+      illusOff.addEventListener('pointerleave', () => { illusOff.style.transform = ''; });
+    }
     illusOff.addEventListener('click', () => {
       illusOff.classList.remove('is-pulse');
-      void illusOff.offsetWidth;
+      void illusOff.getBoundingClientRect();
       illusOff.classList.add('is-pulse');
       setTimeout(() => illusOff.classList.remove('is-pulse'), 320);
       tryReconnect();
