@@ -2729,6 +2729,24 @@
         ctx.lineWidth = Math.max(1.5, W * 0.002);
         ctx.strokeRect(W * 0.05, H * 0.05, W * 0.90, H * 0.90);
       }
+      if (opts.snapGuides) {
+        const sg = opts.snapGuides;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = Math.max(1, W * 0.0014);
+        if (Array.isArray(sg.x)) {
+          sg.x.forEach(nx => {
+            const px = nx * W;
+            ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+          });
+        }
+        if (Array.isArray(sg.y)) {
+          sg.y.forEach(ny => {
+            const py = ny * H;
+            ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
+          });
+        }
+      }
       ctx.restore();
     }
   }

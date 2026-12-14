@@ -153,9 +153,34 @@
   .font-card-name{font-size:9.5px;color:var(--mu);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .layer-grip{display:inline-flex;align-items:center;justify-content:center;color:var(--mu);cursor:grab;touch-action:none;padding:4px 2px;flex:none;opacity:.75}
   .layer-grip:hover{opacity:1;color:var(--tx)}
-  .layer-row.dragging{opacity:.42;background:color-mix(in srgb,var(--pr) 16%,var(--pn2))}
-  .layer-row.drop-above{box-shadow:inset 0 2px 0 var(--pr)}
-  .layer-row.drop-below{box-shadow:inset 0 -2px 0 var(--pr)}
+  .layer-row{transition:transform 200ms cubic-bezier(0.2,0,0,1),box-shadow 150ms,background .15s}
+  .layer-row.dragging{transform:scale(1.02);box-shadow:0 8px 22px rgba(0,0,0,.28);z-index:4;opacity:.92;background:color-mix(in srgb,var(--pr) 20%,var(--pn2));border-color:var(--pr)}
+  .layer-drop-line{height:2px;border-radius:2px;background:var(--pr);box-shadow:0 0 6px var(--pr);margin:2px 0;pointer-events:none}
+  .export-wrap{position:relative;display:inline-flex;align-items:center;gap:6px}
+  .export-toggle{display:none}
+  .export-menu{display:inline-flex;align-items:center;gap:6px}
+  @media(max-width:1023px){
+    .export-toggle{display:inline-flex}
+    .export-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);flex-direction:column;align-items:stretch;min-width:168px;padding:6px;border-radius:12px;background:var(--pn);border:1px solid var(--bd);box-shadow:0 12px 28px rgba(0,0,0,.28);z-index:50}
+    .export-wrap.open .export-menu{display:flex}
+    .export-menu .btn{width:100%;justify-content:flex-start}
+  }
+  @media(min-width:1024px){
+    body{height:100dvh;overflow:hidden}
+    .ws{flex:1;min-height:0}
+    .pane{height:100%;max-height:none;align-self:stretch}
+  }
+  .c-sel{position:relative;flex:1;min-width:0}
+  .c-sel-btn{width:100%;min-height:30px;padding:4px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font:600 11px/1.2 inherit;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left;touch-action:manipulation}
+  .c-sel-btn:hover,.c-sel.open .c-sel-btn{border-color:var(--pr)}
+  .c-sel-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .c-sel-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:45;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:4px;box-shadow:0 10px 26px rgba(0,0,0,.24)}
+  .c-sel.open .c-sel-menu{display:flex;flex-direction:column;gap:2px}
+  .c-sel-opt{border:0;background:transparent;color:var(--tx);font:500 11.5px/1.3 inherit;padding:7px 9px;border-radius:7px;text-align:left;cursor:pointer;touch-action:manipulation}
+  .c-sel-opt:hover{background:var(--pn2)}
+  .c-sel-opt.act{background:color-mix(in srgb,var(--pr) 16%,var(--pn));color:var(--pr);font-weight:700}
+  .draft-list{display:flex;flex-direction:column;gap:8px;max-width:680px;width:100%;margin:0 auto}
+  .draft-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);flex-wrap:wrap}
   .nudge-pad{display:flex;align-items:center;gap:4px;margin-top:4px;margin-bottom:8px}
   .nudge-pad .btn{flex:1;min-height:32px;padding:0}
   @media(pointer:coarse){.vpick-card{min-height:68px}.font-card{min-height:56px}.nudge-pad .btn{min-height:38px}}
@@ -218,15 +243,21 @@
   </div>
   <div class="bar-r">
     <span id="saveStatus" style="font-size:11px;color:var(--mu);margin-right:4px"></span>
-    <button type="button" class="btn sm" id="btnResetProject" title="Mulai proyek baru & hapus auto-save">Reset</button>
+    <button type="button" class="btn sm" id="btnDrafts" title="Kelola hingga 8 draf proyek">Draf (<span id="draftCnt">0</span>)</button>
+    <button type="button" class="btn sm" id="btnResetProject" title="Mulai proyek baru (draf tersimpan tetap aman)">Reset</button>
     <button type="button" class="btn sm" id="btnAutoArrange">Susun Otomatis</button>
     <select id="selExportDpi" class="dpi-sel" title="Resolusi Ekspor">
       <option value="150">150 DPI (Draft WA)</option>
       <option value="300">300 DPI (Cetak Lab)</option>
     </select>
-    <button type="button" class="btn sm" id="btnExportOne">Unduh JPG</button>
-    <button type="button" class="btn sm" id="btnExportZip">ZIP Semua</button>
-    <button type="button" class="btn sm pr" id="btnExportPdf">Ekspor PDF</button>
+    <div class="export-wrap" id="exportWrap">
+      <button type="button" class="btn sm pr export-toggle" id="btnExportMenu" aria-expanded="false">Export ▾</button>
+      <div class="export-menu" id="exportMenu">
+        <button type="button" class="btn sm" id="btnExportOne">Unduh JPG</button>
+        <button type="button" class="btn sm" id="btnExportZip">ZIP Semua</button>
+        <button type="button" class="btn sm pr" id="btnExportPdf">Ekspor PDF</button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -235,7 +266,7 @@
     <button type="button" class="btn sm" id="btnToggleLeft" title="Tampilkan/Sembunyikan Panel Foto">Foto</button>
     <span class="wf-step act" id="wfStep1" data-wf="1">1. Foto (<span id="wfPhotoCnt">0</span>)</span>
     <span class="wf-sep" style="color:var(--mu);display:inline-flex;align-items:center"></span>
-    <span class="wf-step" id="wfStep2" data-wf="2">2. Tata Letak &amp; Gaya</span>
+    <span class="wf-step" id="wfStep2" data-wf="2" data-i18n-id="2. Tata Letak &amp; Gaya" data-i18n-en="2. Layout &amp; Style">2. Tata Letak &amp; Gaya</span>
     <span class="wf-sep" style="color:var(--mu);display:inline-flex;align-items:center"></span>
     <span class="wf-step ok" id="wfStep3" data-wf="3">3. Siap Ekspor</span>
   </div>
@@ -259,16 +290,24 @@
       <button type="button" class="btn pr" id="btnAddPhotos" style="width:100%">+ Pilih Foto dari Perangkat</button>
       <div id="trayHint" style="font-size:11px;color:var(--mu);margin-top:6px">Seret foto langsung ke slot kanvas, atau ketuk slot lalu pilih foto.</div>
       <div class="tray-filter" id="trayFilterBar">
-        <button type="button" class="btn sm pr" data-trf="all">Semua</button>
-        <button type="button" class="btn sm" data-trf="unused">Belum</button>
-        <button type="button" class="btn sm" data-trf="used">Dipakai</button>
+        <button type="button" class="btn sm pr" data-trf="all" data-i18n-id="Semua" data-i18n-en="All">Semua</button>
+        <button type="button" class="btn sm" data-trf="unused" data-i18n-id="Belum" data-i18n-en="Unused">Belum</button>
+        <button type="button" class="btn sm" data-trf="used" data-i18n-id="Dipakai" data-i18n-en="Used">Dipakai</button>
       </div>
       <div class="tray-tools">
-        <select id="selTraySort" title="Urutkan Foto">
+        <select id="selTraySort" hidden>
           <option value="upload">Urutan Upload</option>
           <option value="exif">Kronologis EXIF (Terlama → Terbaru)</option>
           <option value="name">Nama File (A–Z)</option>
         </select>
+        <div class="c-sel" id="traySortWrap">
+          <button type="button" class="c-sel-btn" id="btnTraySort" aria-expanded="false"><span id="lblTraySort">Urutan Upload</span><span>▾</span></button>
+          <div class="c-sel-menu" id="traySortMenu">
+            <button type="button" class="c-sel-opt act" data-sortval="upload" data-i18n-id="Urutan Upload" data-i18n-en="Upload Order">Urutan Upload</button>
+            <button type="button" class="c-sel-opt" data-sortval="exif" data-i18n-id="Kronologis EXIF (Terlama → Terbaru)" data-i18n-en="EXIF Chronological (Oldest → Newest)">Kronologis EXIF (Terlama → Terbaru)</button>
+            <button type="button" class="c-sel-opt" data-sortval="name" data-i18n-id="Nama File (A–Z)" data-i18n-en="File Name (A–Z)">Nama File (A–Z)</button>
+          </div>
+        </div>
         <button type="button" class="btn sm" id="btnTrayMulti">Pilih Banyak</button>
       </div>
       <div class="tray-batch" id="trayBatchBar" style="display:none">
@@ -371,6 +410,10 @@
                 <button type="button" class="btn sm" id="btnApplyBgAll" style="flex:1" data-i18n-id="Semua Hal." data-i18n-en="All Pages">Semua Hal.</button>
               </div>
             </label>
+            <div class="row2" style="margin-top:8px">
+              <button type="button" class="btn sm" id="btnCopyStyleNext" data-i18n-id="Salin Gaya ke Hal. Berikutnya" data-i18n-en="Copy Style to Next Page">Salin Gaya ke Hal. Berikutnya</button>
+              <button type="button" class="btn sm" id="btnCopyStyleAll" data-i18n-id="Salin Gaya ke Semua" data-i18n-en="Copy Style to All">Salin Gaya ke Semua</button>
+            </div>
           </div>
         </div>
         <div class="grp">
@@ -401,10 +444,10 @@
           </div>
           <div id="stickerPosBox" style="display:none">
             <div class="row2">
-              <label class="fld">Geser X
+              <label class="fld"><span data-i18n-id="Geser X" data-i18n-en="Offset X">Geser X</span>
                 <input type="range" id="rngStX" min="-0.45" max="0.45" step="0.02" value="0">
               </label>
-              <label class="fld">Geser Y
+              <label class="fld"><span data-i18n-id="Geser Y" data-i18n-en="Offset Y">Geser Y</span>
                 <input type="range" id="rngStY" min="-0.45" max="0.45" step="0.02" value="0">
               </label>
             </div>
@@ -445,22 +488,22 @@
         </div>
         <div class="grp">
           <h4 data-i18n-id="Posisi &amp; Ukuran Judul" data-i18n-en="Title Position &amp; Size">Posisi &amp; Ukuran Judul</h4>
-          <label class="fld">Skala Ukuran (<span id="lblTScale">1.00×</span>)
+          <label class="fld"><span data-i18n-id="Skala Ukuran" data-i18n-en="Size Scale">Skala Ukuran</span> (<span id="lblTScale">1.00×</span>)
             <input type="range" id="rngTitleScale" min="0.6" max="1.8" step="0.05" value="1">
           </label>
           <div class="row2">
-            <label class="fld">Geser X
+            <label class="fld"><span data-i18n-id="Geser X" data-i18n-en="Offset X">Geser X</span>
               <input type="range" id="rngTitleOffX" min="-0.35" max="0.35" step="0.02" value="0">
             </label>
-            <label class="fld">Geser Y
+            <label class="fld"><span data-i18n-id="Geser Y" data-i18n-en="Offset Y">Geser Y</span>
               <input type="range" id="rngTitleOffY" min="-0.35" max="0.35" step="0.02" value="0">
             </label>
           </div>
-          <div style="display:flex;align-items:center;gap:8px">
+          <div style="display:flex;align-items:flex-end;gap:8px">
             <label class="fld" style="flex:1;margin:0"><span data-i18n-id="Warna Judul Kustom" data-i18n-en="Custom Title Color">Warna Judul Kustom</span>
-              <input type="color" id="inpTitleColor" value="#ffffff" style="height:32px;width:100%;padding:2px;border-radius:6px;border:1px solid var(--bd);background:var(--pn2);margin-top:4px">
+              <input type="color" id="inpTitleColor" value="#ffffff" style="height:38px;min-height:38px;width:100%;padding:3px;border-radius:10px;border:1px solid var(--bd);background:var(--pn2);margin-top:4px;cursor:pointer">
             </label>
-            <button type="button" class="btn sm" id="btnResetTextPos" style="margin-top:16px" data-i18n-id="Reset Teks" data-i18n-en="Reset Text">Reset Teks</button>
+            <button type="button" class="btn sm" id="btnResetTextPos" style="height:38px;min-height:38px" data-i18n-id="Reset Teks" data-i18n-en="Reset Text">Reset Teks</button>
           </div>
         </div>
       </div>
@@ -517,9 +560,20 @@
   <div class="grid-ov-body" id="gridModalBody"></div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.1.0"></script>
-<script src="./js/studio-db.js?v=4.1.0"></script>
-<script src="./js/layout-engine.js?v=4.1.0"></script>
+<div class="grid-ov" id="draftModal">
+  <div class="grid-ov-head" style="max-width:680px;width:100%;margin:0 auto 14px">
+    <div><b id="draftModalTitle" style="font-size:15px" data-i18n-id="Manajer Draf Proyek (Maks. 8)" data-i18n-en="Project Draft Manager (Max 8)">Manajer Draf Proyek (Maks. 8)</b></div>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="btn sm pr" id="btnSaveDraftNow" data-i18n-id="+ Simpan Draf Saat Ini" data-i18n-en="+ Save Current Draft">+ Simpan Draf Saat Ini</button>
+      <button type="button" class="btn sm" id="btnCloseDrafts" data-i18n-id="Tutup" data-i18n-en="Close">Tutup</button>
+    </div>
+  </div>
+  <div class="draft-list" id="draftListBody" style="overflow-y:auto;flex:1"></div>
+</div>
+
+<script src="../js/device-profiler.js?v=4.2.0"></script>
+<script src="./js/studio-db.js?v=4.2.0"></script>
+<script src="./js/layout-engine.js?v=4.2.0"></script>
 <script>
 (function () {
   'use strict';
@@ -1144,7 +1198,7 @@
           <button type="button" class="btn sm icon-only" data-ctx="zin" title="Zoom In">${ic('zin', 13)}</button>
           <button type="button" class="btn sm ${isBw ? 'pr' : ''}" data-ctx="bw">B&amp;W</button>
           ${idx > 0 ? `<button type="button" class="btn sm" data-ctx="hero">${ic('star', 13)}${L('Utama','Make Hero')}</button>` : ''}
-          <button type="button" class="btn sm" data-ctx="clear">${ic('close', 13)}${L('Kosongkan','Clear')}</button>` : `<span style="color:var(--mu)">${L('Seret atau ketuk foto di kiri untuk mengisi slot ini','Drag or tap a photo on the left to fill this slot')}</span>`}
+          <button type="button" class="btn sm" data-ctx="clear">${ic('close', 13)}${L('Kosongkan','Clear')}</button>` : `<span style="color:var(--mu)">${window.innerWidth < 1024 ? L("Ketuk tab 'Foto' di atas untuk mengisi slot ini", "Tap 'Photos' tab above to fill this slot") : L('Seret atau ketuk foto di kiri untuk mengisi slot ini','Drag or tap a photo on the left to fill this slot')}</span>`}
         </div>
         <div class="ctx-grp">
           <button type="button" class="btn sm" data-ctx="openSlot">${ic('sliders', 13)}${L('Detail Slot','Slot Detail')}</button>
@@ -1188,6 +1242,7 @@
       brandTitle: state.brandTitle, showGuides: state.showGuides,
       selectedSlotIdx: state.activeSlotIdx,
       selectedLayerUid: state.selectedLayerUid,
+      snapGuides: activeSnapGuides,
       pageNum: state.activePageIdx + 1, totalPages: state.pages.length
     });
   }
@@ -1452,6 +1507,14 @@
   }
 
   let drag = null;
+  let activeSnapGuides = null;
+  const SNAP_THR = 0.015;
+  function snapVal(val, targets = [0.5]) {
+    for (const t of targets) {
+      if (Math.abs(val - t) <= SNAP_THR) return { val: t, snapped: t };
+    }
+    return { val, snapped: null };
+  }
   function hitTestPoint(nx, ny, isTouch = false) {
     const rh = canvas._resizeHandle;
     if (rh && rh.rect) {
@@ -1524,12 +1587,22 @@
     if (drag.kind === 'slot') {
       if (drag.boxMode && drag.origBox) {
         pg.slotBoxes = pg.slotBoxes || {};
-        pg.slotBoxes[drag.idx] = [
-          Math.max(0, Math.min(1 - drag.origBox[2], drag.origBox[0] + dx)),
-          Math.max(0, Math.min(1 - drag.origBox[3], drag.origBox[1] + dy)),
-          drag.origBox[2],
-          drag.origBox[3]
-        ];
+        let nx = Math.max(0, Math.min(1 - drag.origBox[2], drag.origBox[0] + dx));
+        let ny = Math.max(0, Math.min(1 - drag.origBox[3], drag.origBox[1] + dy));
+        const bw = drag.origBox[2], bh = drag.origBox[3];
+        const sgX = [], sgY = [];
+        const cxSnap = snapVal(nx + bw / 2, [0.5]);
+        if (cxSnap.snapped !== null) { nx = cxSnap.snapped - bw / 2; sgX.push(cxSnap.snapped); }
+        else {
+          const lxSnap = snapVal(nx, [0.5]);
+          const rxSnap = snapVal(nx + bw, [0.5]);
+          if (lxSnap.snapped !== null) { nx = lxSnap.snapped; sgX.push(lxSnap.snapped); }
+          else if (rxSnap.snapped !== null) { nx = rxSnap.snapped - bw; sgX.push(rxSnap.snapped); }
+        }
+        const cySnap = snapVal(ny + bh / 2, [0.5]);
+        if (cySnap.snapped !== null) { ny = cySnap.snapped - bh / 2; sgY.push(cySnap.snapped); }
+        activeSnapGuides = (sgX.length || sgY.length) ? { x: sgX, y: sgY } : null;
+        pg.slotBoxes[drag.idx] = [nx, ny, bw, bh];
         drawPreview();
         return;
       }
@@ -1539,38 +1612,27 @@
       sl.panY = Math.max(-1, Math.min(1, drag.oy + (e.clientY - drag.y) / 120));
       syncInputs();
       drawPreview();
-    } else if (drag.kind === 'text') {
-      pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, drag.ox + dx));
-      pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, drag.oy + dy));
-      syncInputs();
-      drawPreview();
-    } else if (drag.kind === 'quote') {
-      pg.quoteOffsetX = Math.max(-0.45, Math.min(0.45, drag.ox + dx));
-      pg.quoteOffsetY = Math.max(-0.45, Math.min(0.45, drag.oy + dy));
-      drawPreview();
-    } else if (drag.kind === 'footer') {
-      pg.footerOffsetX = Math.max(-0.45, Math.min(0.45, drag.ox + dx));
-      pg.footerOffsetY = Math.max(-0.45, Math.min(0.45, drag.oy + dy));
-      drawPreview();
-    } else if (drag.kind === 'sticker') {
-      pg.stickerX = Math.max(-0.48, Math.min(0.48, drag.ox + dx));
-      pg.stickerY = Math.max(-0.48, Math.min(0.48, drag.oy + dy));
-      syncInputs();
-      drawPreview();
-    } else if (drag.kind === 'xtext') {
-      const xt = (pg.extraTexts || []).find(t => t.id === drag.refId);
-      if (xt) {
-        xt.x = Math.max(-0.48, Math.min(0.48, drag.ox + dx));
-        xt.y = Math.max(-0.48, Math.min(0.48, drag.oy + dy));
-        drawPreview();
+    } else if (drag.kind === 'text' || drag.kind === 'quote' || drag.kind === 'footer' || drag.kind === 'sticker' || drag.kind === 'xtext' || drag.kind === 'xsticker') {
+      const sgX = [], sgY = [];
+      let vx = Math.max(-0.48, Math.min(0.48, drag.ox + dx));
+      let vy = Math.max(-0.48, Math.min(0.48, drag.oy + dy));
+      const sx = snapVal(vx, [0]);
+      const sy = snapVal(vy, [0]);
+      if (sx.snapped !== null) { vx = 0; sgX.push(0.5); }
+      if (sy.snapped !== null) { vy = 0; sgY.push(0.5); }
+      activeSnapGuides = (sgX.length || sgY.length) ? { x: sgX, y: sgY } : null;
+      if (drag.kind === 'text') { pg.titleOffsetX = vx; pg.titleOffsetY = vy; syncInputs(); }
+      else if (drag.kind === 'quote') { pg.quoteOffsetX = vx; pg.quoteOffsetY = vy; }
+      else if (drag.kind === 'footer') { pg.footerOffsetX = vx; pg.footerOffsetY = vy; }
+      else if (drag.kind === 'sticker') { pg.stickerX = vx; pg.stickerY = vy; syncInputs(); }
+      else if (drag.kind === 'xtext') {
+        const xt = (pg.extraTexts || []).find(t => t.id === drag.refId);
+        if (xt) { xt.x = vx; xt.y = vy; }
+      } else if (drag.kind === 'xsticker') {
+        const xs = (pg.extraStickers || []).find(s => s.id === drag.refId);
+        if (xs) { xs.x = vx; xs.y = vy; }
       }
-    } else if (drag.kind === 'xsticker') {
-      const xs = (pg.extraStickers || []).find(s => s.id === drag.refId);
-      if (xs) {
-        xs.x = Math.max(-0.48, Math.min(0.48, drag.ox + dx));
-        xs.y = Math.max(-0.48, Math.min(0.48, drag.oy + dy));
-        drawPreview();
-      }
+      drawPreview();
     }
   });
 
@@ -1662,10 +1724,13 @@
   });
 
   canvas.addEventListener('pointerup', () => {
-    if (drag && drag.moved) { renderLayerPanel(); renderStrip(); pushHistory(); scheduleAutoSave(); }
+    const hadSnap = !!activeSnapGuides;
+    activeSnapGuides = null;
+    if (drag && drag.moved) { renderLayerPanel(); renderStrip(); drawPreview(); pushHistory(); scheduleAutoSave(); }
+    else if (hadSnap) drawPreview();
     drag = null;
   });
-  canvas.addEventListener('pointercancel', () => { drag = null; });
+  canvas.addEventListener('pointercancel', () => { activeSnapGuides = null; drag = null; drawPreview(); });
 
   $('#trayFilterBar').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-trf]');
@@ -2445,6 +2510,15 @@
   });
 
   let layerDrag = null;
+  function ensureDropLine() {
+    let ln = document.getElementById('layerDropLine');
+    if (!ln) {
+      ln = document.createElement('div');
+      ln.id = 'layerDropLine';
+      ln.className = 'layer-drop-line';
+    }
+    return ln;
+  }
   $('#layerList').addEventListener('pointerdown', (e) => {
     const grip = e.target.closest('[data-lgrip]');
     if (!grip) return;
@@ -2452,49 +2526,62 @@
     const uid = grip.dataset.lgrip;
     const row = grip.closest('.layer-row');
     if (!row) return;
-    layerDrag = { uid, row, targetUid: null, placeAfter: false };
+    layerDrag = { uid, row, moved: false };
     row.classList.add('dragging');
     try { grip.setPointerCapture(e.pointerId); } catch (_) {}
   });
   $('#layerList').addEventListener('pointermove', (e) => {
     if (!layerDrag) return;
-    const rows = Array.from(document.querySelectorAll('#layerList .layer-row'));
-    rows.forEach(r => r.classList.remove('drop-above', 'drop-below'));
+    const listEl = $('#layerList');
+    const rows = Array.from(listEl.querySelectorAll('.layer-row'));
     const over = rows.find(r => {
       if (r === layerDrag.row) return false;
       const rc = r.getBoundingClientRect();
       return e.clientY >= rc.top && e.clientY <= rc.bottom;
     });
-    if (over) {
-      const rc = over.getBoundingClientRect();
-      const after = e.clientY > rc.top + rc.height / 2;
-      over.classList.add(after ? 'drop-below' : 'drop-above');
-      layerDrag.targetUid = over.dataset.luid;
-      layerDrag.placeAfter = after;
-    } else {
-      layerDrag.targetUid = null;
-    }
+    if (!over) return;
+    const rc = over.getBoundingClientRect();
+    const after = e.clientY > rc.top + rc.height / 2;
+    const refNode = after ? over.nextElementSibling : over;
+    if (refNode === layerDrag.row || (after && over.nextSibling === layerDrag.row)) return;
+    const firstTops = new Map(rows.map(r => [r, r.getBoundingClientRect().top]));
+    const dropLn = ensureDropLine();
+    listEl.insertBefore(layerDrag.row, refNode);
+    listEl.insertBefore(dropLn, layerDrag.row);
+    layerDrag.moved = true;
+    rows.forEach(r => {
+      if (r === layerDrag.row) return;
+      const prevTop = firstTops.get(r);
+      const nextTop = r.getBoundingClientRect().top;
+      const dy = prevTop - nextTop;
+      if (Math.abs(dy) > 0.5) {
+        r.style.transition = 'none';
+        r.style.transform = `translateY(${dy}px)`;
+        r.offsetHeight;
+        r.style.transition = 'transform 200ms cubic-bezier(0.2, 0, 0, 1)';
+        r.style.transform = '';
+      }
+    });
   });
   function finishLayerDrag() {
     if (!layerDrag) return;
-    const { uid, row, targetUid, placeAfter } = layerDrag;
+    const { row, moved } = layerDrag;
     row.classList.remove('dragging');
-    document.querySelectorAll('#layerList .layer-row').forEach(r => r.classList.remove('drop-above', 'drop-below'));
+    const dropLn = document.getElementById('layerDropLine');
+    if (dropLn) dropLn.remove();
+    const newOrderUids = Array.from(document.querySelectorAll('#layerList .layer-row')).map(r => r.dataset.luid);
     layerDrag = null;
-    if (!targetUid || targetUid === uid) return;
+    if (!moved) return;
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
     const tpl = E.getTemplate(state.mode, pg.tplId);
     const layers = E.ensurePageLayers(pg, tpl);
-    const disp = [...layers].reverse();
-    const fromDisp = disp.findIndex(l => l.uid === uid);
-    const toDisp = disp.findIndex(l => l.uid === targetUid);
-    if (fromDisp === -1 || toDisp === -1) return;
-    const [moved] = disp.splice(fromDisp, 1);
-    const insertAt = disp.findIndex(l => l.uid === targetUid) + (placeAfter ? 1 : 0);
-    disp.splice(insertAt, 0, moved);
-    pg.layers = disp.reverse();
-    refreshAll();
+    const byUid = new Map(layers.map(l => [l.uid, l]));
+    const reordered = newOrderUids.map(id => byUid.get(id)).filter(Boolean).reverse();
+    if (reordered.length === layers.length) {
+      pg.layers = reordered;
+      refreshAll();
+    }
   }
   $('#layerList').addEventListener('pointerup', finishLayerDrag);
   $('#layerList').addEventListener('pointercancel', finishLayerDrag);
@@ -2921,6 +3008,177 @@
     }, 450);
   }
 
+  // Export Popover (< 1024px) & Custom Tray Sort Dropdown
+  if ($('#btnExportMenu')) {
+    $('#btnExportMenu').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wrap = $('#exportWrap');
+      const open = wrap.classList.toggle('open');
+      $('#btnExportMenu').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  if ($('#btnTraySort')) {
+    $('#btnTraySort').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wrap = $('#traySortWrap');
+      const open = wrap.classList.toggle('open');
+      $('#btnTraySort').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    $('#traySortMenu').addEventListener('click', (e) => {
+      const opt = e.target.closest('[data-sortval]');
+      if (!opt) return;
+      const val = opt.dataset.sortval;
+      state.traySort = val;
+      if ($('#selTraySort')) $('#selTraySort').value = val;
+      if ($('#lblTraySort')) $('#lblTraySort').textContent = opt.textContent;
+      document.querySelectorAll('#traySortMenu .c-sel-opt').forEach(b => b.classList.toggle('act', b === opt));
+      $('#traySortWrap').classList.remove('open');
+      $('#btnTraySort').setAttribute('aria-expanded', 'false');
+      renderTray();
+    });
+  }
+  document.addEventListener('click', () => {
+    if ($('#exportWrap')) $('#exportWrap').classList.remove('open');
+    if ($('#traySortWrap')) $('#traySortWrap').classList.remove('open');
+  });
+
+  // Copy Page Style (Next Page / All Pages)
+  function copyActivePageStyle(targets) {
+    const srcPg = state.pages[state.activePageIdx];
+    if (!srcPg || !targets.length) return;
+    targets.forEach(pg => {
+      pg.bgColor = srcPg.bgColor || '';
+      pg.textureId = srcPg.textureId || state.textureId;
+      pg.frameId = srcPg.frameId || state.frameId;
+      pg.titleFont = srcPg.titleFont || '';
+      pg.titleColor = srcPg.titleColor || '';
+      pg.titleScale = srcPg.titleScale || 1;
+      pg.quoteColor = srcPg.quoteColor || '';
+      pg.quoteScale = srcPg.quoteScale || 1;
+      pg.footerColor = srcPg.footerColor || '';
+      pg.footerScale = srcPg.footerScale || 1;
+    });
+    refreshAll();
+  }
+  if ($('#btnCopyStyleNext')) {
+    $('#btnCopyStyleNext').addEventListener('click', () => {
+      const nextPg = state.pages[state.activePageIdx + 1];
+      if (!nextPg) return;
+      copyActivePageStyle([nextPg]);
+    });
+  }
+  if ($('#btnCopyStyleAll')) {
+    $('#btnCopyStyleAll').addEventListener('click', () => {
+      copyActivePageStyle(state.pages.filter((_, i) => i !== state.activePageIdx));
+    });
+  }
+
+  // Multi-Draft Manager (up to 8 projects)
+  async function refreshDraftCount() {
+    if (!DB || typeof DB.listDrafts !== 'function') return;
+    try {
+      const drafts = await DB.listDrafts();
+      if ($('#draftCnt')) $('#draftCnt').textContent = drafts.length;
+      return drafts;
+    } catch (e) { return []; }
+  }
+  async function renderDraftModal() {
+    const body = $('#draftListBody');
+    if (!body || !DB) return;
+    const drafts = await refreshDraftCount();
+    if (!drafts.length) {
+      body.innerHTML = `<div class="draft-card" style="justify-content:center;color:var(--mu)">${L('Belum ada draf tersimpan. Klik "+ Simpan Draf Saat Ini" untuk menyimpan proyek ini.', 'No saved drafts yet. Click "+ Save Current Draft" to store this project.')}</div>`;
+      return;
+    }
+    body.innerHTML = drafts.map(d => {
+      const dt = d.updatedAt ? new Date(d.updatedAt).toLocaleString(EN ? 'en-US' : 'id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+      const modeLbl = d.mode === 'magazine' ? 'Magazine' : 'Carousel';
+      return `<div class="draft-card">
+        <div>
+          <div style="font-weight:700;font-size:13px">${(d.draftName || 'Draft').replace(/</g, '&lt;')}</div>
+          <div style="font-size:11px;color:var(--mu)">${modeLbl} · ${(d.pages || []).length} ${L('Hal','Pages')} · ${d.photoCount || 0} ${L('Foto','Photos')} · ${dt}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn sm pr" data-dload="${d.id}">${L('Muat','Load')}</button>
+          <button type="button" class="btn sm" data-ddel="${d.id}">${L('Hapus','Delete')}</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  if ($('#btnDrafts')) {
+    $('#btnDrafts').addEventListener('click', async () => {
+      $('#draftModal').classList.add('open');
+      await renderDraftModal();
+    });
+  }
+  if ($('#btnCloseDrafts')) {
+    $('#btnCloseDrafts').addEventListener('click', () => $('#draftModal').classList.remove('open'));
+  }
+  if ($('#btnSaveDraftNow')) {
+    $('#btnSaveDraftNow').addEventListener('click', async () => {
+      if (!DB) return;
+      const defName = ($('#inpTitle').value || state.brandTitle || 'Draft Studio').trim();
+      const name = prompt(L('Nama draf proyek:', 'Project draft name:'), defName);
+      if (name === null) return;
+      await DB.saveDraftSnapshot(name.trim() || defName, {
+        mode: state.mode, presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm,
+        themeId: state.themeId, textureId: state.textureId, frameId: state.frameId, fontId: state.fontId,
+        seriesId: state.seriesId, momentType: state.momentType, location: state.location,
+        brandTitle: state.brandTitle, exportDpi: state.exportDpi, splitSpread: state.splitSpread,
+        pages: state.pages, activePageIdx: state.activePageIdx
+      });
+      await renderDraftModal();
+    });
+  }
+  if ($('#draftListBody')) {
+    $('#draftListBody').addEventListener('click', async (e) => {
+      const loadBtn = e.target.closest('[data-dload]');
+      const delBtn = e.target.closest('[data-ddel]');
+      if (delBtn && DB) {
+        await DB.deleteDraft(delBtn.dataset.ddel);
+        await renderDraftModal();
+        return;
+      }
+      if (loadBtn && DB) {
+        const draft = await DB.loadDraftToActive(loadBtn.dataset.dload);
+        if (!draft) return;
+        state.photos.forEach(p => { try { URL.revokeObjectURL(p.url); } catch (_) {} });
+        state.photos = []; state.photoMap = {};
+        state.customStickers = []; state.customStickerMap = {};
+        const media = await DB.loadAllMedia('active');
+        let seq = 0;
+        for (const m of media) {
+          if (!m.blob) continue;
+          const loaded = await hydrateMediaItem(m, ++seq);
+          if (m.kind === 'sticker') { state.customStickers.push(loaded); state.customStickerMap[m.id] = loaded; }
+          else { state.photos.push(loaded); state.photoMap[m.id] = loaded; }
+        }
+        state.mode = draft.mode || 'carousel';
+        state.presetId = draft.presetId || state.presetId;
+        state.magBasis = draft.magBasis || 'closed';
+        state.bleedMm = draft.bleedMm != null ? draft.bleedMm : 3;
+        state.themeId = draft.themeId || 'velvet';
+        state.textureId = draft.textureId || 'velvet';
+        state.frameId = draft.frameId || 'stamp';
+        state.fontId = draft.fontId || 'editorial';
+        state.seriesId = draft.seriesId || 'velvet_editorial';
+        state.momentType = draft.momentType || 'wedding';
+        state.location = draft.location || '';
+        state.brandTitle = draft.brandTitle || state.brandTitle;
+        if (draft.exportDpi === 150 || draft.exportDpi === 300) state.exportDpi = draft.exportDpi;
+        state.splitSpread = !!draft.splitSpread;
+        state.pages = Array.isArray(draft.pages) && draft.pages.length ? draft.pages : state.pages;
+        state.activePageIdx = Math.min(draft.activePageIdx || 0, state.pages.length - 1);
+        state.activeSlotIdx = 0;
+        $('#modeCarousel').classList.toggle('act', state.mode === 'carousel');
+        $('#modeMagazine').classList.toggle('act', state.mode === 'magazine');
+        syncSelectOptions();
+        refreshAll();
+        $('#draftModal').classList.remove('open');
+      }
+    });
+  }
+
   $('#btnResetProject').addEventListener('click', async () => {
     if (!confirm(L('Mulai proyek baru? Susunan & foto tersimpan di Studio ini akan dihapus.', 'Start a new project? Saved layout & photos in Studio will be cleared.'))) return;
     if (DB) await DB.clearProject().catch(() => {});
@@ -3025,6 +3283,7 @@
       } catch (err) {}
     }
     isHydrating = false;
+    refreshDraftCount();
     refreshAll();
   }
 
@@ -3108,6 +3367,9 @@
     if ($('#btnTrayMulti')) $('#btnTrayMulti').textContent = L('Pilih Banyak', 'Multi-Select');
     if ($('#btnBatchInsert')) $('#btnBatchInsert').textContent = L('Masukkan ke Halaman Ini', 'Insert to This Page');
     if ($('#btnBatchClear')) $('#btnBatchClear').textContent = L('Batal', 'Cancel');
+    if ($('#btnDrafts')) $('#btnDrafts').innerHTML = `${L('Draf','Drafts')} (<span id="draftCnt">${($('#draftCnt') && $('#draftCnt').textContent) || '0'}</span>)`;
+    const activeSortOpt = document.querySelector(`#traySortMenu [data-sortval="${state.traySort || 'upload'}"]`);
+    if (activeSortOpt && $('#lblTraySort')) $('#lblTraySort').textContent = EN ? activeSortOpt.getAttribute('data-i18n-en') : activeSortOpt.getAttribute('data-i18n-id');
     document.querySelectorAll('[data-i18n-id]').forEach(el => {
       el.textContent = EN ? el.getAttribute('data-i18n-en') : el.getAttribute('data-i18n-id');
     });
@@ -3143,6 +3405,8 @@
       }
     }
   });
+
+  window.addEventListener('resize', () => { renderCtxQuickBar(); });
 
   applyLanguage();
 
