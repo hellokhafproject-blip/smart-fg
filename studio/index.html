@@ -6,13 +6,22 @@
 <title>Smart Log Studio</title>
 <meta id="appThemeColor" name="theme-color" content="#18181f">
 <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27%236366f1%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2714%27%20width%3D%2716%27%20height%3D%2722%27%20rx%3D%273%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2714%27%20width%3D%2716%27%20height%3D%2714%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.85%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2740%27%20width%3D%2716%27%20height%3D%2710%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.85%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2732%27%20width%3D%2716%27%20height%3D%2718%27%20rx%3D%273%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
+  @font-face{font-family:"Playfair Display";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Regular.woff2") format("woff2")}
   @font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Bold.woff2") format("woff2")}
+  @font-face{font-family:"Playfair Display";font-style:normal;font-weight:900;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Black.woff2") format("woff2")}
   @font-face{font-family:"Playfair Display";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Italic.woff2") format("woff2")}
+  @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:300;font-display:swap;src:url("./assets/fonts/CormorantGaramond-Light.woff2") format("woff2")}
   @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url("./assets/fonts/CormorantGaramond-SemiBold.woff2") format("woff2")}
+  @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/CormorantGaramond-Bold.woff2") format("woff2")}
   @font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/CormorantGaramond-Italic.woff2") format("woff2")}
+  @font-face{font-family:"Cinzel";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Cinzel-Regular.woff2") format("woff2")}
   @font-face{font-family:"Cinzel";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/Cinzel-Bold.woff2") format("woff2")}
   @font-face{font-family:"Dancing Script";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/DancingScript-Bold.woff2") format("woff2")}
+  @font-face{font-family:"Montserrat";font-style:normal;font-weight:300;font-display:swap;src:url("./assets/fonts/Montserrat-Light.woff2") format("woff2")}
   @font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url("./assets/fonts/Montserrat-Medium.woff2") format("woff2")}
   @font-face{font-family:"Montserrat";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/Montserrat-Bold.woff2") format("woff2")}
   @font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/BebasNeue-Regular.woff2") format("woff2")}
@@ -96,6 +105,16 @@
   #previewCanvas.drop-over{outline:3px dashed var(--pr);outline-offset:4px}
   .tray-filter{display:flex;gap:4px;margin-top:8px}
   .tray-filter .btn{flex:1;min-height:26px;padding:0 6px;font-size:10.5px}
+  .tray-tools{display:flex;gap:4px;margin-top:6px;align-items:center}
+  .tray-tools select{flex:1;min-height:28px;margin-top:0;padding:3px 6px;font-size:11px}
+  .tray-tools .btn{flex:0 0 auto;min-height:28px;padding:0 8px;font-size:11px}
+  .tray-batch{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;padding:6px 8px;border-radius:8px;border:1px solid var(--pr);background:color-mix(in srgb,var(--pr) 10%,var(--pn));font-size:11px;flex-wrap:wrap}
+  .ph-item.sel{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 35%,transparent)}
+  .ph-chk{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:5px;border:1.5px solid #fff;background:rgba(15,23,42,.62);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+  .ph-item.sel .ph-chk{background:var(--pr);border-color:var(--pr)}
+  .dpi-sel{width:auto !important;min-height:30px !important;margin:0 !important;padding:0 8px !important;font-size:11.5px !important;font-weight:600;border-radius:8px;cursor:pointer}
+  .chk-inline{display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:11.5px;font-weight:600;color:var(--tx);cursor:pointer;line-height:1.35}
+  .chk-inline input{margin-top:2px;flex:none;accent-color:var(--pr)}
   @media(pointer:coarse){
     .lbtn{width:34px;height:34px;font-size:13px}
     .btn.sm{min-height:38px;padding:0 12px}
@@ -117,18 +136,26 @@
   textarea{min-height:66px;resize:vertical}
   input[type="range"]{width:100%;accent-color:var(--pr)}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .vpick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:196px;overflow-y:auto;padding:2px;margin-top:4px;margin-bottom:8px}
-  .vpick-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;text-align:center;font-size:10px;font-weight:600;min-height:62px;touch-action:manipulation;transition:border-color .15s,background .15s}
+  .vpick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:224px;overflow-y:auto;overflow-x:hidden;padding:2px;margin-top:4px;margin-bottom:8px}
+  .vpick-card{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;text-align:center;font-size:10px;font-weight:600;min-height:70px;touch-action:manipulation;transition:border-color .15s,background .15s}
   .vpick-card:hover,.vpick-card.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
-  .vpick-thumb{width:100%;height:34px;border-radius:5px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--pn);border:1px solid var(--bd)}
-  .vpick-thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-  .vpick-thumb.cover img{width:100%;height:100%;object-fit:cover}
-  .vpick-lbl{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
-  .font-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:210px;overflow-y:auto;padding:2px;margin-top:4px;margin-bottom:8px}
-  .font-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;text-align:left;min-height:52px;touch-action:manipulation}
+  .vpick-thumb{width:100%;height:42px;border-radius:5px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--pn);border:1px solid var(--bd);position:relative}
+  #stickerGrid .vpick-thumb{height:48px;background:repeating-conic-gradient(color-mix(in srgb,var(--tx) 8%,transparent) 0% 25%,transparent 0% 50%) 50%/10px 10px}
+  .vpick-thumb img{max-width:92%;max-height:92%;object-fit:contain;display:block}
+  .vpick-thumb.cover img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+  .vpick-lbl{width:100%;font-size:9.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .font-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:240px;overflow-y:auto;overflow-x:hidden;padding:2px;margin-top:4px;margin-bottom:8px}
+  .font-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;text-align:left;min-height:58px;touch-action:manipulation}
   .font-card:hover,.font-card.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
-  .font-card-sample{font-size:16px;line-height:1.15;color:var(--tx)}
-  .font-card-name{font-size:10px;color:var(--mu);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .font-card-pair{display:flex;align-items:baseline;gap:6px;width:100%;overflow:hidden}
+  .font-card-sample{font-size:16px;line-height:1.15;color:var(--tx);white-space:nowrap}
+  .font-card-script{font-size:13px;line-height:1.15;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .font-card-name{font-size:9.5px;color:var(--mu);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .layer-grip{display:inline-flex;align-items:center;justify-content:center;color:var(--mu);cursor:grab;touch-action:none;padding:4px 2px;flex:none;opacity:.75}
+  .layer-grip:hover{opacity:1;color:var(--tx)}
+  .layer-row.dragging{opacity:.42;background:color-mix(in srgb,var(--pr) 16%,var(--pn2))}
+  .layer-row.drop-above{box-shadow:inset 0 2px 0 var(--pr)}
+  .layer-row.drop-below{box-shadow:inset 0 -2px 0 var(--pr)}
   .nudge-pad{display:flex;align-items:center;gap:4px;margin-top:4px;margin-bottom:8px}
   .nudge-pad .btn{flex:1;min-height:32px;padding:0}
   @media(pointer:coarse){.vpick-card{min-height:68px}.font-card{min-height:56px}.nudge-pad .btn{min-height:38px}}
@@ -193,6 +220,10 @@
     <span id="saveStatus" style="font-size:11px;color:var(--mu);margin-right:4px"></span>
     <button type="button" class="btn sm" id="btnResetProject" title="Mulai proyek baru & hapus auto-save">Reset</button>
     <button type="button" class="btn sm" id="btnAutoArrange">Susun Otomatis</button>
+    <select id="selExportDpi" class="dpi-sel" title="Resolusi Ekspor">
+      <option value="150">150 DPI (Draft WA)</option>
+      <option value="300">300 DPI (Cetak Lab)</option>
+    </select>
     <button type="button" class="btn sm" id="btnExportOne">Unduh JPG</button>
     <button type="button" class="btn sm" id="btnExportZip">ZIP Semua</button>
     <button type="button" class="btn sm pr" id="btnExportPdf">Ekspor PDF</button>
@@ -223,7 +254,7 @@
 <main class="ws">
   <aside class="pane left hide-mob" id="paneLeft">
     <div class="grp">
-      <h4>Foto Proyek</h4>
+      <h4 data-i18n-id="Foto Proyek" data-i18n-en="Project Photos">Foto Proyek</h4>
       <input type="file" id="photoInput" accept="image/*" multiple hidden>
       <button type="button" class="btn pr" id="btnAddPhotos" style="width:100%">+ Pilih Foto dari Perangkat</button>
       <div id="trayHint" style="font-size:11px;color:var(--mu);margin-top:6px">Seret foto langsung ke slot kanvas, atau ketuk slot lalu pilih foto.</div>
@@ -231,6 +262,21 @@
         <button type="button" class="btn sm pr" data-trf="all">Semua</button>
         <button type="button" class="btn sm" data-trf="unused">Belum</button>
         <button type="button" class="btn sm" data-trf="used">Dipakai</button>
+      </div>
+      <div class="tray-tools">
+        <select id="selTraySort" title="Urutkan Foto">
+          <option value="upload">Urutan Upload</option>
+          <option value="exif">Kronologis EXIF (Terlama → Terbaru)</option>
+          <option value="name">Nama File (A–Z)</option>
+        </select>
+        <button type="button" class="btn sm" id="btnTrayMulti">Pilih Banyak</button>
+      </div>
+      <div class="tray-batch" id="trayBatchBar" style="display:none">
+        <span id="lblBatchCount" style="font-weight:700">0 dipilih</span>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="btn sm pr" id="btnBatchInsert">Masukkan ke Halaman Ini</button>
+          <button type="button" class="btn sm" id="btnBatchClear">Batal</button>
+        </div>
       </div>
       <div class="tray-grid" id="photoTray"></div>
     </div>
@@ -277,7 +323,7 @@
     <div class="rbody">
       <div class="rpanel act" id="rp_layout">
         <div class="grp">
-          <h4>Format &amp; Rasio</h4>
+          <h4 data-i18n-id="Format &amp; Rasio" data-i18n-en="Format &amp; Ratio">Format &amp; Rasio</h4>
           <label class="fld">Ukuran Output
             <select id="selPreset"></select>
           </label>
@@ -295,15 +341,19 @@
                 <option value="5">Album Tebal (+5 mm / sisi)</option>
               </select>
             </label>
+            <label class="chk-inline">
+              <input type="checkbox" id="chkSplitSpread">
+              <span data-i18n-id="Ekspor Split Halaman Tunggal (Kiri &amp; Kanan Terpisah)" data-i18n-en="Export Split Single Pages (Left &amp; Right Separate)">Ekspor Split Halaman Tunggal (Kiri &amp; Kanan Terpisah)</span>
+            </label>
             <div id="printSpecBox" class="pf-box" style="margin-top:6px;line-height:1.4"></div>
           </div>
         </div>
         <div class="grp">
-          <h4>Series Preset (1-Klik Semua Slide)</h4>
+          <h4 data-i18n-id="Series Preset (1-Klik Semua Slide)" data-i18n-en="Series Presets (1-Click All)">Series Preset (1-Klik Semua Slide)</h4>
           <div id="seriesList" style="max-height:240px;overflow-y:auto;padding-right:2px"></div>
         </div>
         <div class="grp">
-          <h4>Tata Letak Halaman Ini</h4>
+          <h4 data-i18n-id="Tata Letak Halaman Ini" data-i18n-en="Page Layout">Tata Letak Halaman Ini</h4>
           <div id="tplFilterBar" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px"></div>
           <div class="tpl-grid" id="tplGrid"></div>
         </div>
@@ -311,41 +361,41 @@
 
       <div class="rpanel" id="rp_style">
         <div class="grp">
-          <h4>Palet Tema</h4>
+          <h4 data-i18n-id="Palet Tema" data-i18n-en="Theme Palette">Palet Tema</h4>
           <div class="swatches" id="themeSwatches"></div>
           <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)">
-            <label class="fld" id="lblBgColor">Warna Latar Kustom (Halaman Ini)
+            <label class="fld" id="lblBgColor"><span data-i18n-id="Warna Latar Kustom (Halaman Ini)" data-i18n-en="Custom Background Color (This Page)">Warna Latar Kustom (Halaman Ini)</span>
               <div style="display:flex;gap:6px;align-items:center">
                 <input type="color" id="inpBgColor" value="#FFFFFF" style="flex:0 0 42px;height:30px;padding:2px">
-                <button type="button" class="btn sm" id="btnResetBgColor" style="flex:1">Ikuti Tema</button>
-                <button type="button" class="btn sm" id="btnApplyBgAll" style="flex:1">Semua Hal.</button>
+                <button type="button" class="btn sm" id="btnResetBgColor" style="flex:1" data-i18n-id="Ikuti Tema" data-i18n-en="Follow Theme">Ikuti Tema</button>
+                <button type="button" class="btn sm" id="btnApplyBgAll" style="flex:1" data-i18n-id="Semua Hal." data-i18n-en="All Pages">Semua Hal.</button>
               </div>
             </label>
           </div>
         </div>
         <div class="grp">
-          <h4>Tekstur Latar</h4>
-          <label class="fld">Gaya Latar (Halaman Ini)
+          <h4 data-i18n-id="Tekstur Latar" data-i18n-en="Background Texture">Tekstur Latar</h4>
+          <label class="fld"><span data-i18n-id="Gaya Latar (Halaman Ini)" data-i18n-en="Background Style (This Page)">Gaya Latar (Halaman Ini)</span>
             <select id="selTexture" style="display:none"></select><div class="vpick-grid" id="texGrid"></div>
           </label>
           <button type="button" class="btn sm" id="btnApplyTexAll" style="width:100%">Terapkan Tekstur ke Semua Halaman</button>
         </div>
         <div class="grp">
-          <h4>Bingkai Foto</h4>
-          <label class="fld">Bingkai (Halaman Ini)
+          <h4 data-i18n-id="Bingkai Foto" data-i18n-en="Photo Frame">Bingkai Foto</h4>
+          <label class="fld"><span data-i18n-id="Bingkai (Halaman Ini)" data-i18n-en="Frame (This Page)">Bingkai (Halaman Ini)</span>
             <select id="selFrame" style="display:none"></select><div class="vpick-grid" id="frameGrid"></div>
           </label>
           <button type="button" class="btn sm" id="btnApplyFrameAll" style="width:100%">Terapkan Bingkai ke Semua Halaman</button>
         </div>
         <div class="grp">
-          <h4>Ornamen &amp; Stiker Kustom</h4>
-          <label class="fld">Pilih Ornamen
+          <h4 data-i18n-id="Ornamen &amp; Stiker Kustom" data-i18n-en="Ornaments &amp; Custom Stickers">Ornamen &amp; Stiker Kustom</h4>
+          <label class="fld"><span data-i18n-id="Pilih Ornamen" data-i18n-en="Choose Ornament">Pilih Ornamen</span>
             <select id="selSticker" style="display:none"></select><div class="vpick-grid" id="stickerGrid"></div>
           </label>
           <input type="file" id="stickerInput" accept="image/png,image/webp,image/svg+xml" hidden>
           <button type="button" class="btn sm" id="btnAddSticker" style="width:100%;margin-bottom:8px">+ Unggah Stiker / Logo PNG</button>
           <div id="customStickerWrap" style="display:none;margin-bottom:8px">
-            <label class="fld">Pilih File PNG Tersimpan
+            <label class="fld"><span data-i18n-id="Pilih File PNG Tersimpan" data-i18n-en="Saved PNG Files">Pilih File PNG Tersimpan</span>
               <select id="selCustomSticker"></select>
             </label>
           </div>
@@ -367,34 +417,34 @@
 
       <div class="rpanel" id="rp_text">
         <div class="grp">
-          <h4>Tipografi &amp; Konten</h4>
-          <label class="fld">Kategori Momen (5W+1H)
+          <h4 data-i18n-id="Tipografi &amp; Konten" data-i18n-en="Typography &amp; Content">Tipografi &amp; Konten</h4>
+          <label class="fld"><span data-i18n-id="Kategori Momen (5W+1H)" data-i18n-en="Moment Category (5W+1H)">Kategori Momen (5W+1H)</span>
             <select id="selMomentType"></select>
           </label>
-          <label class="fld">Lokasi / Venue (Where)
+          <label class="fld"><span data-i18n-id="Lokasi / Venue (Where)" data-i18n-en="Location / Venue (Where)">Lokasi / Venue (Where)</span>
             <input type="text" id="inpLocation" placeholder="Contoh: Kudus / Ubud, Bali">
           </label>
-          <label class="fld">Paket Font Estetik
+          <label class="fld"><span data-i18n-id="Paket Font Estetik" data-i18n-en="Editorial Font Pairing">Paket Font Estetik</span>
             <select id="selFont" style="display:none"></select><div class="font-grid" id="fontGrid"></div>
           </label>
-          <label class="fld">Judul / Nama Pasangan
+          <label class="fld"><span data-i18n-id="Judul / Nama Pasangan" data-i18n-en="Title / Couple Name">Judul / Nama Pasangan</span>
             <input type="text" id="inpTitle" placeholder="Contoh: Arga &amp; Salma">
           </label>
-          <label class="fld">Subjudul / Tanggal (DD.MM.YY)
+          <label class="fld"><span data-i18n-id="Subjudul / Tanggal (DD.MM.YY)" data-i18n-en="Subtitle / Date (DD.MM.YY)">Subjudul / Tanggal (DD.MM.YY)</span>
             <input type="text" id="inpSub" placeholder="Contoh: 06.10.26">
           </label>
-          <label class="fld">Kutipan / Narasi Editorial
+          <label class="fld"><span data-i18n-id="Kutipan / Narasi Editorial" data-i18n-en="Editorial Quote / Story">Kutipan / Narasi Editorial</span>
             <textarea id="inpQuote" placeholder="Tulis cerita singkat atau kutipan puitis untuk halaman ini..."></textarea>
           </label>
-          <label class="fld">Teks Vertikal Tepi Halaman
+          <label class="fld"><span data-i18n-id="Teks Vertikal Tepi Halaman" data-i18n-en="Vertical Edge Text">Teks Vertikal Tepi Halaman</span>
             <input type="text" id="inpEdgeText" placeholder="Contoh: CHAPTER I • JAKARTA">
           </label>
-          <label class="fld">Watermark Studio (Dari Smart Log)
+          <label class="fld"><span data-i18n-id="Watermark Studio (Dari Smart Log)" data-i18n-en="Studio Watermark (From Smart Log)">Watermark Studio (Dari Smart Log)</span>
             <input type="text" id="inpBrand" placeholder="Nama Studio">
           </label>
         </div>
         <div class="grp">
-          <h4>Posisi &amp; Ukuran Judul</h4>
+          <h4 data-i18n-id="Posisi &amp; Ukuran Judul" data-i18n-en="Title Position &amp; Size">Posisi &amp; Ukuran Judul</h4>
           <label class="fld">Skala Ukuran (<span id="lblTScale">1.00×</span>)
             <input type="range" id="rngTitleScale" min="0.6" max="1.8" step="0.05" value="1">
           </label>
@@ -407,10 +457,10 @@
             </label>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            <label class="fld" style="flex:1;margin:0">Warna Judul Kustom
+            <label class="fld" style="flex:1;margin:0"><span data-i18n-id="Warna Judul Kustom" data-i18n-en="Custom Title Color">Warna Judul Kustom</span>
               <input type="color" id="inpTitleColor" value="#ffffff" style="height:32px;width:100%;padding:2px;border-radius:6px;border:1px solid var(--bd);background:var(--pn2);margin-top:4px">
             </label>
-            <button type="button" class="btn sm" id="btnResetTextPos" style="margin-top:16px">Reset Teks</button>
+            <button type="button" class="btn sm" id="btnResetTextPos" style="margin-top:16px" data-i18n-id="Reset Teks" data-i18n-en="Reset Text">Reset Teks</button>
           </div>
         </div>
       </div>
@@ -418,22 +468,22 @@
       <div class="rpanel" id="rp_slot">
         <div class="grp">
           <h4>Slot Aktif (<span id="lblSlotIdx">Slot 1</span>)</h4>
-          <label class="fld">Filter Warna Foto
+          <label class="fld"><span data-i18n-id="Filter Warna Foto" data-i18n-en="Photo Color Filter">Filter Warna Foto</span>
             <select id="selSlotFilter"></select>
           </label>
           <label class="fld">Zoom (<span id="lblZoom">1.00×</span>)
             <input type="range" id="rngZoom" min="1" max="2.8" step="0.05" value="1">
           </label>
-          <label class="fld">Geser Horizontal
+          <label class="fld"><span data-i18n-id="Geser Horizontal" data-i18n-en="Pan Horizontal">Geser Horizontal</span>
             <input type="range" id="rngPanX" min="-1" max="1" step="0.05" value="0">
           </label>
-          <label class="fld">Geser Vertikal
+          <label class="fld"><span data-i18n-id="Geser Vertikal" data-i18n-en="Pan Vertical">Geser Vertikal</span>
             <input type="range" id="rngPanY" min="-1" max="1" step="0.05" value="0">
           </label>
           <button type="button" class="btn sm" id="btnResetCrop" style="width:100%">Reset Posisi &amp; Filter</button>
         </div>
         <div class="grp">
-          <h4>Pre-Flight Check</h4>
+          <h4 data-i18n-id="Pre-Flight Check" data-i18n-en="Pre-Flight Check">Pre-Flight Check</h4>
           <div id="preFlightBox" class="pf-box ok">Semua slot siap diekspor.</div>
           <div id="exportProgress" style="font-size:12px;color:var(--pr);font-weight:600;display:none">Memproses...</div>
         </div>
@@ -441,7 +491,7 @@
 
       <div class="rpanel" id="rp_layer">
         <div class="grp">
-          <h4 id="h4LayerOrder">Susunan Layer (Depan ke Belakang)</h4>
+          <h4 id="h4LayerOrder" data-i18n-id="Susunan Layer (Depan ke Belakang)" data-i18n-en="Layer Stack (Front to Back)">Susunan Layer (Depan ke Belakang)</h4>
           <div class="row2" style="margin-bottom:8px">
             <button type="button" class="btn sm" id="btnAddExtraText">+ Teks Bebas</button>
             <button type="button" class="btn sm" id="btnAddExtraSticker">+ Stiker Baru</button>
@@ -467,8 +517,9 @@
   <div class="grid-ov-body" id="gridModalBody"></div>
 </div>
 
-<script src="./js/studio-db.js?v=3.9.9"></script>
-<script src="./js/layout-engine.js?v=3.9.9"></script>
+<script src="../js/device-profiler.js?v=4.1.0"></script>
+<script src="./js/studio-db.js?v=4.1.0"></script>
+<script src="./js/layout-engine.js?v=4.1.0"></script>
 <script>
 (function () {
   'use strict';
@@ -508,7 +559,9 @@
     lock: 'M5 11h14v10H5zM7 11V7a5 5 0 0 1 10 0v4',
     unlock: 'M5 11h14v10H5zM7 11V7a5 5 0 0 1 9.9-1',
     palette: 'M12 2a10 10 0 1 0 0 20 2 2 0 0 0 2-2v-.5a1.5 1.5 0 0 1 1.5-1.5H18a4 4 0 0 0 4-4c0-5.52-4.48-10-10-10zM7.5 10.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM12 8.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM16.5 10.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z',
-    arrowR: 'M5 12h14M12 5l7 7-7 7'
+    arrowR: 'M5 12h14M12 5l7 7-7 7',
+    grip: 'M9 5h2v2H9zm0 6h2v2H9zm0 6h2v2H9zm4-12h2v2h-2zm0 6h2v2h-2zm0 6h2v2h-2z',
+    move: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20'
   };
   function ic(k, sz = 14) {
     const d = IC[k] || '';
@@ -686,10 +739,25 @@
     pages: [E.createPage('carousel', 'c_cover_stamp', L('Momen Spesial','Special Moments'), slBrand.sub || '12.12.26')],
     activePageIdx: 0,
     activeSlotIdx: 0,
+    slotDragMode: 'photo',
     selectedLayerUid: 'slot:0',
     tplCat: 'all',
     viewZoom: 1,
     trayFilter: 'all',
+    traySort: 'upload',
+    trayMulti: false,
+    selectedPhotoIds: new Set(),
+    exportDpi: (function () {
+      try {
+        const dp = window.SmartLogDeviceProfiler && window.SmartLogDeviceProfiler.getProfile();
+        if (dp && dp.tier) return dp.tier <= 2 ? 150 : 300;
+      } catch (e) {}
+      const mem = Number(navigator.deviceMemory) || 0;
+      const vw = Number(window.innerWidth) || 1280;
+      const cores = Number(navigator.hardwareConcurrency) || 4;
+      return ((mem > 0 && mem <= 4) || (vw < 900 && cores <= 4) || vw < 768) ? 150 : 300;
+    })(),
+    splitSpread: false,
     swapSource: null
   };
 
@@ -794,14 +862,24 @@
     if (tg) {
       tg.innerHTML = Object.values(E.TEXTURES).map(t => {
         let thumbHtml = '';
-        if (t.id.startsWith('tex_')) {
+        if (t.id.startsWith('img:')) {
           thumbHtml = `<div class="vpick-thumb cover"><img src="./assets/textures/${t.id.slice(4)}.jpg" loading="lazy" alt=""></div>`;
         } else {
-          const bg = t.id === 'paper_cream' ? '#F6F1E7' : (t.id === 'linen' ? '#EAE4D8' : th.bg);
-          const pat = t.id === 'grain' ? 'radial-gradient(rgba(128,128,128,.35) 1px,transparent 1px)' :
-                      t.id === 'halftone' ? 'radial-gradient(rgba(128,128,128,.45) 1.5px,transparent 1.5px)' :
-                      t.id === 'velvet' ? 'linear-gradient(135deg,rgba(255,255,255,.16),rgba(0,0,0,.18))' : 'none';
-          thumbHtml = `<div class="vpick-thumb" style="background:${bg};background-image:${pat};background-size:6px 6px"></div>`;
+          let bgCss = `background:${th.bg};`;
+          if (t.id === 'velvet') {
+            bgCss = `background:${th.bg};background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.11) 0 2px,rgba(0,0,0,.24) 2px 5px);`;
+          } else if (t.id === 'grain') {
+            bgCss = `background:${th.bg};background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1px),radial-gradient(rgba(0,0,0,.22) 1px,transparent 1px);background-size:6px 6px;background-position:0 0,3px 3px;`;
+          } else if (t.id === 'linen') {
+            bgCss = `background:color-mix(in srgb,${th.bg} 76%,#EAE4D8);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 1px,transparent 1px 4px);`;
+          } else if (t.id === 'gradient') {
+            bgCss = `background:linear-gradient(155deg,color-mix(in srgb,${th.accent} 44%,${th.bg}) 0%,${th.bg} 55%,#00000070 100%);`;
+          } else if (t.id === 'duotone_wash') {
+            bgCss = `background:radial-gradient(circle at 50% 45%,color-mix(in srgb,${th.bg} 78%,#ffffff) 10%,${th.bg} 58%,#00000099 100%);`;
+          } else if (t.id === 'split_horizon') {
+            bgCss = `background:linear-gradient(180deg,color-mix(in srgb,${th.accent} 38%,${th.bg}) 0 48%,${th.bg} 52% 100%);`;
+          }
+          thumbHtml = `<div class="vpick-thumb" style="${bgCss}"></div>`;
         }
         return `<button type="button" class="vpick-card ${t.id === activeTex ? 'act' : ''}" data-vtex="${t.id}" title="${EN ? t.labelEn : t.labelId}">${thumbHtml}<span class="vpick-lbl">${EN ? t.labelEn : t.labelId}</span></button>`;
       }).join('');
@@ -814,10 +892,22 @@
         if (f.png) {
           thumbHtml = `<div class="vpick-thumb"><img src="./assets/frames/${f.png}" loading="lazy" alt=""></div>`;
         } else {
-          const br = f.id === 'arch' ? '14px 14px 2px 2px' : (f.id === 'circle' ? '999px' : (f.id === 'rounded' ? '8px' : '2px'));
-          const bd = f.id === 'none' ? '1px dashed var(--mu)' : (f.id === 'double_gold' ? '3px double #C6A667' : (f.id === 'film35' ? '3px solid #18181b' : '2px solid var(--tx)'));
-          const pad = f.id === 'polaroid' ? 'border-bottom-width:7px;border-color:#f8fafc' : '';
-          thumbHtml = `<div class="vpick-thumb"><span style="display:block;width:24px;height:22px;border:${bd};border-radius:${br};${pad};background:var(--pn2)"></span></div>`;
+          let inner = '';
+          if (f.id === 'clean') inner = `<span style="width:26px;height:24px;border:1px dashed var(--mu);opacity:.65;border-radius:2px"></span>`;
+          else if (f.id === 'rounded') inner = `<span style="width:26px;height:24px;border:2px solid var(--tx);border-radius:7px;background:var(--pn2)"></span>`;
+          else if (f.id === 'hairline') inner = `<span style="width:26px;height:24px;border:1px solid ${th.accent};background:var(--pn2)"></span>`;
+          else if (f.id === 'border') inner = `<span style="width:26px;height:24px;border:4px solid #ffffff;box-shadow:0 1px 4px rgba(0,0,0,.3);background:var(--pn2)"></span>`;
+          else if (f.id === 'double_rule') inner = `<span style="width:26px;height:24px;border:1.5px solid #C6A667;padding:2px;display:flex"><span style="flex:1;border:1px solid #C6A667"></span></span>`;
+          else if (f.id === 'corner_brackets') inner = `<svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="#C6A667" stroke-width="2"><path d="M1 7V1h6M19 1h6v6M1 17v6h6M19 23h6v-6"/></svg>`;
+          else if (f.id === 'polaroid' || f.id === 'polaroid_wide') inner = `<span style="width:24px;height:26px;background:#fff;padding:2px 2px ${f.id === 'polaroid_wide' ? '9px' : '6px'};display:flex;box-shadow:0 1px 4px rgba(0,0,0,.35)"><span style="flex:1;background:#334155"></span></span>`;
+          else if (f.id === 'matte' || f.id === 'matte_dark') inner = `<span style="width:28px;height:24px;background:${f.id === 'matte_dark' ? '#141418' : '#f4f1ea'};padding:4px;display:flex;border:1px solid var(--bd)"><span style="flex:1;background:${f.id === 'matte_dark' ? '#475569' : '#94a3b8'}"></span></span>`;
+          else if (f.id === 'stamp') inner = `<svg width="28" height="24" viewBox="0 0 28 24"><path d="M2 2h24v20H2z" fill="#F7F4EC" stroke="#cbd5e1" stroke-dasharray="2 1.5" stroke-width="1.5"/><rect x="5" y="5" width="18" height="14" fill="#475569"/></svg>`;
+          else if (f.id === 'torn') inner = `<svg width="28" height="24" viewBox="0 0 28 24"><polygon points="2,3 8,1 14,4 20,1 26,3 25,21 19,23 13,20 7,23 2,21" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/></svg>`;
+          else if (f.id === 'film35') inner = `<svg width="28" height="22" viewBox="0 0 28 22"><rect width="28" height="22" rx="2" fill="#18181b"/><rect x="5" y="4" width="18" height="14" fill="#475569"/><path d="M2 3v2M2 8v2M2 13v2M2 18v2M26 3v2M26 8v2M26 13v2M26 18v2" stroke="#f8fafc" stroke-width="1.5"/></svg>`;
+          else if (f.id === 'arch') inner = `<span style="width:22px;height:26px;border:2px solid #C6A667;border-radius:12px 12px 2px 2px;background:var(--pn2)"></span>`;
+          else if (f.id === 'oval') inner = `<span style="width:20px;height:26px;border:2px solid #C6A667;border-radius:999px;background:var(--pn2)"></span>`;
+          else inner = `<span style="width:24px;height:24px;border:2px solid #C6A667;border-radius:999px;background:var(--pn2)"></span>`;
+          thumbHtml = `<div class="vpick-thumb">${inner}</div>`;
         }
         return `<button type="button" class="vpick-card ${f.id === activeFrm ? 'act' : ''}" data-vfrm="${f.id}" title="${EN ? f.labelEn : f.labelId}">${thumbHtml}<span class="vpick-lbl">${EN ? f.labelEn : f.labelId}</span></button>`;
       }).join('');
@@ -827,12 +917,28 @@
     if (sg) {
       sg.innerHTML = Object.values(E.STICKERS).map(s => {
         let thumbHtml = '';
-        if (s.id.startsWith('png_')) {
+        if (s.id.startsWith('png:')) {
           thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/${s.id.slice(4)}.webp" loading="lazy" alt=""></div>`;
         } else if (s.id === 'none') {
-          thumbHtml = `<div class="vpick-thumb">${ic('close', 14)}</div>`;
+          thumbHtml = `<div class="vpick-thumb">${ic('close', 16)}</div>`;
+        } else if (s.id === 'wax_seal') {
+          thumbHtml = `<div class="vpick-thumb"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#B8860B"/><circle cx="13" cy="13" r="7" fill="none" stroke="#F6E2A8" stroke-width="1.2"/></svg></div>`;
+        } else if (s.id === 'washi_tape') {
+          thumbHtml = `<div class="vpick-thumb"><svg width="30" height="22" viewBox="0 0 30 22"><rect x="2" y="6" width="26" height="9" rx="1" transform="rotate(-8 15 11)" fill="#EFE6D5" stroke="#C8B99E"/></svg></div>`;
+        } else if (s.id === 'stamp_heart') {
+          thumbHtml = `<div class="vpick-thumb"><svg width="24" height="26" viewBox="0 0 24 26"><rect x="3" y="2" width="18" height="22" fill="#FAF6EE" stroke="#CBD5E1" stroke-dasharray="2 1.5"/><path d="M12 17s-5-3.2-5-6.4A2.8 2.8 0 0 1 12 9a2.8 2.8 0 0 1 5 1.6C17 13.8 12 17 12 17z" fill="#B91C1C"/></svg></div>`;
+        } else if (s.id === 'floral_corner') {
+          thumbHtml = `<div class="vpick-thumb"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="15" cy="11" r="6" fill="#F4A6B8"/><circle cx="11" cy="15" r="5" fill="#FBCFE8"/><path d="M6 19c2-4 6-6 10-6" stroke="#4D7C0F" stroke-width="2" fill="none"/></svg></div>`;
+        } else if (s.id === 'monogram_crest') {
+          thumbHtml = `<div class="vpick-thumb"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#C6A667" stroke-width="1.6"/><text x="13" y="16" text-anchor="middle" font-size="9" font-family="Georgia,serif" fill="#C6A667">SL</text></svg></div>`;
+        } else if (s.id === 'editorial_rule') {
+          thumbHtml = `<div class="vpick-thumb"><svg width="32" height="18" viewBox="0 0 32 18"><line x1="2" y1="9" x2="12" y2="9" stroke="#C6A667" stroke-width="1.4"/><polygon points="16,4 18,9 16,14 14,9" fill="#C6A667"/><line x1="20" y1="9" x2="30" y2="9" stroke="#C6A667" stroke-width="1.4"/></svg></div>`;
+        } else if (s.id === 'date_badge') {
+          thumbHtml = `<div class="vpick-thumb"><span style="font-size:8px;line-height:1.05;font-family:Georgia,serif;padding:2px 6px;border-radius:3px;background:linear-gradient(135deg,#94a3b8,#475569);color:#fff;font-weight:700">12<br>12<br>26</span></div>`;
+        } else if (s.id === 'custom_png') {
+          thumbHtml = `<div class="vpick-thumb">${ic('image', 16)}</div>`;
         } else {
-          thumbHtml = `<div class="vpick-thumb">${ic('sparkles', 14)}</div>`;
+          thumbHtml = `<div class="vpick-thumb">${ic('sparkles', 15)}</div>`;
         }
         return `<button type="button" class="vpick-card ${s.id === activeStk ? 'act' : ''}" data-vstk="${s.id}" title="${EN ? s.labelEn : s.labelId}">${thumbHtml}<span class="vpick-lbl">${EN ? s.labelEn : s.labelId}</span></button>`;
       }).join('');
@@ -840,11 +946,16 @@
 
     const fng = $('#fontGrid');
     if (fng) {
-      fng.innerHTML = Object.values(E.FONT_PAIRINGS).map(f => `
-        <button type="button" class="font-card ${f.id === state.fontId ? 'act' : ''}" data-vfnt="${f.id}" title="${f.name}">
-          <span class="font-card-sample" style="font-family:${f.title}">Aa Bb</span>
+      fng.innerHTML = Object.values(E.FONT_PAIRINGS).map(f => {
+        const fw = /black/i.test(f.id) ? 900 : (/light|airy/i.test(f.id) ? 300 : (/reg|fine/i.test(f.id) ? 400 : 700));
+        return `<button type="button" class="font-card ${f.id === state.fontId ? 'act' : ''}" data-vfnt="${f.id}" title="${f.name}">
+          <div class="font-card-pair">
+            <span class="font-card-sample" style="font-family:${f.title};font-weight:${fw}">Aa Bb</span>
+            <span class="font-card-script" style="font-family:${f.script}">Story</span>
+          </div>
           <span class="font-card-name" style="font-family:${f.sans}">${f.name}</span>
-        </button>`).join('');
+        </button>`;
+      }).join('');
     }
   }
 
@@ -878,8 +989,7 @@
     ).join('');
   }
 
-  function renderTray() {
-    $('#mobPhCnt').textContent = state.photos.length;
+  function getSortedFilteredPhotos() {
     const usedCounts = new Map();
     state.pages.forEach(pg => (pg.slots || []).forEach(s => {
       if (s && s.photoId) usedCounts.set(s.photoId, (usedCounts.get(s.photoId) || 0) + 1);
@@ -890,9 +1000,33 @@
       if (state.trayFilter === 'used') return cnt > 0;
       return true;
     });
+    if (state.traySort === 'exif') {
+      list.sort((a, b) => {
+        const diff = (Number(a.exifTs) || 0) - (Number(b.exifTs) || 0);
+        if (diff !== 0) return diff;
+        return (a.uploadSeq || 0) - (b.uploadSeq || 0);
+      });
+    } else if (state.traySort === 'name') {
+      list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' }));
+    } else {
+      list.sort((a, b) => (a.uploadSeq || 0) - (b.uploadSeq || 0));
+    }
+    return { list, usedCounts };
+  }
+
+  function renderTray() {
+    $('#mobPhCnt').textContent = state.photos.length;
+    const { list, usedCounts } = getSortedFilteredPhotos();
+    const selCount = state.selectedPhotoIds.size;
+    if ($('#btnTrayMulti')) $('#btnTrayMulti').classList.toggle('pr', state.trayMulti);
+    if ($('#trayBatchBar')) $('#trayBatchBar').style.display = state.trayMulti ? 'flex' : 'none';
+    if ($('#lblBatchCount')) $('#lblBatchCount').textContent = L(`${selCount} dipilih`, `${selCount} selected`);
+    if ($('#btnBatchInsert')) $('#btnBatchInsert').disabled = selCount === 0;
     $('#photoTray').innerHTML = list.map((p, i) => {
       const cnt = usedCounts.get(p.id) || 0;
-      return `<div class="ph-item ${cnt ? 'used' : ''}" draggable="true" data-ph="${p.id}" title="${p.name} (${p.w}×${p.h})"><img src="${p.url}" alt=""><span class="ph-badge">${cnt ? ic('check', 10) + (cnt > 1 ? ' ' + cnt : '') : (i + 1)}</span></div>`;
+      const isSel = state.trayMulti && state.selectedPhotoIds.has(p.id);
+      const chk = state.trayMulti ? `<span class="ph-chk">${isSel ? ic('check', 10) : ''}</span>` : '';
+      return `<div class="ph-item ${cnt ? 'used' : ''} ${isSel ? 'sel' : ''}" draggable="${state.trayMulti ? 'false' : 'true'}" data-ph="${p.id}" title="${p.name} (${p.w}×${p.h})"><img src="${p.url}" alt="">${chk}<span class="ph-badge">${cnt ? ic('check', 10) + (cnt > 1 ? ' ' + cnt : '') : (i + 1)}</span></div>`;
     }).join('');
   }
 
@@ -917,6 +1051,9 @@
 
   function syncInputs() {
     const isMag = state.mode === 'magazine';
+    if ($('#selExportDpi')) $('#selExportDpi').value = String(state.exportDpi || 300);
+    if ($('#selTraySort')) $('#selTraySort').value = state.traySort || 'upload';
+    if ($('#chkSplitSpread')) $('#chkSplitSpread').checked = !!state.splitSpread;
     $('#magPrintOpts').style.display = isMag ? 'block' : 'none';
     if (isMag) {
       $('#selMagBasis').value = state.magBasis;
@@ -998,9 +1135,11 @@
       const sl = pg.slots && pg.slots[idx];
       const hasPh = !!(sl && sl.photoId);
       const isBw = sl && sl.filter === 'bw';
+      const isBoxMode = state.slotDragMode === 'box';
       bar.innerHTML = `
         <div class="ctx-grp">
           <b>Slot ${idx + 1}</b>
+          <button type="button" class="btn sm ${isBoxMode ? 'pr' : ''}" data-ctx="toggleSlotMode" title="${L('Ubah mode geser kanvas','Toggle canvas drag mode')}">${ic('move', 13)}${isBoxMode ? L('Geser Bingkai','Move Box') : L('Geser Foto','Pan Photo')}</button>
           ${hasPh ? `<button type="button" class="btn sm icon-only" data-ctx="zout" title="Zoom Out">${ic('zout', 13)}</button>
           <button type="button" class="btn sm icon-only" data-ctx="zin" title="Zoom In">${ic('zin', 13)}</button>
           <button type="button" class="btn sm ${isBw ? 'pr' : ''}" data-ctx="bw">B&amp;W</button>
@@ -1012,9 +1151,13 @@
         </div>`;
     } else {
       const isExtra = uid.startsWith('xtext:') || uid.startsWith('xsticker:');
+      const lbl = uid.startsWith('quote') ? L('Kutipan Terpilih','Selected Quote')
+        : uid.startsWith('footer') ? L('Footer & Tepi','Footer & Edge')
+        : (uid.startsWith('text') || uid.startsWith('xtext')) ? L('Teks Terpilih','Selected Text')
+        : L('Ornamen Terpilih','Selected Ornament');
       bar.innerHTML = `
         <div class="ctx-grp">
-          <b style="display:inline-flex;align-items:center;gap:4px">${uid.startsWith('text') || uid.startsWith('xtext') ? ic('type', 13) + L('Teks Terpilih','Selected Text') : ic('sparkles', 13) + L('Ornamen Terpilih','Selected Ornament')}</b>
+          <b style="display:inline-flex;align-items:center;gap:4px">${(uid.startsWith('sticker') || uid.startsWith('xsticker')) ? ic('sparkles', 13) : ic('type', 13)}${lbl}</b>
           <button type="button" class="btn sm" data-ctx="editLayer">${ic('edit', 13)}${L('Edit Properti','Edit Props')}</button>
           ${isExtra ? `<button type="button" class="btn sm" data-ctx="delLayer">${ic('trash', 13)}${L('Hapus','Delete')}</button>` : ''}
         </div>
@@ -1082,7 +1225,9 @@
       const ph = sl && sl.photoId ? state.photoMap[sl.photoId] : null;
       return `${ic('image', 13)} Slot ${layer.idx + 1}${ph ? ' · ' + (ph.name || '').slice(0, 14) : ''}`;
     }
-    if (layer.kind === 'text') return `${ic('type', 13)} ${L('Teks Utama', 'Main Text')}`;
+    if (layer.kind === 'text') return `${ic('type', 13)} ${L('Judul & Subjudul', 'Title & Subtitle')}`;
+    if (layer.kind === 'quote') return `${ic('type', 13)} ${L('Kutipan / Cerita', 'Quote / Story')}`;
+    if (layer.kind === 'footer') return `${ic('type', 13)} ${L('Footer & Teks Tepi', 'Footer & Edge')}`;
     if (layer.kind === 'sticker') {
       const st = E.STICKERS[pg.stickerId];
       return `${ic('sparkles', 13)} ${st ? (EN ? st.labelEn : st.labelId) : L('Ornamen', 'Ornament')}`;
@@ -1112,6 +1257,7 @@
       const isAct = state.selectedLayerUid === l.uid;
       const isExtra = l.kind === 'xtext' || l.kind === 'xsticker';
       return `<div class="layer-row ${isAct ? 'act' : ''} ${l.locked ? 'locked' : ''}" data-luid="${l.uid}">
+        <span class="layer-grip" data-lgrip="${l.uid}" title="${L('Tahan & geser untuk urutkan','Hold & drag to reorder')}">${ic('grip', 12)}</span>
         <span class="layer-name">${getLayerLabel(pg, l)}</span>
         <div class="layer-acts">
           <button type="button" class="lbtn" data-lact="up" data-luid="${l.uid}" title="${L('Maju','Bring Forward')}" ${revIdx === 0 ? 'disabled' : ''}>${ic('up', 12)}</button>
@@ -1129,10 +1275,10 @@
     const nudgeHtml = `
       <label class="fld">${L('Geser Presisi','Precision Nudge')}
         <div class="nudge-pad">
-          <button type="button" class="btn sm" data-nudge="l" title="Left">${ic('chevL', 13)}</button>
-          <button type="button" class="btn sm" data-nudge="u" title="Up">${ic('up', 13)}</button>
-          <button type="button" class="btn sm" data-nudge="d" title="Down">${ic('down', 13)}</button>
-          <button type="button" class="btn sm" data-nudge="r" title="Right">${ic('chevR', 13)}</button>
+          <button type="button" class="btn sm" data-nudge="l" title="${L('Kiri','Left')}">${ic('chevL', 13)}</button>
+          <button type="button" class="btn sm" data-nudge="u" title="${L('Atas','Up')}">${ic('up', 13)}</button>
+          <button type="button" class="btn sm" data-nudge="d" title="${L('Bawah','Down')}">${ic('down', 13)}</button>
+          <button type="button" class="btn sm" data-nudge="r" title="${L('Kanan','Right')}">${ic('chevR', 13)}</button>
         </div>
       </label>`;
     let extraHtml = '';
@@ -1140,9 +1286,18 @@
       const sl = pg.slots && pg.slots[sel.idx];
       if (sl) {
         const fOpts = Object.values(E.PHOTO_FILTERS).map(f => `<option value="${f.id}" ${f.id === (sl.filter || 'color') ? 'selected' : ''}>${EN ? f.labelEn : f.labelId}</option>`).join('');
+        const frmOpts = `<option value="">${L('Ikuti Halaman','Follow Page')}</option>` + Object.values(E.FRAMES).map(f => `<option value="${f.id}" ${f.id === (sl.frameId || '') ? 'selected' : ''}>${EN ? f.labelEn : f.labelId}</option>`).join('');
+        const hasCustomBox = !!(pg.slotBoxes && pg.slotBoxes[sel.idx]);
         extraHtml = `
+          <div class="row2" style="margin-bottom:6px">
+            <button type="button" class="btn sm ${state.slotDragMode === 'photo' ? 'pr' : ''}" data-lpact="modePhoto">${L('Geser Foto','Pan Photo')}</button>
+            <button type="button" class="btn sm ${state.slotDragMode === 'box' ? 'pr' : ''}" data-lpact="modeBox">${L('Geser Bingkai','Move Box')}</button>
+          </div>
           <label class="fld">${L('Filter Foto','Photo Filter')}
             <select id="lpSlotFilter">${fOpts}</select>
+          </label>
+          <label class="fld">${L('Bingkai Khusus Slot','Slot Frame Override')}
+            <select id="lpSlotFrame">${frmOpts}</select>
           </label>
           <label class="fld">${L('Zoom Foto','Photo Zoom')} (<span id="lpSlotZoomLbl">${(sl.zoom || 1).toFixed(2)}×</span>)
             <input type="range" id="lpSlotZoom" min="1" max="2.8" step="0.05" value="${sl.zoom || 1}">
@@ -1151,9 +1306,11 @@
           <div class="row2">
             <button type="button" class="btn sm" data-lpact="pickPhoto">${ic('image', 13)}${L('Pilih Foto','Pick Photo')}</button>
             <button type="button" class="btn sm" data-lpact="clearSlot">${ic('close', 13)}${L('Kosongkan','Clear')}</button>
-          </div>`;
+          </div>
+          ${hasCustomBox ? `<button type="button" class="btn sm" data-lpact="resetSlotBox" style="width:100%;margin-top:6px">${ic('refresh', 13)}${L('Reset Posisi & Ukuran Slot','Reset Slot Box')}</button>` : ''}`;
       }
     } else if (sel.kind === 'text') {
+      const fntOpts = `<option value="">${L('Ikuti Proyek','Follow Project')}</option>` + Object.values(E.FONT_PAIRINGS).map(f => `<option value="${f.id}" ${f.id === (pg.titleFont || '') ? 'selected' : ''}>${f.name}</option>`).join('');
       extraHtml = `
         <label class="fld">${L('Judul Utama','Main Title')}
           <input type="text" id="lpTitle" value="${(pg.title || '').replace(/"/g, '&quot;')}">
@@ -1161,26 +1318,80 @@
         <label class="fld">${L('Subjudul / Tanggal','Subtitle / Date')}
           <input type="text" id="lpSub" value="${(pg.subtitle || '').replace(/"/g, '&quot;')}">
         </label>
-        <label class="fld">${L('Kutipan / Narasi','Quote / Story')}
-          <textarea id="lpQuote" rows="2">${pg.quote || ''}</textarea>
-        </label>
-        <label class="fld">${L('Teks Tepi Vertikal','Vertical Edge Text')}
-          <input type="text" id="lpEdge" value="${(pg.edgeText || '').replace(/"/g, '&quot;')}">
+        <label class="fld">${L('Font Judul Khusus','Custom Title Font')}
+          <select id="lpTitleFont">${fntOpts}</select>
         </label>
         <div class="row2">
-          <label class="fld">${L('Skala Teks','Text Scale')}
-            <input type="range" id="lpTitleScale" min="0.6" max="1.8" step="0.05" value="${pg.titleScale || 1}">
+          <label class="fld">${L('Perataan','Align')}
+            <select id="lpTitleAlign">
+              <option value="" ${!pg.titleAlign ? 'selected' : ''}>Auto</option>
+              <option value="left" ${pg.titleAlign === 'left' ? 'selected' : ''}>${L('Kiri','Left')}</option>
+              <option value="center" ${pg.titleAlign === 'center' ? 'selected' : ''}>${L('Tengah','Center')}</option>
+              <option value="right" ${pg.titleAlign === 'right' ? 'selected' : ''}>${L('Kanan','Right')}</option>
+            </select>
           </label>
           <label class="fld">${L('Warna Judul','Title Color')}
             <input type="color" id="lpTitleColor" value="${pg.titleColor || E.THEMES[state.themeId].text}" style="height:34px;width:100%;padding:2px;margin-top:4px">
           </label>
         </div>
+        <label class="fld">${L('Skala Teks','Text Scale')}
+          <input type="range" id="lpTitleScale" min="0.6" max="2.0" step="0.05" value="${pg.titleScale || 1}">
+        </label>
+        ${nudgeHtml}`;
+    } else if (sel.kind === 'quote') {
+      extraHtml = `
+        <label class="fld">${L('Kutipan / Narasi','Quote / Story')}
+          <textarea id="lpQuote" rows="3">${pg.quote || ''}</textarea>
+        </label>
+        <div class="row2">
+          <label class="fld">${L('Perataan','Align')}
+            <select id="lpQuoteAlign">
+              <option value="center" ${(pg.quoteAlign || 'center') === 'center' ? 'selected' : ''}>${L('Tengah','Center')}</option>
+              <option value="left" ${pg.quoteAlign === 'left' ? 'selected' : ''}>${L('Kiri','Left')}</option>
+              <option value="right" ${pg.quoteAlign === 'right' ? 'selected' : ''}>${L('Kanan','Right')}</option>
+            </select>
+          </label>
+          <label class="fld">${L('Warna Kutipan','Quote Color')}
+            <input type="color" id="lpQuoteColor" value="${pg.quoteColor || E.THEMES[state.themeId].muted}" style="height:34px;width:100%;padding:2px;margin-top:4px">
+          </label>
+        </div>
+        <label class="fld">${L('Skala Kutipan','Quote Scale')}
+          <input type="range" id="lpQuoteScale" min="0.6" max="2.0" step="0.05" value="${pg.quoteScale || 1}">
+        </label>
+        ${nudgeHtml}`;
+    } else if (sel.kind === 'footer') {
+      extraHtml = `
+        <label class="fld">${L('Teks Kiri Footer','Footer Left')}
+          <input type="text" id="lpFooterL" value="${(pg.footerLeft != null ? pg.footerLeft : '').replace(/"/g, '&quot;')}" placeholder="${L('Otomatis sesuai template','Auto from template')}">
+        </label>
+        <label class="fld">${L('Teks Tengah Footer','Footer Center')}
+          <input type="text" id="lpFooterC" value="${(pg.footerCenter != null ? pg.footerCenter : '').replace(/"/g, '&quot;')}" placeholder="${L('Otomatis sesuai template','Auto from template')}">
+        </label>
+        <label class="fld">${L('Teks Kanan Footer','Footer Right')}
+          <input type="text" id="lpFooterR" value="${(pg.footerRight != null ? pg.footerRight : '').replace(/"/g, '&quot;')}" placeholder="${L('Otomatis sesuai template','Auto from template')}">
+        </label>
+        <label class="fld">${L('Teks Tepi Vertikal','Vertical Edge Text')}
+          <input type="text" id="lpEdge" value="${(pg.edgeText || '').replace(/"/g, '&quot;')}">
+        </label>
+        <div class="row2">
+          <label class="fld">${L('Skala','Scale')}
+            <input type="range" id="lpFooterScale" min="0.6" max="2.0" step="0.05" value="${pg.footerScale || 1}">
+          </label>
+          <label class="fld">${L('Warna','Color')}
+            <input type="color" id="lpFooterColor" value="${pg.footerColor || E.THEMES[state.themeId].muted}" style="height:34px;width:100%;padding:2px;margin-top:4px">
+          </label>
+        </div>
         ${nudgeHtml}`;
     } else if (sel.kind === 'sticker') {
       extraHtml = `
-        <label class="fld">${L('Ukuran Ornamen','Ornament Scale')} (${(pg.stickerScale || 1).toFixed(2)}×)
-          <input type="range" id="lpStScale" min="0.5" max="2.2" step="0.05" value="${pg.stickerScale || 1}">
-        </label>
+        <div class="row2">
+          <label class="fld">${L('Ukuran Ornamen','Ornament Scale')} (${(pg.stickerScale || 1).toFixed(2)}×)
+            <input type="range" id="lpStScale" min="0.5" max="2.4" step="0.05" value="${pg.stickerScale || 1}">
+          </label>
+          <label class="fld">${L('Rotasi','Rotate')} (${pg.stickerRot || 0}°)
+            <input type="range" id="lpStRot" min="-180" max="180" step="5" value="${pg.stickerRot || 0}">
+          </label>
+        </div>
         ${nudgeHtml}
         <button type="button" class="btn sm" data-lpact="openStyle" style="width:100%">${ic('sparkles', 13)}${L('Ganti Ornamen di Tab Gaya','Change Ornament in Style')}</button>`;
     } else if (sel.kind === 'xtext') {
@@ -1272,7 +1483,7 @@
       if (!hit) canvas.style.cursor = 'default';
       else if (hit.locked) canvas.style.cursor = 'not-allowed';
       else if (hit.mode === 'resize') canvas.style.cursor = 'nwse-resize';
-      else if (hit.kind === 'slot') canvas.style.cursor = 'grab';
+      else if (hit.kind === 'slot' && state.slotDragMode !== 'box') canvas.style.cursor = 'grab';
       else canvas.style.cursor = 'move';
       return;
     }
@@ -1285,7 +1496,17 @@
 
     if (drag.mode === 'resize') {
       const delta = (dx + dy) * 1.4;
-      if (drag.kind === 'text') pg.titleScale = Math.max(0.6, Math.min(1.8, drag.origScale + delta));
+      if (drag.kind === 'slot' && drag.origBox) {
+        pg.slotBoxes = pg.slotBoxes || {};
+        pg.slotBoxes[drag.idx] = [
+          drag.origBox[0],
+          drag.origBox[1],
+          Math.max(0.08, Math.min(0.98 - drag.origBox[0], drag.origBox[2] + dx)),
+          Math.max(0.08, Math.min(0.98 - drag.origBox[1], drag.origBox[3] + dy))
+        ];
+      } else if (drag.kind === 'text') pg.titleScale = Math.max(0.6, Math.min(2.0, drag.origScale + delta));
+      else if (drag.kind === 'quote') pg.quoteScale = Math.max(0.6, Math.min(2.0, drag.origScale + delta));
+      else if (drag.kind === 'footer') pg.footerScale = Math.max(0.6, Math.min(2.0, drag.origScale + delta));
       else if (drag.kind === 'sticker') pg.stickerScale = Math.max(0.4, Math.min(2.4, drag.origScale + delta));
       else if (drag.kind === 'xtext') {
         const xt = (pg.extraTexts || []).find(t => t.id === drag.refId);
@@ -1301,6 +1522,17 @@
     }
 
     if (drag.kind === 'slot') {
+      if (drag.boxMode && drag.origBox) {
+        pg.slotBoxes = pg.slotBoxes || {};
+        pg.slotBoxes[drag.idx] = [
+          Math.max(0, Math.min(1 - drag.origBox[2], drag.origBox[0] + dx)),
+          Math.max(0, Math.min(1 - drag.origBox[3], drag.origBox[1] + dy)),
+          drag.origBox[2],
+          drag.origBox[3]
+        ];
+        drawPreview();
+        return;
+      }
       const sl = pg.slots[drag.idx];
       if (!sl) return;
       sl.panX = Math.max(-1, Math.min(1, drag.ox + (e.clientX - drag.x) / 120));
@@ -1311,6 +1543,14 @@
       pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, drag.ox + dx));
       pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, drag.oy + dy));
       syncInputs();
+      drawPreview();
+    } else if (drag.kind === 'quote') {
+      pg.quoteOffsetX = Math.max(-0.45, Math.min(0.45, drag.ox + dx));
+      pg.quoteOffsetY = Math.max(-0.45, Math.min(0.45, drag.oy + dy));
+      drawPreview();
+    } else if (drag.kind === 'footer') {
+      pg.footerOffsetX = Math.max(-0.45, Math.min(0.45, drag.ox + dx));
+      pg.footerOffsetY = Math.max(-0.45, Math.min(0.45, drag.oy + dy));
       drawPreview();
     } else if (drag.kind === 'sticker') {
       pg.stickerX = Math.max(-0.48, Math.min(0.48, drag.ox + dx));
@@ -1365,24 +1605,43 @@
     if (hit.locked) return;
 
     if (hit.mode === 'resize') {
-      let origScale = 1;
-      if (hit.kind === 'text') origScale = pg.titleScale || 1;
+      let origScale = 1, origBox = null;
+      if (hit.kind === 'slot') {
+        const hb = (canvas._hitBoxes || []).find(b => b.uid === hit.uid);
+        origBox = hb && hb.rect ? [...hb.rect] : [0.1, 0.1, 0.5, 0.5];
+      }
+      else if (hit.kind === 'text') origScale = pg.titleScale || 1;
+      else if (hit.kind === 'quote') origScale = pg.quoteScale || 1;
+      else if (hit.kind === 'footer') origScale = pg.footerScale || 1;
       else if (hit.kind === 'sticker') origScale = pg.stickerScale || 1;
       else if (hit.kind === 'xtext') origScale = ((pg.extraTexts || []).find(t => t.id === hit.refId) || {}).fontSize || 0.036;
       else if (hit.kind === 'xsticker') origScale = ((pg.extraStickers || []).find(s => s.id === hit.refId) || {}).scale || 1;
-      drag = { mode: 'resize', kind: hit.kind, refId: hit.refId, x: e.clientX, y: e.clientY, origScale, moved: false };
+      drag = { mode: 'resize', kind: hit.kind, idx: hit.idx, refId: hit.refId, x: e.clientX, y: e.clientY, origScale, origBox, moved: false };
       canvas.setPointerCapture(e.pointerId);
       return;
     }
 
     if (hit.kind === 'slot') {
-      const sl = pg.slots[hit.idx];
-      if (sl && sl.photoId) {
-        drag = { mode: 'move', kind: 'slot', idx: hit.idx, x: e.clientX, y: e.clientY, ox: sl.panX || 0, oy: sl.panY || 0, moved: false };
+      if (state.slotDragMode === 'box') {
+        const hb = (canvas._hitBoxes || []).find(b => b.uid === hit.uid);
+        const origBox = hb && hb.rect ? [...hb.rect] : [0.1, 0.1, 0.5, 0.5];
+        drag = { mode: 'move', kind: 'slot', boxMode: true, idx: hit.idx, x: e.clientX, y: e.clientY, origBox, moved: false };
         canvas.setPointerCapture(e.pointerId);
+      } else {
+        const sl = pg.slots[hit.idx];
+        if (sl && sl.photoId) {
+          drag = { mode: 'move', kind: 'slot', idx: hit.idx, x: e.clientX, y: e.clientY, ox: sl.panX || 0, oy: sl.panY || 0, moved: false };
+          canvas.setPointerCapture(e.pointerId);
+        }
       }
     } else if (hit.kind === 'text') {
       drag = { mode: 'move', kind: 'text', x: e.clientX, y: e.clientY, ox: pg.titleOffsetX || 0, oy: pg.titleOffsetY || 0, moved: false };
+      canvas.setPointerCapture(e.pointerId);
+    } else if (hit.kind === 'quote') {
+      drag = { mode: 'move', kind: 'quote', x: e.clientX, y: e.clientY, ox: pg.quoteOffsetX != null ? pg.quoteOffsetX : (pg.titleOffsetX || 0), oy: pg.quoteOffsetY != null ? pg.quoteOffsetY : (pg.titleOffsetY || 0), moved: false };
+      canvas.setPointerCapture(e.pointerId);
+    } else if (hit.kind === 'footer') {
+      drag = { mode: 'move', kind: 'footer', x: e.clientX, y: e.clientY, ox: pg.footerOffsetX || 0, oy: pg.footerOffsetY || 0, moved: false };
       canvas.setPointerCapture(e.pointerId);
     } else if (hit.kind === 'sticker') {
       drag = { mode: 'move', kind: 'sticker', x: e.clientX, y: e.clientY, ox: pg.stickerX || 0, oy: pg.stickerY || 0, moved: false };
@@ -1403,7 +1662,7 @@
   });
 
   canvas.addEventListener('pointerup', () => {
-    if (drag && drag.moved) { renderStrip(); pushHistory(); scheduleAutoSave(); }
+    if (drag && drag.moved) { renderLayerPanel(); renderStrip(); pushHistory(); scheduleAutoSave(); }
     drag = null;
   });
   canvas.addEventListener('pointercancel', () => { drag = null; });
@@ -1578,18 +1837,90 @@
     if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); applyHistory(1); }
   });
 
+  function parseExifDateString(str) {
+    const m = /^(\d{4}):(\d{2}):(\d{2})\s+(\d{2}):(\d{2}):(\d{2})/.exec(String(str || '').trim());
+    if (!m) return 0;
+    const ms = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+    return Number.isFinite(ms) ? ms : 0;
+  }
+
+  async function readExifTimestamp(file) {
+    const fallback = Number(file && file.lastModified) || Date.now();
+    try {
+      if (!file || typeof file.slice !== 'function') return fallback;
+      const buf = await file.slice(0, 65536).arrayBuffer();
+      const view = new DataView(buf);
+      if (view.byteLength < 12 || view.getUint16(0, false) !== 0xFFD8) return fallback;
+      let offset = 2;
+      while (offset + 4 < view.byteLength) {
+        const marker = view.getUint16(offset, false);
+        offset += 2;
+        if (marker === 0xFFE1) {
+          const len = view.getUint16(offset, false);
+          if (offset + 8 < view.byteLength && view.getUint32(offset + 2, false) === 0x45786966) {
+            const tiff = offset + 8;
+            const le = view.getUint16(tiff, false) === 0x4949;
+            const readStr = (pos, cnt) => {
+              let out = '';
+              for (let k = 0; k < cnt && pos + k < view.byteLength; k++) {
+                const c = view.getUint8(pos + k);
+                if (!c) break;
+                out += String.fromCharCode(c);
+              }
+              return out;
+            };
+            const scanIfd = (ifdPos) => {
+              if (ifdPos + 2 > view.byteLength) return { dt: 0, sub: 0 };
+              const entries = view.getUint16(ifdPos, le);
+              let dt = 0, sub = 0;
+              for (let i = 0; i < entries; i++) {
+                const e = ifdPos + 2 + i * 12;
+                if (e + 12 > view.byteLength) break;
+                const tag = view.getUint16(e, le);
+                const count = view.getUint32(e + 4, le);
+                const valOff = view.getUint32(e + 8, le);
+                if (tag === 0x8769) sub = tiff + valOff;
+                else if (tag === 0x9003 || tag === 0x9004 || tag === 0x0132) {
+                  const sPos = count <= 4 ? (e + 8) : (tiff + valOff);
+                  const ts = parseExifDateString(readStr(sPos, Math.min(count, 24)));
+                  if (ts && (tag === 0x9003 || !dt)) dt = ts;
+                }
+              }
+              return { dt, sub };
+            };
+            const ifd0 = scanIfd(tiff + view.getUint32(tiff + 4, le));
+            const subRes = ifd0.sub ? scanIfd(ifd0.sub) : { dt: 0 };
+            return subRes.dt || ifd0.dt || fallback;
+          }
+          offset += len;
+        } else if ((marker & 0xFF00) !== 0xFF00 || marker === 0xFFDA) {
+          break;
+        } else {
+          if (offset + 2 > view.byteLength) break;
+          offset += view.getUint16(offset, false);
+        }
+      }
+    } catch (e) {}
+    return fallback;
+  }
+
   async function addPhotoFiles(fileList) {
     const files = Array.from(fileList || []).filter(f => f && (!f.type || f.type.startsWith('image/')));
     if (!files.length) return;
+    let nextSeq = state.photos.reduce((m, p) => Math.max(m, p.uploadSeq || 0), 0);
     for (const file of files) {
-      const url = URL.createObjectURL(file);
+      const [url, exifTs] = await Promise.all([
+        Promise.resolve(URL.createObjectURL(file)),
+        readExifTimestamp(file)
+      ]);
       const img = new Image();
       await new Promise(res => { img.onload = res; img.onerror = res; img.src = url; });
       const id = 'ph_' + Math.random().toString(36).slice(2, 9);
-      const item = { id, name: file.name, url, img, w: img.naturalWidth || 1000, h: img.naturalHeight || 1000 };
+      const uploadSeq = ++nextSeq;
+      const item = { id, name: file.name, url, img, w: img.naturalWidth || 1000, h: img.naturalHeight || 1000, exifTs, uploadSeq, faceBoxes: [], primaryFaceBox: null };
       state.photos.push(item);
       state.photoMap[id] = item;
-      if (DB) DB.saveMediaItem({ id, kind: 'photo', name: file.name, w: item.w, h: item.h, blob: file }).catch(() => {});
+      if (DB) DB.saveMediaItem({ id, kind: 'photo', name: file.name, w: item.w, h: item.h, exifTs, uploadSeq, faceBoxes: [], primaryFaceBox: null, blob: file }).catch(() => {});
     }
     const anyFilled = state.pages.some(pg => (pg.slots || []).some(s => s && s.photoId));
     if (!anyFilled && state.photos.length) {
@@ -1638,6 +1969,7 @@
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
     const sl = pg.slots && pg.slots[state.activeSlotIdx];
+    if (act === 'toggleSlotMode') { state.slotDragMode = state.slotDragMode === 'box' ? 'photo' : 'box'; renderCtxQuickBar(); renderLayerPanel(); return; }
     if (act === 'zin' && sl) { sl.zoom = Math.min(2.8, (sl.zoom || 1) + 0.15); refreshAll(); }
     else if (act === 'zout' && sl) { sl.zoom = Math.max(1, (sl.zoom || 1) - 0.15); refreshAll(); }
     else if (act === 'bw' && sl) { sl.filter = sl.filter === 'bw' ? 'color' : 'bw'; refreshAll(); }
@@ -1800,14 +2132,91 @@
     refreshAll();
   });
 
+  function assignPhotoToSlotWithFraming(pg, slotIdx, photoId) {
+    if (!pg || !pg.slots || !pg.slots[slotIdx]) return;
+    const prevFilter = (pg.slots[slotIdx] && pg.slots[slotIdx].filter) || 'color';
+    const ph = state.photoMap[photoId];
+    let panX = 0, panY = 0;
+    if (ph && typeof E.computeFaceAutoPan === 'function') {
+      const preset = getActivePreset();
+      const tpl = E.getTemplate(state.mode, pg.tplId);
+      const adapted = E.getAdaptedSlots(tpl, preset.w, preset.h);
+      const rect = adapted[slotIdx];
+      if (rect) {
+        const autoPan = E.computeFaceAutoPan(ph, rect, preset.w, preset.h);
+        panX = autoPan.panX;
+        panY = autoPan.panY;
+      }
+    }
+    pg.slots[slotIdx] = { photoId, zoom: 1, panX, panY, filter: prevFilter };
+  }
+
+  if ($('#selTraySort')) {
+    $('#selTraySort').addEventListener('change', (e) => {
+      state.traySort = e.target.value || 'upload';
+      renderTray();
+    });
+  }
+  if ($('#btnTrayMulti')) {
+    $('#btnTrayMulti').addEventListener('click', () => {
+      state.trayMulti = !state.trayMulti;
+      if (!state.trayMulti) state.selectedPhotoIds.clear();
+      renderTray();
+    });
+  }
+  if ($('#btnBatchClear')) {
+    $('#btnBatchClear').addEventListener('click', () => {
+      state.trayMulti = false;
+      state.selectedPhotoIds.clear();
+      renderTray();
+    });
+  }
+  if ($('#btnBatchInsert')) {
+    $('#btnBatchInsert').addEventListener('click', () => {
+      const pg = state.pages[state.activePageIdx];
+      if (!pg || !pg.slots || !pg.slots.length || !state.selectedPhotoIds.size) return;
+      const { list } = getSortedFilteredPhotos();
+      const chosenIds = list.filter(p => state.selectedPhotoIds.has(p.id)).map(p => p.id);
+      if (!chosenIds.length) return;
+      const targetOrder = [];
+      for (let i = 0; i < pg.slots.length; i++) {
+        const idx = (state.activeSlotIdx + i) % pg.slots.length;
+        if (!pg.slots[idx] || !pg.slots[idx].photoId) targetOrder.push(idx);
+      }
+      for (let i = 0; i < pg.slots.length; i++) {
+        const idx = (state.activeSlotIdx + i) % pg.slots.length;
+        if (!targetOrder.includes(idx)) targetOrder.push(idx);
+      }
+      const limit = Math.min(chosenIds.length, targetOrder.length);
+      for (let k = 0; k < limit; k++) {
+        assignPhotoToSlotWithFraming(pg, targetOrder[k], chosenIds[k]);
+      }
+      state.activeSlotIdx = targetOrder[Math.max(0, limit - 1)];
+      state.selectedLayerUid = 'slot:' + state.activeSlotIdx;
+      state.trayMulti = false;
+      state.selectedPhotoIds.clear();
+      if (window.innerWidth < 1024) {
+        const stageBtn = document.querySelector('[data-mpane="stage"]');
+        if (stageBtn) stageBtn.click();
+      }
+      refreshAll();
+    });
+  }
+
   $('#photoTray').addEventListener('click', (e) => {
     const item = e.target.closest('[data-ph]');
     if (!item) return;
+    const phId = item.dataset.ph;
+    if (state.trayMulti) {
+      if (state.selectedPhotoIds.has(phId)) state.selectedPhotoIds.delete(phId);
+      else state.selectedPhotoIds.add(phId);
+      renderTray();
+      return;
+    }
     const pg = state.pages[state.activePageIdx];
     if (!pg || !pg.slots.length) return;
     const idx = Math.min(state.activeSlotIdx, pg.slots.length - 1);
-    const prevFilter = (pg.slots[idx] && pg.slots[idx].filter) || 'color';
-    pg.slots[idx] = { photoId: item.dataset.ph, zoom: 1, panX: 0, panY: 0, filter: prevFilter };
+    assignPhotoToSlotWithFraming(pg, idx, phId);
     if (idx + 1 < pg.slots.length) {
       state.activeSlotIdx = idx + 1;
       state.selectedLayerUid = 'slot:' + state.activeSlotIdx;
@@ -2035,7 +2444,63 @@
     refreshAll();
   });
 
+  let layerDrag = null;
+  $('#layerList').addEventListener('pointerdown', (e) => {
+    const grip = e.target.closest('[data-lgrip]');
+    if (!grip) return;
+    e.preventDefault();
+    const uid = grip.dataset.lgrip;
+    const row = grip.closest('.layer-row');
+    if (!row) return;
+    layerDrag = { uid, row, targetUid: null, placeAfter: false };
+    row.classList.add('dragging');
+    try { grip.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  $('#layerList').addEventListener('pointermove', (e) => {
+    if (!layerDrag) return;
+    const rows = Array.from(document.querySelectorAll('#layerList .layer-row'));
+    rows.forEach(r => r.classList.remove('drop-above', 'drop-below'));
+    const over = rows.find(r => {
+      if (r === layerDrag.row) return false;
+      const rc = r.getBoundingClientRect();
+      return e.clientY >= rc.top && e.clientY <= rc.bottom;
+    });
+    if (over) {
+      const rc = over.getBoundingClientRect();
+      const after = e.clientY > rc.top + rc.height / 2;
+      over.classList.add(after ? 'drop-below' : 'drop-above');
+      layerDrag.targetUid = over.dataset.luid;
+      layerDrag.placeAfter = after;
+    } else {
+      layerDrag.targetUid = null;
+    }
+  });
+  function finishLayerDrag() {
+    if (!layerDrag) return;
+    const { uid, row, targetUid, placeAfter } = layerDrag;
+    row.classList.remove('dragging');
+    document.querySelectorAll('#layerList .layer-row').forEach(r => r.classList.remove('drop-above', 'drop-below'));
+    layerDrag = null;
+    if (!targetUid || targetUid === uid) return;
+    const pg = state.pages[state.activePageIdx];
+    if (!pg) return;
+    const tpl = E.getTemplate(state.mode, pg.tplId);
+    const layers = E.ensurePageLayers(pg, tpl);
+    const disp = [...layers].reverse();
+    const fromDisp = disp.findIndex(l => l.uid === uid);
+    const toDisp = disp.findIndex(l => l.uid === targetUid);
+    if (fromDisp === -1 || toDisp === -1) return;
+    const [moved] = disp.splice(fromDisp, 1);
+    const insertAt = disp.findIndex(l => l.uid === targetUid) + (placeAfter ? 1 : 0);
+    disp.splice(insertAt, 0, moved);
+    pg.layers = disp.reverse();
+    refreshAll();
+  }
+  $('#layerList').addEventListener('pointerup', finishLayerDrag);
+  $('#layerList').addEventListener('pointercancel', finishLayerDrag);
+
   $('#layerList').addEventListener('click', (e) => {
+    if (e.target.closest('[data-lgrip]')) return;
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
     const tpl = E.getTemplate(state.mode, pg.tplId);
@@ -2092,6 +2557,7 @@
       const sl = pg.slots && pg.slots[sel.idx];
       if (!sl) return;
       if (e.target.id === 'lpSlotFilter') sl.filter = e.target.value;
+      else if (e.target.id === 'lpSlotFrame') sl.frameId = e.target.value;
       else if (e.target.id === 'lpSlotZoom') {
         sl.zoom = parseFloat(e.target.value);
         const zLbl = $('#lpSlotZoomLbl');
@@ -2101,13 +2567,28 @@
     } else if (sel.kind === 'text') {
       if (e.target.id === 'lpTitle') pg.title = e.target.value;
       else if (e.target.id === 'lpSub') pg.subtitle = e.target.value;
-      else if (e.target.id === 'lpQuote') pg.quote = e.target.value;
-      else if (e.target.id === 'lpEdge') pg.edgeText = e.target.value;
+      else if (e.target.id === 'lpTitleFont') pg.titleFont = e.target.value;
+      else if (e.target.id === 'lpTitleAlign') pg.titleAlign = e.target.value;
       else if (e.target.id === 'lpTitleScale') pg.titleScale = parseFloat(e.target.value);
       else if (e.target.id === 'lpTitleColor') pg.titleColor = e.target.value;
       syncInputs(); drawPreview(); renderStrip(); scheduleAutoSave();
+    } else if (sel.kind === 'quote') {
+      if (e.target.id === 'lpQuote') pg.quote = e.target.value;
+      else if (e.target.id === 'lpQuoteAlign') pg.quoteAlign = e.target.value;
+      else if (e.target.id === 'lpQuoteColor') pg.quoteColor = e.target.value;
+      else if (e.target.id === 'lpQuoteScale') pg.quoteScale = parseFloat(e.target.value);
+      syncInputs(); drawPreview(); renderStrip(); scheduleAutoSave();
+    } else if (sel.kind === 'footer') {
+      if (e.target.id === 'lpFooterL') pg.footerLeft = e.target.value;
+      else if (e.target.id === 'lpFooterC') pg.footerCenter = e.target.value;
+      else if (e.target.id === 'lpFooterR') pg.footerRight = e.target.value;
+      else if (e.target.id === 'lpEdge') pg.edgeText = e.target.value;
+      else if (e.target.id === 'lpFooterScale') pg.footerScale = parseFloat(e.target.value);
+      else if (e.target.id === 'lpFooterColor') pg.footerColor = e.target.value;
+      syncInputs(); drawPreview(); renderStrip(); scheduleAutoSave();
     } else if (sel.kind === 'sticker') {
       if (e.target.id === 'lpStScale') pg.stickerScale = parseFloat(e.target.value);
+      else if (e.target.id === 'lpStRot') pg.stickerRot = parseInt(e.target.value, 10) || 0;
       syncInputs(); drawPreview(); renderStrip(); scheduleAutoSave();
     } else if (sel.kind === 'xtext') {
       const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
@@ -2142,15 +2623,28 @@
     const nBtn = e.target.closest('[data-nudge]');
     if (nBtn && !sel.locked) {
       const dir = nBtn.dataset.nudge;
-      const step = sel.kind === 'slot' ? 0.08 : 0.02;
+      const step = (sel.kind === 'slot' && state.slotDragMode === 'photo') ? 0.08 : 0.02;
       const dx = dir === 'l' ? -step : (dir === 'r' ? step : 0);
       const dy = dir === 'u' ? -step : (dir === 'd' ? step : 0);
       if (sel.kind === 'slot' && pg.slots[sel.idx]) {
-        pg.slots[sel.idx].panX = Math.max(-1, Math.min(1, (pg.slots[sel.idx].panX || 0) + dx));
-        pg.slots[sel.idx].panY = Math.max(-1, Math.min(1, (pg.slots[sel.idx].panY || 0) + dy));
+        if (state.slotDragMode === 'box') {
+          const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+          pg.slotBoxes = pg.slotBoxes || {};
+          const cur = pg.slotBoxes[sel.idx] || [...(aSlots[sel.idx] || [0.1, 0.1, 0.5, 0.5])];
+          pg.slotBoxes[sel.idx] = [Math.max(0, Math.min(1 - cur[2], cur[0] + dx)), Math.max(0, Math.min(1 - cur[3], cur[1] + dy)), cur[2], cur[3]];
+        } else {
+          pg.slots[sel.idx].panX = Math.max(-1, Math.min(1, (pg.slots[sel.idx].panX || 0) + dx));
+          pg.slots[sel.idx].panY = Math.max(-1, Math.min(1, (pg.slots[sel.idx].panY || 0) + dy));
+        }
       } else if (sel.kind === 'text') {
         pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetX || 0) + dx));
         pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetY || 0) + dy));
+      } else if (sel.kind === 'quote') {
+        pg.quoteOffsetX = Math.max(-0.45, Math.min(0.45, (pg.quoteOffsetX != null ? pg.quoteOffsetX : (pg.titleOffsetX || 0)) + dx));
+        pg.quoteOffsetY = Math.max(-0.45, Math.min(0.45, (pg.quoteOffsetY != null ? pg.quoteOffsetY : (pg.titleOffsetY || 0)) + dy));
+      } else if (sel.kind === 'footer') {
+        pg.footerOffsetX = Math.max(-0.45, Math.min(0.45, (pg.footerOffsetX || 0) + dx));
+        pg.footerOffsetY = Math.max(-0.45, Math.min(0.45, (pg.footerOffsetY || 0) + dy));
       } else if (sel.kind === 'sticker') {
         pg.stickerX = Math.max(-0.48, Math.min(0.48, (pg.stickerX || 0) + dx));
         pg.stickerY = Math.max(-0.48, Math.min(0.48, (pg.stickerY || 0) + dy));
@@ -2168,7 +2662,10 @@
     const aBtn = e.target.closest('[data-lpact]');
     if (!aBtn) return;
     const act = aBtn.dataset.lpact;
-    if (act === 'pickPhoto') {
+    if (act === 'modePhoto') { state.slotDragMode = 'photo'; renderLayerPanel(); renderCtxQuickBar(); }
+    else if (act === 'modeBox') { state.slotDragMode = 'box'; renderLayerPanel(); renderCtxQuickBar(); }
+    else if (act === 'resetSlotBox' && pg.slotBoxes) { delete pg.slotBoxes[sel.idx]; refreshAll(); }
+    else if (act === 'pickPhoto') {
       if (window.innerWidth < 1024) document.querySelector('[data-mpane="left"]').click();
       else if (!state.photos.length) $('#photoInput').click();
       else { $('.ws').classList.remove('hide-left'); }
@@ -2273,12 +2770,71 @@
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, ms)));
   }
 
+  function getExportScale() {
+    return Number(state.exportDpi) === 150 ? 0.5 : 1;
+  }
+
+  async function renderPageToSplitJpegBytes(pgIndex, scaleFactor = 1) {
+    const preset = getActivePreset();
+    const off = document.createElement('canvas');
+    off.width = Math.round(preset.w * scaleFactor);
+    off.height = Math.round(preset.h * scaleFactor);
+    E.renderPageToCanvas(off, state.pages[pgIndex], {
+      preset, themeId: state.themeId, textureId: state.textureId,
+      frameId: state.frameId, fontId: state.fontId,
+      photoMap: state.photoMap, customStickerMap: state.customStickerMap,
+      brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
+      pageNum: pgIndex + 1, totalPages: state.pages.length
+    });
+    const halfW = Math.floor(off.width / 2);
+    const fullH = off.height;
+    const captureHalf = async (sx, sw) => {
+      const half = document.createElement('canvas');
+      half.width = sw;
+      half.height = fullH;
+      const hctx = half.getContext('2d');
+      hctx.drawImage(off, sx, 0, sw, fullH, 0, 0, sw, fullH);
+      const blob = await new Promise(res => half.toBlob(res, 'image/jpeg', 0.93));
+      const buf = await blob.arrayBuffer();
+      half.width = 0; half.height = 0;
+      return { bytes: new Uint8Array(buf), w: sw, h: fullH, blob };
+    };
+    const left = await captureHalf(0, halfW);
+    await ensureFontsAndBreath(40);
+    const right = await captureHalf(halfW, off.width - halfW);
+    off.width = 0; off.height = 0;
+    return [left, right];
+  }
+
+  if ($('#selExportDpi')) {
+    $('#selExportDpi').addEventListener('change', (e) => {
+      state.exportDpi = Number(e.target.value) === 150 ? 150 : 300;
+      scheduleAutoSave();
+    });
+  }
+  if ($('#chkSplitSpread')) {
+    $('#chkSplitSpread').addEventListener('change', (e) => {
+      state.splitSpread = !!e.target.checked;
+      scheduleAutoSave();
+    });
+  }
+
   $('#btnExportOne').addEventListener('click', async () => {
     setBusy(true, L('Merender halaman aktif...','Rendering active page...'));
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      const { blob } = await renderPageToJpegBytes(state.activePageIdx, 1);
-      downloadBlob(blob, `smartlog-${state.mode}-page-${state.activePageIdx + 1}.jpg`);
+      const scale = getExportScale();
+      const dpiTag = state.exportDpi === 150 ? '150dpi' : '300dpi';
+      const pNum = state.activePageIdx + 1;
+      if (state.mode === 'magazine' && state.splitSpread) {
+        const [left, right] = await renderPageToSplitJpegBytes(state.activePageIdx, scale);
+        downloadBlob(left.blob, `smartlog-magazine-page-${pNum}L-${dpiTag}.jpg`);
+        await ensureFontsAndBreath(240);
+        downloadBlob(right.blob, `smartlog-magazine-page-${pNum}R-${dpiTag}.jpg`);
+      } else {
+        const { blob } = await renderPageToJpegBytes(state.activePageIdx, scale);
+        downloadBlob(blob, `smartlog-${state.mode}-page-${pNum}-${dpiTag}.jpg`);
+      }
     } finally { setBusy(false); }
   });
 
@@ -2286,14 +2842,24 @@
     setBusy(true, L('Menyiapkan paket ZIP...','Preparing ZIP pack...'));
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const scale = getExportScale();
+      const dpiTag = state.exportDpi === 150 ? '150dpi' : '300dpi';
+      const doSplit = state.mode === 'magazine' && state.splitSpread;
       const entries = [];
       for (let i = 0; i < state.pages.length; i++) {
-        $('#exportProgress').textContent = `${L('Merender','Rendering')} ${i + 1}/${state.pages.length}...`;
-        const { bytes } = await renderPageToJpegBytes(i, 1);
-        entries.push({ name: `page-${String(i + 1).padStart(2, '0')}.jpg`, data: bytes });
-        await ensureFontsAndBreath(35);
+        $('#exportProgress').textContent = `${L('Merender','Rendering')} ${i + 1}/${state.pages.length} (${state.exportDpi} DPI)...`;
+        if (doSplit) {
+          const [left, right] = await renderPageToSplitJpegBytes(i, scale);
+          const pTag = String(i + 1).padStart(2, '0');
+          entries.push({ name: `page-${pTag}-L.jpg`, data: left.bytes });
+          entries.push({ name: `page-${pTag}-R.jpg`, data: right.bytes });
+        } else {
+          const { bytes } = await renderPageToJpegBytes(i, scale);
+          entries.push({ name: `page-${String(i + 1).padStart(2, '0')}.jpg`, data: bytes });
+        }
+        await ensureFontsAndBreath(40);
       }
-      downloadBlob(E.buildZipBlob(entries), `smartlog-${state.mode}-${state.pages.length}pages.zip`);
+      downloadBlob(E.buildZipBlob(entries), `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}${doSplit ? '-split' : ''}.zip`);
     } finally { setBusy(false); }
   });
 
@@ -2302,16 +2868,16 @@
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const preset = getActivePreset();
-      const lowMem = (navigator.deviceMemory && navigator.deviceMemory <= 4) && preset.w > 3000;
-      const scale = lowMem ? 0.72 : 1;
+      const scale = getExportScale();
+      const dpiTag = state.exportDpi === 150 ? '150dpi' : '300dpi';
       const jpegPages = [];
       for (let i = 0; i < state.pages.length; i++) {
-        $('#exportProgress').textContent = `${L('Menyusun halaman PDF','Building PDF page')} ${i + 1}/${state.pages.length}...`;
+        $('#exportProgress').textContent = `${L('Menyusun halaman PDF','Building PDF page')} ${i + 1}/${state.pages.length} (${state.exportDpi} DPI)...`;
         jpegPages.push(await renderPageToJpegBytes(i, scale));
-        await ensureFontsAndBreath(35);
+        await ensureFontsAndBreath(40);
       }
       const pdf = E.buildPdfBlob(jpegPages, preset.cmW * 72 / 2.54, preset.cmH * 72 / 2.54);
-      downloadBlob(pdf, `smartlog-${state.mode}-${state.pages.length}pages.pdf`);
+      downloadBlob(pdf, `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}.pdf`);
     } finally { setBusy(false); }
   });
 
@@ -2344,6 +2910,8 @@
           momentType: state.momentType,
           location: state.location,
           brandTitle: state.brandTitle,
+          exportDpi: state.exportDpi,
+          splitSpread: state.splitSpread,
           pages: state.pages,
           activePageIdx: state.activePageIdx
         });
@@ -2366,11 +2934,22 @@
     refreshAll();
   });
 
-  async function hydrateMediaItem(m) {
+  async function hydrateMediaItem(m, fallbackSeq = 0) {
     const url = URL.createObjectURL(m.blob);
     const img = new Image();
     await new Promise(res => { img.onload = res; img.onerror = res; img.src = url; });
-    return { id: m.id, name: m.name, url, img, w: m.w || img.naturalWidth || 1000, h: m.h || img.naturalHeight || 1000 };
+    return {
+      id: m.id,
+      name: m.name,
+      url,
+      img,
+      w: m.w || img.naturalWidth || 1000,
+      h: m.h || img.naturalHeight || 1000,
+      exifTs: Number(m.exifTs) || 0,
+      uploadSeq: Number(m.uploadSeq) || fallbackSeq || 0,
+      faceBoxes: Array.isArray(m.faceBoxes) ? m.faceBoxes : [],
+      primaryFaceBox: m.primaryFaceBox || null
+    };
   }
 
   async function bootStudio() {
@@ -2380,13 +2959,18 @@
         const handoff = await DB.consumeSortirHandoff();
         if (handoff && Array.isArray(handoff.items) && handoff.items.length) {
           await DB.clearProject().catch(() => {});
+          let handoffSeq = 0;
           for (const hItem of handoff.items) {
             if (!hItem.blob) continue;
             const id = 'ph_' + Math.random().toString(36).slice(2, 9);
-            const loaded = await hydrateMediaItem({ id, name: hItem.name || 'photo.jpg', blob: hItem.blob });
+            const uploadSeq = ++handoffSeq;
+            const exifTs = Number(hItem.exifTs) || (await readExifTimestamp(hItem.blob));
+            const faceBoxes = Array.isArray(hItem.faceBoxes) ? hItem.faceBoxes : [];
+            const primaryFaceBox = hItem.primaryFaceBox || (faceBoxes[0] || null);
+            const loaded = await hydrateMediaItem({ id, name: hItem.name || 'photo.jpg', blob: hItem.blob, exifTs, uploadSeq, faceBoxes, primaryFaceBox }, uploadSeq);
             state.photos.push(loaded);
             state.photoMap[id] = loaded;
-            await DB.saveMediaItem({ id, kind: 'photo', name: loaded.name, w: loaded.w, h: loaded.h, blob: hItem.blob }).catch(() => {});
+            await DB.saveMediaItem({ id, kind: 'photo', name: loaded.name, w: loaded.w, h: loaded.h, exifTs, uploadSeq, faceBoxes, primaryFaceBox, blob: hItem.blob }).catch(() => {});
           }
           if (handoff.projectName) state.brandTitle = slBrand.title || 'SMART LOG STUDIO';
           const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
@@ -2401,9 +2985,10 @@
         } else {
           const [saved, media] = await Promise.all([DB.loadProjectState(), DB.loadAllMedia()]);
           if (media && media.length) {
+            let mediaSeq = 0;
             for (const m of media) {
               if (!m.blob) continue;
-              const loaded = await hydrateMediaItem(m);
+              const loaded = await hydrateMediaItem(m, ++mediaSeq);
               if (m.kind === 'sticker') {
                 state.customStickers.push(loaded);
                 state.customStickerMap[m.id] = loaded;
@@ -2419,6 +3004,8 @@
             state.magBasis = saved.magBasis || state.magBasis;
             state.bleedMm = saved.bleedMm != null ? saved.bleedMm : state.bleedMm;
             state.themeId = saved.themeId || state.themeId;
+            if (saved.exportDpi === 150 || saved.exportDpi === 300) state.exportDpi = saved.exportDpi;
+            if (typeof saved.splitSpread === 'boolean') state.splitSpread = saved.splitSpread;
             state.textureId = saved.textureId || state.textureId;
             state.frameId = saved.frameId || state.frameId;
             state.fontId = saved.fontId || state.fontId;
@@ -2439,15 +3026,6 @@
     }
     isHydrating = false;
     refreshAll();
-  }
-
-  function persistBrandPrefs() {
-    try {
-      const cur = JSON.parse(localStorage.getItem('SL_STUDIO_BRAND') || '{}');
-      cur.lang = EN ? 'en' : 'id';
-      cur.theme = uiTheme;
-      localStorage.setItem('SL_STUDIO_BRAND', JSON.stringify(cur));
-    } catch (e) {}
   }
 
   function applyLanguage() {
@@ -2516,28 +3094,28 @@
     $('#inpEdgeText').placeholder = L('Contoh: CHAPTER I • JAKARTA', 'e.g. CHAPTER I • BALI');
     $('#inpBrand').placeholder = L('Nama Studio', 'Studio Name');
     const lg = $('#lblGuides'); if (lg) lg.textContent = L('Garis Bantu', 'Guides');
-    const h4Map = [
-      ['Foto Proyek', 'Project Photos'],
-      ['Format & Rasio', 'Format & Ratio'],
-      ['Series Preset (1-Klik Semua Slide)', 'Series Presets (1-Click All)'],
-      ['Tata Letak Halaman Ini', 'Page Layout'],
-      ['Palet Tema', 'Theme Palette'],
-      ['Tekstur Latar', 'Background Texture'],
-      ['Bingkai Foto', 'Photo Frame'],
-      ['Ornamen & Stiker Kustom', 'Ornaments & Custom Stickers'],
-      ['Tipografi & Konten', 'Typography & Content'],
-      ['Posisi & Ukuran Judul', 'Title Position & Size'],
-      null,
-      ['Pre-Flight Check', 'Pre-Flight Check'],
-      ['Susunan Layer (Depan ke Belakang)', 'Layer Stack (Front to Back)']
-    ];
-    document.querySelectorAll('h4').forEach((el, idx) => {
-      if (h4Map[idx]) el.textContent = L(h4Map[idx][0], h4Map[idx][1]);
-      else if (idx === 10) {
-        const curSlot = ($('#lblSlotIdx') && $('#lblSlotIdx').textContent) || ('Slot ' + (state.activeSlotIdx + 1));
-        el.innerHTML = `${L('Slot Aktif', 'Active Slot')} (<span id="lblSlotIdx">${curSlot}</span>)`;
-      }
+    const sDpi = $('#selExportDpi');
+    if (sDpi && sDpi.options.length >= 2) {
+      sDpi.options[0].textContent = L('150 DPI (Draft WA)', '150 DPI (Fast Draft)');
+      sDpi.options[1].textContent = L('300 DPI (Cetak Lab)', '300 DPI (Print Lab)');
+    }
+    const sSort = $('#selTraySort');
+    if (sSort && sSort.options.length >= 3) {
+      sSort.options[0].textContent = L('Urutan Upload', 'Upload Order');
+      sSort.options[1].textContent = L('Kronologis EXIF (Terlama → Terbaru)', 'EXIF Chronological (Oldest → Newest)');
+      sSort.options[2].textContent = L('Nama File (A–Z)', 'File Name (A–Z)');
+    }
+    if ($('#btnTrayMulti')) $('#btnTrayMulti').textContent = L('Pilih Banyak', 'Multi-Select');
+    if ($('#btnBatchInsert')) $('#btnBatchInsert').textContent = L('Masukkan ke Halaman Ini', 'Insert to This Page');
+    if ($('#btnBatchClear')) $('#btnBatchClear').textContent = L('Batal', 'Cancel');
+    document.querySelectorAll('[data-i18n-id]').forEach(el => {
+      el.textContent = EN ? el.getAttribute('data-i18n-en') : el.getAttribute('data-i18n-id');
     });
+    const slotH4 = $('#rp_slot h4');
+    if (slotH4 && !slotH4.hasAttribute('data-i18n-id')) {
+      const curSlot = ($('#lblSlotIdx') && $('#lblSlotIdx').textContent) || ('Slot ' + (state.activeSlotIdx + 1));
+      slotH4.innerHTML = `${L('Slot Aktif', 'Active Slot')} (<span id="lblSlotIdx">${curSlot}</span>)`;
+    }
     syncSelectOptions();
   }
 

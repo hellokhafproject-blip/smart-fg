@@ -139,10 +139,10 @@
     bold_zine: { id: 'bold_zine', name: 'Bebas Neue Masthead', title: '"Bebas Neue", Impact, sans-serif', script: '"Playfair Display", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
     bebas_sig: { id: 'bebas_sig', name: 'Bebas Neue + Signature', title: '"Bebas Neue", Impact, sans-serif', script: '"Thesignature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
     georgia_ed: { id: 'georgia_ed', name: 'Georgia Editorial', title: 'Georgia, "Times New Roman", serif', script: '"Dancing Script", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
-    didot_chic: { id: 'didot_chic', name: 'Didot / Bodoni Chic', title: 'Didot, "Bodoni MT", Georgia, serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
-    baskerville: { id: 'baskerville', name: 'Baskerville Heritage', title: 'Baskerville, Georgia, serif', script: '"Cerita Senja", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
-    palatino: { id: 'palatino', name: 'Palatino Classic Book', title: '"Palatino Linotype", Palatino, serif', script: '"Brittany Signature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
-    garamond_pure: { id: 'garamond_pure', name: 'Garamond Pure Print', title: 'Garamond, "Cormorant Garamond", serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    didot_chic: { id: 'didot_chic', name: 'Didot / Bodoni Chic', title: '"Bodoni Moda", Didot, "Bodoni MT", Georgia, serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    baskerville: { id: 'baskerville', name: 'Baskerville Heritage', title: '"Libre Baskerville", Baskerville, Georgia, serif', script: '"Cerita Senja", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    palatino: { id: 'palatino', name: 'Palatino Classic Book', title: '"EB Garamond", "Palatino Linotype", Palatino, serif', script: '"Brittany Signature", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
+    garamond_pure: { id: 'garamond_pure', name: 'Garamond Pure Print', title: '"EB Garamond", Garamond, "Cormorant Garamond", serif', script: '"Alex Brush", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
     playfair_cinzel: { id: 'playfair_cinzel', name: 'Playfair + Cinzel', title: '"Playfair Display", Georgia, serif', script: '"Cinzel", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
     playfair_senja: { id: 'playfair_senja', name: 'Playfair + Cerita Senja', title: '"Playfair Display", Georgia, serif', script: '"Cerita Senja", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
     playfair_april: { id: 'playfair_april', name: 'Playfair + April June', title: '"Playfair Display", Georgia, serif', script: '"April June", Georgia, serif', sans: '"Montserrat", Inter, sans-serif' },
@@ -1280,6 +1280,10 @@
       validMap.set('slot:' + i, { uid: 'slot:' + i, kind: 'slot', idx: i, visible: true, locked: false, opacity: 1 });
     }
     validMap.set('text:main', { uid: 'text:main', kind: 'text', key: 'main', visible: true, locked: false, opacity: 1 });
+    if ((page.quote && String(page.quote).trim()) || (tpl && (tpl.quoteHero || tpl.quoteBottom || tpl.titleLeft))) {
+      validMap.set('quote:main', { uid: 'quote:main', kind: 'quote', key: 'main', visible: true, locked: false, opacity: 1 });
+    }
+    validMap.set('footer:main', { uid: 'footer:main', kind: 'footer', key: 'main', visible: true, locked: false, opacity: 1 });
     validMap.set('sticker:main', { uid: 'sticker:main', kind: 'sticker', key: 'main', visible: true, locked: false, opacity: 1 });
     page.extraTexts.forEach(xt => {
       if (xt && xt.id) validMap.set('xtext:' + xt.id, { uid: 'xtext:' + xt.id, kind: 'xtext', refId: xt.id, visible: xt.visible !== false, locked: !!xt.locked, opacity: xt.opacity != null ? xt.opacity : 1 });
@@ -1386,6 +1390,46 @@
       closing: 'To Be Continued'
     }
   };
+
+  function computeFaceAutoPan(photo, rect, canvasW, canvasH) {
+    if (!photo || !rect) return { panX: 0, panY: 0 };
+    const dw = Math.max(1, rect[2] * (canvasW || 1080));
+    const dh = Math.max(1, rect[3] * (canvasH || 1350));
+    const iw = photo.w || 1000;
+    const ih = photo.h || 1000;
+    const baseScale = Math.max(dw / iw, dh / ih);
+    const sw = iw * baseScale;
+    const sh = ih * baseScale;
+    const maxOffsetX = Math.max(0, (sw - dw) / 2);
+    const maxOffsetY = Math.max(0, (sh - dh) / 2);
+
+    const faces = Array.isArray(photo.faceBoxes) ? photo.faceBoxes.filter(fb => fb && Number.isFinite(fb.x) && Number.isFinite(fb.y)) : [];
+    let targetBox = (photo.primaryFaceBox && Number.isFinite(photo.primaryFaceBox.x)) ? photo.primaryFaceBox : (faces[0] || null);
+    if (faces.length > 1) {
+      let minX = 1, minY = 1, maxX = 0, maxY = 0;
+      for (const f of faces) {
+        minX = Math.min(minX, f.x);
+        minY = Math.min(minY, f.y);
+        maxX = Math.max(maxX, f.x + (f.w || 0.1));
+        maxY = Math.max(maxY, f.y + (f.h || 0.1));
+      }
+      if ((maxX - minX) * sw <= dw * 0.92 && (maxY - minY) * sh <= dh * 0.92) {
+        targetBox = { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+      }
+    }
+
+    if (targetBox) {
+      const fx = Math.max(0, Math.min(1, targetBox.x + (targetBox.w || 0.1) * 0.5));
+      const fy = Math.max(0, Math.min(1, targetBox.y + (targetBox.h || 0.1) * 0.45));
+      const panX = maxOffsetX > 0.5 ? Math.max(-1, Math.min(1, ((0.5 - fx) * sw) / maxOffsetX)) : 0;
+      const panY = maxOffsetY > 0.5 ? Math.max(-1, Math.min(1, ((0.5 - fy) * sh - 0.05 * dh) / maxOffsetY)) : 0;
+      return { panX: Number(panX.toFixed(3)), panY: Number(panY.toFixed(3)) };
+    }
+
+    const slotAspect = Math.max(0.15, dw / dh);
+    const pAspect = iw / Math.max(1, ih);
+    return { panX: 0, panY: slotAspect > pAspect * 1.15 ? 0.36 : 0 };
+  }
 
   function autoArrangePages(photos, mode, targetCount, titleText, subtitleText, seriesPreset = null, options = {}) {
     const tpls = TEMPLATES[mode] || TEMPLATES.carousel;
@@ -1551,11 +1595,9 @@
         const filter = ov.bwPattern === 'alt' && sIdx % 2 === 1 ? 'bw' : 'color';
         const slot = createEmptySlot(picked ? picked.id : null, filter);
         if (picked && picked.w && picked.h) {
-          const slotAspect = Math.max(0.15, (rect[2] * canvasW) / Math.max(1, rect[3] * canvasH));
-          const pAspect = picked.w / Math.max(1, picked.h);
-          if (slotAspect > pAspect * 1.15) {
-            slot.panY = 0.36;
-          }
+          const autoPan = computeFaceAutoPan(picked, rect, canvasW, canvasH);
+          slot.panX = autoPan.panX;
+          slot.panY = autoPan.panY;
         }
         return slot;
       });
@@ -1874,9 +1916,15 @@
     if (stickerId === 'none') return;
     const offX = (page.stickerX || 0) * W;
     const offY = (page.stickerY || 0) * H;
-    const sc = Math.max(0.45, Math.min(2.2, page.stickerScale || 1));
+    const sc = Math.max(0.45, Math.min(2.4, page.stickerScale || 1));
+    const stRotRad = ((page.stickerRot || 0) * Math.PI) / 180;
 
     ctx.save();
+    if (stRotRad && stickerId !== 'custom_png' && !stickerId.startsWith('png:')) {
+      ctx.translate(W * 0.5 + offX, H * 0.5 + offY);
+      ctx.rotate(stRotRad);
+      ctx.translate(-(W * 0.5 + offX), -(H * 0.5 + offY));
+    }
     if (stickerId === 'custom_png') {
       const st = page.customStickerId && customStickerMap && customStickerMap[page.customStickerId];
       let hr = null;
@@ -1913,7 +1961,15 @@
         ctx.shadowBlur = Math.max(6, W * 0.012);
         ctx.shadowOffsetY = Math.max(2, W * 0.004);
         const dx = ax + offX - drawW / 2, dy = ay + offY - drawH / 2;
-        ctx.drawImage(img, dx, dy, drawW, drawH);
+        if (stRotRad) {
+          ctx.save();
+          ctx.translate(dx + drawW / 2, dy + drawH / 2);
+          ctx.rotate(stRotRad);
+          ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+          ctx.restore();
+        } else {
+          ctx.drawImage(img, dx, dy, drawW, drawH);
+        }
         hr = [dx / W, dy / H, drawW / W, drawH / H];
       }
       ctx.restore();
@@ -2178,9 +2234,11 @@
     let scrimDrawn = false;
 
     function drawSlotAt(idx) {
-      const rect = activeSlots[idx];
+      const customBox = page.slotBoxes && page.slotBoxes[idx];
+      const rect = (Array.isArray(customBox) && customBox.length >= 4) ? customBox : activeSlots[idx];
       if (!rect) return null;
       const slot = (page.slots && page.slots[idx]) || createEmptySlot(null);
+      const slotFrame = slot.frameId || activeFrame;
       const x = rect[0] * W;
       const y = rect[1] * H;
       const w = rect[2] * W;
@@ -2207,9 +2265,9 @@
 
       let ix = x, iy = y, iw = w, ih = h;
 
-      if (activeFrame === 'polaroid' || activeFrame === 'polaroid_wide') {
+      if (slotFrame === 'polaroid' || slotFrame === 'polaroid_wide') {
         const pad = Math.min(w, h) * 0.045;
-        const bot = Math.min(w, h) * (activeFrame === 'polaroid_wide' ? 0.18 : 0.14);
+        const bot = Math.min(w, h) * (slotFrame === 'polaroid_wide' ? 0.18 : 0.14);
         ctx.fillStyle = '#FFFFFF';
         ctx.shadowColor = 'rgba(0,0,0,0.22)';
         ctx.shadowBlur = Math.max(8, W * 0.018);
@@ -2218,11 +2276,11 @@
         ctx.fill();
         ctx.shadowColor = 'transparent';
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad - bot;
-      } else if (activeFrame === 'hairline') {
+      } else if (slotFrame === 'hairline') {
         ctx.strokeStyle = theme.accent;
         ctx.lineWidth = Math.max(1, W * 0.0018);
         ctx.strokeRect(x, y, w, h);
-      } else if (activeFrame === 'corner_brackets') {
+      } else if (slotFrame === 'corner_brackets') {
         const bl = Math.min(w, h) * 0.10;
         ctx.strokeStyle = theme.accent;
         ctx.lineWidth = Math.max(1.5, W * 0.0025);
@@ -2234,12 +2292,12 @@
         ctx.stroke();
         const pad = Math.min(w, h) * 0.03;
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
-      } else if (activeFrame === 'matte_dark') {
+      } else if (slotFrame === 'matte_dark') {
         const pad = Math.min(w, h) * 0.075;
         ctx.fillStyle = '#141418';
         ctx.fillRect(x, y, w, h);
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
-      } else if (activeFrame === 'border') {
+      } else if (slotFrame === 'border') {
         const pad = Math.min(w, h) * 0.035;
         ctx.fillStyle = theme.card;
         ctx.shadowColor = 'rgba(0,0,0,0.18)';
@@ -2247,7 +2305,7 @@
         ctx.fillRect(x, y, w, h);
         ctx.shadowColor = 'transparent';
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
-      } else if (activeFrame === 'double_rule') {
+      } else if (slotFrame === 'double_rule') {
         const pad = Math.min(w, h) * 0.03;
         ctx.strokeStyle = theme.accent;
         ctx.lineWidth = Math.max(1.5, W * 0.0025);
@@ -2255,7 +2313,7 @@
         ctx.lineWidth = Math.max(1, W * 0.0012);
         ctx.strokeRect(x + pad * 0.45, y + pad * 0.45, w - pad * 0.9, h - pad * 0.9);
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
-      } else if (activeFrame === 'film35') {
+      } else if (slotFrame === 'film35') {
         const isLandscape = w >= h * 1.15;
         ctx.fillStyle = '#151518';
         ctx.fillRect(x, y, w, h);
@@ -2281,7 +2339,7 @@
           }
           ix = x + band; iy = y + h * 0.015; iw = w - band * 2; ih = h * 0.97;
         }
-      } else if (activeFrame === 'stamp') {
+      } else if (slotFrame === 'stamp') {
         const tooth = Math.max(8, Math.round(W * 0.014));
         ctx.save();
         ctx.shadowColor = 'rgba(0,0,0,0.28)';
@@ -2313,7 +2371,7 @@
         ix = x + pad; iy = y + pad; iw = w - pad * 2; ih = h - pad * 2;
       }
 
-      const pngFrameMeta = FRAMES[activeFrame] && FRAMES[activeFrame].png ? FRAMES[activeFrame] : null;
+      const pngFrameMeta = FRAMES[slotFrame] && FRAMES[slotFrame].png ? FRAMES[slotFrame] : null;
       let fBox = null;
       if (pngFrameMeta) {
         const fImg = getLazyAsset('frames/' + pngFrameMeta.png);
@@ -2333,13 +2391,13 @@
           applyOvalPath(ctx, ox, oy, ow, oh);
         }
         ix = ox; iy = oy; iw = ow; ih = oh;
-      } else if (activeFrame === 'circle') {
+      } else if (slotFrame === 'circle') {
         const r = Math.min(iw, ih) / 2;
         ctx.beginPath(); ctx.arc(ix + iw / 2, iy + ih / 2, r, 0, Math.PI * 2); ctx.closePath();
-      } else if (activeFrame === 'rounded') applyRoundedRectPath(ctx, ix, iy, iw, ih, Math.min(iw, ih) * 0.05);
-      else if (activeFrame === 'arch') applyArchPath(ctx, ix, iy, iw, ih);
-      else if (activeFrame === 'oval') applyOvalPath(ctx, ix, iy, iw, ih);
-      else if (activeFrame === 'torn') applyTornPaperPath(ctx, ix, iy, iw, ih);
+      } else if (slotFrame === 'rounded') applyRoundedRectPath(ctx, ix, iy, iw, ih, Math.min(iw, ih) * 0.05);
+      else if (slotFrame === 'arch') applyArchPath(ctx, ix, iy, iw, ih);
+      else if (slotFrame === 'oval') applyOvalPath(ctx, ix, iy, iw, ih);
+      else if (slotFrame === 'torn') applyTornPaperPath(ctx, ix, iy, iw, ih);
       else { ctx.beginPath(); ctx.rect(ix, iy, iw, ih); }
 
       ctx.save();
@@ -2357,12 +2415,12 @@
       }
       ctx.restore();
 
-      if (activeFrame === 'arch' || activeFrame === 'oval') {
+      if (slotFrame === 'arch' || slotFrame === 'oval') {
         ctx.strokeStyle = theme.accent;
         ctx.lineWidth = Math.max(2, W * 0.004);
         ctx.stroke();
       }
-      if (activeFrame === 'circle') {
+      if (slotFrame === 'circle') {
         const r = Math.min(iw, ih) / 2;
         ctx.beginPath(); ctx.arc(ix + iw / 2, iy + ih / 2, r, 0, Math.PI * 2);
         ctx.strokeStyle = theme.accent;
@@ -2443,128 +2501,152 @@
       const title = (page.title || '').trim();
       const sub = (page.subtitle || '').trim();
       const quote = (page.quote || '').trim();
-      const tScale = Math.max(0.6, Math.min(1.8, page.titleScale || 1));
+      const tScale = Math.max(0.6, Math.min(2.0, page.titleScale || 1));
       const tOffX = (page.titleOffsetX || 0) * W;
       const tOffY = (page.titleOffsetY || 0) * H;
       const tColor = (page.titleColor || '').trim() || (tpl.bottomScrim ? '#FFFFFF' : theme.text);
+      const tFontPack = (page.titleFont && FONT_PAIRINGS[page.titleFont]) ? FONT_PAIRINGS[page.titleFont] : fonts;
       let box = null;
 
       if (title || sub) {
         ctx.save();
         ctx.fillStyle = tColor;
+        const align = page.titleAlign || (tpl.bottomTitle ? 'right' : 'center');
+        ctx.textAlign = align;
         if (tpl.titleLeft) {
-          ctx.textAlign = 'center';
           const ts = Math.round(H * 0.044 * tScale);
-          ctx.font = `700 ${ts}px ${fonts.title}`;
+          const ax = align === 'left' ? W * 0.065 : (align === 'right' ? W * 0.465 : W * 0.265);
           const baseY = quote ? H * 0.34 : H * 0.45;
-          drawFittedText(ctx, title, W * 0.265 + tOffX, baseY + tOffY, W * 0.40, '700', ts, fonts.title);
+          drawFittedText(ctx, title, ax + tOffX, baseY + tOffY, W * 0.40, '700', ts, tFontPack.title);
           if (sub) {
             ctx.fillStyle = theme.muted;
-            ctx.font = `500 ${Math.round(H * 0.019 * Math.min(1.3, tScale))}px ${fonts.sans}`;
-            drawFittedText(ctx, sub, W * 0.265 + tOffX, baseY + ts * 0.9 + tOffY, W * 0.38, '500', Math.round(H * 0.019 * Math.min(1.3, tScale)), fonts.sans);
+            drawFittedText(ctx, sub, ax + tOffX, baseY + ts * 0.9 + tOffY, W * 0.38, '500', Math.round(H * 0.019 * Math.min(1.3, tScale)), tFontPack.sans);
           }
           box = [(W * 0.065 + tOffX) / W, (baseY - ts + tOffY) / H, 0.40, (ts * 2.1) / H];
         } else if (tpl.quoteHero) {
-          ctx.textAlign = 'center';
           const ts = Math.round(H * 0.044 * tScale);
-          ctx.font = `700 ${ts}px ${fonts.title}`;
-          drawFittedText(ctx, title, W / 2 + tOffX, H * 0.56 + tOffY, W * 0.84, '700', ts, fonts.title);
+          const ax = align === 'left' ? W * 0.08 : (align === 'right' ? W * 0.92 : W / 2);
+          drawFittedText(ctx, title, ax + tOffX, H * 0.56 + tOffY, W * 0.84, '700', ts, tFontPack.title);
           if (sub) {
             ctx.fillStyle = theme.muted;
-            ctx.font = `600 ${Math.round(H * 0.017)}px ${fonts.sans}`;
-            drawFittedText(ctx, sub, W / 2 + tOffX, H * 0.61 + tOffY, W * 0.80, '600', Math.round(H * 0.017), fonts.sans);
+            drawFittedText(ctx, sub, ax + tOffX, H * 0.61 + tOffY, W * 0.80, '600', Math.round(H * 0.017), tFontPack.sans);
           }
           box = [(W * 0.15 + tOffX) / W, (H * 0.56 - ts + tOffY) / H, 0.70, (ts * 2.2) / H];
         } else if (tpl.quoteBottom) {
-          ctx.textAlign = 'center';
           const ts = Math.round(H * 0.038 * tScale);
-          ctx.font = `700 ${ts}px ${fonts.title}`;
-          drawFittedText(ctx, title, W / 2 + tOffX, H * 0.72 + tOffY, W * 0.84, '700', ts, fonts.title);
+          const ax = align === 'left' ? W * 0.08 : (align === 'right' ? W * 0.92 : W / 2);
+          drawFittedText(ctx, title, ax + tOffX, H * 0.72 + tOffY, W * 0.84, '700', ts, tFontPack.title);
           box = [(W * 0.15 + tOffX) / W, (H * 0.72 - ts + tOffY) / H, 0.70, (ts * 1.4) / H];
         } else if (tpl.bottomTitle) {
-          ctx.textAlign = 'right';
           const ts = Math.round(H * 0.038 * tScale);
-          ctx.font = `400 ${ts}px ${fonts.script}`;
-          drawFittedText(ctx, title, W * 0.92 + tOffX, H * 0.82 + tOffY, W * 0.80, '400', ts, fonts.script);
+          const ax = align === 'left' ? W * 0.08 : (align === 'center' ? W / 2 : W * 0.92);
+          drawFittedText(ctx, title, ax + tOffX, H * 0.82 + tOffY, W * 0.80, '400', ts, tFontPack.script);
           box = [(W * 0.35 + tOffX) / W, (H * 0.82 - ts + tOffY) / H, 0.58, (ts * 1.4) / H];
         } else {
-          ctx.textAlign = 'center';
           const ts = Math.round((tpl.magMasthead ? H * 0.056 : H * 0.042) * tScale);
-          ctx.font = `700 ${ts}px ${fonts.title}`;
-          drawFittedText(ctx, title, W / 2 + tOffX, H * 0.095 + tOffY, W * 0.86, '700', ts, fonts.title);
+          const ax = align === 'left' ? W * 0.07 : (align === 'right' ? W * 0.93 : W / 2);
+          drawFittedText(ctx, title, ax + tOffX, H * 0.095 + tOffY, W * 0.86, '700', ts, tFontPack.title);
           if (sub && !tpl.footer3) {
             ctx.fillStyle = theme.muted;
-            ctx.font = `500 ${Math.round(H * 0.018 * Math.min(1.3, tScale))}px ${fonts.sans}`;
-            drawFittedText(ctx, sub, W / 2 + tOffX, H * 0.132 + tOffY, W * 0.80, '500', Math.round(H * 0.018 * Math.min(1.3, tScale)), fonts.sans);
+            drawFittedText(ctx, sub, ax + tOffX, H * 0.132 + tOffY, W * 0.80, '500', Math.round(H * 0.018 * Math.min(1.3, tScale)), tFontPack.sans);
           }
           box = [(W * 0.12 + tOffX) / W, (H * 0.095 - ts + tOffY) / H, 0.76, (ts * 2.1) / H];
         }
         ctx.restore();
       }
+      return box;
+    }
 
-      if (quote) {
-        ctx.save();
-        ctx.fillStyle = theme.muted;
-        const qSize = Math.round(H * (tpl.quoteHero ? 0.022 : 0.0175));
-        ctx.font = `italic 500 ${qSize}px ${fonts.title}`;
-        ctx.textAlign = 'center';
-        let qx = W / 2 + tOffX, qy = H * 0.88 + tOffY, qMaxW = W * 0.76;
-        if (tpl.titleLeft) { qx = W * 0.265 + tOffX; qy = H * 0.52 + tOffY; qMaxW = W * 0.38; }
-        else if (tpl.quoteHero) { qx = W / 2 + tOffX; qy = H * 0.68 + tOffY; qMaxW = W * 0.74; }
-        else if (tpl.quoteBottom) { qx = W / 2 + tOffX; qy = H * 0.78 + tOffY; qMaxW = W * 0.78; }
-        const lines = wrapTextLines(ctx, quote, qMaxW).slice(0, 5);
-        lines.forEach((ln, idx) => ctx.fillText(ln, qx, qy + idx * qSize * 1.42));
-        ctx.restore();
-        if (!box) box = [(qx - qMaxW / 2) / W, (qy - qSize) / H, qMaxW / W, (lines.length * qSize * 1.5) / H];
-      }
+    function drawQuoteLayer() {
+      const quote = (page.quote || '').trim();
+      if (!quote) return null;
+      const qScale = Math.max(0.6, Math.min(2.0, page.quoteScale || 1));
+      const qOffX = (page.quoteOffsetX != null ? page.quoteOffsetX : (page.titleOffsetX || 0)) * W;
+      const qOffY = (page.quoteOffsetY != null ? page.quoteOffsetY : (page.titleOffsetY || 0)) * H;
+      const qColor = (page.quoteColor || '').trim() || theme.muted;
+      const qAlign = page.quoteAlign || 'center';
+      ctx.save();
+      ctx.fillStyle = qColor;
+      const qSize = Math.round(H * (tpl.quoteHero ? 0.022 : 0.0175) * qScale);
+      ctx.font = `italic 500 ${qSize}px ${fonts.title}`;
+      ctx.textAlign = qAlign;
+      let qx = W / 2 + qOffX, qy = H * 0.88 + qOffY, qMaxW = W * 0.76;
+      if (tpl.titleLeft) { qx = W * 0.265 + qOffX; qy = H * 0.52 + qOffY; qMaxW = W * 0.38; }
+      else if (tpl.quoteHero) { qx = W / 2 + qOffX; qy = H * 0.68 + qOffY; qMaxW = W * 0.74; }
+      else if (tpl.quoteBottom) { qx = W / 2 + qOffX; qy = H * 0.78 + qOffY; qMaxW = W * 0.78; }
+      if (qAlign === 'left') qx -= qMaxW / 2;
+      else if (qAlign === 'right') qx += qMaxW / 2;
+      const lines = wrapTextLines(ctx, quote, qMaxW).slice(0, 5);
+      lines.forEach((ln, idx) => ctx.fillText(ln, qx, qy + idx * qSize * 1.42));
+      ctx.restore();
+      const bx = qAlign === 'left' ? qx : (qAlign === 'right' ? qx - qMaxW : qx - qMaxW / 2);
+      return [bx / W, (qy - qSize) / H, qMaxW / W, (lines.length * qSize * 1.5) / H];
+    }
 
+    function drawFooterLayer() {
+      const sub = (page.subtitle || '').trim();
+      const tColor = (page.titleColor || '').trim() || (tpl.bottomScrim ? '#FFFFFF' : theme.text);
+      const fColor = (page.footerColor || '').trim() || theme.muted;
+      const fScale = Math.max(0.6, Math.min(2.0, page.footerScale || 1));
+      const fOffX = (page.footerOffsetX || 0) * W;
+      const fOffY = (page.footerOffsetY || 0) * H;
       const edge = (page.edgeText || '').trim();
+      let box = null;
+
       if (edge) {
         ctx.save();
-        ctx.translate(W * 0.032, H * 0.50);
+        ctx.translate(W * 0.032 + fOffX, H * 0.50 + fOffY);
         ctx.rotate(-Math.PI / 2);
-        ctx.fillStyle = theme.muted;
-        ctx.font = `600 ${Math.round(H * 0.012)}px ${fonts.sans}`;
+        ctx.fillStyle = fColor;
+        ctx.font = `600 ${Math.round(H * 0.012 * fScale)}px ${fonts.sans}`;
         ctx.textAlign = 'center';
         ctx.fillText(edge.toUpperCase(), 0, 0);
         ctx.restore();
+        box = [(W * 0.01 + fOffX) / W, (H * 0.34 + fOffY) / H, 0.05, 0.32];
       }
 
       if (tpl.footer3) {
+        const fL = page.footerLeft != null ? page.footerLeft : (sub || 'A Timeless Story');
+        const fC = page.footerCenter != null ? page.footerCenter : '✦';
+        const fR = page.footerRight != null ? page.footerRight : (brandTitle ? `Shoot by ${brandTitle}` : '');
         ctx.save();
-        const fy = H * 0.945;
-        ctx.fillStyle = theme.muted;
-        ctx.font = `italic 500 ${Math.round(H * 0.015)}px ${fonts.title}`;
+        const fy = H * 0.945 + fOffY;
+        ctx.fillStyle = fColor;
         ctx.textAlign = 'left';
-        drawFittedText(ctx, sub || 'A Timeless Story', W * 0.07, fy, W * 0.26, 'italic 500', Math.round(H * 0.015), fonts.title);
-        ctx.fillStyle = tColor;
-        ctx.font = `700 ${Math.round(H * 0.018)}px ${fonts.title}`;
+        if (fL) drawFittedText(ctx, fL, W * 0.07 + fOffX, fy, W * 0.26, 'italic 500', Math.round(H * 0.015 * fScale), fonts.title);
+        ctx.fillStyle = (page.footerColor || '').trim() || tColor;
         ctx.textAlign = 'center';
-        drawFittedText(ctx, tpl.footer3 ? '✦' : (title || 'OUR STORY'), W * 0.50, fy, W * 0.30, '700', Math.round(H * 0.018), fonts.title);
-        ctx.fillStyle = theme.muted;
-        ctx.font = `italic 500 ${Math.round(H * 0.015)}px ${fonts.title}`;
+        if (fC) drawFittedText(ctx, fC, W * 0.50 + fOffX, fy, W * 0.30, '700', Math.round(H * 0.018 * fScale), fonts.title);
+        ctx.fillStyle = fColor;
         ctx.textAlign = 'right';
-        drawFittedText(ctx, brandTitle ? `Shoot by ${brandTitle}` : '', W * 0.93, fy, W * 0.28, 'italic 500', Math.round(H * 0.015), fonts.title);
+        if (fR) drawFittedText(ctx, fR, W * 0.93 + fOffX, fy, W * 0.28, 'italic 500', Math.round(H * 0.015 * fScale), fonts.title);
         ctx.restore();
+        box = [(W * 0.06 + fOffX) / W, (fy - H * 0.025) / H, 0.88, 0.045];
       } else if (tpl.microCorners) {
+        const fL = page.footerLeft != null ? page.footerLeft : ('a story by ' + (brandTitle || 'Studio'));
+        const fR = page.footerRight != null ? page.footerRight : 'the moment';
         ctx.save();
-        ctx.fillStyle = theme.muted;
-        ctx.font = `500 ${Math.round(H * 0.014)}px ${fonts.sans}`;
+        const fy = H * 0.93 + fOffY;
+        ctx.fillStyle = fColor;
+        ctx.font = `500 ${Math.round(H * 0.014 * fScale)}px ${fonts.sans}`;
         ctx.textAlign = 'left';
-        ctx.fillText('a story by ' + (brandTitle || 'Studio'), W * 0.08, H * 0.93);
+        if (fL) ctx.fillText(fL, W * 0.08 + fOffX, fy);
         ctx.textAlign = 'right';
-        ctx.fillText('the moment', W * 0.92, H * 0.93);
+        if (fR) ctx.fillText(fR, W * 0.92 + fOffX, fy);
         ctx.restore();
-      } else if (brandTitle) {
-        ctx.save();
-        ctx.fillStyle = theme.muted;
-        ctx.font = `600 ${Math.round(H * 0.014)}px ${fonts.sans}`;
-        ctx.textAlign = 'center';
-        ctx.fillText(
-          preset.mode === 'carousel' ? `${brandTitle}  •  ${pageNum}/${totalPages}` : brandTitle,
-          W / 2, H * 0.968
-        );
-        ctx.restore();
+        box = [(W * 0.07 + fOffX) / W, (fy - H * 0.025) / H, 0.86, 0.045];
+      } else if (brandTitle || page.footerCenter) {
+        const fC = page.footerCenter != null ? page.footerCenter : (preset.mode === 'carousel' ? `${brandTitle}  •  ${pageNum}/${totalPages}` : brandTitle);
+        if (fC) {
+          ctx.save();
+          const fy = H * 0.968 + fOffY;
+          ctx.fillStyle = fColor;
+          ctx.font = `600 ${Math.round(H * 0.014 * fScale)}px ${fonts.sans}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(fC, W / 2 + fOffX, fy);
+          ctx.restore();
+          box = [(W * 0.15 + fOffX) / W, (fy - H * 0.025) / H, 0.70, 0.045];
+        }
       }
       return box;
     }
@@ -2578,6 +2660,10 @@
         box = drawSlotAt(layer.idx);
       } else if (layer.kind === 'text') {
         box = drawMainTextLayer();
+      } else if (layer.kind === 'quote') {
+        box = drawQuoteLayer();
+      } else if (layer.kind === 'footer') {
+        box = drawFooterLayer();
       } else if (layer.kind === 'sticker') {
         box = drawStickerOverlay(ctx, page, W, H, activeSlots[0] || tpl.slots[0], theme, fonts, customStickerMap);
       } else if (layer.kind === 'xtext') {
@@ -2594,7 +2680,7 @@
     canvas._hitBoxes = hitBoxes;
     canvas._resizeHandle = null;
 
-    if (showGuides && opts.selectedLayerUid && !opts.selectedLayerUid.startsWith('slot:')) {
+    if (showGuides && opts.selectedLayerUid) {
       const selBox = hitBoxes.find(h => h.uid === opts.selectedLayerUid);
       if (selBox && selBox.rect) {
         const [rx, ry, rw, rh] = selBox.rect;
@@ -2612,7 +2698,7 @@
           ctx.lineWidth = Math.max(2, W * 0.0025);
           ctx.fillRect(sx + sw - hs / 2, sy + sh - hs / 2, hs, hs);
           ctx.strokeRect(sx + sw - hs / 2, sy + sh - hs / 2, hs, hs);
-          canvas._resizeHandle = { uid: selBox.uid, kind: selBox.kind, refId: selBox.refId, rect: [(sx + sw - hs / 2) / W, (sy + sh - hs / 2) / H, hs / W, hs / H] };
+          canvas._resizeHandle = { uid: selBox.uid, kind: selBox.kind, idx: selBox.idx, refId: selBox.refId, rect: [(sx + sw - hs / 2) / W, (sy + sh - hs / 2) / H, hs / W, hs / H] };
         }
         ctx.restore();
       }
@@ -2730,7 +2816,7 @@
 
   global.SmartLogStudioEngine = {
     THEMES, TEXTURES, FRAMES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
-    getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, autoArrangePages, renderTemplateSvg,
+    getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, computeFaceAutoPan, autoArrangePages, renderTemplateSvg,
     ensurePageLayers, renderPageToCanvas, runPreFlight, buildZipBlob, buildPdfBlob, onAssetsReady
   };
 })(window);
