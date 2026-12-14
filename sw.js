@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v4.3.2';
+const OFFLINE_CACHE = 'smartlog-offline-v4.3.3';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
 const SORTIR_SHELL_URL = './sortir/index.html';
@@ -6,6 +6,13 @@ const CORE_ASSETS = [
   OFFLINE_URL,
   APP_SHELL_URL,
   SORTIR_SHELL_URL,
+  './sortir/js/culling-worker.js',
+  './sortir/js/db-session.js',
+  './sortir/js/file-adapter.js',
+  './sortir/js/lru-cache.js',
+  './sortir/js/raw-extractor.js',
+  './sortir/js/studio-ui.js',
+  './sortir/js/worker-pool.js',
   './studio/index.html',
   './studio/js/studio-db.js',
   './studio/js/layout-engine.js',
