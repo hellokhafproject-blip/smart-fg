@@ -28,9 +28,9 @@
       : './assets/';
     BUNDLED_ASSETS._base = base;
     const files = {
-      wax_seal: 'stickers/wax-seal.png',
-      floral_peony: 'stickers/floral-peony.png',
-      heart_stamp: 'stickers/heart-stamp.png',
+      wax_seal: 'stickers/wax-seal.webp',
+      floral_peony: 'stickers/floral-peony.webp',
+      heart_stamp: 'stickers/heart-stamp.webp',
       velvet_tex: 'velvet-texture.jpg'
     };
     Object.keys(files).forEach(key => {
@@ -103,17 +103,17 @@
     arch:              { id: 'arch',              labelId: 'Arch / Kubah',           labelEn: 'Arch' },
     oval:              { id: 'oval',              labelId: 'Oval Klasik',            labelEn: 'Classic Oval' },
     circle:            { id: 'circle',            labelId: 'Lingkaran Medali',       labelEn: 'Circle Medallion' },
-    oval_gold:         { id: 'oval_gold',         labelId: 'Baroque Emas I',         labelEn: 'Baroque Gold I',       png: 'oval-gold.png',         box: [0.11, 0.09, 0.78, 0.82] },
-    oval_gold_2:       { id: 'oval_gold_2',       labelId: 'Baroque Emas II',        labelEn: 'Baroque Gold II',      png: 'oval-gold-2.png',       box: [0.12, 0.10, 0.76, 0.80] },
-    oval_crest:        { id: 'oval_crest',        labelId: 'Baroque Mahkota Emas',   labelEn: 'Baroque Gold Crest',   png: 'oval-crest.png',        box: [0.15, 0.15, 0.70, 0.72] },
-    oval_bronze:       { id: 'oval_bronze',       labelId: 'Baroque Perunggu Antik', labelEn: 'Baroque Bronze',       png: 'oval-bronze.png',       box: [0.11, 0.09, 0.78, 0.82] },
-    oval_silver:       { id: 'oval_silver',       labelId: 'Baroque Perak Klasik',   labelEn: 'Baroque Silver',       png: 'oval-silver.png',       box: [0.11, 0.09, 0.78, 0.82] },
-    oval_champagne:    { id: 'oval_champagne',    labelId: 'Baroque Champagne',      labelEn: 'Baroque Champagne',    png: 'oval-champagne.png',    box: [0.12, 0.10, 0.76, 0.80] },
-    oval_rosegold:     { id: 'oval_rosegold',     labelId: 'Baroque Rose Gold',      labelEn: 'Baroque Rose Gold',    png: 'oval-rosegold.png',     box: [0.15, 0.15, 0.70, 0.72] },
-    oval_ivory:        { id: 'oval_ivory',        labelId: 'Baroque Gading Ivory',   labelEn: 'Baroque Ivory',        png: 'oval-ivory.png',        box: [0.12, 0.10, 0.76, 0.80] },
-    oval_floral_blue:  { id: 'oval_floral_blue',  labelId: 'Baroque Bunga Biru',     labelEn: 'Floral Blue Baroque',  png: 'oval-floral-blue.png',  box: [0.27, 0.17, 0.54, 0.58] },
-    oval_floral_cream: { id: 'oval_floral_cream', labelId: 'Baroque Bunga Krem',     labelEn: 'Floral Cream Baroque', png: 'oval-floral-cream.png', box: [0.23, 0.17, 0.56, 0.62] },
-    round_scrapbook:   { id: 'round_scrapbook',   labelId: 'Kolase Bulat Scrapbook', labelEn: 'Round Scrapbook',      png: 'round-scrapbook.png',   box: [0.23, 0.25, 0.54, 0.54], isCircle: true }
+    oval_gold:         { id: 'oval_gold',         labelId: 'Baroque Emas I',         labelEn: 'Baroque Gold I',       png: 'oval-gold.webp',         box: [0.11, 0.09, 0.78, 0.82] },
+    oval_gold_2:       { id: 'oval_gold_2',       labelId: 'Baroque Emas II',        labelEn: 'Baroque Gold II',      png: 'oval-gold-2.webp',       box: [0.12, 0.10, 0.76, 0.80] },
+    oval_crest:        { id: 'oval_crest',        labelId: 'Baroque Mahkota Emas',   labelEn: 'Baroque Gold Crest',   png: 'oval-crest.webp',        box: [0.15, 0.15, 0.70, 0.72] },
+    oval_bronze:       { id: 'oval_bronze',       labelId: 'Baroque Perunggu Antik', labelEn: 'Baroque Bronze',       png: 'oval-bronze.webp',       box: [0.11, 0.09, 0.78, 0.82] },
+    oval_silver:       { id: 'oval_silver',       labelId: 'Baroque Perak Klasik',   labelEn: 'Baroque Silver',       png: 'oval-silver.webp',       box: [0.11, 0.09, 0.78, 0.82] },
+    oval_champagne:    { id: 'oval_champagne',    labelId: 'Baroque Champagne',      labelEn: 'Baroque Champagne',    png: 'oval-champagne.webp',    box: [0.12, 0.10, 0.76, 0.80] },
+    oval_rosegold:     { id: 'oval_rosegold',     labelId: 'Baroque Rose Gold',      labelEn: 'Baroque Rose Gold',    png: 'oval-rosegold.webp',     box: [0.15, 0.15, 0.70, 0.72] },
+    oval_ivory:        { id: 'oval_ivory',        labelId: 'Baroque Gading Ivory',   labelEn: 'Baroque Ivory',        png: 'oval-ivory.webp',        box: [0.12, 0.10, 0.76, 0.80] },
+    oval_floral_blue:  { id: 'oval_floral_blue',  labelId: 'Baroque Bunga Biru',     labelEn: 'Floral Blue Baroque',  png: 'oval-floral-blue.webp',  box: [0.27, 0.17, 0.54, 0.58] },
+    oval_floral_cream: { id: 'oval_floral_cream', labelId: 'Baroque Bunga Krem',     labelEn: 'Floral Cream Baroque', png: 'oval-floral-cream.webp', box: [0.23, 0.17, 0.56, 0.62] },
+    round_scrapbook:   { id: 'round_scrapbook',   labelId: 'Kolase Bulat Scrapbook', labelEn: 'Round Scrapbook',      png: 'round-scrapbook.webp',   box: [0.23, 0.25, 0.54, 0.54], isCircle: true }
     };
 
   const FONT_PAIRINGS = {
@@ -388,9 +388,9 @@
       { id: 'm_8_asym_mix',       name: '2 Besar + 6 Mini (8)', nameEn: '2 Hero + 6 Mini (8)',       cat: '7-12', slots: [[0.04, 0.08, 0.28, 0.84], [0.35, 0.08, 0.28, 0.84], [0.66, 0.08, 0.14, 0.26], [0.82, 0.08, 0.14, 0.26], [0.66, 0.37, 0.14, 0.26], [0.82, 0.37, 0.14, 0.26], [0.66, 0.66, 0.14, 0.26], [0.82, 0.66, 0.14, 0.26]], hasTitle: false },
       { id: 'm_9_hero_8grid',     name: '1 Besar + 8 Grid (9)', nameEn: '1 Hero + 8 Grid (9)',       cat: '7-12', slots: [[0.04, 0.08, 0.42, 0.84], [0.50, 0.08, 0.215, 0.19], [0.745, 0.08, 0.215, 0.19], [0.50, 0.295, 0.215, 0.19], [0.745, 0.295, 0.215, 0.19], [0.50, 0.51, 0.215, 0.19], [0.745, 0.51, 0.215, 0.19], [0.50, 0.725, 0.215, 0.19], [0.745, 0.725, 0.215, 0.19]], hasTitle: false },
       { id: 'm_9_grid_3x3_wide',  name: '9 Foto Grid 3×3 Lega', nameEn: '9 Airy 3×3 Grid',       cat: '7-12', slots: [[0.04, 0.08, 0.293, 0.26], [0.353, 0.08, 0.293, 0.26], [0.666, 0.08, 0.293, 0.26], [0.04, 0.37, 0.293, 0.26], [0.353, 0.37, 0.293, 0.26], [0.666, 0.37, 0.293, 0.26], [0.04, 0.66, 0.293, 0.26], [0.353, 0.66, 0.293, 0.26], [0.666, 0.66, 0.293, 0.26]], hasTitle: false },
-      { id: 'm_10_mosaic',        name: '10 Foto Momen (5×2)',        cat: '7-12', slots: [[0.04, 0.08, 0.172, 0.40], [0.227, 0.08, 0.172, 0.40], [0.414, 0.08, 0.172, 0.40], [0.601, 0.08, 0.172, 0.40], [0.788, 0.08, 0.172, 0.40], [0.04, 0.52, 0.172, 0.40], [0.227, 0.52, 0.172, 0.40], [0.414, 0.52, 0.172, 0.40], [0.601, 0.52, 0.172, 0.40], [0.788, 0.52, 0.172, 0.40]], hasTitle: false },
-      { id: 'm_10_hero2_8mini',   name: '2 Besar + 8 Galeri (10)',    cat: '7-12', slots: [[0.04, 0.08, 0.21, 0.40], [0.27, 0.08, 0.21, 0.40], [0.04, 0.52, 0.21, 0.40], [0.27, 0.52, 0.21, 0.40], [0.515, 0.08, 0.445, 0.27], [0.515, 0.37, 0.215, 0.27], [0.745, 0.37, 0.215, 0.27], [0.515, 0.66, 0.14, 0.26], [0.668, 0.66, 0.14, 0.26], [0.82, 0.66, 0.14, 0.26]], hasTitle: false },
-      { id: 'm_12_story_grid',    name: '12 Foto Resepsi 4×3',        cat: '7-12', slots: [[0.04, 0.08, 0.215, 0.26], [0.275, 0.08, 0.215, 0.26], [0.51, 0.08, 0.215, 0.26], [0.745, 0.08, 0.215, 0.26], [0.04, 0.37, 0.215, 0.26], [0.275, 0.37, 0.215, 0.26], [0.51, 0.37, 0.215, 0.26], [0.745, 0.37, 0.215, 0.26], [0.04, 0.66, 0.215, 0.26], [0.275, 0.66, 0.215, 0.26], [0.51, 0.66, 0.215, 0.26], [0.745, 0.66, 0.215, 0.26]], hasTitle: false },
+      { id: 'm_10_mosaic',        name: '10 Foto Momen (5×2)',        nameEn: '10 Moments (5×2)',        cat: '7-12', slots: [[0.04, 0.08, 0.172, 0.40], [0.227, 0.08, 0.172, 0.40], [0.414, 0.08, 0.172, 0.40], [0.601, 0.08, 0.172, 0.40], [0.788, 0.08, 0.172, 0.40], [0.04, 0.52, 0.172, 0.40], [0.227, 0.52, 0.172, 0.40], [0.414, 0.52, 0.172, 0.40], [0.601, 0.52, 0.172, 0.40], [0.788, 0.52, 0.172, 0.40]], hasTitle: false },
+      { id: 'm_10_hero2_8mini',   name: '2 Besar + 8 Galeri (10)',    nameEn: '2 Hero + 8 Gallery (10)',    cat: '7-12', slots: [[0.04, 0.08, 0.21, 0.40], [0.27, 0.08, 0.21, 0.40], [0.04, 0.52, 0.21, 0.40], [0.27, 0.52, 0.21, 0.40], [0.515, 0.08, 0.445, 0.27], [0.515, 0.37, 0.215, 0.27], [0.745, 0.37, 0.215, 0.27], [0.515, 0.66, 0.14, 0.26], [0.668, 0.66, 0.14, 0.26], [0.82, 0.66, 0.14, 0.26]], hasTitle: false },
+      { id: 'm_12_story_grid',    name: '12 Foto Resepsi 4×3',        nameEn: '12 Reception Grid 4×3',        cat: '7-12', slots: [[0.04, 0.08, 0.215, 0.26], [0.275, 0.08, 0.215, 0.26], [0.51, 0.08, 0.215, 0.26], [0.745, 0.08, 0.215, 0.26], [0.04, 0.37, 0.215, 0.26], [0.275, 0.37, 0.215, 0.26], [0.51, 0.37, 0.215, 0.26], [0.745, 0.37, 0.215, 0.26], [0.04, 0.66, 0.215, 0.26], [0.275, 0.66, 0.215, 0.26], [0.51, 0.66, 0.215, 0.26], [0.745, 0.66, 0.215, 0.26]], hasTitle: false },
       // Non-Boxy Artistic Magazine Spreads (Overlap, Negative Space, Letterbox 2.39:1, Contact Strip)
       { id: 'm_overlap_inset_2',  name: 'Penuh Kiri + Inset Lipatan', nameEn: 'Full Left + Fold Inset', cat: '2', slots: [[0.00, 0.00, 0.56, 1.00], [0.43, 0.20, 0.38, 0.60]], hasTitle: false, overlapInset: true },
       { id: 'm_overlap_gallery_3',name: '2 Editorial + 1 Inset',      nameEn: '2 Editorial + 1 Inset',  cat: '3-4', slots: [[0.04, 0.08, 0.42, 0.84], [0.54, 0.08, 0.42, 0.84], [0.36, 0.26, 0.28, 0.48]], hasTitle: false, overlapInset: true },
@@ -1837,9 +1837,9 @@
       return hitRect;
     }
     if (stickerId.startsWith('png:')) {
-      const file = stickerId.slice(4) + '.png';
+      const file = stickerId.slice(4) + '.webp';
       const rel = 'stickers/' + file;
-      const img = file === 'floral-peony.png' ? (BUNDLED_ASSETS.floral_peony || getLazyAsset(rel)) : getLazyAsset(rel);
+      const img = file === 'floral-peony.webp' ? (BUNDLED_ASSETS.floral_peony || getLazyAsset(rel)) : getLazyAsset(rel);
       const meta = STICKERS[stickerId] || {};
       if (img && img.complete && img.naturalWidth > 0) {
         const drawW = W * (meta.scale || 0.20) * sc;
@@ -1879,6 +1879,7 @@
     ctx.save();
     if (stickerId === 'custom_png') {
       const st = page.customStickerId && customStickerMap && customStickerMap[page.customStickerId];
+      let hr = null;
       if (st && st.img && st.img.complete) {
         const baseW = W * 0.18 * sc;
         const aspect = (st.img.naturalHeight || 1) / (st.img.naturalWidth || 1);
@@ -1886,15 +1887,17 @@
         const cx = W * 0.5 + offX - drawW / 2;
         const cy = H * 0.80 + offY - drawH / 2;
         ctx.drawImage(st.img, cx, cy, drawW, drawH);
+        hr = [cx / W, cy / H, drawW / W, drawH / H];
       }
       ctx.restore();
-      return;
+      return hr;
     }
     if (stickerId.startsWith('png:')) {
-      const file = stickerId.slice(4) + '.png';
+      const file = stickerId.slice(4) + '.webp';
       const rel = 'stickers/' + file;
-      const img = file === 'floral-peony.png' ? (BUNDLED_ASSETS.floral_peony || getLazyAsset(rel)) : getLazyAsset(rel);
+      const img = file === 'floral-peony.webp' ? (BUNDLED_ASSETS.floral_peony || getLazyAsset(rel)) : getLazyAsset(rel);
       const meta = STICKERS[stickerId] || {};
+      let hr = null;
       if (img && img.complete && img.naturalWidth > 0) {
         const drawW = W * (meta.scale || 0.20) * sc;
         const drawH = drawW * (img.naturalHeight / img.naturalWidth);
@@ -1909,23 +1912,27 @@
         ctx.shadowColor = 'rgba(0,0,0,0.24)';
         ctx.shadowBlur = Math.max(6, W * 0.012);
         ctx.shadowOffsetY = Math.max(2, W * 0.004);
-        ctx.drawImage(img, ax + offX - drawW / 2, ay + offY - drawH / 2, drawW, drawH);
+        const dx = ax + offX - drawW / 2, dy = ay + offY - drawH / 2;
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+        hr = [dx / W, dy / H, drawW / W, drawH / H];
       }
       ctx.restore();
-      return;
+      return hr;
     }
 
     if (stickerId === 'wax_seal' && primaryRect) {
       const cx = (primaryRect[0] + primaryRect[2] * 0.5) * W + offX;
       const cy = (primaryRect[1] + primaryRect[3]) * H + offY;
       const r = Math.max(18, W * 0.068 * sc);
-      if (BUNDLED_ASSETS.wax_seal && BUNDLED_ASSETS.wax_seal.complete) {
+      if (BUNDLED_ASSETS.wax_seal && BUNDLED_ASSETS.wax_seal.complete && BUNDLED_ASSETS.wax_seal.naturalWidth > 0) {
+        const aspect = BUNDLED_ASSETS.wax_seal.naturalHeight / BUNDLED_ASSETS.wax_seal.naturalWidth;
+        const dw = r * 2, dh = dw * aspect;
         ctx.shadowColor = 'rgba(0,0,0,0.38)';
         ctx.shadowBlur = r * 0.35;
         ctx.shadowOffsetY = r * 0.14;
-        ctx.drawImage(BUNDLED_ASSETS.wax_seal, cx - r, cy - r, r * 2, r * 2);
+        ctx.drawImage(BUNDLED_ASSETS.wax_seal, cx - dw / 2, cy - dh / 2, dw, dh);
         ctx.restore();
-        return;
+        return [(cx - dw / 2) / W, (cy - dh / 2) / H, dw / W, dh / H];
       }
 
       ctx.shadowColor = 'rgba(0,0,0,0.35)';
@@ -2044,12 +2051,14 @@
       const sx = primaryRect[0] * W - W * 0.02 + offX;
       const sy = (primaryRect[1] + primaryRect[3]) * H - W * 0.08 + offY;
       const sw = W * 0.13 * sc, sh = W * 0.13 * sc;
-      if (BUNDLED_ASSETS.heart_stamp && BUNDLED_ASSETS.heart_stamp.complete) {
+      if (BUNDLED_ASSETS.heart_stamp && BUNDLED_ASSETS.heart_stamp.complete && BUNDLED_ASSETS.heart_stamp.naturalWidth > 0) {
+        const aspect = BUNDLED_ASSETS.heart_stamp.naturalHeight / BUNDLED_ASSETS.heart_stamp.naturalWidth;
+        const dh = sw * aspect;
         ctx.shadowColor = 'rgba(0,0,0,0.25)';
         ctx.shadowBlur = 8;
-        ctx.drawImage(BUNDLED_ASSETS.heart_stamp, sx, sy, sw, sh);
+        ctx.drawImage(BUNDLED_ASSETS.heart_stamp, sx, sy, sw, dh);
         ctx.restore();
-        return [sx / W, sy / H, sw / W, sh / H];
+        return [sx / W, sy / H, sw / W, dh / H];
       }
       ctx.fillStyle = '#F7F1E3';
       ctx.shadowColor = 'rgba(0,0,0,0.22)';
@@ -2082,6 +2091,22 @@
     return [0.5 + ox2 - bw / 2, 0.82 + oy2 - bh / 2, bw, bh];
   }
 
+  function drawFittedText(ctx, text, x, y, maxW, fontStylePrefix, basePx, fontFamily) {
+    const str = String(text || '');
+    if (!str) return 0;
+    let px = Math.max(8, Math.round(basePx));
+    ctx.font = `${fontStylePrefix} ${px}px ${fontFamily}`;
+    if (maxW && maxW > 0) {
+      const w = ctx.measureText(str).width;
+      if (w > maxW) {
+        px = Math.max(8, Math.floor(px * (maxW / w)));
+        ctx.font = `${fontStylePrefix} ${px}px ${fontFamily}`;
+      }
+    }
+    ctx.fillText(str, x, y);
+    return px;
+  }
+
   function drawExtraTextItem(ctx, xt, W, H, theme, fonts) {
     const txt = (xt && xt.text ? String(xt.text) : '').trim();
     if (!txt) return null;
@@ -2103,7 +2128,7 @@
       const m = ctx.measureText(ln);
       if (m.width > maxLineW) maxLineW = m.width;
       const ly = cy - totalH / 2 + (i + 0.5) * lineH;
-      ctx.fillText(ln, cx, ly, maxW);
+      drawFittedText(ctx, ln, cx, ly, maxW, xt.fontStyle === 'sans' ? '600' : (xt.fontStyle === 'script' ? '400' : '700'), fSize, fam);
     });
     ctx.restore();
     const bw = Math.max(W * 0.12, Math.min(maxW, maxLineW + W * 0.04));
@@ -2130,6 +2155,8 @@
     const W = canvas.width;
     const H = canvas.height;
     const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
 
     // 1. Backdrop
     drawBackdrop(ctx, W, H, theme, activeTex, page, photoMap);
@@ -2287,9 +2314,18 @@
       }
 
       const pngFrameMeta = FRAMES[activeFrame] && FRAMES[activeFrame].png ? FRAMES[activeFrame] : null;
+      let fBox = null;
       if (pngFrameMeta) {
+        const fImg = getLazyAsset('frames/' + pngFrameMeta.png);
+        const fAsp = (fImg && fImg.complete && fImg.naturalWidth > 0)
+          ? (fImg.naturalWidth / fImg.naturalHeight)
+          : (pngFrameMeta.isCircle ? 1.05 : 0.615);
+        let fw = w, fh = fw / fAsp;
+        if (fh > h) { fh = h; fw = fh * fAsp; }
+        const fx = x + (w - fw) / 2, fy = y + (h - fh) / 2;
+        fBox = { fImg, fx, fy, fw, fh };
         const bx = pngFrameMeta.box || [0.11, 0.09, 0.78, 0.82];
-        const ox = x + w * bx[0], oy = y + h * bx[1], ow = w * bx[2], oh = h * bx[3];
+        const ox = fx + fw * bx[0], oy = fy + fh * bx[1], ow = fw * bx[2], oh = fh * bx[3];
         if (pngFrameMeta.isCircle) {
           const r = Math.min(ow, oh) / 2;
           ctx.beginPath(); ctx.arc(ox + ow / 2, oy + oh / 2, r, 0, Math.PI * 2); ctx.closePath();
@@ -2333,13 +2369,13 @@
         ctx.lineWidth = Math.max(2, W * 0.004);
         ctx.stroke();
       }
-      if (pngFrameMeta) {
-        const fImg = getLazyAsset('frames/' + pngFrameMeta.png);
+      if (pngFrameMeta && fBox) {
+        const fImg = fBox.fImg;
         if (fImg && fImg.complete && fImg.naturalWidth > 0) {
           ctx.save();
           ctx.shadowColor = 'rgba(0,0,0,0.34)';
           ctx.shadowBlur = Math.max(8, W * 0.016);
-          ctx.drawImage(fImg, x, y, w, h);
+          ctx.drawImage(fImg, fBox.fx, fBox.fy, fBox.fw, fBox.fh);
           ctx.restore();
         }
       }
@@ -2350,44 +2386,12 @@
           const inchW = Math.max(0.5, rect[2] * preset.cmW / 2.54);
           const inchH = Math.max(0.5, rect[3] * preset.cmH / 2.54);
           const effDpi = Math.round(Math.min(photo.w / inchW, photo.h / inchH) / Math.max(1, slot.zoom || 1));
-          if (effDpi < 180) lowLabel = `⚠ ${effDpi} dpi`;
+          if (effDpi < 180) lowLabel = `! ${effDpi} dpi`;
         } else {
           const needW = Math.max(320, rect[2] * preset.w);
           const needH = Math.max(320, rect[3] * preset.h);
           if ((photo.w / Math.max(1, slot.zoom || 1)) < needW * 0.7 || (photo.h / Math.max(1, slot.zoom || 1)) < needH * 0.7) {
-            lowLabel = '⚠ Low-Res';
-          }
-        }
-        if (lowLabel) {
-          ctx.save();
-          const fs = Math.max(10, Math.round(W * 0.013));
-          ctx.font = `700 ${fs}px Inter, system-ui, sans-serif`;
-          const tw = ctx.measureText(lowLabel).width + fs * 1.1;
-          const bh = fs * 1.65;
-          const bx = x + 6, by = Math.max(y + 4, y + h - bh - 6);
-          ctx.fillStyle = 'rgba(220, 38, 38, 0.90)';
-          applyRoundedRectPath(ctx, bx, by, tw, bh, 5);
-          ctx.fill();
-          ctx.fillStyle = '#FFFFFF';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(lowLabel, bx + fs * 0.55, by + bh / 2);
-          ctx.restore();
-        }
-      }
-
-      if (showGuides && photo && photo.w && photo.h) {
-        let lowLabel = '';
-        if (preset.mode === 'magazine' && preset.cmW) {
-          const inchW = Math.max(0.5, rect[2] * preset.cmW / 2.54);
-          const inchH = Math.max(0.5, rect[3] * preset.cmH / 2.54);
-          const effDpi = Math.round(Math.min(photo.w / inchW, photo.h / inchH) / Math.max(1, slot.zoom || 1));
-          if (effDpi < 180) lowLabel = `⚠ ${effDpi} dpi`;
-        } else {
-          const needW = Math.max(320, rect[2] * preset.w);
-          const needH = Math.max(320, rect[3] * preset.h);
-          if ((photo.w / Math.max(1, slot.zoom || 1)) < needW * 0.7 || (photo.h / Math.max(1, slot.zoom || 1)) < needH * 0.7) {
-            lowLabel = '⚠ Low-Res';
+            lowLabel = '! Low-Res';
           }
         }
         if (lowLabel) {
@@ -2453,45 +2457,45 @@
           const ts = Math.round(H * 0.044 * tScale);
           ctx.font = `700 ${ts}px ${fonts.title}`;
           const baseY = quote ? H * 0.34 : H * 0.45;
-          ctx.fillText(title, W * 0.265 + tOffX, baseY + tOffY, W * 0.40);
+          drawFittedText(ctx, title, W * 0.265 + tOffX, baseY + tOffY, W * 0.40, '700', ts, fonts.title);
           if (sub) {
             ctx.fillStyle = theme.muted;
             ctx.font = `500 ${Math.round(H * 0.019 * Math.min(1.3, tScale))}px ${fonts.sans}`;
-            ctx.fillText(sub, W * 0.265 + tOffX, baseY + ts * 0.9 + tOffY, W * 0.38);
+            drawFittedText(ctx, sub, W * 0.265 + tOffX, baseY + ts * 0.9 + tOffY, W * 0.38, '500', Math.round(H * 0.019 * Math.min(1.3, tScale)), fonts.sans);
           }
           box = [(W * 0.065 + tOffX) / W, (baseY - ts + tOffY) / H, 0.40, (ts * 2.1) / H];
         } else if (tpl.quoteHero) {
           ctx.textAlign = 'center';
           const ts = Math.round(H * 0.044 * tScale);
           ctx.font = `700 ${ts}px ${fonts.title}`;
-          ctx.fillText(title, W / 2 + tOffX, H * 0.56 + tOffY, W * 0.84);
+          drawFittedText(ctx, title, W / 2 + tOffX, H * 0.56 + tOffY, W * 0.84, '700', ts, fonts.title);
           if (sub) {
             ctx.fillStyle = theme.muted;
             ctx.font = `600 ${Math.round(H * 0.017)}px ${fonts.sans}`;
-            ctx.fillText(sub, W / 2 + tOffX, H * 0.61 + tOffY, W * 0.80);
+            drawFittedText(ctx, sub, W / 2 + tOffX, H * 0.61 + tOffY, W * 0.80, '600', Math.round(H * 0.017), fonts.sans);
           }
           box = [(W * 0.15 + tOffX) / W, (H * 0.56 - ts + tOffY) / H, 0.70, (ts * 2.2) / H];
         } else if (tpl.quoteBottom) {
           ctx.textAlign = 'center';
           const ts = Math.round(H * 0.038 * tScale);
           ctx.font = `700 ${ts}px ${fonts.title}`;
-          ctx.fillText(title, W / 2 + tOffX, H * 0.72 + tOffY, W * 0.84);
+          drawFittedText(ctx, title, W / 2 + tOffX, H * 0.72 + tOffY, W * 0.84, '700', ts, fonts.title);
           box = [(W * 0.15 + tOffX) / W, (H * 0.72 - ts + tOffY) / H, 0.70, (ts * 1.4) / H];
         } else if (tpl.bottomTitle) {
           ctx.textAlign = 'right';
           const ts = Math.round(H * 0.038 * tScale);
           ctx.font = `400 ${ts}px ${fonts.script}`;
-          ctx.fillText(title, W * 0.92 + tOffX, H * 0.82 + tOffY, W * 0.80);
+          drawFittedText(ctx, title, W * 0.92 + tOffX, H * 0.82 + tOffY, W * 0.80, '400', ts, fonts.script);
           box = [(W * 0.35 + tOffX) / W, (H * 0.82 - ts + tOffY) / H, 0.58, (ts * 1.4) / H];
         } else {
           ctx.textAlign = 'center';
           const ts = Math.round((tpl.magMasthead ? H * 0.056 : H * 0.042) * tScale);
           ctx.font = `700 ${ts}px ${fonts.title}`;
-          ctx.fillText(title, W / 2 + tOffX, H * 0.095 + tOffY, W * 0.86);
+          drawFittedText(ctx, title, W / 2 + tOffX, H * 0.095 + tOffY, W * 0.86, '700', ts, fonts.title);
           if (sub && !tpl.footer3) {
             ctx.fillStyle = theme.muted;
             ctx.font = `500 ${Math.round(H * 0.018 * Math.min(1.3, tScale))}px ${fonts.sans}`;
-            ctx.fillText(sub, W / 2 + tOffX, H * 0.132 + tOffY, W * 0.80);
+            drawFittedText(ctx, sub, W / 2 + tOffX, H * 0.132 + tOffY, W * 0.80, '500', Math.round(H * 0.018 * Math.min(1.3, tScale)), fonts.sans);
           }
           box = [(W * 0.12 + tOffX) / W, (H * 0.095 - ts + tOffY) / H, 0.76, (ts * 2.1) / H];
         }
@@ -2532,15 +2536,15 @@
         ctx.fillStyle = theme.muted;
         ctx.font = `italic 500 ${Math.round(H * 0.015)}px ${fonts.title}`;
         ctx.textAlign = 'left';
-        ctx.fillText(sub || 'A Timeless Story', W * 0.07, fy, W * 0.26);
+        drawFittedText(ctx, sub || 'A Timeless Story', W * 0.07, fy, W * 0.26, 'italic 500', Math.round(H * 0.015), fonts.title);
         ctx.fillStyle = tColor;
         ctx.font = `700 ${Math.round(H * 0.018)}px ${fonts.title}`;
         ctx.textAlign = 'center';
-        ctx.fillText(tpl.footer3 ? '✦' : (title || 'OUR STORY'), W * 0.50, fy, W * 0.30);
+        drawFittedText(ctx, tpl.footer3 ? '✦' : (title || 'OUR STORY'), W * 0.50, fy, W * 0.30, '700', Math.round(H * 0.018), fonts.title);
         ctx.fillStyle = theme.muted;
         ctx.font = `italic 500 ${Math.round(H * 0.015)}px ${fonts.title}`;
         ctx.textAlign = 'right';
-        ctx.fillText(brandTitle ? `Shoot by ${brandTitle}` : '', W * 0.93, fy, W * 0.28);
+        drawFittedText(ctx, brandTitle ? `Shoot by ${brandTitle}` : '', W * 0.93, fy, W * 0.28, 'italic 500', Math.round(H * 0.015), fonts.title);
         ctx.restore();
       } else if (tpl.microCorners) {
         ctx.save();

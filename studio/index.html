@@ -3,33 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Layout v3.4 — Smart Log</title>
+<title>Smart Log Studio</title>
+<meta id="appThemeColor" name="theme-color" content="#18181f">
 <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27%236366f1%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2714%27%20width%3D%2716%27%20height%3D%2722%27%20rx%3D%273%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2714%27%20width%3D%2716%27%20height%3D%2714%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.85%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2740%27%20width%3D%2716%27%20height%3D%2710%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.85%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2732%27%20width%3D%2716%27%20height%3D%2718%27%20rx%3D%273%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E">
 <style>
-  @font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Bold.ttf") format("truetype")}
-  @font-face{font-family:"Playfair Display";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Italic.ttf") format("truetype")}
-  @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url("./assets/fonts/CormorantGaramond-SemiBold.ttf") format("truetype")}
-  @font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/CormorantGaramond-Italic.ttf") format("truetype")}
-  @font-face{font-family:"Cinzel";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/Cinzel-Bold.ttf") format("truetype")}
-  @font-face{font-family:"Dancing Script";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/DancingScript-Bold.ttf") format("truetype")}
-  @font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url("./assets/fonts/Montserrat-Medium.ttf") format("truetype")}
-  @font-face{font-family:"Montserrat";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/Montserrat-Bold.ttf") format("truetype")}
-  @font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/BebasNeue-Regular.ttf") format("truetype")}
-  @font-face{font-family:"Alex Brush";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AlexBrush-Regular.ttf") format("truetype")}
-  @font-face{font-family:"Brittany Signature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/BrittanySignature.ttf") format("truetype")}
-  @font-face{font-family:"Cerita Senja";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/CeritaSenjaFREE.ttf") format("truetype")}
-  :root{color-scheme:light;--bg:#f4f5f7;--pn:#ffffff;--pn2:#f8fafc;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--pr:#6366f1;--pr2:#4f46e5;--ok:#10b981;--wn:#f59e0b;--er:#ef4444}
-  html[data-theme="dark"]{color-scheme:dark;--bg:#181a20;--pn:#21242c;--pn2:#2a2e38;--bd:#343947;--tx:#f1f5f9;--mu:#a1a7b3;--pr:#818cf8;--pr2:#6366f1}
+  @font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Bold.woff2") format("woff2")}
+  @font-face{font-family:"Playfair Display";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Italic.woff2") format("woff2")}
+  @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url("./assets/fonts/CormorantGaramond-SemiBold.woff2") format("woff2")}
+  @font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/CormorantGaramond-Italic.woff2") format("woff2")}
+  @font-face{font-family:"Cinzel";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/Cinzel-Bold.woff2") format("woff2")}
+  @font-face{font-family:"Dancing Script";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/DancingScript-Bold.woff2") format("woff2")}
+  @font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url("./assets/fonts/Montserrat-Medium.woff2") format("woff2")}
+  @font-face{font-family:"Montserrat";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/Montserrat-Bold.woff2") format("woff2")}
+  @font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/BebasNeue-Regular.woff2") format("woff2")}
+  @font-face{font-family:"Alex Brush";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AlexBrush-Regular.woff2") format("woff2")}
+  @font-face{font-family:"Brittany Signature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/BrittanySignature.woff2") format("woff2")}
+  @font-face{font-family:"Cerita Senja";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/CeritaSenjaFREE.woff2") format("woff2")}
+  :root{color-scheme:light;--bg:#f4f5f7;--pn:#ffffff;--pn2:#f8fafc;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--pr:#7C3AED;--pr2:#6D28D9;--on:#ffffff;--ok:#10b981;--wn:#f59e0b;--er:#ef4444}
+  html[data-theme="dark"]{color-scheme:dark;--bg:#181A20;--pn:#21242C;--pn2:#2A2E38;--bd:rgba(255,255,255,0.10);--tx:#F4F4F6;--mu:#A1A7B3;--pr:#7C3AED;--pr2:#7C3AED;--on:#ffffff}
   *{box-sizing:border-box}
   body{margin:0;font:13.5px/1.45 "Inter",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;display:flex;flex-direction:column}
   .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--pn);border-bottom:1px solid var(--bd);flex-wrap:wrap}
   .bar-l,.bar-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .seg{display:inline-flex;background:var(--pn2);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:3px}
   .seg button{border:0;background:transparent;color:var(--mu);font:600 12px/1 inherit;padding:7px 11px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
-  .seg button.act{background:var(--pr2);color:#fff}
+  .seg button.act{background:var(--pr2);color:var(--on,#fff)}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12px/1 inherit;cursor:pointer;text-decoration:none;transition:opacity .15s,border-color .15s}
   .btn:hover{border-color:var(--pr)}
-  .btn.pr{background:var(--pr2);border-color:var(--pr2);color:#fff}
+  .btn.pr{background:var(--pr2);border-color:var(--pr2);color:var(--on,#fff)}
   .btn.pr:hover{background:var(--pr2)}
   .btn.sm{min-height:30px;padding:0 9px;font-size:11.5px}
   .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -82,6 +83,10 @@
   .pg-thumb canvas{display:block;border-radius:4px;height:56px;width:auto}
   .pg-thumb span{font:600 10.5px/1 inherit;color:var(--mu)}
   .tray-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .ico{width:14px;height:14px;display:inline-block;vertical-align:-2px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .btn .ico{margin-right:4px}
+  .btn.icon-only .ico,.lbtn .ico,.seg button .ico{margin-right:0}
+  .grid-card.drag-over{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr)}
   .btn,.seg button,.lbtn,.rtab,.tpl-btn,.sw-btn,.pg-thumb,.ph-item{touch-action:manipulation}
   .ph-item{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:2px solid transparent;cursor:grab;background:var(--pn2);transition:opacity .15s,border-color .15s}
   .ph-item:active{cursor:grabbing}
@@ -91,7 +96,16 @@
   #previewCanvas.drop-over{outline:3px dashed var(--pr);outline-offset:4px}
   .tray-filter{display:flex;gap:4px;margin-top:8px}
   .tray-filter .btn{flex:1;min-height:26px;padding:0 6px;font-size:10.5px}
-  @media(pointer:coarse){.lbtn{width:32px;height:32px;font-size:13px}.btn.sm{min-height:36px;padding:0 11px}}
+  @media(pointer:coarse){
+    .lbtn{width:34px;height:34px;font-size:13px}
+    .btn.sm{min-height:38px;padding:0 12px}
+    .tray-filter .btn{min-height:36px;font-size:11.5px}
+    .seg button{min-height:36px;padding:6px 12px}
+    .rtab{padding:12px 4px;font-size:11.5px}
+    .wf-step{min-height:34px;padding:5px 12px}
+    .sw-btn,.tpl-btn{min-height:40px;padding:8px 10px}
+    input[type="range"]{height:28px}
+  }
   .ph-item:hover{border-color:var(--pr)}
   .ph-badge{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px}
   h4{margin:0 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
@@ -103,7 +117,22 @@
   textarea{min-height:66px;resize:vertical}
   input[type="range"]{width:100%;accent-color:var(--pr)}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .vpick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:196px;overflow-y:auto;padding:2px;margin-top:4px;margin-bottom:8px}
+  .vpick-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;text-align:center;font-size:10px;font-weight:600;min-height:62px;touch-action:manipulation;transition:border-color .15s,background .15s}
+  .vpick-card:hover,.vpick-card.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
+  .vpick-thumb{width:100%;height:34px;border-radius:5px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--pn);border:1px solid var(--bd)}
+  .vpick-thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .vpick-thumb.cover img{width:100%;height:100%;object-fit:cover}
+  .vpick-lbl{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+  .font-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:210px;overflow-y:auto;padding:2px;margin-top:4px;margin-bottom:8px}
+  .font-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;text-align:left;min-height:52px;touch-action:manipulation}
+  .font-card:hover,.font-card.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
+  .font-card-sample{font-size:16px;line-height:1.15;color:var(--tx)}
+  .font-card-name{font-size:10px;color:var(--mu);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nudge-pad{display:flex;align-items:center;gap:4px;margin-top:4px;margin-bottom:8px}
+  .nudge-pad .btn{flex:1;min-height:32px;padding:0}
+  @media(pointer:coarse){.vpick-card{min-height:68px}.font-card{min-height:56px}.nudge-pad .btn{min-height:38px}}
+    .swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
   .sw-btn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11.5px;font-weight:600;cursor:pointer;text-align:left}
   .sw-btn.act{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 25%,transparent)}
   .sw-dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.4);flex:none}
@@ -120,42 +149,50 @@
   @media(max-width:1023px){
     .ws,.ws.hide-left,.ws.hide-right,.ws.hide-left.hide-right{grid-template-columns:1fr;grid-template-rows:auto 1fr}
     .ws.hide-left .pane.left,.ws.hide-right .pane.right{padding:12px;overflow-y:auto}
-    .pane{max-height:none;border-right:0;border-left:0;border-bottom:1px solid var(--bd)}
+    .pane{max-height:none;border-right:0;border-left:0;border-bottom:1px solid var(--bd);padding-bottom:max(14px,env(safe-area-inset-bottom))}
     .pane.hide-mob{display:none}
     #btnToggleLeft,#btnToggleRight{display:none}
     .mob-tabs{display:flex;gap:6px;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
+    .stage{padding:8px 10px;gap:7px}
+    .canvas-box{min-height:200px;padding:4px}
+    .strip{padding-bottom:max(8px,env(safe-area-inset-bottom))}
     #previewCanvas{max-height:48dvh}
   }
+  @media(min-width:600px) and (max-width:1023px){
+    .tray-grid{grid-template-columns:repeat(4,1fr)}
+    .swatches,.tpl-grid{grid-template-columns:repeat(3,1fr)}
+  }
   @media(max-width:767px){
-    .bar{padding:6px 10px;gap:6px}
+    .bar{padding:6px 10px;gap:5px}
     .wf-bar{padding:5px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
     .wf-steps{flex-wrap:nowrap;white-space:nowrap}
+    .stage-tools{flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:none;max-width:100%}
     .ctx-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 8px}
     .ctx-bar .ctx-grp{flex-wrap:nowrap;white-space:nowrap}
     .grid-ov{padding:12px}
     .grid-ov-body{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
   }
-  @font-face{font-family:"Thesignature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Thesignature.ttf") format("truetype")}
-  @font-face{font-family:"Aboutheart";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Aboutheart.otf") format("opentype")}
-  @font-face{font-family:"April June";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AprilJune.ttf") format("truetype")}
-  @font-face{font-family:"Authentic Signature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AuthenticSignature.otf") format("opentype")}
+  @font-face{font-family:"Thesignature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Thesignature.woff2") format("woff2")}
+  @font-face{font-family:"Aboutheart";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Aboutheart.woff2") format("woff2")}
+  @font-face{font-family:"April June";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AprilJune.woff2") format("woff2")}
+  @font-face{font-family:"Authentic Signature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AuthenticSignature.woff2") format("woff2")}
 </style>
 </head>
 <body>
 <header class="bar">
   <div class="bar-l">
-    <a class="btn sm" href="../index.html" id="backBtn">← Smart Log</a>
+    <a class="btn sm" href="../index.html" id="backBtn">Smart Log</a>
     <div class="seg" role="tablist">
       <button type="button" id="modeCarousel" class="act">Carousel Sosmed</button>
       <button type="button" id="modeMagazine">Magazine Cetak</button>
     </div>
-    <button type="button" class="btn sm" id="btnUndo" title="Undo (Ctrl+Z)" disabled>↶</button>
-    <button type="button" class="btn sm" id="btnRedo" title="Redo (Ctrl+Y)" disabled>↷</button>
+    <button type="button" class="btn sm icon-only" id="btnUndo" title="Undo (Ctrl+Z)" disabled></button>
+    <button type="button" class="btn sm icon-only" id="btnRedo" title="Redo (Ctrl+Y)" disabled></button>
   </div>
   <div class="bar-r">
     <span id="saveStatus" style="font-size:11px;color:var(--mu);margin-right:4px"></span>
     <button type="button" class="btn sm" id="btnResetProject" title="Mulai proyek baru & hapus auto-save">Reset</button>
-    <button type="button" class="btn sm" id="btnAutoArrange">✨ Susun Otomatis</button>
+    <button type="button" class="btn sm" id="btnAutoArrange">Susun Otomatis</button>
     <button type="button" class="btn sm" id="btnExportOne">Unduh JPG</button>
     <button type="button" class="btn sm" id="btnExportZip">ZIP Semua</button>
     <button type="button" class="btn sm pr" id="btnExportPdf">Ekspor PDF</button>
@@ -164,16 +201,16 @@
 
 <div class="wf-bar" id="wfBar">
   <div class="wf-steps">
-    <button type="button" class="btn sm" id="btnToggleLeft" title="Tampilkan/Sembunyikan Panel Foto">◧ Foto</button>
+    <button type="button" class="btn sm" id="btnToggleLeft" title="Tampilkan/Sembunyikan Panel Foto">Foto</button>
     <span class="wf-step act" id="wfStep1" data-wf="1">1. Foto (<span id="wfPhotoCnt">0</span>)</span>
-    <span style="color:var(--mu)">→</span>
+    <span class="wf-sep" style="color:var(--mu);display:inline-flex;align-items:center"></span>
     <span class="wf-step" id="wfStep2" data-wf="2">2. Tata Letak &amp; Gaya</span>
-    <span style="color:var(--mu)">→</span>
-    <span class="wf-step ok" id="wfStep3" data-wf="3">3. ✓ Siap Ekspor</span>
+    <span class="wf-sep" style="color:var(--mu);display:inline-flex;align-items:center"></span>
+    <span class="wf-step ok" id="wfStep3" data-wf="3">3. Siap Ekspor</span>
   </div>
   <div style="display:flex;align-items:center;gap:6px">
-    <button type="button" class="btn sm" id="btnGridOverview" title="Semua Halaman (G)">⊞ Semua (<span id="wfPageCnt">1</span>)</button>
-    <button type="button" class="btn sm" id="btnToggleRight" title="Tampilkan/Sembunyikan Panel Desain">Desain ◨</button>
+    <button type="button" class="btn sm" id="btnGridOverview" title="Semua Halaman (G)">Semua (<span id="wfPageCnt">1</span>)</button>
+    <button type="button" class="btn sm" id="btnToggleRight" title="Tampilkan/Sembunyikan Panel Desain">Desain</button>
   </div>
 </div>
 
@@ -202,18 +239,18 @@
   <section class="stage" id="paneStage">
     <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:860px;gap:6px;flex-wrap:wrap">
       <span id="stageInfo" style="font-size:12px;font-weight:600;color:var(--mu)">Feed 4:5 • 1080×1350</span>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <div class="stage-tools" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
         <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="chkGuides" checked> <span id="lblGuides">Garis Bantu</span></label>
         <div class="seg" style="padding:2px">
-          <button type="button" id="btnZoomOut" title="Perkecil" style="padding:4px 7px">−</button>
+          <button type="button" id="btnZoomOut" title="Perkecil" style="padding:4px 7px"></button>
           <button type="button" id="btnZoomFit" title="Pas Layar" style="padding:4px 8px">Fit</button>
-          <button type="button" id="btnZoomIn" title="Perbesar" style="padding:4px 7px">+</button>
+          <button type="button" id="btnZoomIn" title="Perbesar" style="padding:4px 7px"></button>
         </div>
-        <button type="button" class="btn sm" id="btnMovePrev" title="Geser ke kiri">◀</button>
-        <button type="button" class="btn sm" id="btnMoveNext" title="Geser ke kanan">▶</button>
-        <button type="button" class="btn sm" id="btnNextTpl" title="Coba tata letak berikutnya">↻ Variasi</button>
+        <button type="button" class="btn sm icon-only" id="btnMovePrev" title="Geser ke kiri"></button>
+        <button type="button" class="btn sm icon-only" id="btnMoveNext" title="Geser ke kanan"></button>
+        <button type="button" class="btn sm" id="btnNextTpl" title="Coba tata letak berikutnya">Variasi</button>
         <button type="button" class="btn sm" id="btnSwapMode">Tukar Slot</button>
-        <button type="button" class="btn sm" id="btnDupPage" title="Duplikat Halaman">⧉</button>
+        <button type="button" class="btn sm icon-only" id="btnDupPage" title="Duplikat Halaman"></button>
         <button type="button" class="btn sm" id="btnAddPage">+ Halaman</button>
         <button type="button" class="btn sm" id="btnDelPage">Hapus</button>
       </div>
@@ -276,7 +313,7 @@
         <div class="grp">
           <h4>Palet Tema</h4>
           <div class="swatches" id="themeSwatches"></div>
-          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)">
             <label class="fld" id="lblBgColor">Warna Latar Kustom (Halaman Ini)
               <div style="display:flex;gap:6px;align-items:center">
                 <input type="color" id="inpBgColor" value="#FFFFFF" style="flex:0 0 42px;height:30px;padding:2px">
@@ -289,21 +326,21 @@
         <div class="grp">
           <h4>Tekstur Latar</h4>
           <label class="fld">Gaya Latar (Halaman Ini)
-            <select id="selTexture"></select>
+            <select id="selTexture" style="display:none"></select><div class="vpick-grid" id="texGrid"></div>
           </label>
           <button type="button" class="btn sm" id="btnApplyTexAll" style="width:100%">Terapkan Tekstur ke Semua Halaman</button>
         </div>
         <div class="grp">
           <h4>Bingkai Foto</h4>
           <label class="fld">Bingkai (Halaman Ini)
-            <select id="selFrame"></select>
+            <select id="selFrame" style="display:none"></select><div class="vpick-grid" id="frameGrid"></div>
           </label>
           <button type="button" class="btn sm" id="btnApplyFrameAll" style="width:100%">Terapkan Bingkai ke Semua Halaman</button>
         </div>
         <div class="grp">
           <h4>Ornamen &amp; Stiker Kustom</h4>
           <label class="fld">Pilih Ornamen
-            <select id="selSticker"></select>
+            <select id="selSticker" style="display:none"></select><div class="vpick-grid" id="stickerGrid"></div>
           </label>
           <input type="file" id="stickerInput" accept="image/png,image/webp,image/svg+xml" hidden>
           <button type="button" class="btn sm" id="btnAddSticker" style="width:100%;margin-bottom:8px">+ Unggah Stiker / Logo PNG</button>
@@ -338,7 +375,7 @@
             <input type="text" id="inpLocation" placeholder="Contoh: Kudus / Ubud, Bali">
           </label>
           <label class="fld">Paket Font Estetik
-            <select id="selFont"></select>
+            <select id="selFont" style="display:none"></select><div class="font-grid" id="fontGrid"></div>
           </label>
           <label class="fld">Judul / Nama Pasangan
             <input type="text" id="inpTitle" placeholder="Contoh: Arga &amp; Salma">
@@ -404,14 +441,14 @@
 
       <div class="rpanel" id="rp_layer">
         <div class="grp">
-          <h4>Susunan Layer (Depan → Belakang)</h4>
+          <h4 id="h4LayerOrder">Susunan Layer (Depan ke Belakang)</h4>
           <div class="row2" style="margin-bottom:8px">
             <button type="button" class="btn sm" id="btnAddExtraText">+ Teks Bebas</button>
             <button type="button" class="btn sm" id="btnAddExtraSticker">+ Stiker Baru</button>
           </div>
           <div class="layer-list" id="layerList"></div>
           <div class="layer-row locked" style="margin-top:5px;cursor:default">
-            <span>🎨</span>
+            <span id="bgLayerIco" style="display:inline-flex;align-items:center"></span>
             <span class="layer-name" id="lblBgLayerName">Latar Belakang (Terkunci)</span>
             <span style="font-size:10px;color:var(--mu)">Base</span>
           </div>
@@ -425,13 +462,13 @@
 <div class="grid-ov" id="gridModal">
   <div class="grid-ov-head">
     <div><b id="gridModalTitle" style="font-size:15px">Semua Halaman</b> <span style="font-size:12px;opacity:.75;margin-left:8px" id="gridModalHint">Klik untuk lompat · Seret untuk urutkan</span></div>
-    <button type="button" class="btn sm" id="btnCloseGrid">✕ Tutup (Esc)</button>
+    <button type="button" class="btn sm" id="btnCloseGrid">Tutup (Esc)</button>
   </div>
   <div class="grid-ov-body" id="gridModalBody"></div>
 </div>
 
-<script src="./js/studio-db.js?v=3.9.1"></script>
-<script src="./js/layout-engine.js?v=3.9.1"></script>
+<script src="./js/studio-db.js?v=3.9.9"></script>
+<script src="./js/layout-engine.js?v=3.9.9"></script>
 <script>
 (function () {
   'use strict';
@@ -439,8 +476,64 @@
   const DB = window.SmartLogStudioDB;
   const $ = s => document.querySelector(s);
 
+  const IC = {
+    back: 'M19 12H5M12 19l-7-7 7-7',
+    undo: 'M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13',
+    redo: 'M21 7v6h-6M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13',
+    sparkles: 'M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9z',
+    panelL: 'M3 3h18v18H3zM9 3v18',
+    panelR: 'M3 3h18v18H3zM15 3v18',
+    chevR: 'M9 18l6-6-6-6',
+    chevL: 'M15 18l-6-6 6-6',
+    check: 'M20 6L9 17l-5-5',
+    alert: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01',
+    grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    minus: 'M5 12h14',
+    plus: 'M12 5v14M5 12h14',
+    refresh: 'M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15',
+    copy: 'M9 9h13v13H9zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1',
+    trash: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+    close: 'M18 6L6 18M6 6l12 12',
+    zout: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35M8 11h6',
+    zin: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35M11 8v6M8 11h6',
+    star: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z',
+    sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+    type: 'M4 7V4h16v3M9 20h6M12 4v16',
+    edit: 'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z',
+    image: 'M3 3h18v18H3zM8.5 8.5a1.5 1.5 0 1 0 0 .01M21 15l-5-5L5 21',
+    up: 'M12 19V5M5 12l7-7 7 7',
+    down: 'M12 5v14M19 12l-7 7-7-7',
+    eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    eyeOff: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22',
+    lock: 'M5 11h14v10H5zM7 11V7a5 5 0 0 1 10 0v4',
+    unlock: 'M5 11h14v10H5zM7 11V7a5 5 0 0 1 9.9-1',
+    palette: 'M12 2a10 10 0 1 0 0 20 2 2 0 0 0 2-2v-.5a1.5 1.5 0 0 1 1.5-1.5H18a4 4 0 0 0 4-4c0-5.52-4.48-10-10-10zM7.5 10.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM12 8.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM16.5 10.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z',
+    arrowR: 'M5 12h14M12 5l7 7-7 7'
+  };
+  function ic(k, sz = 14) {
+    const d = IC[k] || '';
+    return `<svg class="ico" viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><path d="${d}"/></svg>`;
+  }
+  function setBtnIco(sel, k, label, sz = 14, suffix = false) {
+    const el = typeof sel === 'string' ? $(sel) : sel;
+    if (!el) return;
+    el.innerHTML = suffix ? `${label} ${ic(k, sz)}` : (label ? `${ic(k, sz)}${label}` : ic(k, sz));
+  }
+
+  const SL_MOODBOARDS = {
+    'studio-default': { theme:'dark', acc:'#7C3AED', bg:'#181A20', pn:'#21242C', pn2:'#2A2E38', bd:'rgba(255,255,255,0.10)', tx:'#F4F4F6', mu:'#A1A7B3' },
+    'midnight-peach': { theme:'dark', acc:'#F59E0B', bg:'#17121E', pn:'#211A2B', pn2:'#2B2238', bd:'rgba(253,186,116,0.14)', tx:'#FAF5F2', mu:'#C4B5C9' },
+    'cobalt-cyber':   { theme:'dark', acc:'#2F5BFF', bg:'#0A0F1C', pn:'#11182B', pn2:'#18223C', bd:'rgba(56,189,248,0.16)', tx:'#E2E8F0', mu:'#94A3B8' },
+    'velvet-obsidian':{ theme:'dark', acc:'#854F6C', bg:'#0D0A0E', pn:'#171118', pn2:'#221924', bd:'rgba(223,182,178,0.13)', tx:'#F5EFEF', mu:'#A899A1' },
+    'nordic-alabaster':{ theme:'light', acc:'#354B60', bg:'#F4F5F7', pn:'#FFFFFF', pn2:'#EAECEF', bd:'rgba(15,23,42,0.09)', tx:'#0F172A', mu:'#475569' }
+  };
+  const SL_MOOD_ALIASES = { default_studio:'studio-default', midnight_peach:'midnight-peach', cobalt_lime:'cobalt-cyber' };
+  function findSlMoodboard(id) {
+    const norm = SL_MOOD_ALIASES[id] || id;
+    return SL_MOODBOARDS[norm] || SL_MOODBOARDS['studio-default'];
+  }
   function readSmartLogPrefs() {
-    const out = { title: 'SMART LOG STUDIO', sub: '', theme: 'light', lang: 'id', acc: '', tabIcon: '', brand: null };
+    const out = { title: 'SMART LOG STUDIO', sub: '', tabTitle: '', theme: 'light', lang: 'id', acc: '', tabIcon: '', moodboard: 'studio-default', lastDarkMoodboard: 'studio-default', brand: null, palette: null };
     try {
       const b = localStorage.getItem('SL_STUDIO_BRAND');
       if (b) Object.assign(out, JSON.parse(b));
@@ -456,10 +549,27 @@
           else if (d.theme === 'system' && window.matchMedia) {
             out.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           }
-          if (d.cfg && d.cfg.brandName) out.title = d.cfg.brandName;
-          if (d.cfg && d.cfg.acc) out.acc = d.cfg.acc;
-          if (d.cfg && d.cfg.tabIcon) out.tabIcon = d.cfg.tabIcon;
-          if (d.cfg && d.cfg.brand) out.brand = d.cfg.brand;
+          const c = d.cfg || {};
+          const brTop = d.brand || c.brand || null;
+          if (c.brandName) out.title = c.brandName;
+          else if (brTop && brTop.title) out.title = brTop.title;
+          if (c.tabTitle) out.tabTitle = c.tabTitle;
+          else if (c.brandName) out.tabTitle = c.brandName;
+          if (brTop && brTop.subtitle !== undefined) out.sub = brTop.subtitle;
+          if (c.acc) out.acc = c.acc;
+          if (c.tabIcon) out.tabIcon = c.tabIcon;
+          if (c.moodboard) out.moodboard = c.moodboard;
+          if (c.lastDarkMoodboard) out.lastDarkMoodboard = c.lastDarkMoodboard;
+          if (brTop) {
+            out.brand = brTop;
+          } else if (c.brandLogo || (d.vendor && d.vendor.logoImg)) {
+            out.brand = { mode: 'upload', customDataUrl: c.brandLogo || (d.vendor && d.vendor.logoImg) || '' };
+          }
+          const rawMb = findSlMoodboard(out.moodboard);
+          const effMb = out.theme === 'light'
+            ? (rawMb.theme === 'light' ? rawMb : SL_MOODBOARDS['nordic-alabaster'])
+            : (rawMb.theme === 'dark' ? rawMb : findSlMoodboard(out.lastDarkMoodboard || 'studio-default'));
+          out.palette = { bg: effMb.bg, pn: effMb.pn, pn2: effMb.pn2, bd: effMb.bd, tx: effMb.tx, mu: effMb.mu };
         }
       }
     } catch (e) {}
@@ -467,16 +577,37 @@
   }
   let slBrand = readSmartLogPrefs();
   function applySmartLogTheme(prefs) {
-    if (prefs.theme === 'dark') document.documentElement.dataset.theme = 'dark';
-    else delete document.documentElement.dataset.theme;
-    if (prefs.acc && /^#[0-9a-f]{3,8}$/i.test(prefs.acc.trim())) {
-      document.documentElement.style.setProperty('--pr', prefs.acc.trim());
-    }
+    const R = document.documentElement;
+    if (prefs.theme === 'dark') R.dataset.theme = 'dark';
+    else delete R.dataset.theme;
+    const rawMb = findSlMoodboard(prefs.moodboard);
+    const effMb = prefs.theme === 'light'
+      ? (rawMb.theme === 'light' ? rawMb : SL_MOODBOARDS['nordic-alabaster'])
+      : (rawMb.theme === 'dark' ? rawMb : findSlMoodboard(prefs.lastDarkMoodboard || 'studio-default'));
+    const pal = (prefs.palette && prefs.palette.bg) ? prefs.palette : effMb;
+    R.style.setProperty('--bg', pal.bg);
+    R.style.setProperty('--pn', pal.pn);
+    R.style.setProperty('--pn2', pal.pn2);
+    R.style.setProperty('--bd', pal.bd);
+    R.style.setProperty('--tx', pal.tx);
+    R.style.setProperty('--mu', pal.mu);
+    const accHex = (prefs.acc && /^#[0-9a-f]{3,8}$/i.test(prefs.acc.trim())) ? prefs.acc.trim() : effMb.acc;
+    const hx = accHex.replace('#', '');
+    const rC = parseInt(hx.length === 3 ? hx[0]+hx[0] : hx.slice(0,2), 16) || 124;
+    const gC = parseInt(hx.length === 3 ? hx[1]+hx[1] : hx.slice(2,4), 16) || 58;
+    const bC = parseInt(hx.length === 3 ? hx[2]+hx[2] : hx.slice(4,6), 16) || 237;
+    const yiq = (rC * 299 + gC * 587 + bC * 114) / 1000;
+    const fgHex = yiq >= 150 ? '#0F172A' : '#FFFFFF';
+    R.style.setProperty('--pr', accHex);
+    R.style.setProperty('--pr2', accHex);
+    R.style.setProperty('--on', fgHex);
+    const tc = document.getElementById('appThemeColor');
+    if (tc) tc.setAttribute('content', prefs.theme === 'dark' ? '#18181f' : '#efeafb');
   }
   function syncStudioFavicon(prefs) {
     const fav = document.getElementById('appFavicon');
     if (!fav) return;
-    const accCol = (prefs.acc && /^#[0-9a-f]{3,8}$/i.test(prefs.acc.trim())) ? prefs.acc.trim() : '#6366f1';
+    const accCol = (prefs.acc && /^#[0-9a-f]{3,8}$/i.test(prefs.acc.trim())) ? prefs.acc.trim() : '#6a47e0';
     const brandName = (prefs.title || 'Smart Log').trim();
     const ini = brandName.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || 'SL';
     const svgStudio = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${accCol}"/><rect x="14" y="14" width="16" height="22" rx="3" fill="#fff"/><rect x="34" y="14" width="16" height="14" rx="3" fill="#fff" fill-opacity=".85"/><rect x="14" y="40" width="16" height="10" rx="3" fill="#fff" fill-opacity=".85"/><rect x="34" y="32" width="16" height="18" rx="3" fill="#fff"/></svg>`);
@@ -492,6 +623,11 @@
       const br = prefs.brand || {};
       const logoSrc = (br.mode === 'upload' && br.customDataUrl) ? br.customDataUrl : '';
       if (!logoSrc) { fav.setAttribute('href', svgCam); return; }
+      if (window._favIconKey === logoSrc && window._favIconPng) {
+        if (fav.getAttribute('href') !== window._favIconPng) fav.setAttribute('href', window._favIconPng);
+        return;
+      }
+      window._favIconKey = logoSrc;
       const fim = new Image();
       fim.onload = () => {
         try {
@@ -515,7 +651,9 @@
           ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(fim, Math.round((64 - dw) / 2), Math.round((64 - dh) / 2), dw, dh);
           ctx.restore();
-          fav.setAttribute('href', cv.toDataURL('image/png'));
+          const pngUrl = cv.toDataURL('image/png');
+          window._favIconPng = pngUrl;
+          fav.setAttribute('href', pngUrl);
         } catch (e) {}
       };
       fim.src = logoSrc;
@@ -645,6 +783,71 @@
     ).join('');
   }
 
+  function renderVisualPickers() {
+    const pg = state.pages[state.activePageIdx];
+    const activeTex = (pg && pg.textureId) || state.textureId;
+    const activeFrm = (pg && pg.frameId) || state.frameId;
+    const activeStk = (pg && pg.stickerId) || 'none';
+    const th = E.THEMES[state.themeId] || E.THEMES.velvet;
+
+    const tg = $('#texGrid');
+    if (tg) {
+      tg.innerHTML = Object.values(E.TEXTURES).map(t => {
+        let thumbHtml = '';
+        if (t.id.startsWith('tex_')) {
+          thumbHtml = `<div class="vpick-thumb cover"><img src="./assets/textures/${t.id.slice(4)}.jpg" loading="lazy" alt=""></div>`;
+        } else {
+          const bg = t.id === 'paper_cream' ? '#F6F1E7' : (t.id === 'linen' ? '#EAE4D8' : th.bg);
+          const pat = t.id === 'grain' ? 'radial-gradient(rgba(128,128,128,.35) 1px,transparent 1px)' :
+                      t.id === 'halftone' ? 'radial-gradient(rgba(128,128,128,.45) 1.5px,transparent 1.5px)' :
+                      t.id === 'velvet' ? 'linear-gradient(135deg,rgba(255,255,255,.16),rgba(0,0,0,.18))' : 'none';
+          thumbHtml = `<div class="vpick-thumb" style="background:${bg};background-image:${pat};background-size:6px 6px"></div>`;
+        }
+        return `<button type="button" class="vpick-card ${t.id === activeTex ? 'act' : ''}" data-vtex="${t.id}" title="${EN ? t.labelEn : t.labelId}">${thumbHtml}<span class="vpick-lbl">${EN ? t.labelEn : t.labelId}</span></button>`;
+      }).join('');
+    }
+
+    const fg = $('#frameGrid');
+    if (fg) {
+      fg.innerHTML = Object.values(E.FRAMES).map(f => {
+        let thumbHtml = '';
+        if (f.png) {
+          thumbHtml = `<div class="vpick-thumb"><img src="./assets/frames/${f.png}" loading="lazy" alt=""></div>`;
+        } else {
+          const br = f.id === 'arch' ? '14px 14px 2px 2px' : (f.id === 'circle' ? '999px' : (f.id === 'rounded' ? '8px' : '2px'));
+          const bd = f.id === 'none' ? '1px dashed var(--mu)' : (f.id === 'double_gold' ? '3px double #C6A667' : (f.id === 'film35' ? '3px solid #18181b' : '2px solid var(--tx)'));
+          const pad = f.id === 'polaroid' ? 'border-bottom-width:7px;border-color:#f8fafc' : '';
+          thumbHtml = `<div class="vpick-thumb"><span style="display:block;width:24px;height:22px;border:${bd};border-radius:${br};${pad};background:var(--pn2)"></span></div>`;
+        }
+        return `<button type="button" class="vpick-card ${f.id === activeFrm ? 'act' : ''}" data-vfrm="${f.id}" title="${EN ? f.labelEn : f.labelId}">${thumbHtml}<span class="vpick-lbl">${EN ? f.labelEn : f.labelId}</span></button>`;
+      }).join('');
+    }
+
+    const sg = $('#stickerGrid');
+    if (sg) {
+      sg.innerHTML = Object.values(E.STICKERS).map(s => {
+        let thumbHtml = '';
+        if (s.id.startsWith('png_')) {
+          thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/${s.id.slice(4)}.webp" loading="lazy" alt=""></div>`;
+        } else if (s.id === 'none') {
+          thumbHtml = `<div class="vpick-thumb">${ic('close', 14)}</div>`;
+        } else {
+          thumbHtml = `<div class="vpick-thumb">${ic('sparkles', 14)}</div>`;
+        }
+        return `<button type="button" class="vpick-card ${s.id === activeStk ? 'act' : ''}" data-vstk="${s.id}" title="${EN ? s.labelEn : s.labelId}">${thumbHtml}<span class="vpick-lbl">${EN ? s.labelEn : s.labelId}</span></button>`;
+      }).join('');
+    }
+
+    const fng = $('#fontGrid');
+    if (fng) {
+      fng.innerHTML = Object.values(E.FONT_PAIRINGS).map(f => `
+        <button type="button" class="font-card ${f.id === state.fontId ? 'act' : ''}" data-vfnt="${f.id}" title="${f.name}">
+          <span class="font-card-sample" style="font-family:${f.title}">Aa Bb</span>
+          <span class="font-card-name" style="font-family:${f.sans}">${f.name}</span>
+        </button>`).join('');
+    }
+  }
+
   function renderThemes() {
     $('#themeSwatches').innerHTML = Object.values(E.THEMES).map(t =>
       `<button type="button" class="sw-btn ${t.id === state.themeId ? 'act' : ''}" data-theme="${t.id}"><span class="sw-dot" style="background:${t.bg}"></span>${t.name}</button>`
@@ -689,7 +892,7 @@
     });
     $('#photoTray').innerHTML = list.map((p, i) => {
       const cnt = usedCounts.get(p.id) || 0;
-      return `<div class="ph-item ${cnt ? 'used' : ''}" draggable="true" data-ph="${p.id}" title="${p.name} (${p.w}×${p.h})"><img src="${p.url}" alt=""><span class="ph-badge">${cnt ? '✓' + (cnt > 1 ? cnt : '') : (i + 1)}</span></div>`;
+      return `<div class="ph-item ${cnt ? 'used' : ''}" draggable="true" data-ph="${p.id}" title="${p.name} (${p.w}×${p.h})"><img src="${p.url}" alt=""><span class="ph-badge">${cnt ? ic('check', 10) + (cnt > 1 ? ' ' + cnt : '') : (i + 1)}</span></div>`;
     }).join('');
   }
 
@@ -773,7 +976,7 @@
     if (!warns.length) {
       box.className = 'pf-box ok';
       box.textContent = L('Semua slot terisi & resolusi siap ekspor.', 'All slots filled & resolution ready.');
-      if (wf3) { wf3.className = 'wf-step ok'; wf3.textContent = L('3. ✓ Siap Ekspor', '3. ✓ Export Ready'); }
+      if (wf3) { wf3.className = 'wf-step ok'; wf3.innerHTML = `${ic('check', 12)} 3. ${L('Siap Ekspor', 'Export Ready')}`; }
     } else {
       const totalW = warns.reduce((a, b) => a + b.count, 0);
       box.className = 'pf-box wn';
@@ -781,7 +984,7 @@
         ? `• ${w.count} ${L('slot foto masih kosong.','photo slot(s) still empty.')}`
         : `• ${w.count} ${L('foto beresolusi rendah untuk ukuran output ini.','photo(s) may be low-res for this size.')}`
       ).join('<br>');
-      if (wf3) { wf3.className = 'wf-step wn'; wf3.textContent = L(`3. ⚠ ${totalW} Catatan`, `3. ⚠ ${totalW} Warning(s)`); }
+      if (wf3) { wf3.className = 'wf-step wn'; wf3.innerHTML = `${ic('alert', 12)} 3. ${totalW} ${L('Catatan', 'Warning(s)')}`; }
     }
   }
 
@@ -798,25 +1001,25 @@
       bar.innerHTML = `
         <div class="ctx-grp">
           <b>Slot ${idx + 1}</b>
-          ${hasPh ? `<button type="button" class="btn sm" data-ctx="zout" title="Zoom Out">🔍−</button>
-          <button type="button" class="btn sm" data-ctx="zin" title="Zoom In">🔍+</button>
+          ${hasPh ? `<button type="button" class="btn sm icon-only" data-ctx="zout" title="Zoom Out">${ic('zout', 13)}</button>
+          <button type="button" class="btn sm icon-only" data-ctx="zin" title="Zoom In">${ic('zin', 13)}</button>
           <button type="button" class="btn sm ${isBw ? 'pr' : ''}" data-ctx="bw">B&amp;W</button>
-          ${idx > 0 ? `<button type="button" class="btn sm" data-ctx="hero">★ ${L('Utama','Make Hero')}</button>` : ''}
-          <button type="button" class="btn sm" data-ctx="clear">✕ ${L('Kosongkan','Clear')}</button>` : `<span style="color:var(--mu)">${L('Seret atau ketuk foto di kiri untuk mengisi slot ini','Drag or tap a photo on the left to fill this slot')}</span>`}
+          ${idx > 0 ? `<button type="button" class="btn sm" data-ctx="hero">${ic('star', 13)}${L('Utama','Make Hero')}</button>` : ''}
+          <button type="button" class="btn sm" data-ctx="clear">${ic('close', 13)}${L('Kosongkan','Clear')}</button>` : `<span style="color:var(--mu)">${L('Seret atau ketuk foto di kiri untuk mengisi slot ini','Drag or tap a photo on the left to fill this slot')}</span>`}
         </div>
         <div class="ctx-grp">
-          <button type="button" class="btn sm" data-ctx="openSlot">⚙ ${L('Detail Slot','Slot Detail')}</button>
+          <button type="button" class="btn sm" data-ctx="openSlot">${ic('sliders', 13)}${L('Detail Slot','Slot Detail')}</button>
         </div>`;
     } else {
       const isExtra = uid.startsWith('xtext:') || uid.startsWith('xsticker:');
       bar.innerHTML = `
         <div class="ctx-grp">
-          <b>${uid.startsWith('text') || uid.startsWith('xtext') ? '🔤 ' + L('Teks Terpilih','Selected Text') : '✨ ' + L('Ornamen Terpilih','Selected Ornament')}</b>
-          <button type="button" class="btn sm" data-ctx="editLayer">✎ ${L('Edit Properti','Edit Props')}</button>
-          ${isExtra ? `<button type="button" class="btn sm" data-ctx="delLayer">🗑 ${L('Hapus','Delete')}</button>` : ''}
+          <b style="display:inline-flex;align-items:center;gap:4px">${uid.startsWith('text') || uid.startsWith('xtext') ? ic('type', 13) + L('Teks Terpilih','Selected Text') : ic('sparkles', 13) + L('Ornamen Terpilih','Selected Ornament')}</b>
+          <button type="button" class="btn sm" data-ctx="editLayer">${ic('edit', 13)}${L('Edit Properti','Edit Props')}</button>
+          ${isExtra ? `<button type="button" class="btn sm" data-ctx="delLayer">${ic('trash', 13)}${L('Hapus','Delete')}</button>` : ''}
         </div>
         <div class="ctx-grp">
-          <button type="button" class="btn sm" data-ctx="openLayer">⚙ ${L('Urutan Layer','Layers')}</button>
+          <button type="button" class="btn sm" data-ctx="openLayer">${ic('sliders', 13)}${L('Urutan Layer','Layers')}</button>
         </div>`;
     }
   }
@@ -825,7 +1028,11 @@
     const preset = getActivePreset();
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
-    const maxPreview = 960;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const zoomMul = Math.max(1, state.viewZoom || 1);
+    const maxPreview = window.innerWidth < 768
+      ? Math.round(Math.min(1280, 960 * Math.min(1.5, dpr)))
+      : Math.round(Math.min(1920, 960 * dpr * Math.min(1.6, zoomMul)));
     const scale = Math.min(1, maxPreview / Math.max(preset.w, preset.h));
     canvas.width = Math.round(preset.w * scale);
     canvas.height = Math.round(preset.h * scale);
@@ -845,6 +1052,7 @@
   function refreshAll(skipHistory = false) {
     renderSeriesList();
     renderThemes();
+    renderVisualPickers();
     renderTemplates();
     renderTray();
     syncInputs();
@@ -872,21 +1080,21 @@
     if (layer.kind === 'slot') {
       const sl = pg.slots && pg.slots[layer.idx];
       const ph = sl && sl.photoId ? state.photoMap[sl.photoId] : null;
-      return `🖼 Slot ${layer.idx + 1}${ph ? ' · ' + (ph.name || '').slice(0, 14) : ''}`;
+      return `${ic('image', 13)} Slot ${layer.idx + 1}${ph ? ' · ' + (ph.name || '').slice(0, 14) : ''}`;
     }
-    if (layer.kind === 'text') return `🔤 ${L('Teks Utama', 'Main Text')}`;
+    if (layer.kind === 'text') return `${ic('type', 13)} ${L('Teks Utama', 'Main Text')}`;
     if (layer.kind === 'sticker') {
       const st = E.STICKERS[pg.stickerId];
-      return `✨ ${st ? (EN ? st.labelEn : st.labelId) : L('Ornamen', 'Ornament')}`;
+      return `${ic('sparkles', 13)} ${st ? (EN ? st.labelEn : st.labelId) : L('Ornamen', 'Ornament')}`;
     }
     if (layer.kind === 'xtext') {
       const xt = (pg.extraTexts || []).find(t => t.id === layer.refId);
-      return `🔤 ${(xt && xt.text ? xt.text : L('Teks Bebas', 'Free Text')).slice(0, 18)}`;
+      return `${ic('type', 13)} ${(xt && xt.text ? xt.text : L('Teks Bebas', 'Free Text')).slice(0, 18)}`;
     }
     if (layer.kind === 'xsticker') {
       const xs = (pg.extraStickers || []).find(s => s.id === layer.refId);
       const st = xs && E.STICKERS[xs.stickerId];
-      return `✨ ${st ? (EN ? st.labelEn : st.labelId) : L('Stiker', 'Sticker')}`;
+      return `${ic('sparkles', 13)} ${st ? (EN ? st.labelEn : st.labelId) : L('Stiker', 'Sticker')}`;
     }
     return layer.uid;
   }
@@ -906,11 +1114,11 @@
       return `<div class="layer-row ${isAct ? 'act' : ''} ${l.locked ? 'locked' : ''}" data-luid="${l.uid}">
         <span class="layer-name">${getLayerLabel(pg, l)}</span>
         <div class="layer-acts">
-          <button type="button" class="lbtn" data-lact="up" data-luid="${l.uid}" title="${L('Maju','Bring Forward')}" ${revIdx === 0 ? 'disabled' : ''}>↑</button>
-          <button type="button" class="lbtn" data-lact="dn" data-luid="${l.uid}" title="${L('Mundur','Send Backward')}" ${revIdx === disp.length - 1 ? 'disabled' : ''}>↓</button>
-          <button type="button" class="lbtn ${l.visible === false ? 'off' : ''}" data-lact="vis" data-luid="${l.uid}" title="${L('Tampil/Sembunyi','Show/Hide')}">👁</button>
-          <button type="button" class="lbtn ${l.locked ? 'act' : ''}" data-lact="lock" data-luid="${l.uid}" title="${L('Kunci','Lock')}">${l.locked ? '🔒' : '🔓'}</button>
-          ${isExtra ? `<button type="button" class="lbtn" data-lact="del" data-luid="${l.uid}" title="${L('Hapus','Delete')}">🗑</button>` : ''}
+          <button type="button" class="lbtn" data-lact="up" data-luid="${l.uid}" title="${L('Maju','Bring Forward')}" ${revIdx === 0 ? 'disabled' : ''}>${ic('up', 12)}</button>
+          <button type="button" class="lbtn" data-lact="dn" data-luid="${l.uid}" title="${L('Mundur','Send Backward')}" ${revIdx === disp.length - 1 ? 'disabled' : ''}>${ic('down', 12)}</button>
+          <button type="button" class="lbtn ${l.visible === false ? 'off' : ''}" data-lact="vis" data-luid="${l.uid}" title="${L('Tampil/Sembunyi','Show/Hide')}">${l.visible === false ? ic('eyeOff', 12) : ic('eye', 12)}</button>
+          <button type="button" class="lbtn ${l.locked ? 'act' : ''}" data-lact="lock" data-luid="${l.uid}" title="${L('Kunci','Lock')}">${l.locked ? ic('lock', 12) : ic('unlock', 12)}</button>
+          ${isExtra ? `<button type="button" class="lbtn" data-lact="del" data-luid="${l.uid}" title="${L('Hapus','Delete')}">${ic('trash', 12)}</button>` : ''}
         </div>
       </div>`;
     }).join('');
@@ -918,8 +1126,64 @@
     const sel = layers.find(l => l.uid === state.selectedLayerUid) || layers[0];
     if (!sel) { propEl.innerHTML = ''; return; }
     const opPct = Math.round((sel.opacity != null ? sel.opacity : 1) * 100);
+    const nudgeHtml = `
+      <label class="fld">${L('Geser Presisi','Precision Nudge')}
+        <div class="nudge-pad">
+          <button type="button" class="btn sm" data-nudge="l" title="Left">${ic('chevL', 13)}</button>
+          <button type="button" class="btn sm" data-nudge="u" title="Up">${ic('up', 13)}</button>
+          <button type="button" class="btn sm" data-nudge="d" title="Down">${ic('down', 13)}</button>
+          <button type="button" class="btn sm" data-nudge="r" title="Right">${ic('chevR', 13)}</button>
+        </div>
+      </label>`;
     let extraHtml = '';
-    if (sel.kind === 'xtext') {
+    if (sel.kind === 'slot') {
+      const sl = pg.slots && pg.slots[sel.idx];
+      if (sl) {
+        const fOpts = Object.values(E.PHOTO_FILTERS).map(f => `<option value="${f.id}" ${f.id === (sl.filter || 'color') ? 'selected' : ''}>${EN ? f.labelEn : f.labelId}</option>`).join('');
+        extraHtml = `
+          <label class="fld">${L('Filter Foto','Photo Filter')}
+            <select id="lpSlotFilter">${fOpts}</select>
+          </label>
+          <label class="fld">${L('Zoom Foto','Photo Zoom')} (<span id="lpSlotZoomLbl">${(sl.zoom || 1).toFixed(2)}×</span>)
+            <input type="range" id="lpSlotZoom" min="1" max="2.8" step="0.05" value="${sl.zoom || 1}">
+          </label>
+          ${nudgeHtml}
+          <div class="row2">
+            <button type="button" class="btn sm" data-lpact="pickPhoto">${ic('image', 13)}${L('Pilih Foto','Pick Photo')}</button>
+            <button type="button" class="btn sm" data-lpact="clearSlot">${ic('close', 13)}${L('Kosongkan','Clear')}</button>
+          </div>`;
+      }
+    } else if (sel.kind === 'text') {
+      extraHtml = `
+        <label class="fld">${L('Judul Utama','Main Title')}
+          <input type="text" id="lpTitle" value="${(pg.title || '').replace(/"/g, '&quot;')}">
+        </label>
+        <label class="fld">${L('Subjudul / Tanggal','Subtitle / Date')}
+          <input type="text" id="lpSub" value="${(pg.subtitle || '').replace(/"/g, '&quot;')}">
+        </label>
+        <label class="fld">${L('Kutipan / Narasi','Quote / Story')}
+          <textarea id="lpQuote" rows="2">${pg.quote || ''}</textarea>
+        </label>
+        <label class="fld">${L('Teks Tepi Vertikal','Vertical Edge Text')}
+          <input type="text" id="lpEdge" value="${(pg.edgeText || '').replace(/"/g, '&quot;')}">
+        </label>
+        <div class="row2">
+          <label class="fld">${L('Skala Teks','Text Scale')}
+            <input type="range" id="lpTitleScale" min="0.6" max="1.8" step="0.05" value="${pg.titleScale || 1}">
+          </label>
+          <label class="fld">${L('Warna Judul','Title Color')}
+            <input type="color" id="lpTitleColor" value="${pg.titleColor || E.THEMES[state.themeId].text}" style="height:34px;width:100%;padding:2px;margin-top:4px">
+          </label>
+        </div>
+        ${nudgeHtml}`;
+    } else if (sel.kind === 'sticker') {
+      extraHtml = `
+        <label class="fld">${L('Ukuran Ornamen','Ornament Scale')} (${(pg.stickerScale || 1).toFixed(2)}×)
+          <input type="range" id="lpStScale" min="0.5" max="2.2" step="0.05" value="${pg.stickerScale || 1}">
+        </label>
+        ${nudgeHtml}
+        <button type="button" class="btn sm" data-lpact="openStyle" style="width:100%">${ic('sparkles', 13)}${L('Ganti Ornamen di Tab Gaya','Change Ornament in Style')}</button>`;
+    } else if (sel.kind === 'xtext') {
       const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
       if (xt) {
         extraHtml = `
@@ -940,7 +1204,9 @@
           </div>
           <label class="fld">${L('Ukuran Teks','Font Size')}
             <input type="range" id="xtSize" min="0.016" max="0.11" step="0.002" value="${xt.fontSize || 0.036}">
-          </label>`;
+          </label>
+          ${nudgeHtml}
+          <button type="button" class="btn sm" data-lpact="dupLayer" style="width:100%">${ic('copy', 13)}${L('Duplikat Teks','Duplicate Text')}</button>`;
       }
     } else if (sel.kind === 'xsticker') {
       const xs = (pg.extraStickers || []).find(s => s.id === sel.refId);
@@ -959,7 +1225,9 @@
             <label class="fld">${L('Rotasi','Rotate')} (${xs.rot || 0}°)
               <input type="range" id="xsRot" min="-180" max="180" step="5" value="${xs.rot || 0}">
             </label>
-          </div>`;
+          </div>
+          ${nudgeHtml}
+          <button type="button" class="btn sm" data-lpact="dupLayer" style="width:100%">${ic('copy', 13)}${L('Duplikat Stiker','Duplicate Sticker')}</button>`;
       }
     }
 
@@ -1091,6 +1359,7 @@
     if (hit.kind === 'slot') state.activeSlotIdx = hit.idx;
     syncInputs();
     renderLayerPanel();
+    renderCtxQuickBar();
     drawPreview();
 
     if (hit.locked) return;
@@ -1137,6 +1406,7 @@
     if (drag && drag.moved) { renderStrip(); pushHistory(); scheduleAutoSave(); }
     drag = null;
   });
+  canvas.addEventListener('pointercancel', () => { drag = null; });
 
   $('#trayFilterBar').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-trf]');
@@ -1216,12 +1486,7 @@
     const curIdx = list.findIndex(t => t.id === pg.tplId);
     const nextTpl = list[(curIdx + 1) % list.length];
     if (!nextTpl) return;
-    const curIds = (pg.slots || []).map(s => s && s.photoId).filter(Boolean);
-    pg.tplId = nextTpl.id;
-    const activePr = getActivePreset();
-    const adapted = E.getAdaptedSlots(nextTpl, activePr.w, activePr.h);
-    pg.slots = adapted.map((_, idx) => E.createEmptySlot(curIds[idx] || null));
-    pg.layers = null;
+    E.changePageTemplate(pg, state.mode, nextTpl.id);
     state.activeSlotIdx = 0;
     state.selectedLayerUid = 'slot:0';
     refreshAll();
@@ -1235,6 +1500,16 @@
     else if (hit.kind === 'xtext') { openRightTab('layer'); setTimeout(() => { const el = $('#xtText'); if (el) el.focus(); }, 20); }
     else if (hit.kind === 'sticker') { openRightTab('style'); }
     else if (hit.kind === 'xsticker') { openRightTab('layer'); }
+    else if (hit.kind === 'slot') {
+      const pg = state.pages[state.activePageIdx];
+      const sl = pg && pg.slots && pg.slots[hit.idx];
+      if (!sl || !sl.photoId) {
+        if (window.innerWidth < 1024) document.querySelector('[data-mpane="left"]').click();
+        else if (!state.photos.length) $('#photoInput').click();
+      } else {
+        openRightTab('slot');
+      }
+    }
   });
 
   // ==================== Actions & Listeners ====================
@@ -1419,13 +1694,13 @@
     const preset = getActivePreset();
     const tw = 260, th = Math.max(120, Math.round(tw * (preset.h / preset.w)));
     body.innerHTML = state.pages.map((pg, i) => `
-      <div class="grid-card ${i === state.activePageIdx ? 'act' : ''}" data-gpg="${i}">
+      <div class="grid-card ${i === state.activePageIdx ? 'act' : ''}" draggable="true" data-gpg="${i}">
         <canvas width="${tw}" height="${th}"></canvas>
         <div class="grid-card-ft">
           <span>${state.mode === 'carousel' ? 'Slide' : 'Spread'} ${i + 1}</span>
           <div style="display:flex;gap:4px">
-            <button type="button" class="lbtn" data-gact="dup" data-gpg="${i}" title="Duplikat">⧉</button>
-            <button type="button" class="lbtn" data-gact="del" data-gpg="${i}" title="Hapus">🗑</button>
+            <button type="button" class="lbtn" data-gact="dup" data-gpg="${i}" title="${L('Duplikat','Duplicate')}">${ic('copy', 12)}</button>
+            <button type="button" class="lbtn" data-gact="del" data-gpg="${i}" title="${L('Hapus','Delete')}">${ic('trash', 12)}</button>
           </div>
         </div>
       </div>`).join('');
@@ -1447,6 +1722,37 @@
   }
   $('#btnGridOverview').addEventListener('click', () => toggleGridModal());
   $('#btnCloseGrid').addEventListener('click', () => toggleGridModal(false));
+  let gridDragIdx = -1;
+  $('#gridModalBody').addEventListener('dragstart', (e) => {
+    const card = e.target.closest('.grid-card');
+    if (!card) return;
+    gridDragIdx = parseInt(card.dataset.gpg, 10);
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  $('#gridModalBody').addEventListener('dragover', (e) => {
+    if (gridDragIdx < 0) return;
+    const card = e.target.closest('.grid-card');
+    if (card) { e.preventDefault(); card.classList.add('drag-over'); }
+  });
+  $('#gridModalBody').addEventListener('dragleave', (e) => {
+    const card = e.target.closest('.grid-card');
+    if (card) card.classList.remove('drag-over');
+  });
+  $('#gridModalBody').addEventListener('drop', (e) => {
+    const card = e.target.closest('.grid-card');
+    document.querySelectorAll('.grid-card.drag-over').forEach(el => el.classList.remove('drag-over'));
+    if (gridDragIdx < 0 || !card) return;
+    e.preventDefault();
+    const toIdx = parseInt(card.dataset.gpg, 10);
+    if (!Number.isNaN(toIdx) && toIdx !== gridDragIdx) {
+      const [moved] = state.pages.splice(gridDragIdx, 1);
+      state.pages.splice(toIdx, 0, moved);
+      state.activePageIdx = toIdx;
+      refreshAll();
+      renderGridModal();
+    }
+    gridDragIdx = -1;
+  });
   $('#gridModalBody').addEventListener('click', (e) => {
     const actBtn = e.target.closest('[data-gact]');
     if (actBtn) {
@@ -1502,7 +1808,13 @@
     const idx = Math.min(state.activeSlotIdx, pg.slots.length - 1);
     const prevFilter = (pg.slots[idx] && pg.slots[idx].filter) || 'color';
     pg.slots[idx] = { photoId: item.dataset.ph, zoom: 1, panX: 0, panY: 0, filter: prevFilter };
-    if (idx + 1 < pg.slots.length) state.activeSlotIdx = idx + 1;
+    if (idx + 1 < pg.slots.length) {
+      state.activeSlotIdx = idx + 1;
+      state.selectedLayerUid = 'slot:' + state.activeSlotIdx;
+    } else if (window.innerWidth < 1024) {
+      const stageBtn = document.querySelector('[data-mpane="stage"]');
+      if (stageBtn) stageBtn.click();
+    }
     refreshAll();
   });
 
@@ -1561,7 +1873,7 @@
       $('#btnZoomFit').textContent = Math.round(state.viewZoom * 100) + '%';
     }
   }
-  $('#btnZoomIn').addEventListener('click', () => { state.viewZoom = Math.min(2.2, +(state.viewZoom + 0.25).toFixed(2)); applyCanvasZoom(); });
+  $('#btnZoomIn').addEventListener('click', () => { state.viewZoom = Math.min(2.2, +(state.viewZoom + 0.25).toFixed(2)); applyCanvasZoom(); drawPreview(); });
   $('#btnZoomOut').addEventListener('click', () => { state.viewZoom = Math.max(0.5, +(state.viewZoom - 0.25).toFixed(2)); applyCanvasZoom(); });
   $('#btnZoomFit').addEventListener('click', () => { state.viewZoom = 1; applyCanvasZoom(); });
 
@@ -1625,7 +1937,7 @@
   $('#inpBgColor').addEventListener('input', e => {
     state.pages[state.activePageIdx].bgColor = e.target.value;
     drawPreview();
-    renderThumbnails();
+    renderStrip();
     scheduleAutoSave();
   });
   $('#btnResetBgColor').addEventListener('click', () => {
@@ -1648,9 +1960,36 @@
     if (!b) return;
     E.changePageTemplate(state.pages[state.activePageIdx], state.mode, b.dataset.tpl);
     state.activeSlotIdx = 0;
+    state.selectedLayerUid = 'slot:0';
     refreshAll();
   });
 
+  $('#texGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-vtex]');
+    if (!b) return;
+    state.pages[state.activePageIdx].textureId = b.dataset.vtex;
+    refreshAll();
+  });
+  $('#frameGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-vfrm]');
+    if (!b) return;
+    state.pages[state.activePageIdx].frameId = b.dataset.vfrm;
+    refreshAll();
+  });
+  $('#stickerGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-vstk]');
+    if (!b) return;
+    const pg = state.pages[state.activePageIdx];
+    pg.stickerId = b.dataset.vstk;
+    if (pg.stickerId === 'custom_png' && !pg.customStickerId && state.customStickers.length) pg.customStickerId = state.customStickers[0].id;
+    refreshAll();
+  });
+  $('#fontGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-vfnt]');
+    if (!b) return;
+    state.fontId = b.dataset.vfnt;
+    refreshAll();
+  });
   $('#selTexture').addEventListener('change', e => { state.pages[state.activePageIdx].textureId = e.target.value; refreshAll(); });
   $('#btnApplyTexAll').addEventListener('click', () => { const v = $('#selTexture').value; state.textureId = v; state.pages.forEach(p => { p.textureId = v; }); refreshAll(); });
   $('#selFrame').addEventListener('change', e => { state.pages[state.activePageIdx].frameId = e.target.value; refreshAll(); });
@@ -1731,6 +2070,7 @@
     if (state.selectedLayerUid.startsWith('slot:')) state.activeSlotIdx = parseInt(state.selectedLayerUid.split(':')[1], 10) || 0;
     syncInputs();
     renderLayerPanel();
+    renderCtxQuickBar();
     drawPreview();
   });
 
@@ -1748,7 +2088,28 @@
       drawPreview(); renderStrip(); scheduleAutoSave();
       return;
     }
-    if (sel.kind === 'xtext') {
+    if (sel.kind === 'slot') {
+      const sl = pg.slots && pg.slots[sel.idx];
+      if (!sl) return;
+      if (e.target.id === 'lpSlotFilter') sl.filter = e.target.value;
+      else if (e.target.id === 'lpSlotZoom') {
+        sl.zoom = parseFloat(e.target.value);
+        const zLbl = $('#lpSlotZoomLbl');
+        if (zLbl) zLbl.textContent = sl.zoom.toFixed(2) + '×';
+      }
+      syncInputs(); renderCtxQuickBar(); drawPreview(); renderStrip(); scheduleAutoSave();
+    } else if (sel.kind === 'text') {
+      if (e.target.id === 'lpTitle') pg.title = e.target.value;
+      else if (e.target.id === 'lpSub') pg.subtitle = e.target.value;
+      else if (e.target.id === 'lpQuote') pg.quote = e.target.value;
+      else if (e.target.id === 'lpEdge') pg.edgeText = e.target.value;
+      else if (e.target.id === 'lpTitleScale') pg.titleScale = parseFloat(e.target.value);
+      else if (e.target.id === 'lpTitleColor') pg.titleColor = e.target.value;
+      syncInputs(); drawPreview(); renderStrip(); scheduleAutoSave();
+    } else if (sel.kind === 'sticker') {
+      if (e.target.id === 'lpStScale') pg.stickerScale = parseFloat(e.target.value);
+      syncInputs(); drawPreview(); renderStrip(); scheduleAutoSave();
+    } else if (sel.kind === 'xtext') {
       const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
       if (!xt) return;
       if (e.target.id === 'xtText') xt.text = e.target.value;
@@ -1758,7 +2119,7 @@
       drawPreview(); renderStrip(); scheduleAutoSave();
       if (e.target.id === 'xtText') {
         const nameEl = document.querySelector(`.layer-row[data-luid="${sel.uid}"] .layer-name`);
-        if (nameEl) nameEl.textContent = getLayerLabel(pg, sel);
+        if (nameEl) nameEl.innerHTML = getLayerLabel(pg, sel);
       }
     } else if (sel.kind === 'xsticker') {
       const xs = (pg.extraStickers || []).find(s => s.id === sel.refId);
@@ -1767,6 +2128,75 @@
       else if (e.target.id === 'xsScale') xs.scale = parseFloat(e.target.value);
       else if (e.target.id === 'xsRot') xs.rot = parseInt(e.target.value, 10) || 0;
       drawPreview(); renderStrip(); scheduleAutoSave();
+    }
+  });
+
+  $('#layerPropBox').addEventListener('click', (e) => {
+    const pg = state.pages[state.activePageIdx];
+    if (!pg) return;
+    const tpl = E.getTemplate(state.mode, pg.tplId);
+    const layers = E.ensurePageLayers(pg, tpl);
+    const sel = layers.find(l => l.uid === state.selectedLayerUid);
+    if (!sel) return;
+
+    const nBtn = e.target.closest('[data-nudge]');
+    if (nBtn && !sel.locked) {
+      const dir = nBtn.dataset.nudge;
+      const step = sel.kind === 'slot' ? 0.08 : 0.02;
+      const dx = dir === 'l' ? -step : (dir === 'r' ? step : 0);
+      const dy = dir === 'u' ? -step : (dir === 'd' ? step : 0);
+      if (sel.kind === 'slot' && pg.slots[sel.idx]) {
+        pg.slots[sel.idx].panX = Math.max(-1, Math.min(1, (pg.slots[sel.idx].panX || 0) + dx));
+        pg.slots[sel.idx].panY = Math.max(-1, Math.min(1, (pg.slots[sel.idx].panY || 0) + dy));
+      } else if (sel.kind === 'text') {
+        pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetX || 0) + dx));
+        pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetY || 0) + dy));
+      } else if (sel.kind === 'sticker') {
+        pg.stickerX = Math.max(-0.48, Math.min(0.48, (pg.stickerX || 0) + dx));
+        pg.stickerY = Math.max(-0.48, Math.min(0.48, (pg.stickerY || 0) + dy));
+      } else if (sel.kind === 'xtext') {
+        const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
+        if (xt) { xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx)); xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy)); }
+      } else if (sel.kind === 'xsticker') {
+        const xs = (pg.extraStickers || []).find(s => s.id === sel.refId);
+        if (xs) { xs.x = Math.max(-0.48, Math.min(0.48, (xs.x || 0) + dx)); xs.y = Math.max(-0.48, Math.min(0.48, (xs.y || 0) + dy)); }
+      }
+      refreshAll();
+      return;
+    }
+
+    const aBtn = e.target.closest('[data-lpact]');
+    if (!aBtn) return;
+    const act = aBtn.dataset.lpact;
+    if (act === 'pickPhoto') {
+      if (window.innerWidth < 1024) document.querySelector('[data-mpane="left"]').click();
+      else if (!state.photos.length) $('#photoInput').click();
+      else { $('.ws').classList.remove('hide-left'); }
+    } else if (act === 'clearSlot' && pg.slots[sel.idx]) {
+      pg.slots[sel.idx] = { photoId: null, zoom: 1, panX: 0, panY: 0, filter: 'color' };
+      refreshAll();
+    } else if (act === 'openStyle') {
+      openRightTab('style');
+    } else if (act === 'dupLayer') {
+      if (sel.kind === 'xtext') {
+        const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
+        if (xt) {
+          const id = 'xt_' + Math.random().toString(36).slice(2, 8);
+          pg.extraTexts.push({ ...xt, id, x: Math.min(0.45, (xt.x || 0) + 0.04), y: Math.min(0.45, (xt.y || 0) + 0.04) });
+          layers.push({ uid: 'xtext:' + id, kind: 'xtext', refId: id, visible: true, locked: false, opacity: sel.opacity != null ? sel.opacity : 1 });
+          state.selectedLayerUid = 'xtext:' + id;
+          refreshAll();
+        }
+      } else if (sel.kind === 'xsticker') {
+        const xs = (pg.extraStickers || []).find(s => s.id === sel.refId);
+        if (xs) {
+          const id = 'xs_' + Math.random().toString(36).slice(2, 8);
+          pg.extraStickers.push({ ...xs, id, x: Math.min(0.45, (xs.x || 0) + 0.05), y: Math.min(0.45, (xs.y || 0) + 0.05) });
+          layers.push({ uid: 'xsticker:' + id, kind: 'xsticker', refId: id, visible: true, locked: false, opacity: sel.opacity != null ? sel.opacity : 1 });
+          state.selectedLayerUid = 'xsticker:' + id;
+          refreshAll();
+        }
+      }
     }
   });
 
@@ -2022,27 +2452,49 @@
 
   function applyLanguage() {
     document.documentElement.lang = EN ? 'en' : 'id';
-    document.title = EN ? 'Smart Log Studio — Carousel & Print Magazine' : 'Smart Log Studio — Carousel & Majalah Cetak';
+    const baseBrand = (slBrand && (slBrand.tabTitle || slBrand.title)) ? (slBrand.tabTitle || slBrand.title).trim() : 'Smart Log Studio';
+    const isDefaultStudio = /^smart\s*log\s*studio$/i.test(baseBrand);
+    document.title = isDefaultStudio
+      ? (EN ? 'Smart Log Studio — Carousel & Print Magazine' : 'Smart Log Studio — Carousel & Majalah Cetak')
+      : `${baseBrand} — Studio`;
+    setBtnIco('#backBtn', 'back', 'Smart Log');
+    setBtnIco('#btnUndo', 'undo', '');
+    setBtnIco('#btnRedo', 'redo', '');
+    setBtnIco('#btnZoomOut', 'minus', '', 13);
+    setBtnIco('#btnZoomIn', 'plus', '', 13);
+    setBtnIco('#btnMovePrev', 'chevL', '');
+    setBtnIco('#btnMoveNext', 'chevR', '');
+    setBtnIco('#btnDupPage', 'copy', '');
+    setBtnIco('#btnToggleLeft', 'panelL', L('Foto', 'Photos'));
+    setBtnIco('#btnToggleRight', 'panelR', L('Desain', 'Design'), 14, true);
+    document.querySelectorAll('.wf-sep').forEach(el => { el.innerHTML = ic('arrowR', 12); });
+    const bgIco = $('#bgLayerIco');
+    if (bgIco) bgIco.innerHTML = ic('palette', 13);
+    const gmBtn = $('#btnGridOverview');
+    if (gmBtn) gmBtn.innerHTML = `${ic('grid', 13)}${L('Semua', 'All')} (<span id="wfPageCnt">${state.pages.length}</span>)`;
+    setBtnIco('#btnCloseGrid', 'close', L('Tutup (Esc)', 'Close (Esc)'));
+    if ($('#gridModalTitle')) $('#gridModalTitle').textContent = L('Semua Halaman', 'All Pages');
+    if ($('#gridModalHint')) $('#gridModalHint').textContent = L('Klik untuk lompat · Seret untuk urutkan', 'Click to jump · Drag to reorder');
     $('#modeCarousel').textContent = L('Carousel Sosmed', 'Social Carousel');
     $('#modeMagazine').textContent = L('Magazine Cetak', 'Print Magazine');
     $('#btnResetProject').textContent = L('Reset', 'Reset');
-    $('#btnAutoArrange').textContent = L('✨ Susun Otomatis', '✨ Auto Arrange');
+    setBtnIco('#btnAutoArrange', 'sparkles', L('Susun Otomatis', 'Auto Arrange'));
     $('#btnExportOne').textContent = L('Unduh JPG', 'Download JPG');
     $('#btnExportZip').textContent = L('ZIP Semua', 'Export ZIP');
     $('#btnExportPdf').textContent = L('Ekspor PDF', 'Export PDF');
-    $('#btnAddPhotos').textContent = L('+ Pilih Foto dari Perangkat', '+ Add Photos from Device');
+    setBtnIco('#btnAddPhotos', 'plus', L('Pilih Foto dari Perangkat', 'Add Photos from Device'));
     $('#btnSwapMode').textContent = L('Tukar Slot', 'Swap Slots');
-    if ($('#btnNextTpl')) $('#btnNextTpl').textContent = L('↻ Variasi', '↻ Next Layout');
+    setBtnIco('#btnNextTpl', 'refresh', L('Variasi', 'Next Layout'));
     if ($('#trayHint')) $('#trayHint').textContent = L('Seret foto langsung ke slot kanvas, atau ketuk slot lalu pilih foto.', 'Drag photos directly onto canvas slots, or tap slot then photo.');
-    $('#btnAddPage').textContent = L('+ Halaman', '+ Page');
+    setBtnIco('#btnAddPage', 'plus', L('Halaman', 'Page'));
     $('#btnDelPage').textContent = L('Hapus', 'Delete');
     $('#btnApplyTexAll').textContent = L('Terapkan Tekstur ke Semua Halaman', 'Apply Texture to All Pages');
     $('#btnApplyFrameAll').textContent = L('Terapkan Bingkai ke Semua Halaman', 'Apply Frame to All Pages');
-    $('#btnAddSticker').textContent = L('+ Unggah Stiker / Logo PNG', '+ Upload PNG Sticker / Logo');
+    setBtnIco('#btnAddSticker', 'plus', L('Unggah Stiker / Logo PNG', 'Upload PNG Sticker / Logo'));
     $('#btnResetCrop').textContent = L('Reset Posisi & Filter', 'Reset Crop & Filter');
     const rtabs = { layout: L('Layout', 'Layout'), style: L('Gaya', 'Style'), text: L('Teks', 'Text'), slot: L('Slot', 'Slot'), layer: L('Layer', 'Layers') };
-    if ($('#btnAddExtraText')) $('#btnAddExtraText').textContent = L('+ Teks Bebas', '+ Free Text');
-    if ($('#btnAddExtraSticker')) $('#btnAddExtraSticker').textContent = L('+ Stiker Baru', '+ Add Sticker');
+    setBtnIco('#btnAddExtraText', 'plus', L('Teks Bebas', 'Free Text'));
+    setBtnIco('#btnAddExtraSticker', 'plus', L('Stiker Baru', 'Add Sticker'));
     if ($('#lblBgLayerName')) $('#lblBgLayerName').textContent = L('Latar Belakang (Terkunci)', 'Background (Locked)');
     document.querySelectorAll('.rtab').forEach(b => { if (rtabs[b.dataset.rtab]) b.textContent = rtabs[b.dataset.rtab]; });
     const mobTabs = { stage: L('Kanvas', 'Canvas'), right: L('Desain', 'Design') };
@@ -2074,25 +2526,42 @@
       ['Bingkai Foto', 'Photo Frame'],
       ['Ornamen & Stiker Kustom', 'Ornaments & Custom Stickers'],
       ['Tipografi & Konten', 'Typography & Content'],
-      ['Edit Slot Aktif', 'Edit Active Slot']
+      ['Posisi & Ukuran Judul', 'Title Position & Size'],
+      null,
+      ['Pre-Flight Check', 'Pre-Flight Check'],
+      ['Susunan Layer (Depan ke Belakang)', 'Layer Stack (Front to Back)']
     ];
     document.querySelectorAll('h4').forEach((el, idx) => {
       if (h4Map[idx]) el.textContent = L(h4Map[idx][0], h4Map[idx][1]);
+      else if (idx === 10) {
+        const curSlot = ($('#lblSlotIdx') && $('#lblSlotIdx').textContent) || ('Slot ' + (state.activeSlotIdx + 1));
+        el.innerHTML = `${L('Slot Aktif', 'Active Slot')} (<span id="lblSlotIdx">${curSlot}</span>)`;
+      }
     });
     syncSelectOptions();
   }
 
   window.addEventListener('storage', (e) => {
     if (e.key === 'smartlog.v4.unified' || e.key === 'SL_STUDIO_BRAND') {
+      const prevTitle = slBrand.title;
+      const prevTabTitle = slBrand.tabTitle;
       const next = readSmartLogPrefs();
+      slBrand = next;
       applySmartLogTheme(next);
       syncStudioFavicon(next);
       uiTheme = next.theme;
       const nextEn = next.lang === 'en';
+      if (next.title && (!state.brandTitle || state.brandTitle === prevTitle)) {
+        state.brandTitle = next.title;
+        if ($('#inpBrand')) $('#inpBrand').value = next.title;
+        drawPreview();
+      }
       if (nextEn !== EN) {
         EN = nextEn;
         applyLanguage();
         refreshAll(true);
+      } else if (next.tabTitle !== prevTabTitle || next.title !== prevTitle) {
+        applyLanguage();
       }
     }
   });
