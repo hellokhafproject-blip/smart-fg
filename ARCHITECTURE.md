@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `2.9.31`
+* **App Version**: `3.9.9`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-log/`)
 
@@ -12,27 +12,30 @@
 
 | File | Role | Size | 
 | ----- | ----- | ----- | 
-| `index.html` (`smart-log-v2.html`) | Core SPA shell: 13 rute UI, 5-Phase SOP, `safeStorageGet/Set`, `BroadcastChannel`, Privacy Mode, PIN 30s Cooldown, Isolasi `?role=client`, Self-Check 6 Lapisan, `domPageSize` pagination, `canvasExportScale`, PWA standalone splash bypass, LWW `conflictsSkipped` + riwayat `S.notifs`, monitor kuota `localStorage` (`>70%`), dynamic `beforeunload`, Quick Overtime & Kasbon Kru | 6,329 lines (\~886.6 KB) | 
-| `css/app.css` | Stylesheet utama SPA (5 tema + `--nav-shadow`, Mini-Rail Sidebar, Dedicated Tablet `768–1199px`, Universal Tactile `:active`, Frosted Topbar, 144px 7-Stop Mobile Scrim + Micro-Blur, 4-Style Ambient Navbar Shadow, Push Sidebar Tablet `768–1199px`, Menu `More` 1-Kolom + Blur, Modal & Glassmorphism) | 1,690 lines (\~113.1 KB) | 
-| `manifest.json` | Static PWA manifest (`#121216`, `display: "standalone"`, `assets/icon-192.png`, `assets/icon-512.png`, 3 app shortcuts) | 42 lines (\~991 B) | 
-| `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB | 
-| `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 145 lines (\~9.3 KB) | 
-| `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 180 lines (\~10.7 KB) | 
-| `sw.js` | Network-First navigation, CSS & JS subresource SW (`smartlog-offline-v2.9.31` incl. `./css/app.css` & all `./js/*.js`; **must remain at root** on GitHub Pages due to SW scope rules) | 85 lines (\~3.6 KB) | 
-| `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`) & `data-device-tier` / `data-input-mode` (\`touch | hybrid | 
-| `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 298 lines (\~10.7 KB) | 
-| `js/defaults.js` | Kamus `I18N` (ID/EN), `UMK_REGIONS`, `GL_DATA`/`GL_LABELS`, `STD_CATS`, dan `defaultState()` (`SmartLogDefaults`) | 211 lines (\~19.1 KB) | 
-| `js/canvas-export.js` | Generator Canvas & PDF untuk Pricelist & Invoice (`SmartLogCanvas`) | 206 lines (\~11.1 KB) | 
-| `js/ai-assistant.js` | Modular AI Telemetry & Offline Composer (`SmartLogAI`): `buildAiLiveContext`, `answerAssistantRichLocal` | 195 lines (\~12.6 KB) | 
-| `Code.gs.txt` | GAS RDBMS backend (12 tables incl. `Sync_Meta`, `Log_Sortir_Foto` & `Archive_History`), fast `PING`, `public_portal` (incl. 60-day expiry guard), `CacheService` 600s, `LockService` (`15000ms`), `sanitizeCellText_`, LWW per-Record Conflict Guard (`upsertRowByPk_`, `batchSyncSheet_`, `DELTA_PUSH`), `archiveOldRecords()` | 1,522 lines (\~73.2 KB) | 
-| `sortir/index.html` | **Sortir Foto Cerdas** SPA with inlined 4"–4K + Tablet `768–1199px` CSS, `../js/device-profiler.js`, Tactile `:active`, Loader `%` + ETA + Cancel + `#batterySaverBadge`, `#btnClockSync` + `#clockSyncModal`, Sensitivity Panel, Zoom & Face-Cycling bar (`Wajah 1/N (Tab)`), `#zoomDetectBadge`, `.face-reticle`, `touch-action: manipulation`, Adaptive Portrait/Landscape Compare Grid | 1,489 lines (\~61.1 KB) | 
-| `sortir/js/file-adapter.js` | Hybrid File Engine (`showDirectoryPicker` + `<input webkitdirectory>`), anti-collision `_2`, non-destructive `.xmp` merge, streaming ZIP, `.bat`/`.command` | 718 lines (\~24.7 KB) | 
-| `sortir/js/raw-extractor.js` | Pure `DataView` binary EXIF (`DateTimeOriginal`, `Orientation`, `Model`), embedded JPEG preview extractor, `normalizeCameraModelName()`, `applyCameraClockOffsets()`, `applyExifOrientationTransform()`, `getAdaptiveDeviceProfile()`, `getDeviceMaxPreviewDim()` (`1280`–`3200px`), & `buildCappedPreviewBlobUrl()` (fisik `ctx.rotate` EXIF `2–8`) | 703 lines (\~25.1 KB) | 
-| `sortir/js/lru-cache.js` | Adaptive LRU Cache (`ThumbnailLRUCache` `60`–`250` + `HighResPreviewLRUCache` `3`–`12` slots) with `setMaxEntries()` & `URL.revokeObjectURL()` | 186 lines (\~5.4 KB) | 
-| `sortir/js/db-session.js` | IndexedDB persistence (`SmartLogSortirDB`) for 1,000–5,000 photo culling sessions (incl. `faceBoxes`, `facesDetected`, `isFallbackHotspot`, `pruneOldSessions(15)`) | 226 lines (\~7.9 KB) | 
-| `sortir/js/culling-worker.js` | Module Web Worker (adaptive `aiAnalysisDim` `640`–`1280px`, single-truth `imageOrientation: 'from-image'`): Face-ROI brightness, MediaPipe Face Landmarker WASM (`numFaces: 12`, `EAR < 0.18`), `computeSharpnessHotspot4x4` fallback, 64-bit `dHash` | 581 lines (\~17.7 KB) | 
-| `sortir/js/worker-pool.js` | Adaptive Parallel Web Worker pool (`2`–`8` workers per Tier + `aiAnalysisDim`), `detectBatteryThermalGuard()` (`navigator.getBattery()` <= 20% cap 1–2 workers + `40ms` pause), Transferable `ArrayBuffer` + `clusterBurstPhotos` | 520 lines (\~17.8 KB) | 
-| `sortir/js/studio-ui.js` | `IntersectionObserver` + 4-concurrent thumb queue, Adaptive Tier Cache (`60`–`250` / `3`–`12`), Instant Thumbnail-First + Cancelable Async Upgrade (`++navRequestId`/`++cmpRequestId`), `150ms` nav throttle, Wrapper-Locked Face Reticle, Adaptive Split-Compare (`2`–`4` slots), Multi-Camera Clock Drift Sync, Battery Saver Badge, Tier 1–2 `>1.500` RAW Folder Guard, WhatsApp Client Matcher, dynamic `beforeunload` (`isScanning`/`isExporting`) | 2,392 lines (\~92.0 KB) | 
+| `index.html` | Core SPA shell: 13 rute UI, 5-Phase SOP, `safeStorageGet/Set`, `BroadcastChannel`, Privacy Mode, PIN 30s Cooldown, Isolasi `?role=client`, Self-Check 6 Lapisan, `domPageSize` pagination, `canvasExportScale`, PWA standalone splash bypass, LWW `conflictsSkipped` + riwayat `S.notifs`, monitor kuota `localStorage` (`>70%`), dynamic `beforeunload`, Quick Overtime & Kasbon Kru, jembatan `goStudioSmooth()` | 6,497 lines (\~913.6 KB) |
+| `css/app.css` | Stylesheet utama SPA (5 tema + `--nav-shadow`, Mini-Rail Sidebar, Dedicated Tablet `768–1199px`, Universal Tactile `:active`, Frosted Topbar, 144px 7-Stop Mobile Scrim + Micro-Blur, 4-Style Ambient Navbar Shadow, Push Sidebar Tablet `768–1199px`, Menu `More` 1-Kolom + Blur, Modal & Glassmorphism) | 1,854 lines (\~114.8 KB) |
+| `manifest.json` | Static PWA manifest (`#121216`, `display: "standalone"`, `assets/icon-192.png`, `assets/icon-512.png`, 3 app shortcuts) | 42 lines (\~1.0 KB) |
+| `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB |
+| `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 145 lines (\~9.3 KB) |
+| `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 180 lines (\~10.7 KB) |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v3.9.9` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 217 lines (\~9.7 KB) |
+| `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`) & `data-device-tier` / `data-input-mode` (`touch` / `hybrid` / `desktop`) | 218 lines (\~6.2 KB) |
+| `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
+| `js/defaults.js` | Kamus `I18N` (ID/EN), `UMK_REGIONS`, `GL_DATA`/`GL_LABELS`, `STD_CATS`, dan `defaultState()` (`SmartLogDefaults`) | 221 lines (\~21.3 KB) |
+| `js/canvas-export.js` | Generator Canvas & PDF untuk Pricelist & Invoice (`SmartLogCanvas`) | 232 lines (\~12.2 KB) |
+| `js/ai-assistant.js` | Modular AI Telemetry & Offline Composer (`SmartLogAI`): `buildAiLiveContext`, `answerAssistantRichLocal` | 196 lines (\~12.3 KB) |
+| `Code.gs.txt` | GAS RDBMS backend (12 tables incl. `Sync_Meta`, `Log_Sortir_Foto` & `Archive_History`), fast `PING`, `public_portal` (incl. 60-day expiry guard), `CacheService` 600s, `LockService` (`15000ms`), `sanitizeCellText_`, LWW per-Record Conflict Guard (`upsertRowByPk_`, `batchSyncSheet_`, `DELTA_PUSH`), `archiveOldRecords()` | 1,598 lines (\~75.1 KB) |
+| `sortir/index.html` | **Sortir Foto Cerdas** SPA with inlined 4"–4K + Tablet `768–1199px` CSS, `../js/device-profiler.js`, Tactile `:active`, Loader `%` + ETA + Cancel + `#batterySaverBadge`, `#btnClockSync` + `#clockSyncModal`, Sensitivity Panel, Zoom & Face-Cycling bar (`Wajah 1/N (Tab)`), `#zoomDetectBadge`, `.face-reticle`, `touch-action: manipulation`, Adaptive Portrait/Landscape Compare Grid, `#btnSendToStudio` handoff | 1,543 lines (\~63.6 KB) |
+| `sortir/js/file-adapter.js` | Hybrid File Engine (`showDirectoryPicker` + `<input webkitdirectory>`), anti-collision `_2`, non-destructive `.xmp` merge, streaming ZIP, `.bat`/`.command` | 718 lines (\~24.7 KB) |
+| `sortir/js/raw-extractor.js` | Pure `DataView` binary EXIF (`DateTimeOriginal`, `Orientation`, `Model`), embedded JPEG preview extractor, `normalizeCameraModelName()`, `applyCameraClockOffsets()`, `applyExifOrientationTransform()`, `getAdaptiveDeviceProfile()`, `getDeviceMaxPreviewDim()` (`1280`–`3200px`), & `buildCappedPreviewBlobUrl()` (fisik `ctx.rotate` EXIF `2–8`) | 703 lines (\~25.1 KB) |
+| `sortir/js/lru-cache.js` | Adaptive LRU Cache (`ThumbnailLRUCache` `60`–`250` + `HighResPreviewLRUCache` `3`–`12` slots) with `setMaxEntries()` & `URL.revokeObjectURL()` | 186 lines (\~5.4 KB) |
+| `sortir/js/db-session.js` | IndexedDB persistence (`SmartLogSortirDB`) for 1,000–5,000 photo culling sessions (incl. `faceBoxes`, `facesDetected`, `isFallbackHotspot`, `pruneOldSessions(15)`) | 226 lines (\~7.9 KB) |
+| `sortir/js/culling-worker.js` | Module Web Worker (adaptive `aiAnalysisDim` `640`–`1280px`, single-truth `imageOrientation: 'from-image'`): Face-ROI brightness, MediaPipe Face Landmarker WASM (`numFaces: 12`, `EAR < 0.18`), `computeSharpnessHotspot4x4` fallback, 64-bit `dHash` | 581 lines (\~17.7 KB) |
+| `sortir/js/worker-pool.js` | Adaptive Parallel Web Worker pool (`2`–`8` workers per Tier + `aiAnalysisDim`), `detectBatteryThermalGuard()` (`navigator.getBattery()` <= 20% cap 1–2 workers + `40ms` pause), Transferable `ArrayBuffer` + `clusterBurstPhotos` | 520 lines (\~17.8 KB) |
+| `sortir/js/studio-ui.js` | `IntersectionObserver` + 4-concurrent thumb queue, Adaptive Tier Cache (`60`–`250` / `3`–`12`), Instant Thumbnail-First + Cancelable Async Upgrade (`++navRequestId`/`++cmpRequestId`), `150ms` nav throttle, Wrapper-Locked Face Reticle, Adaptive Split-Compare (`2`–`4` slots), Multi-Camera Clock Drift Sync, Battery Saver Badge, Tier 1–2 `>1.500` RAW Folder Guard, WhatsApp Client Matcher, dynamic `beforeunload` (`isScanning`/`isExporting`) | 2,429 lines (\~93.4 KB) |
+| `studio/index.html` | **Studio Layout** SPA (`Carousel Sosmed` & `Magazine Cetak`): 3-step Workflow Bar (`#wfBar`), collapsible sidebars, Contextual Quick Bar (`#ctxQuickBar`), Filmstrip + Grid Overview (`G`) drag-reorder, interactive Canvas manipulation (`pointerdown/move/up`, resize handles, Z-order Layer panel), Drag-and-Drop tray/OS files, SVG icon system (`IC`/`ic()`), 300 DPI JPG/ZIP/PDF exporter, ID/EN & `smartlog.v4.unified` theme/favicon sync | 2,575 lines (\~137.6 KB) |
+| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames, `42` Font Pairings, `53` PNG Stickers, `16` Output Presets (`5` Carousel + `11` Magazine), `50` Carousel Templates, `60` Magazine Spreads, `39` Art-Direction Series Presets, Anti-Monotony `autoArrangePages`, live DPI badge & bleed/spine guides | 2,737 lines (\~172.4 KB) |
+| `studio/js/studio-db.js` | IndexedDB persistence (`SmartLogStudioDB`) for Studio project auto-save, photo/custom-sticker blobs, and `/sortir/` → `/studio/` photo handoff | 131 lines (\~4.2 KB) |
 
 ## 2. State, Storage & Multi-Device Sync Contract
 
@@ -806,5 +809,45 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 - **Contextual Quick Bar (`#ctxQuickBar`)**: Toolbar mini kontekstual di atas kanvas untuk aksi cepat 1-klik sesuai seleksi (`Zoom −/+`, `B&W`, `★ Utama`, `Kosongkan` untuk slot; `Edit Properti`, `Hapus` untuk teks/stiker).
 - **Drag-Reorder Filmstrip & Grid Overview (`G`)**: Mendukung seret-lepas urutan halaman langsung di strip bawah serta modal **`⊞ Semua Halaman`** (shortcut `G`) untuk meninjau, melompat, menduplikat, atau menghapus halaman dalam satu tampilan grid.
 - **Live Low-Res DPI Badge (`studio/js/layout-engine.js`)**: Menampilkan lencana peringatan resolusi (`⚠ XXX dpi` / `⚠ Low-Res`) di sudut slot saat pratinjau jika kualitas foto di bawah ambang cetak (`< 180 dpi`), tanpa ikut terekspor.
-- **Bugfix & Cache (`studio/index.html`, `sw.js`)**: Mengekstrak `addPhotoFiles()` agar *drag-and-drop* file dari desktop berjalan mulus tanpa error runtime, dan memperbarui cache ke `smartlog-offline-v3.9.1`.
+- **Bugfix & Cache (`studio/index.html`, `sw.js`)**: Mengekstrak `addPhotoFiles()` agar *drag-and-drop* file dari desktop berjalan mulus tanpa error runtime, dan memperbarui cache ke `smartlog-offline-v3.9.9`.
 - **Responsivitas Tablet & Mobile (`v3.9.1`)**: Menyembunyikan tombol lipat desktop di `< 1024px`, mencegah `.hide-left`/`.hide-right` mengunci tab mobile, menjadikan `.wf-bar` dan `.ctx-bar` horizontal-scroll di layar sempit, serta menyesuaikan Grid Overview ke 2 kolom di ponsel.
+
+### v3.9.2 — Studio Layout Deep Audit, Bug Fixes & Unified Inline SVG System
+- **System & Runtime Bug Fixes**:
+  - Removed duplicate low-res DPI warning overlay block in `studio/js/layout-engine.js` (`drawSlotAt`) and replaced canvas emoji prefix with clean `! ` indicator.
+  - Fixed `ReferenceError: renderThumbnails is not defined` on custom page background color input (`#inpBgColor`) by calling `renderStrip()`.
+  - Fixed undefined CSS custom property `var(--border)` -> `var(--bd)` in custom background color section.
+  - Fixed `applyLanguage()` overwriting `<h4>` #10 (`Posisi & Ukuran Judul`) and `#lblSlotIdx` span, and preserving inline `<svg>` icons on buttons across ID/EN switches.
+  - Upgraded `#btnNextTpl` to use `E.changePageTemplate()` (preserving slot filters, zoom, and pan) and added full drag-to-reorder support on `#gridModalBody` cards (`G` Grid Overview).
+- **100% Emoji Removal & Inline SVG Icons**: Replaced all UI emojis and unicode pictographs in `studio/index.html` with a unified `IC` / `ic()` 24x24 `stroke="currentColor"` SVG icon system.
+
+### v3.9.3 — Asset Optimization (WebP + WOFF2) & Repository Cleanup
+- **Sticker & Frame WebP Conversion (`studio/assets/stickers/`, `studio/assets/frames/`)**: Resized `53` stickers (max `800px`) and `11` ornate frames (max `1400px`) and converted from raw PNG (`36.80 MB` combined) to lossless-alpha **WebP RGBA** (`3.68 MB` combined), updating all references in `studio/js/layout-engine.js` and `sw.js`.
+- **Font WOFF2 Compression (`studio/assets/fonts/`)**: Converted all `22` TTF/OTF bundled fonts (`4.71 MB`) to **WOFF2** (`1.24 MB`) and updated `@font-face` declarations in `studio/index.html` and `sw.js`.
+- **Single Root Shell Cleanup**: Removed redundant `smart-log-v2.html` (updating `404.html`, `offline.html`, and `sw.js` to point exclusively to `index.html`), reducing total repository ZIP footprint from `40.54 MB` down to `~6 MB` with full GitHub Pages compatibility.
+
+### v3.9.4 — HiDPI / 4K–8K Adaptive Preview & High-Quality Canvas Smoothing
+- **HiDPI / 8K Adaptive Preview (`studio/index.html`)**: Upgraded `drawPreview()` from fixed `960px` to device-pixel-ratio and zoom-aware scaling (`1280px` cap on mobile `< 768px`, up to `1920px` on HiDPI/4K/8K desktop displays) and re-renders crisp pixels on `#btnZoomIn`.
+- **High-Quality Canvas Resampling (`studio/js/layout-engine.js`)**: Enforced `ctx.imageSmoothingEnabled = true` and `ctx.imageSmoothingQuality = 'high'` inside `renderPageToCanvas()` for artifact-free scaling across all preview and 300 DPI export targets.
+
+### v3.9.5 — Tablet/Mobile Touch Ergonomics & Canvas Interaction Polish
+- **Touch Target Hardening (`@media(pointer:coarse)` in `studio/index.html`)**: Expanded touch hit targets across `.lbtn` (`34×34px`), `.btn.sm` (`38px`), `.tray-filter .btn` (`36px`), `.seg button` (`36px`), `.rtab`, `.wf-step`, `.sw-btn`/`.tpl-btn` (`40px`), and `input[type="range"]` (`28px`), plus `env(safe-area-inset-bottom)` padding on mobile strips/panes and 3–4 column grids on `600px–1023px` tablets.
+- **Mobile Stage Space & UX Sync**: Added `.stage-tools` horizontal scroll strip on `<= 767px`, `renderCtxQuickBar()` sync on direct canvas `pointerdown`, `pointercancel` drag cleanup, and automatic return to Canvas tab on `< 1024px` once page slots are filled from the photo tray.
+
+### v3.9.6 — Visual Asset/Font Galleries & Full-Spectrum Layer Inspector
+- **Visual Pickers (`#texGrid`, `#frameGrid`, `#stickerGrid`, `#fontGrid` in `studio/index.html`)**: Replaced text-only `<select>` discovery with scrollable visual thumbnail galleries showing live `.jpg` textures, `.webp` Baroque frames & stickers, CSS procedural frame/texture previews, and live-rendered `Aa Bb` typography previews for all `42` font pairings.
+- **Full-Spectrum Layer Inspector (`renderLayerPanel` & `#layerPropBox`)**: Added complete in-place property controls for every layer type (`slot:i` filter/zoom/pick/clear, `text` title/subtitle/quote/edge/scale/color, `sticker` scale/style jump, `xtext`/`xsticker` duplicate), a touch-friendly Precision Nudge D-Pad (`← ↑ ↓ →`) for tablet/mobile, `dblclick` slot-to-photo flow, and fixed `nameEl.innerHTML` SVG preservation on free-text rename.
+
+### v3.9.7 — Anti-Squash Typography, Proportional Frames & Sticker Hit-Box Fix
+- **Zero-Squash Typography (`drawFittedText` in `studio/js/layout-engine.js`)**: Replaced all `ctx.fillText(..., maxW)` calls (which horizontally compressed glyphs on long titles/subtitles/footers) with proportional font-size fitting so typography always keeps its true editorial proportions.
+- **Proportional Baroque Frames & Ornaments**: Fitted `pngFrameMeta` oval/round frames proportionally inside slot bounds (`fBox`) and aligned photo clip masks directly to `fBox` so Baroque frames never stretch or squash in square/landscape slots; enforced `naturalHeight/naturalWidth` aspect ratio on `wax_seal` and `stamp_heart`.
+- **Interactive Ornament Hit-Boxes (`drawStickerOverlay`)**: Returned accurate normalized `hitRect` coordinates for `custom_png` and `png:*` overlays so main page stickers are directly selectable, draggable, and resizable on canvas.
+
+### v3.9.8 — Full Studio Audit Fixes (Layer API, Bilingual Templates & Offline WOFF2/Sticker Precache)
+- **Layer Inspector API Fixes (`studio/index.html`)**: Fixed `E.FILTERS` -> `E.PHOTO_FILTERS` (prevented `TypeError` when selecting photo slot layers) and replaced `E.createEmptySlot(null)` with explicit default slot object `{ photoId: null, zoom: 1, panX: 0, panY: 0, filter: 'color' }`.
+- **100% Bilingual Template Coverage (`studio/js/layout-engine.js`)**: Added `nameEn` labels to `m_10_mosaic`, `m_10_hero2_8mini`, and `m_12_story_grid` (all `110` templates verified bilingual).
+- **Complete Offline Asset Cache (`sw.js`)**: Added `woff2` to the `/studio/assets/` cache-first regex and precached all `50` remaining `.webp` stickers in `CORE_ASSETS` (`95/95` Studio assets verified).
+
+### v3.9.9 — Full Smart Log ↔ Studio Layout Theme, Moodboard, Brand & Favicon Synchronization
+- **Moodboard & Accent Token Sync (`index.html`, `studio/index.html`)**: Added `syncStudioBrandCache()` in `index.html` (invoked in `applyThemeTokens()`, `applyTabBranding()`, and `goStudioSmooth()`) and embedded Smart Log's 5 calibrated moodboards (`studio-default`, `midnight-peach`, `cobalt-cyber`, `velvet-obsidian`, `nordic-alabaster`) in `studio/index.html`. `applySmartLogTheme()` now syncs `--bg`, `--pn`, `--pn2`, `--bd`, `--tx`, `--mu`, `--pr`, `--pr2`, `--on` (contrast foreground), and `<meta id="appThemeColor">` instead of only toggling `data-theme="dark"`.
+- **Uploaded Brand Logo & Tab Title Parity (`studio/index.html`)**: Fixed `readSmartLogPrefs()` to read top-level `d.brand` (plus `d.cfg.brand`/`d.cfg.brandLogo` fallback), `d.cfg.tabTitle`, `d.cfg.moodboard`, and `d.cfg.lastDarkMoodboard`. `syncStudioFavicon()` now mirrors `index.html` adaptive rounded-rect favicon rendering for uploaded logos (`logo`), camera (`cam`), initials (`initials`), or blank (`none`), while `applyLanguage()` and the cross-tab `storage` listener keep `<title>` (`<tabTitle> — Studio`) and live theme updates synchronized without reload.

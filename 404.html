@@ -102,7 +102,7 @@
 
   const homeUrl = location.pathname.startsWith('/smart-log/')
     ? '/smart-log/index.html'
-    : (location.protocol === 'file:' ? './smart-log-v2.html' : './index.html');
+    : (location.protocol === 'file:' ? './index.html' : './index.html');
   const homeEl = document.getElementById('tHome');
   if (homeEl) homeEl.setAttribute('href', homeUrl);
 

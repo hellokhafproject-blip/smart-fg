@@ -113,7 +113,7 @@
 
   if (localEl) {
     if (location.protocol === 'file:') {
-      localEl.setAttribute('href', './smart-log-v2.html?offline=1');
+      localEl.setAttribute('href', './index.html?offline=1');
     } else if ('caches' in window) {
       localEl.style.display = 'none';
       caches.match('./index.html', { ignoreSearch: true }).then((hit) => {
@@ -138,7 +138,7 @@
     retryBtn.disabled = true;
     hint.textContent = isEn ? 'Checking connection...' : 'Memeriksa koneksi...';
     try {
-      const target = location.protocol === 'file:' ? './smart-log-v2.html' : './index.html';
+      const target = location.protocol === 'file:' ? './index.html' : './index.html';
       const res = await fetch(target + '?ping=' + Date.now(), { cache: 'no-store' });
       if (res.ok) {
         pill.classList.add('is-online');

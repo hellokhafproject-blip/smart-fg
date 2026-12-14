@@ -13,7 +13,7 @@
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart Log &amp; Studio Suite V2</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=3.9.1">
+<link rel="stylesheet" href="./css/app.css?v=3.9.9">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -41,10 +41,7 @@ window.goStudioSmooth = function(e) {
   try { if (e && typeof e.preventDefault === 'function') e.preventDefault(); } catch (_) {}
   try {
     sessionStorage.setItem('sl_skip_launch', '1');
-    const b = typeof getBrand === 'function' ? getBrand() : {};
-    const th = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-    const lg = (typeof S !== 'undefined' && S.lang === 'en') ? 'en' : 'id';
-    localStorage.setItem('SL_STUDIO_BRAND', JSON.stringify({ title: b.title || 'SMART LOG STUDIO', sub: b.sub || '', theme: th, lang: lg }));
+    if (typeof syncStudioBrandCache === 'function') syncStudioBrandCache();
   } catch (_) {}
   window.location.href = './studio/index.html';
   return false;
@@ -117,7 +114,7 @@ const Validate = {
   url(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\//i.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '3.9.1';
+const APP_VERSION = '3.9.9';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -1661,10 +1658,57 @@ function applyThemeTokens() {
   R.style.setProperty('--text-primary', effectiveMb.tx);
   R.style.setProperty('--text-secondary', effectiveMb.mu);
   R.style.setProperty('--accent-primary', accHex);
+  if (typeof syncStudioBrandCache === 'function') syncStudioBrandCache();
   setTimeout(syncMobileNavScrim, 0);
 }
 
+function syncStudioBrandCache() {
+  try {
+    if (typeof IS_PUBLIC_BIO_MODE !== 'undefined' && IS_PUBLIC_BIO_MODE) return;
+    if (typeof S === 'undefined' || !S) return;
+    const b = typeof getBrand === 'function' ? getBrand() : {};
+    const th = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const lg = S.lang === 'en' ? 'en' : 'id';
+    const c = S.cfg || {};
+    const rawMb = typeof findMoodboard === 'function' ? findMoodboard(c.moodboard) : null;
+    const effectiveMb = rawMb
+      ? (th === 'light'
+          ? (rawMb.theme === 'light' ? rawMb : findMoodboard('nordic-alabaster'))
+          : (rawMb.theme === 'dark' ? rawMb : findMoodboard(c.lastDarkMoodboard || 'studio-default')))
+      : null;
+    const acc = (c.acc || '#7C3AED').trim();
+    const tabTitle = (c.tabTitle || c.brandName || b.title || 'Smart Log').trim();
+    const payload = {
+      title: (c.brandName || b.title || 'SMART LOG STUDIO').trim(),
+      sub: b.subtitle || '',
+      tabTitle,
+      theme: th,
+      lang: lg,
+      acc,
+      tabIcon: c.tabIcon || 'none',
+      moodboard: effectiveMb ? effectiveMb.id : (c.moodboard || 'studio-default'),
+      lastDarkMoodboard: c.lastDarkMoodboard || 'studio-default',
+      brand: {
+        mode: b.mode || 'preset',
+        presetId: b.presetId || 'cam',
+        dotColor: b.dotColor || '#EF4444',
+        customDataUrl: (b.mode === 'upload' && b.customDataUrl) ? b.customDataUrl : ''
+      },
+      palette: effectiveMb ? {
+        bg: effectiveMb.bg,
+        pn: effectiveMb.pn,
+        pn2: effectiveMb.p2,
+        bd: effectiveMb.ln,
+        tx: effectiveMb.tx,
+        mu: effectiveMb.mu
+      } : null
+    };
+    localStorage.setItem('SL_STUDIO_BRAND', JSON.stringify(payload));
+  } catch (_) {}
+}
+
 function applyTabBranding() {
+  if (typeof syncStudioBrandCache === 'function') syncStudioBrandCache();
   try {
     const title = (S.cfg.tabTitle || S.cfg.brandName || 'Smart Log').trim();
     document.title = title;
