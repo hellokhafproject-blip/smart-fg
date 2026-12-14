@@ -72,15 +72,17 @@
   .grid-card-ft{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11.5px;font-weight:600}
   .pane{background:var(--pn);border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 52px);overflow-y:auto;padding:12px}
   .pane.right{border-right:0;border-left:1px solid var(--bd);padding:0}
-  .rtabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--bd);background:var(--pn2);position:sticky;top:0;z-index:5}
-  .rtab{border:0;background:transparent;padding:10px 2px;font:600 11px/1 inherit;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent}
+  .rtabs{display:grid;grid-template-columns:repeat(5,minmax(56px,1fr));border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--pn) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);position:sticky;top:0;z-index:15;overflow-x:auto;scrollbar-width:none}
+  .rtabs::-webkit-scrollbar{display:none}
+  .rtab{border:0;background:transparent;min-height:40px;padding:10px 6px;font:600 11.5px/1 inherit;color:var(--mu);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;transition:color .15s,background .15s,border-color .15s}
   .layer-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
   .layer-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);cursor:pointer;font-size:11.5px}
   .layer-row.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 14%,var(--pn2))}
   .layer-row.locked{opacity:.82}
   .layer-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
   .layer-acts{display:flex;align-items:center;gap:2px}
-  .lbtn{border:1px solid var(--bd);background:var(--pn);color:var(--tx);border-radius:6px;width:22px;height:22px;font-size:11px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .lbtn{border:1px solid var(--bd);background:var(--pn);color:var(--tx);border-radius:6px;min-width:26px;height:26px;font-size:11px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .layer-acts{gap:4px}
   .lbtn:hover{border-color:var(--pr)}
   .lbtn.off{opacity:.4}
   .rtab.act{color:var(--pr);border-bottom-color:var(--pr);background:var(--pn)}
@@ -185,8 +187,25 @@
   .layer-row{transition:transform 200ms cubic-bezier(0.2,0,0,1),box-shadow 150ms,background .15s}
   .layer-row.dragging{transform:scale(1.02);box-shadow:0 8px 22px rgba(0,0,0,.28);z-index:4;opacity:.92;background:color-mix(in srgb,var(--pr) 20%,var(--pn2));border-color:var(--pr)}
   .layer-drop-line{height:2px;border-radius:2px;background:var(--pr);box-shadow:0 0 6px var(--pr);margin:2px 0;pointer-events:none}
-  .rpanel .grp{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px;border-bottom:1px solid var(--bd)}
-  .rpanel .grp:last-child{margin-bottom:0;border-bottom:1px solid var(--bd)}
+  .rpanel .grp{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+  .rpanel .grp:last-child{margin-bottom:0}
+  .rpanel h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+  .rpanel label.fld{font-size:12px}
+  .rpanel select,.rpanel input[type="text"],.rpanel input[type="number"]{min-height:36px}
+  .val-num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--tx)}
+  .sticky-scope-grp{position:sticky;top:41px;z-index:10;background:color-mix(in srgb,var(--pn) 95%,transparent) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+  .sticky-subbar{position:sticky;top:41px;z-index:9;background:color-mix(in srgb,var(--pn2) 96%,transparent);backdrop-filter:blur(8px);padding:6px 0 4px;margin:-4px 0 6px;border-bottom:1px solid color-mix(in srgb,var(--bd) 55%,transparent)}
+  .r-acc{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  .r-acc>summary{list-style:none;cursor:pointer;padding:11px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);display:flex;align-items:center;justify-content:space-between;user-select:none;touch-action:manipulation}
+  .r-acc>summary::-webkit-details-marker{display:none}
+  .r-acc>summary::after{content:'▾';font-size:12px;transition:transform .18s ease}
+  .r-acc:not([open])>summary::after{transform:rotate(-90deg)}
+  .r-acc-body{padding:0 12px 12px;border-top:1px solid color-mix(in srgb,var(--bd) 55%,transparent);padding-top:10px}
+  .slot-status{display:flex;align-items:center;gap:10px;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);margin-bottom:10px}
+  .slot-status-thumb{width:46px;height:46px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:10px;font-weight:700}
+  .slot-status-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  #layerPropBox{overflow-x:hidden}
+  .mag-clean-note{padding:8px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--pr) 40%,var(--bd));background:color-mix(in srgb,var(--pr) 8%,var(--pn));color:var(--tx);font-size:11px;line-height:1.4;margin-bottom:8px}
   .c-sel{position:relative;width:100%;min-width:0;margin-top:4px}
   .tray-tools .c-sel{margin-top:0;flex:1}
   .c-sel-btn{width:100%;min-height:36px;padding:7px 36px 7px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12px/1.25 inherit;display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left;position:relative;touch-action:manipulation;transition:border-color .15s}
@@ -224,15 +243,17 @@
   .pf-jump-list{display:flex;flex-wrap:wrap;gap:5px}
   .pf-jump-chip{border:1px solid color-mix(in srgb,var(--wn) 55%,var(--bd));background:var(--pn);color:var(--tx);border-radius:7px;padding:4px 8px;font:600 11px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;touch-action:manipulation;transition:border-color .15s,background .15s}
   .pf-jump-chip:hover{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
-  .present-ov{position:fixed;inset:0;z-index:75;background:#090a0e;display:none;flex-direction:column;color:#fff;user-select:none}
+  .present-ov{position:fixed;inset:0;width:100vw;height:100dvh;z-index:75;background:#050608;display:none;flex-direction:column;color:#fff;user-select:none;overflow:hidden}
   .present-ov.open{display:flex;animation:modalFadeIn 220ms ease-out both}
-  .present-top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:12px;background:linear-gradient(to bottom,rgba(0,0,0,.72),transparent)}
-  .present-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:12px 54px;touch-action:pan-y}
-  #presentCanvas{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 22px 60px rgba(0,0,0,.65);background:#14151a}
-  .present-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(15,17,23,.72);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px);touch-action:manipulation}
-  .present-nav:hover{background:rgba(255,255,255,.18)}
-  .present-nav.prev{left:12px}.present-nav.next{right:12px}
-  @media(max-width:767px){.present-stage{padding:8px 12px}.present-nav{width:36px;height:36px}.present-nav.prev{left:6px}.present-nav.next{right:6px}}
+  .present-ov:fullscreen,.present-ov:-webkit-full-screen{width:100vw;height:100vh;background:#050608}
+  .present-top{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:12px;background:linear-gradient(to bottom,rgba(0,0,0,.78),rgba(0,0,0,.28) 65%,transparent);pointer-events:none;transition:opacity .25s ease}
+  .present-top>*{pointer-events:auto}
+  .present-stage{flex:1;width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0;touch-action:pan-y;overflow:hidden}
+  #presentCanvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block;object-fit:contain;border-radius:0;box-shadow:none;background:#14151a}
+  .present-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:7;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(15,17,23,.68);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px);touch-action:manipulation;transition:background .15s,opacity .15s}
+  .present-nav:hover{background:rgba(255,255,255,.2)}
+  .present-nav.prev{left:14px}.present-nav.next{right:14px}
+  @media(max-width:767px){.present-top{padding:10px 12px}.present-nav{width:36px;height:36px}.present-nav.prev{left:8px}.present-nav.next{right:8px}}
   [data-anim="none"] .pg-anim-next,[data-anim="none"] .pg-anim-prev,[data-anim="none"] .canvas-drop-spring,[data-anim="none"] .pg-thumb.stagger-in,[data-anim="none"] .grid-ov.open,[data-anim="none"] .grid-ov.open .modal-card,[data-anim="none"] .grid-ov.open .grid-ov-body,[data-anim="none"] .grid-ov.open .draft-list,[data-anim="none"] .present-ov.open{animation:none !important}
   [data-anim="none"] .btn:active,[data-anim="none"] .seg button:active,[data-anim="none"] .lbtn:active,[data-anim="none"] .rtab:active,[data-anim="none"] .tpl-btn:active,[data-anim="none"] .sw-btn:active,[data-anim="none"] .c-sel-btn:active{transform:none !important}
   @media(prefers-reduced-motion:reduce){
@@ -291,7 +312,19 @@
     .tray-grid{grid-template-columns:repeat(4,1fr)}
     .swatches,.tpl-grid{grid-template-columns:repeat(3,1fr)}
   }
+  @media(min-width:1024px) and (max-width:1279px){
+    .ws{grid-template-columns:216px minmax(0,1fr) 304px}
+    .ws.hide-left{grid-template-columns:0 minmax(0,1fr) 304px}
+    .ws.hide-right{grid-template-columns:216px minmax(0,1fr) 0}
+  }
+  @media(min-width:1680px){
+    .ws{grid-template-columns:276px minmax(0,1fr) 384px}
+    .ws.hide-left{grid-template-columns:0 minmax(0,1fr) 384px}
+    .ws.hide-right{grid-template-columns:276px minmax(0,1fr) 0}
+    .stage-top,.ctx-bar{max-width:1120px}
+  }
   @media(max-width:767px){
+    body{overflow-x:hidden}
     .bar{padding:6px 10px;gap:5px}
     .wf-bar{padding:5px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
     .wf-steps{flex-wrap:nowrap;white-space:nowrap}
@@ -300,6 +333,37 @@
     .ctx-bar .ctx-grp{flex-wrap:nowrap;white-space:nowrap}
     .grid-ov{padding:12px}
     .grid-ov-body{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+  }
+  @media(max-width:380px){
+    .bar{padding:5px 8px;gap:4px}
+    .bar .btn.sm{padding:0 7px;font-size:11px}
+    .seg button{padding:6px 8px;font-size:11px}
+    .vpick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .font-grid{grid-template-columns:1fr}
+    .row2{grid-template-columns:1fr}
+    .tray-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  html[data-device-tier="1"] .rtabs,
+  html[data-device-tier="1"] .sticky-scope-grp,
+  html[data-device-tier="1"] .sticky-subbar,
+  html[data-device-tier="1"] .c-sel-menu,
+  html[data-device-tier="1"] .grid-ov,
+  html[data-device-tier="1"] .present-nav,
+  html[data-low-spec="1"] .rtabs,
+  html[data-low-spec="1"] .sticky-scope-grp,
+  html[data-low-spec="1"] .sticky-subbar,
+  html[data-low-spec="1"] .c-sel-menu,
+  html[data-low-spec="1"] .grid-ov,
+  html[data-low-spec="1"] .present-nav{
+    backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  }
+  html[data-device-tier="1"] .rtabs,
+  html[data-device-tier="1"] .sticky-scope-grp,
+  html[data-device-tier="1"] .c-sel-menu,
+  html[data-low-spec="1"] .rtabs,
+  html[data-low-spec="1"] .sticky-scope-grp,
+  html[data-low-spec="1"] .c-sel-menu{
+    background:var(--pn) !important;
   }
   @font-face{font-family:"Thesignature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Thesignature.woff2") format("woff2")}
   @font-face{font-family:"Aboutheart";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Aboutheart.woff2") format("woff2")}
@@ -429,24 +493,30 @@
     <div class="rbody">
       <div class="rpanel act" id="rp_layout">
         <div class="grp">
-          <h4 data-i18n-id="Format &amp; Rasio" data-i18n-en="Format &amp; Ratio">Format &amp; Rasio</h4>
+          <h4 data-i18n-id="1. Ukuran &amp; Mode Kanvas" data-i18n-en="1. Canvas Mode &amp; Size">1. Ukuran &amp; Mode Kanvas</h4>
+          <div class="seg" style="width:100%;margin-bottom:8px">
+            <button type="button" id="rpModeCarousel" class="act" style="flex:1" data-i18n-id="Carousel Sosmed" data-i18n-en="Social Carousel">Carousel Sosmed</button>
+            <button type="button" id="rpModeMagazine" style="flex:1" data-i18n-id="Print Magazine" data-i18n-en="Print Magazine">Print Magazine</button>
+          </div>
           <label class="fld"><span data-i18n-id="Ukuran Output" data-i18n-en="Output Size">Ukuran Output</span>
             <select id="selPreset"></select>
           </label>
           <div id="magPrintOpts" style="display:none">
-            <label class="fld"><span data-i18n-id="Patokan Percetakan Tujuan" data-i18n-en="Target Print Basis">Patokan Percetakan Tujuan</span>
-              <select id="selMagBasis">
-                <option value="closed">1 Halaman Tertutup (Bentang ×2)</option>
-                <option value="spread">Bentang 2 Halaman Terbuka (Langsung)</option>
-              </select>
-            </label>
-            <label class="fld"><span data-i18n-id="Batas Aman / Bleed (Area Potong)" data-i18n-en="Safe Margin / Bleed">Batas Aman / Bleed (Area Potong)</span>
-              <select id="selBleedMm">
-                <option value="0">Tanpa Bleed (0 mm)</option>
-                <option value="3" selected>Standar Cetak (+3 mm / sisi)</option>
-                <option value="5">Album Tebal (+5 mm / sisi)</option>
-              </select>
-            </label>
+            <div class="row2">
+              <label class="fld"><span data-i18n-id="Patokan Percetakan Tujuan" data-i18n-en="Target Print Basis">Patokan Percetakan Tujuan</span>
+                <select id="selMagBasis">
+                  <option value="closed">1 Halaman Tertutup (Bentang ×2)</option>
+                  <option value="spread">Bentang 2 Halaman Terbuka (Langsung)</option>
+                </select>
+              </label>
+              <label class="fld"><span data-i18n-id="Batas Aman / Bleed (Area Potong)" data-i18n-en="Safe Margin / Bleed">Batas Aman / Bleed (Area Potong)</span>
+                <select id="selBleedMm">
+                  <option value="0">Tanpa Bleed (0 mm)</option>
+                  <option value="3" selected>Standar Cetak (+3 mm / sisi)</option>
+                  <option value="5">Album Tebal (+5 mm / sisi)</option>
+                </select>
+              </label>
+            </div>
             <label class="chk-inline">
               <input type="checkbox" id="chkSplitSpread">
               <span data-i18n-id="Ekspor Split Halaman Tunggal (Kiri &amp; Kanan Terpisah)" data-i18n-en="Export Split Single Pages (Left &amp; Right Separate)">Ekspor Split Halaman Tunggal (Kiri &amp; Kanan Terpisah)</span>
@@ -454,29 +524,41 @@
             <div id="printSpecBox" class="pf-box" style="margin-top:6px;line-height:1.4"></div>
           </div>
         </div>
+
         <div class="grp">
-          <button type="button" class="btn sm" id="btnFillEmptySlots" style="width:100%;margin-bottom:10px" data-i18n-id="Isi Slot Kosong Saja" data-i18n-en="Fill Empty Slots Only">Isi Slot Kosong Saja</button>
-          <h4 data-i18n-id="Series Preset (1-Klik Semua Slide)" data-i18n-en="Series Presets (1-Click All)">Series Preset (1-Klik Semua Slide)</h4>
+          <h4 data-i18n-id="2. Aksi Cepat Otomasi" data-i18n-en="2. Quick Automation">2. Aksi Cepat Otomasi</h4>
+          <button type="button" class="btn pr" id="rpBtnAutoArrange" style="width:100%;margin-bottom:7px;min-height:38px" data-i18n-id="✨ Susun Otomatis Semua Foto" data-i18n-en="✨ Auto Arrange All Photos">✨ Susun Otomatis Semua Foto</button>
+          <div class="row2">
+            <button type="button" class="btn sm" id="btnFillEmptySlots" data-i18n-id="Isi Slot Kosong Saja" data-i18n-en="Fill Empty Slots Only">Isi Slot Kosong Saja</button>
+            <button type="button" class="btn sm" id="rpBtnAutoTheme" data-i18n-id="Tema Serasi Foto" data-i18n-en="Match Photo Theme">Tema Serasi Foto</button>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h4 data-i18n-id="3. Tata Letak Halaman Ini" data-i18n-en="3. Page Layout">3. Tata Letak Halaman Ini</h4>
+          <div class="preset-bar">
+            <button type="button" class="btn sm" id="btnSavePageLayout" data-i18n-id="+ Simpan Halaman Ini sebagai Layout" data-i18n-en="+ Save Page as Layout">+ Simpan Halaman Ini sebagai Layout</button>
+            <button type="button" class="btn sm" id="btnRestorePresets" data-i18n-id="Pulihkan Preset Bawaan" data-i18n-en="Restore Default Presets">Pulihkan Preset Bawaan</button>
+          </div>
+          <div class="sticky-subbar">
+            <div id="tplFilterBar" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+          </div>
+          <div class="tpl-grid" id="tplGrid"></div>
+        </div>
+
+        <div class="grp">
+          <h4 data-i18n-id="4. Series Preset (1-Klik Semua Slide)" data-i18n-en="4. Series Presets (1-Click All)">4. Series Preset (1-Klik Semua Slide)</h4>
           <div class="preset-bar">
             <button type="button" class="btn sm" id="btnSaveSeriesPreset" data-i18n-id="+ Simpan Gaya Ini sebagai Series Preset" data-i18n-en="+ Save Style as Series Preset">+ Simpan Gaya Ini sebagai Series Preset</button>
           </div>
           <div id="seriesList" style="max-height:240px;overflow-y:auto;padding-right:2px"></div>
         </div>
-        <div class="grp">
-          <h4 data-i18n-id="Tata Letak Halaman Ini" data-i18n-en="Page Layout">Tata Letak Halaman Ini</h4>
-          <div class="preset-bar">
-            <button type="button" class="btn sm" id="btnSavePageLayout" data-i18n-id="+ Simpan Halaman Ini sebagai Layout" data-i18n-en="+ Save Page as Layout">+ Simpan Halaman Ini sebagai Layout</button>
-            <button type="button" class="btn sm" id="btnRestorePresets" data-i18n-id="Pulihkan Preset Bawaan" data-i18n-en="Restore Default Presets">Pulihkan Preset Bawaan</button>
-          </div>
-          <div id="tplFilterBar" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px"></div>
-          <div class="tpl-grid" id="tplGrid"></div>
-        </div>
       </div>
 
       <div class="rpanel" id="rp_style">
-        <div class="grp">
+        <div class="grp sticky-scope-grp">
           <h4 data-i18n-id="Target Cakupan Gaya" data-i18n-en="Style Target Scope">Target Cakupan Gaya</h4>
-          <div class="scope-bar">
+          <div class="scope-bar" style="margin-bottom:0">
             <div style="font-size:10.5px;font-weight:700;color:var(--mu)" data-i18n-id="Cakupan Halaman" data-i18n-en="Page Scope">Cakupan Halaman</div>
             <div class="scope-seg" id="stylePageScopeBar">
               <button type="button" class="scope-pill act" data-spscope="current" data-i18n-id="Halaman Ini" data-i18n-en="This Page">Halaman Ini</button>
@@ -492,8 +574,9 @@
             </div>
           </div>
         </div>
+
         <div class="grp">
-          <h4 data-i18n-id="Palet Tema" data-i18n-en="Theme Palette">Palet Tema</h4>
+          <h4 data-i18n-id="Palet Tema &amp; Warna Latar" data-i18n-en="Theme Palette &amp; Background">Palet Tema &amp; Warna Latar</h4>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap">
             <button type="button" class="btn sm pr" id="btnAutoTheme" data-i18n-id="Tema Serasi Foto" data-i18n-en="Match Photo Theme">Tema Serasi Foto</button>
             <label class="chk-inline" style="margin-top:0;font-size:11px">
@@ -506,7 +589,7 @@
             <div class="fld" id="lblBgColor" style="position:relative">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
                 <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Warna Latar Kustom (Halaman Ini)" data-i18n-en="Custom Background Color (This Page)">Warna Latar Kustom (Halaman Ini)</span>
-                <span class="pal-hex" id="lblBgHex">#FFFFFF</span>
+                <span class="pal-hex val-num" id="lblBgHex">#FFFFFF</span>
               </div>
               <div class="pal-bar" id="bgSwatchBar"></div>
               <input type="color" id="inpBgColor" class="pal-native" value="#FFFFFF">
@@ -521,110 +604,127 @@
             </div>
           </div>
         </div>
-        <div class="grp">
-          <h4 data-i18n-id="Tekstur Latar" data-i18n-en="Background Texture">Tekstur Latar</h4>
-          <label class="fld"><span data-i18n-id="Gaya Latar (Halaman Ini)" data-i18n-en="Background Style (This Page)">Gaya Latar (Halaman Ini)</span>
-            <select id="selTexture" style="display:none"></select><div class="vpick-grid" id="texGrid"></div>
-          </label>
-          <button type="button" class="btn sm" id="btnApplyTexAll" style="width:100%">Terapkan Tekstur ke Semua Halaman</button>
-        </div>
-        <div class="grp">
-          <h4 data-i18n-id="Bingkai Foto" data-i18n-en="Photo Frame">Bingkai Foto</h4>
-          <label class="fld"><span data-i18n-id="Bingkai (Halaman Ini)" data-i18n-en="Frame (This Page)">Bingkai (Halaman Ini)</span>
-            <select id="selFrame" style="display:none"></select><div class="vpick-grid" id="frameGrid"></div>
-          </label>
-          <button type="button" class="btn sm" id="btnApplyFrameAll" style="width:100%">Terapkan Bingkai ke Semua Halaman</button>
-        </div>
-        <div class="grp">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
-            <h4 style="margin:0" data-i18n-id="Ornamen di Halaman Ini" data-i18n-en="Ornaments on This Page">Ornamen di Halaman Ini</h4>
-            <button type="button" class="btn sm pr" id="btnAddOrnamentItem" data-i18n-id="+ Tambah Ornamen" data-i18n-en="+ Add Ornament">+ Tambah Ornamen</button>
-          </div>
-          <div class="orn-chips" id="ornamentChips"></div>
-          <label class="fld"><span data-i18n-id="Ganti / Pilih Jenis Ornamen" data-i18n-en="Replace / Choose Ornament">Ganti / Pilih Jenis Ornamen</span>
-            <select id="selSticker" style="display:none"></select><div class="vpick-grid" id="stickerGrid"></div>
-          </label>
-          <input type="file" id="stickerInput" accept="image/png,image/webp,image/svg+xml" hidden>
-          <button type="button" class="btn sm" id="btnAddSticker" style="width:100%;margin-bottom:8px">+ Unggah Stiker / Logo PNG</button>
-          <div id="customStickerWrap" style="display:none;margin-bottom:8px">
-            <label class="fld"><span data-i18n-id="Pilih File PNG Tersimpan" data-i18n-en="Saved PNG Files">Pilih File PNG Tersimpan</span>
-              <select id="selCustomSticker"></select>
+
+        <details class="r-acc" open>
+          <summary data-i18n-id="Tekstur Latar" data-i18n-en="Background Texture">Tekstur Latar</summary>
+          <div class="r-acc-body">
+            <label class="fld"><span data-i18n-id="Gaya Latar (Halaman Ini)" data-i18n-en="Background Style (This Page)">Gaya Latar (Halaman Ini)</span>
+              <select id="selTexture" style="display:none"></select><div class="vpick-grid" id="texGrid"></div>
             </label>
+            <button type="button" class="btn sm" id="btnApplyTexAll" style="width:100%" data-i18n-id="Terapkan Tekstur ke Semua Halaman" data-i18n-en="Apply Texture to All Pages">Terapkan Tekstur ke Semua Halaman</button>
           </div>
-          <div id="stickerPosBox" style="display:none">
-            <div class="row2">
-              <label class="fld"><span data-i18n-id="Geser X" data-i18n-en="Offset X">Geser X</span>
-                <input type="range" id="rngStX" min="-0.55" max="0.55" step="0.01" value="0">
-              </label>
-              <label class="fld"><span data-i18n-id="Geser Y" data-i18n-en="Offset Y">Geser Y</span>
-                <input type="range" id="rngStY" min="-0.55" max="0.55" step="0.01" value="0">
-              </label>
-            </div>
-            <div class="row2">
-              <label class="fld"><span data-i18n-id="Ukuran" data-i18n-en="Size">Ukuran</span> (<span id="lblStScale">1.00×</span>)
-                <input type="range" id="rngStScale" min="0.25" max="2.50" step="0.05" value="1">
-              </label>
-              <label class="fld"><span data-i18n-id="Rotasi" data-i18n-en="Rotate">Rotasi</span> (<span id="lblStRot">0°</span>)
-                <input type="range" id="rngStRot" min="-180" max="180" step="5" value="0">
-              </label>
-            </div>
-            <label class="fld"><span data-i18n-id="Opasitas" data-i18n-en="Opacity">Opasitas</span> (<span id="lblStOp">100%</span>)
-              <input type="range" id="rngStOp" min="0.1" max="1" step="0.05" value="1">
+        </details>
+
+        <details class="r-acc" open>
+          <summary data-i18n-id="Bingkai Foto" data-i18n-en="Photo Frame">Bingkai Foto</summary>
+          <div class="r-acc-body">
+            <div id="magCleanFrameNote" class="mag-clean-note" style="display:none" data-i18n-id="Mode Print Magazine memakai bingkai bersih (Clean) sebagai standar cetak. Pilih bingkai di bawah bila ingin memasangnya manual." data-i18n-en="Print Magazine mode uses a Clean borderless frame by default for print. Pick a frame below only if needed.">Mode Print Magazine memakai bingkai bersih (Clean) sebagai standar cetak. Pilih bingkai di bawah bila ingin memasangnya manual.</div>
+            <label class="fld"><span data-i18n-id="Bingkai (Halaman Ini)" data-i18n-en="Frame (This Page)">Bingkai (Halaman Ini)</span>
+              <select id="selFrame" style="display:none"></select><div class="vpick-grid" id="frameGrid"></div>
             </label>
-            <div class="row2" style="margin-top:6px">
-              <button type="button" class="btn sm" id="btnDupOrnament" data-i18n-id="Duplikat" data-i18n-en="Duplicate">Duplikat</button>
-              <button type="button" class="btn sm" id="btnDelOrnament" data-i18n-id="Hapus Ornamen" data-i18n-en="Delete Ornament">Hapus Ornamen</button>
+            <button type="button" class="btn sm" id="btnApplyFrameAll" style="width:100%" data-i18n-id="Terapkan Bingkai ke Semua Halaman" data-i18n-en="Apply Frame to All Pages">Terapkan Bingkai ke Semua Halaman</button>
+          </div>
+        </details>
+
+        <details class="r-acc" open>
+          <summary data-i18n-id="Ornamen &amp; Stiker" data-i18n-en="Ornaments &amp; Stickers">Ornamen &amp; Stiker</summary>
+          <div class="r-acc-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+              <span style="font-size:11.5px;font-weight:700;color:var(--mu)" data-i18n-id="Ornamen di Halaman Ini" data-i18n-en="Ornaments on This Page">Ornamen di Halaman Ini</span>
+              <button type="button" class="btn sm pr" id="btnAddOrnamentItem" data-i18n-id="+ Tambah Ornamen" data-i18n-en="+ Add Ornament">+ Tambah Ornamen</button>
+            </div>
+            <div class="orn-chips" id="ornamentChips"></div>
+            <label class="fld"><span data-i18n-id="Ganti / Pilih Jenis Ornamen" data-i18n-en="Replace / Choose Ornament">Ganti / Pilih Jenis Ornamen</span>
+              <select id="selSticker" style="display:none"></select><div class="vpick-grid" id="stickerGrid"></div>
+            </label>
+            <input type="file" id="stickerInput" accept="image/png,image/webp,image/svg+xml" hidden>
+            <button type="button" class="btn sm" id="btnAddSticker" style="width:100%;margin-bottom:8px" data-i18n-id="+ Unggah Stiker / Logo PNG" data-i18n-en="+ Upload PNG Sticker / Logo">+ Unggah Stiker / Logo PNG</button>
+            <div id="customStickerWrap" style="display:none;margin-bottom:8px">
+              <label class="fld"><span data-i18n-id="Pilih File PNG Tersimpan" data-i18n-en="Saved PNG Files">Pilih File PNG Tersimpan</span>
+                <select id="selCustomSticker"></select>
+              </label>
+            </div>
+            <div id="stickerPosBox" style="display:none">
+              <div class="row2">
+                <label class="fld"><span data-i18n-id="Geser X" data-i18n-en="Offset X">Geser X</span>
+                  <input type="range" id="rngStX" min="-0.55" max="0.55" step="0.01" value="0">
+                </label>
+                <label class="fld"><span data-i18n-id="Geser Y" data-i18n-en="Offset Y">Geser Y</span>
+                  <input type="range" id="rngStY" min="-0.55" max="0.55" step="0.01" value="0">
+                </label>
+              </div>
+              <div class="row2">
+                <label class="fld"><span data-i18n-id="Ukuran" data-i18n-en="Size">Ukuran</span> (<span class="val-num" id="lblStScale">1.00×</span>)
+                  <input type="range" id="rngStScale" min="0.25" max="2.50" step="0.05" value="1">
+                </label>
+                <label class="fld"><span data-i18n-id="Rotasi" data-i18n-en="Rotate">Rotasi</span> (<span class="val-num" id="lblStRot">0°</span>)
+                  <input type="range" id="rngStRot" min="-180" max="180" step="5" value="0">
+                </label>
+              </div>
+              <label class="fld"><span data-i18n-id="Opasitas" data-i18n-en="Opacity">Opasitas</span> (<span class="val-num" id="lblStOp">100%</span>)
+                <input type="range" id="rngStOp" min="0.1" max="1" step="0.05" value="1">
+              </label>
+              <div class="row2" style="margin-top:6px">
+                <button type="button" class="btn sm" id="btnDupOrnament" data-i18n-id="Duplikat" data-i18n-en="Duplicate">Duplikat</button>
+                <button type="button" class="btn sm" id="btnDelOrnament" data-i18n-id="Hapus Ornamen" data-i18n-en="Delete Ornament">Hapus Ornamen</button>
+              </div>
             </div>
           </div>
-        </div>
+        </details>
       </div>
 
       <div class="rpanel" id="rp_text">
         <div class="grp">
-          <h4 data-i18n-id="Tipografi &amp; Konten" data-i18n-en="Typography &amp; Content">Tipografi &amp; Konten</h4>
-          <label class="fld"><span data-i18n-id="Kategori Momen (5W+1H)" data-i18n-en="Moment Category (5W+1H)">Kategori Momen (5W+1H)</span>
-            <select id="selMomentType"></select>
-          </label>
-          <label class="fld"><span data-i18n-id="Lokasi / Venue (Where)" data-i18n-en="Location / Venue (Where)">Lokasi / Venue (Where)</span>
-            <input type="text" id="inpLocation" placeholder="Contoh: Kudus / Ubud, Bali">
-          </label>
-          <div class="fld">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-              <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Paket Font Estetik" data-i18n-en="Editorial Font Pairing">Paket Font Estetik</span>
-              <div style="display:flex;gap:4px;flex-wrap:wrap">
-                <button type="button" class="btn sm" id="btnAddCustomFont" style="min-height:26px;font-size:10.5px;padding:0 8px" data-i18n-id="+ File Font" data-i18n-en="+ Font File">+ File Font</button>
-                <button type="button" class="btn sm" id="btnLoadLocalFonts" style="min-height:26px;font-size:10.5px;padding:0 8px" data-i18n-id="Baca Font PC/Mac" data-i18n-en="Local PC/Mac Fonts">Baca Font PC/Mac</button>
-              </div>
-            </div>
-            <input type="file" id="customFontInput" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
-            <select id="selFont" style="display:none"></select><div class="font-grid" id="fontGrid"></div>
-          </div>
+          <h4 data-i18n-id="1. Judul &amp; Subjudul Utama" data-i18n-en="1. Main Title &amp; Subtitle">1. Judul &amp; Subjudul Utama</h4>
           <label class="fld"><span data-i18n-id="Judul / Nama Pasangan" data-i18n-en="Title / Couple Name">Judul / Nama Pasangan</span>
             <input type="text" id="inpTitle" placeholder="Contoh: Arga &amp; Salma">
           </label>
           <label class="fld"><span data-i18n-id="Subjudul / Tanggal (DD.MM.YY)" data-i18n-en="Subtitle / Date (DD.MM.YY)">Subjudul / Tanggal (DD.MM.YY)</span>
             <input type="text" id="inpSub" placeholder="Contoh: 06.10.26">
           </label>
-          <label class="fld"><span data-i18n-id="Kutipan / Narasi Editorial" data-i18n-en="Editorial Quote / Story">Kutipan / Narasi Editorial</span>
-            <textarea id="inpQuote" placeholder="Tulis cerita singkat atau kutipan puitis untuk halaman ini..."></textarea>
-          </label>
-          <label class="fld"><span data-i18n-id="Teks Vertikal Tepi Halaman" data-i18n-en="Vertical Edge Text">Teks Vertikal Tepi Halaman</span>
-            <input type="text" id="inpEdgeText" placeholder="Contoh: CHAPTER I • JAKARTA">
-          </label>
-          <label class="fld"><span data-i18n-id="Watermark Studio (Dari Smart Log)" data-i18n-en="Studio Watermark (From Smart Log)">Watermark Studio (Dari Smart Log)</span>
-            <input type="text" id="inpBrand" placeholder="Nama Studio">
-          </label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Perataan Judul" data-i18n-en="Title Alignment">Perataan Judul</span>
+            <div class="seg" id="txtAlignSeg">
+              <button type="button" data-talign="left" data-i18n-id="Kiri" data-i18n-en="Left">Kiri</button>
+              <button type="button" data-talign="center" class="act" data-i18n-id="Tengah" data-i18n-en="Center">Tengah</button>
+              <button type="button" data-talign="right" data-i18n-id="Kanan" data-i18n-en="Right">Kanan</button>
+            </div>
+          </div>
+          <div class="fld" style="margin:0;position:relative">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Warna Judul Kustom" data-i18n-en="Custom Title Color">Warna Judul Kustom</span>
+              <span class="pal-hex val-num" id="lblTitleHex">#FFFFFF</span>
+            </div>
+            <div class="pal-bar" id="titleSwatchBar"></div>
+            <input type="color" id="inpTitleColor" class="pal-native" value="#ffffff">
+          </div>
         </div>
+
         <div class="grp">
-          <h4 data-i18n-id="Posisi &amp; Ukuran Judul" data-i18n-en="Title Position &amp; Size">Posisi &amp; Ukuran Judul</h4>
-          <label class="fld"><span data-i18n-id="Skala Ukuran" data-i18n-en="Size Scale">Skala Ukuran</span> (<span id="lblTScale">1.00×</span>)
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
+            <h4 style="margin:0" data-i18n-id="2. Paket Font Estetik" data-i18n-en="2. Editorial Font Pairing">2. Paket Font Estetik</h4>
+          </div>
+          <div class="row2" style="margin-bottom:6px">
+            <button type="button" class="btn sm" id="btnAddCustomFont" data-i18n-id="+ Unggah Font" data-i18n-en="+ Upload Font">+ Unggah Font</button>
+            <button type="button" class="btn sm" id="btnLoadLocalFonts" data-i18n-id="Baca Font PC/Mac" data-i18n-en="Local PC/Mac Fonts">Baca Font PC/Mac</button>
+          </div>
+          <input type="file" id="customFontInput" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
+          <select id="selFont" style="display:none"></select><div class="font-grid" id="fontGrid"></div>
+        </div>
+
+        <div class="grp">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+            <h4 style="margin:0" data-i18n-id="3. Tipografi &amp; Posisi" data-i18n-en="3. Typography &amp; Position">3. Tipografi &amp; Posisi</h4>
+            <button type="button" class="btn sm" id="btnResetTextPos" data-i18n-id="Reset Posisi/Gaya" data-i18n-en="Reset Pos/Style">Reset Posisi/Gaya</button>
+          </div>
+          <label class="fld"><span data-i18n-id="Skala Ukuran" data-i18n-en="Size Scale">Skala Ukuran</span> (<span class="val-num" id="lblTScale">1.00×</span>)
             <input type="range" id="rngTitleScale" min="0.6" max="1.8" step="0.05" value="1">
           </label>
           <div class="row2">
-            <label class="fld"><span data-i18n-id="Jarak Baris" data-i18n-en="Line Height">Jarak Baris</span> (<span id="lblLineHeight">1.25</span>)
+            <label class="fld"><span data-i18n-id="Jarak Baris" data-i18n-en="Line Height">Jarak Baris</span> (<span class="val-num" id="lblLineHeight">1.25</span>)
               <input type="range" id="rngLineHeight" min="1.0" max="2.0" step="0.05" value="1.25">
             </label>
-            <label class="fld"><span data-i18n-id="Kerenggangan" data-i18n-en="Letter Spacing">Kerenggangan</span> (<span id="lblLetterSpacing">0.00em</span>)
+            <label class="fld"><span data-i18n-id="Kerenggangan" data-i18n-en="Letter Spacing">Kerenggangan</span> (<span class="val-num" id="lblLetterSpacing">0.00em</span>)
               <input type="range" id="rngLetterSpacing" min="-0.02" max="0.30" step="0.01" value="0">
             </label>
           </div>
@@ -636,45 +736,74 @@
               <input type="range" id="rngTitleOffY" min="-0.35" max="0.35" step="0.02" value="0">
             </label>
           </div>
-          <div class="fld" style="margin:0;position:relative">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-              <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Warna Judul Kustom" data-i18n-en="Custom Title Color">Warna Judul Kustom</span>
-              <div style="display:flex;align-items:center;gap:6px">
-                <span class="pal-hex" id="lblTitleHex">#FFFFFF</span>
-                <button type="button" class="btn sm" id="btnResetTextPos" data-i18n-id="Reset Teks" data-i18n-en="Reset Text">Reset Teks</button>
-              </div>
-            </div>
-            <div class="pal-bar" id="titleSwatchBar"></div>
-            <input type="color" id="inpTitleColor" class="pal-native" value="#ffffff">
-          </div>
         </div>
+
+        <details class="r-acc">
+          <summary data-i18n-id="4. Kutipan, Momen &amp; Teks Pinggir" data-i18n-en="4. Quote, Moment &amp; Edge Text">4. Kutipan, Momen &amp; Teks Pinggir</summary>
+          <div class="r-acc-body">
+            <label class="fld"><span data-i18n-id="Kutipan / Narasi Editorial" data-i18n-en="Editorial Quote / Story">Kutipan / Narasi Editorial</span>
+              <textarea id="inpQuote" placeholder="Tulis cerita singkat atau kutipan puitis untuk halaman ini..."></textarea>
+            </label>
+            <label class="fld"><span data-i18n-id="Teks Vertikal Tepi Halaman" data-i18n-en="Vertical Edge Text">Teks Vertikal Tepi Halaman</span>
+              <input type="text" id="inpEdgeText" placeholder="Contoh: CHAPTER I • JAKARTA">
+            </label>
+            <label class="fld"><span data-i18n-id="Kategori Momen (5W+1H)" data-i18n-en="Moment Category (5W+1H)">Kategori Momen (5W+1H)</span>
+              <select id="selMomentType"></select>
+            </label>
+            <label class="fld"><span data-i18n-id="Lokasi / Venue (Where)" data-i18n-en="Location / Venue (Where)">Lokasi / Venue (Where)</span>
+              <input type="text" id="inpLocation" placeholder="Contoh: Kudus / Ubud, Bali">
+            </label>
+            <label class="fld" style="margin-bottom:0"><span data-i18n-id="Watermark Studio (Dari Smart Log)" data-i18n-en="Studio Watermark (From Smart Log)">Watermark Studio (Dari Smart Log)</span>
+              <input type="text" id="inpBrand" placeholder="Nama Studio">
+            </label>
+          </div>
+        </details>
       </div>
 
       <div class="rpanel" id="rp_slot">
         <div class="grp">
-          <h4>Slot Aktif (<span id="lblSlotIdx">Slot 1</span>)</h4>
+          <h4><span data-i18n-id="Slot Aktif" data-i18n-en="Active Slot">Slot Aktif</span> (<span class="val-num" id="lblSlotIdx">Slot 1</span>)</h4>
+          <div class="slot-status" id="slotStatusCard">
+            <div class="slot-status-thumb" id="slotStatusThumb">Empty</div>
+            <div style="flex:1;min-width:0">
+              <div id="lblSlotPhotoName" style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Belum ada foto</div>
+              <div id="lblSlotPhotoDim" style="font-size:10.5px;color:var(--mu)">Seret foto atau klik Pilih Foto</div>
+            </div>
+          </div>
+          <div class="row2" style="margin-bottom:10px">
+            <button type="button" class="btn sm pr" id="btnSlotPickPhoto" data-i18n-id="Ganti Foto" data-i18n-en="Replace Photo">Ganti Foto</button>
+            <button type="button" class="btn sm" id="btnSlotClearPhoto" data-i18n-id="Kosongkan Slot" data-i18n-en="Clear Slot">Kosongkan Slot</button>
+          </div>
           <label class="fld"><span data-i18n-id="Filter Warna Foto" data-i18n-en="Photo Color Filter">Filter Warna Foto</span>
             <select id="selSlotFilter"></select>
           </label>
-          <label class="fld"><span data-i18n-id="Zoom" data-i18n-en="Zoom">Zoom</span> (<span id="lblZoom">1.00×</span>)
+          <label class="fld"><span data-i18n-id="Zoom" data-i18n-en="Zoom">Zoom</span> (<span class="val-num" id="lblZoom">1.00×</span>)
             <input type="range" id="rngZoom" min="1" max="2.8" step="0.05" value="1">
           </label>
-          <label class="fld"><span data-i18n-id="Geser Horizontal" data-i18n-en="Pan Horizontal">Geser Horizontal</span>
-            <input type="range" id="rngPanX" min="-1" max="1" step="0.05" value="0">
-          </label>
-          <label class="fld"><span data-i18n-id="Geser Vertikal" data-i18n-en="Pan Vertical">Geser Vertikal</span>
-            <input type="range" id="rngPanY" min="-1" max="1" step="0.05" value="0">
-          </label>
-          <div class="row2" style="margin-bottom:6px">
-            <button type="button" class="btn sm" id="btnSlotPickPhoto" data-i18n-id="Pilih / Ganti Foto" data-i18n-en="Pick / Replace Photo">Pilih / Ganti Foto</button>
-            <button type="button" class="btn sm" id="btnSlotClearPhoto" data-i18n-id="Kosongkan Slot" data-i18n-en="Clear Slot">Kosongkan Slot</button>
+          <div class="row2">
+            <label class="fld"><span data-i18n-id="Geser Horizontal" data-i18n-en="Pan Horizontal">Geser Horizontal</span>
+              <input type="range" id="rngPanX" min="-1" max="1" step="0.05" value="0">
+            </label>
+            <label class="fld"><span data-i18n-id="Geser Vertikal" data-i18n-en="Pan Vertical">Geser Vertikal</span>
+              <input type="range" id="rngPanY" min="-1" max="1" step="0.05" value="0">
+            </label>
           </div>
-          <button type="button" class="btn sm" id="btnResetCrop" style="width:100%">Reset Posisi &amp; Filter</button>
+          <div class="row2" style="margin-bottom:8px">
+            <button type="button" class="btn sm" id="btnSlotCenterFace" data-i18n-id="Pusatkan Wajah" data-i18n-en="Center Face">Pusatkan Wajah</button>
+            <button type="button" class="btn sm" id="btnResetCrop" data-i18n-id="Reset Crop &amp; Filter" data-i18n-en="Reset Crop &amp; Filter">Reset Crop &amp; Filter</button>
+          </div>
+          <div class="row2">
+            <label class="fld" style="margin-bottom:0"><span data-i18n-id="Override Bingkai Slot" data-i18n-en="Slot Frame Override">Override Bingkai Slot</span>
+              <select id="selSlotFrameOverride"></select>
+            </label>
+            <label class="fld" style="margin-bottom:0"><span data-i18n-id="Tukar Posisi Slot" data-i18n-en="Swap with Slot">Tukar Posisi Slot</span>
+              <select id="selSlotSwap"></select>
+            </label>
+          </div>
         </div>
         <div class="grp">
           <h4 data-i18n-id="Pre-Flight Check" data-i18n-en="Pre-Flight Check">Pre-Flight Check</h4>
           <div id="preFlightBox" class="pf-box ok">Semua slot siap diekspor.</div>
-
         </div>
       </div>
 
@@ -798,11 +927,14 @@
 
 <div class="present-ov" id="presentModal" aria-hidden="true">
   <div class="present-top">
-    <div style="display:flex;align-items:center;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px;background:rgba(12,14,19,.56);padding:6px 12px;border-radius:999px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12)">
       <b style="font-size:14px" id="presentTitle">Smart Log Studio</b>
-      <span id="presentCounter" style="font-size:12px;opacity:.78;font-weight:600">1 / 1</span>
+      <span id="presentCounter" style="font-size:12px;opacity:.82;font-weight:600">1 / 1</span>
     </div>
-    <button type="button" class="btn sm" id="btnClosePresent" data-i18n-id="Keluar (Esc)" data-i18n-en="Exit (Esc)">Keluar (Esc)</button>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button type="button" class="btn sm" id="btnTogglePresentFs" data-i18n-id="Layar Penuh" data-i18n-en="Fullscreen" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff;backdrop-filter:blur(8px)">Layar Penuh</button>
+      <button type="button" class="btn sm" id="btnClosePresent" data-i18n-id="Keluar (Esc)" data-i18n-en="Exit (Esc)" style="background:rgba(15,17,23,.78);border-color:rgba(255,255,255,.26);color:#fff;backdrop-filter:blur(8px)">Keluar (Esc)</button>
+    </div>
   </div>
   <div class="present-stage" id="presentStage">
     <button type="button" class="present-nav prev" id="btnPresPrev" title="Sebelumnya"></button>
@@ -811,9 +943,9 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.3.8"></script>
-<script src="./js/studio-db.js?v=4.3.8"></script>
-<script src="./js/layout-engine.js?v=4.3.8"></script>
+<script src="../js/device-profiler.js?v=4.3.11"></script>
+<script src="./js/studio-db.js?v=4.3.11"></script>
+<script src="./js/layout-engine.js?v=4.3.11"></script>
 <script>
 (function () {
   'use strict';
@@ -1236,6 +1368,42 @@
     $('#selCustomSticker').innerHTML = state.customStickers.length
       ? state.customStickers.map(s => `<option value="${s.id}">${s.name}</option>`).join('')
       : `<option value="">${L('(Belum ada PNG diunggah)','(No PNG uploaded yet)')}</option>`;
+    const sfOv = $('#selSlotFrameOverride');
+    if (sfOv) {
+      sfOv.innerHTML = `<option value="">${L('Ikuti Halaman', 'Follow Page')}</option>` + Object.values(E.FRAMES).map(f => `<option value="${f.id}">${EN ? (f.nameEn || f.name) : f.name}</option>`).join('');
+    }
+    if ($('#rpModeCarousel')) $('#rpModeCarousel').classList.toggle('act', state.mode === 'carousel');
+    if ($('#rpModeMagazine')) $('#rpModeMagazine').classList.toggle('act', state.mode === 'magazine');
+    if ($('#magCleanFrameNote')) $('#magCleanFrameNote').style.display = state.mode === 'magazine' ? 'block' : 'none';
+    const curAlign = (pg && pg.titleAlign) || 'center';
+    document.querySelectorAll('#txtAlignSeg [data-talign]').forEach(b => b.classList.toggle('act', b.dataset.talign === curAlign));
+    const slotCount = pg && pg.slots ? pg.slots.length : 0;
+    if ($('#lblSlotIdx')) $('#lblSlotIdx').textContent = `${L('Slot', 'Slot')} ${state.activeSlotIdx + 1}/${Math.max(1, slotCount)}`;
+    const thumbEl = $('#slotStatusThumb');
+    const nameEl = $('#lblSlotPhotoName');
+    const dimEl = $('#lblSlotPhotoDim');
+    const activeSlot = pg && pg.slots && pg.slots[state.activeSlotIdx];
+    const activePh = activeSlot && activeSlot.photoId ? state.photoMap[activeSlot.photoId] : null;
+    if (thumbEl && nameEl && dimEl) {
+      if (activePh && activePh.url) {
+        thumbEl.innerHTML = `<img src="${activePh.url}" alt="">`;
+        nameEl.textContent = activePh.name || L('Foto Terpasang', 'Placed Photo');
+        dimEl.textContent = `${activePh.w || '?'} × ${activePh.h || '?'} px`;
+      } else {
+        thumbEl.textContent = L('Kosong', 'Empty');
+        nameEl.textContent = L('Slot masih kosong', 'Slot is empty');
+        dimEl.textContent = L('Seret foto atau klik Ganti Foto', 'Drop photo or click Replace Photo');
+      }
+    }
+    if ($('#selSlotFrameOverride')) $('#selSlotFrameOverride').value = (activeSlot && activeSlot.frameId) || '';
+    if ($('#selSlotSwap')) {
+      const opts = [`<option value="">${L('Tukar dengan...', 'Swap with...')}</option>`];
+      for (let i = 0; i < slotCount; i++) {
+        if (i !== state.activeSlotIdx) opts.push(`<option value="${i}">${L('Slot', 'Slot')} ${i + 1}</option>`);
+      }
+      $('#selSlotSwap').innerHTML = opts.join('');
+      $('#selSlotSwap').value = '';
+    }
     syncAllCustomSelects();
   }
 
@@ -1776,11 +1944,15 @@
     const preset = getActivePreset();
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dp = (window.SmartLogDeviceProfiler && window.SmartLogDeviceProfiler.getDeviceProfile)
+      ? window.SmartLogDeviceProfiler.getDeviceProfile()
+      : { tier: 3, maxPreviewPx: 1920 };
+    const dpr = Math.min(dp.tier === 1 ? 1.25 : 2, window.devicePixelRatio || 1);
     const zoomMul = Math.max(1, state.viewZoom || 1);
+    const tierCap = dp.tier === 1 ? 1080 : (dp.tier === 2 ? 1440 : (dp.tier >= 4 ? 2560 : 1920));
     const maxPreview = window.innerWidth < 768
-      ? Math.round(Math.min(1280, 960 * Math.min(1.5, dpr)))
-      : Math.round(Math.min(1920, 960 * dpr * Math.min(1.6, zoomMul)));
+      ? Math.round(Math.min(dp.tier === 1 ? 960 : 1280, 920 * Math.min(1.5, dpr)))
+      : Math.round(Math.min(tierCap, 960 * dpr * Math.min(1.6, zoomMul)));
     const scale = Math.min(1, maxPreview / Math.max(preset.w, preset.h));
     canvas.width = Math.round(preset.w * scale);
     canvas.height = Math.round(preset.h * scale);
@@ -2461,6 +2633,59 @@
 
   $('#modeCarousel').addEventListener('click', () => setMode('carousel'));
   $('#modeMagazine').addEventListener('click', () => setMode('magazine'));
+  if ($('#rpModeCarousel')) $('#rpModeCarousel').addEventListener('click', () => setMode('carousel'));
+  if ($('#rpModeMagazine')) $('#rpModeMagazine').addEventListener('click', () => setMode('magazine'));
+  if ($('#rpBtnAutoArrange')) $('#rpBtnAutoArrange').addEventListener('click', () => $('#btnAutoArrange') && $('#btnAutoArrange').click());
+  if ($('#rpBtnAutoTheme')) $('#rpBtnAutoTheme').addEventListener('click', () => $('#btnAutoTheme') && $('#btnAutoTheme').click());
+  if ($('#txtAlignSeg')) {
+    $('#txtAlignSeg').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-talign]');
+      const pg = state.pages[state.activePageIdx];
+      if (!b || !pg) return;
+      pg.titleAlign = b.dataset.talign;
+      refreshAll();
+    });
+  }
+  if ($('#btnSlotCenterFace')) {
+    $('#btnSlotCenterFace').addEventListener('click', () => {
+      const pg = state.pages[state.activePageIdx];
+      const sl = pg && pg.slots && pg.slots[state.activeSlotIdx];
+      if (!sl || !sl.photoId || !state.photoMap[sl.photoId]) return;
+      const ph = state.photoMap[sl.photoId];
+      const preset = getActivePreset();
+      const tpl = E.getTemplate(state.mode, pg.tplId);
+      const aSlots = E.getAdaptedSlots(tpl, preset.w, preset.h);
+      const autoPan = E.computeFaceAutoPan(ph, aSlots[state.activeSlotIdx] || [0.1, 0.1, 0.8, 0.8], preset.w, preset.h);
+      sl.panX = autoPan.panX;
+      sl.panY = autoPan.panY;
+      refreshAll();
+    });
+  }
+  if ($('#selSlotFrameOverride')) {
+    $('#selSlotFrameOverride').addEventListener('change', (e) => {
+      const pg = state.pages[state.activePageIdx];
+      const sl = pg && pg.slots && pg.slots[state.activeSlotIdx];
+      if (!sl) return;
+      if (e.target.value) sl.frameId = e.target.value;
+      else delete sl.frameId;
+      refreshAll();
+    });
+  }
+  if ($('#selSlotSwap')) {
+    $('#selSlotSwap').addEventListener('change', (e) => {
+      const pg = state.pages[state.activePageIdx];
+      const targetIdx = parseInt(e.target.value, 10);
+      if (!pg || !pg.slots || isNaN(targetIdx) || targetIdx === state.activeSlotIdx) return;
+      const a = pg.slots[state.activeSlotIdx];
+      const b = pg.slots[targetIdx];
+      if (!a || !b) return;
+      pg.slots[state.activeSlotIdx] = b;
+      pg.slots[targetIdx] = a;
+      state.activeSlotIdx = targetIdx;
+      state.selectedLayerUid = 'slot:' + targetIdx;
+      refreshAll();
+    });
+  }
   $('#btnUndo').addEventListener('click', () => applyHistory(-1));
   $('#btnRedo').addEventListener('click', () => applyHistory(1));
   document.addEventListener('keydown', (e) => {
@@ -4399,15 +4624,54 @@
   }
 
   let presentIdx = 0;
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function requestMonitorFullscreen(el) {
+    if (!el) return;
+    try {
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (typeof fn === 'function') {
+        const res = fn.call(el, { navigationUI: 'hide' });
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function exitMonitorFullscreen() {
+    if (!getFullscreenElement()) return;
+    try {
+      const fn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (typeof fn === 'function') {
+        const res = fn.call(document);
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function syncPresentFsButton() {
+    const btn = $('#btnTogglePresentFs');
+    if (!btn) return;
+    const isFs = Boolean(getFullscreenElement());
+    btn.textContent = isFs ? L('Normal', 'Windowed') : L('Layar Penuh', 'Fullscreen');
+  }
+
   function renderPresentationPage() {
     const ov = $('#presentModal');
     const pc = $('#presentCanvas');
     if (!ov || !pc || !ov.classList.contains('open')) return;
     presentIdx = Math.max(0, Math.min(state.pages.length - 1, presentIdx));
     const preset = getActivePreset();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const maxDim = window.innerWidth < 768 ? 1280 : 1920;
-    const scale = Math.min(maxDim / preset.w, maxDim / preset.h, (1080 * dpr) / Math.min(preset.w, preset.h));
+    const dp = (window.SmartLogDeviceProfiler && window.SmartLogDeviceProfiler.getDeviceProfile)
+      ? window.SmartLogDeviceProfiler.getDeviceProfile()
+      : { tier: 3 };
+    const dpr = Math.min(dp.tier === 1 ? 1.25 : 2, window.devicePixelRatio || 1);
+    const vw = ov.clientWidth || window.innerWidth || 1920;
+    const vh = ov.clientHeight || window.innerHeight || 1080;
+    const presCap = dp.tier === 1 ? 1600 : (dp.tier === 2 ? 2160 : 3840);
+    const maxDim = Math.min(presCap, Math.max(1080, Math.round(Math.max(vw, vh) * dpr)));
+    const scale = Math.min(maxDim / preset.w, maxDim / preset.h);
     pc.width = Math.max(400, Math.round(preset.w * scale));
     pc.height = Math.max(400, Math.round(preset.h * scale));
     E.renderPageToCanvas(pc, state.pages[presentIdx], {
@@ -4421,6 +4685,7 @@
     if ($('#presentCounter')) $('#presentCounter').textContent = `${presentIdx + 1} / ${state.pages.length}`;
     if ($('#btnPresPrev')) $('#btnPresPrev').style.opacity = presentIdx > 0 ? '1' : '.32';
     if ($('#btnPresNext')) $('#btnPresNext').style.opacity = presentIdx < state.pages.length - 1 ? '1' : '.32';
+    syncPresentFsButton();
   }
 
   function openPresentationMode(startIdx) {
@@ -4429,17 +4694,42 @@
     presentIdx = Number.isFinite(startIdx) ? startIdx : state.activePageIdx;
     ov.classList.add('open');
     ov.setAttribute('aria-hidden', 'false');
+    requestMonitorFullscreen(ov);
     renderPresentationPage();
+    requestAnimationFrame(() => renderPresentationPage());
   }
 
   function closePresentationMode() {
     const ov = $('#presentModal');
     if (!ov) return;
+    if (getFullscreenElement() === ov) exitMonitorFullscreen();
     ov.classList.remove('open');
     ov.setAttribute('aria-hidden', 'true');
   }
 
+  function handlePresentFullscreenChange() {
+    const ov = $('#presentModal');
+    if (!ov || !ov.classList.contains('open')) return;
+    if (!getFullscreenElement()) {
+      closePresentationMode();
+    } else {
+      renderPresentationPage();
+    }
+  }
+  document.addEventListener('fullscreenchange', handlePresentFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', handlePresentFullscreenChange);
+  window.addEventListener('resize', () => {
+    const ov = $('#presentModal');
+    if (ov && ov.classList.contains('open')) requestAnimationFrame(() => renderPresentationPage());
+  });
+
   if ($('#btnPresentation')) $('#btnPresentation').addEventListener('click', () => openPresentationMode(state.activePageIdx));
+  if ($('#btnTogglePresentFs')) $('#btnTogglePresentFs').addEventListener('click', () => {
+    const ov = $('#presentModal');
+    if (!ov) return;
+    if (getFullscreenElement()) exitMonitorFullscreen();
+    else requestMonitorFullscreen(ov);
+  });
   if ($('#btnClosePresent')) $('#btnClosePresent').addEventListener('click', closePresentationMode);
   if ($('#btnPresPrev')) $('#btnPresPrev').addEventListener('click', () => {
     if (presentIdx > 0) { presentIdx--; renderPresentationPage(); }
@@ -5250,11 +5540,7 @@
     document.querySelectorAll('[data-i18n-id]').forEach(el => {
       el.textContent = EN ? el.getAttribute('data-i18n-en') : el.getAttribute('data-i18n-id');
     });
-    const slotH4 = $('#rp_slot h4');
-    if (slotH4 && !slotH4.hasAttribute('data-i18n-id')) {
-      const curSlot = ($('#lblSlotIdx') && $('#lblSlotIdx').textContent) || ('Slot ' + (state.activeSlotIdx + 1));
-      slotH4.innerHTML = `${L('Slot Aktif', 'Active Slot')} (<span id="lblSlotIdx">${curSlot}</span>)`;
-    }
+
     syncSelectOptions();
   }
 
