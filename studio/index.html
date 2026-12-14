@@ -811,15 +811,16 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.3.7"></script>
-<script src="./js/studio-db.js?v=4.3.7"></script>
-<script src="./js/layout-engine.js?v=4.3.7"></script>
+<script src="../js/device-profiler.js?v=4.3.8"></script>
+<script src="./js/studio-db.js?v=4.3.8"></script>
+<script src="./js/layout-engine.js?v=4.3.8"></script>
 <script>
 (function () {
   'use strict';
   const E = window.SmartLogStudioEngine;
   const DB = window.SmartLogStudioDB;
   const $ = s => document.querySelector(s);
+  const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const IC = {
     back: 'M19 12H5M12 19l-7-7 7-7',
@@ -2702,10 +2703,11 @@
     return fallback;
   }
 
-  async function addPhotoFiles(fileList) {
+  async function addPhotoFiles(fileList, targetSlotIdx = null) {
     const files = Array.from(fileList || []).filter(f => f && (!f.type || f.type.startsWith('image/')));
     if (!files.length) return;
     let nextSeq = state.photos.reduce((m, p) => Math.max(m, p.uploadSeq || 0), 0);
+    let lastAddedId = null;
     for (const file of files) {
       const [url, exifTs] = await Promise.all([
         Promise.resolve(URL.createObjectURL(file)),
@@ -2718,13 +2720,19 @@
       const item = { id, name: file.name, url, img, w: img.naturalWidth || 1000, h: img.naturalHeight || 1000, exifTs, uploadSeq, faceBoxes: [], primaryFaceBox: null };
       state.photos.push(item);
       state.photoMap[id] = item;
+      lastAddedId = id;
       if (DB) DB.saveMediaItem({ id, kind: 'photo', name: file.name, w: item.w, h: item.h, exifTs, uploadSeq, faceBoxes: [], primaryFaceBox: null, blob: file }).catch(() => {});
     }
-    const anyFilled = state.pages.some(pg => (pg.slots || []).some(s => s && s.photoId));
-    if (!anyFilled && state.photos.length) {
-      const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
-      state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle });
-      state.activePageIdx = 0; state.activeSlotIdx = 0;
+    if (targetSlotIdx !== null && lastAddedId && state.pages[state.activePageIdx]) {
+      assignPhotoToSlotWithFraming(state.pages[state.activePageIdx], targetSlotIdx, lastAddedId);
+      state.activeSlotIdx = targetSlotIdx;
+    } else {
+      const anyFilled = state.pages.some(pg => (pg.slots || []).some(s => s && s.photoId));
+      if (!anyFilled && state.photos.length) {
+        const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
+        state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle });
+        state.activePageIdx = 0; state.activeSlotIdx = 0;
+      }
     }
     refreshAll();
   }
@@ -3070,7 +3078,7 @@
       state.pages.forEach(pg => (pg.slots || []).forEach(sl => {
         if (sl && sl.photoId && state.photoMap[sl.photoId]) usedIds.add(sl.photoId);
       }));
-      const unused = getSortedPhotos().filter(p => !usedIds.has(p.id));
+      const unused = getSortedFilteredPhotos().list.filter(p => !usedIds.has(p.id));
       if (!unused.length) return alert(L('Semua foto sudah terpasang di halaman.', 'All photos are already placed on pages.'));
       const preset = getActivePreset();
       let uIdx = 0;
@@ -4963,7 +4971,7 @@
       inp.onchange = async () => {
         const f = inp.files && inp.files[0];
         if (!f) return;
-        await addPhotos([f], idx);
+        await addPhotoFiles([f], idx);
       };
       inp.click();
     });
