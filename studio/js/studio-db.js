@@ -1,16 +1,17 @@
 /**
  * studio-db.js
  * IndexedDB persistence, Multi-Draft Manager (up to 8 projects),
- * fingerprint-based blob deduplication across drafts & Sortir Foto -> Studio Layout handoff.
+ * fingerprint-based blob deduplication across drafts, custom fonts storage & Sortir Foto -> Studio Layout handoff.
  */
 (function (global) {
   'use strict';
 
   const DB_NAME = 'SmartLogStudioDB';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE_PROJECT = 'project';
   const STORE_MEDIA = 'media';
   const STORE_HANDOFF = 'handoff';
+  const STORE_FONTS = 'fonts';
   const MAX_DRAFTS = 8;
 
   function openDB() {
@@ -29,6 +30,9 @@
         }
         if (!db.objectStoreNames.contains(STORE_HANDOFF)) {
           db.createObjectStore(STORE_HANDOFF, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORE_FONTS)) {
+          db.createObjectStore(STORE_FONTS, { keyPath: 'id' });
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -369,6 +373,188 @@
     return data;
   }
 
+  async function saveCustomFont(fontRec) {
+    if (!fontRec || !fontRec.id) return false;
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_FONTS, 'readwrite');
+      tx.objectStore(STORE_FONTS).put({
+        id: String(fontRec.id),
+        name: String(fontRec.name || fontRec.family || 'Custom Font'),
+        family: String(fontRec.family || fontRec.name || 'Custom Font'),
+        source: String(fontRec.source || 'file'),
+        buffer: fontRec.buffer || null,
+        createdAt: fontRec.createdAt || Date.now()
+      });
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function loadCustomFonts() {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_FONTS, 'readonly');
+      const req = tx.objectStore(STORE_FONTS).getAll();
+      req.onsuccess = () => {
+        const list = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        resolve(list);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function deleteCustomFont(fontId) {
+    if (!fontId) return false;
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_FONTS, 'readwrite');
+      tx.objectStore(STORE_FONTS).delete(String(fontId));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function getStorageStats() {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction([STORE_PROJECT, STORE_MEDIA, STORE_FONTS], 'readonly');
+      const pReq = tx.objectStore(STORE_PROJECT).getAll();
+      const mReq = tx.objectStore(STORE_MEDIA).getAll();
+      const fReq = tx.objectStore(STORE_FONTS).getAll();
+      tx.oncomplete = () => {
+        const projects = pReq.result || [];
+        const media = mReq.result || [];
+        const fonts = fReq.result || [];
+
+        const validDraftIds = new Set(['active']);
+        let projectBytes = 0;
+        for (const p of projects) {
+          if (p && typeof p.id === 'string' && p.id.startsWith('draft:')) validDraftIds.add(p.id);
+          try { projectBytes += JSON.stringify(p).length * 2; } catch (e) {}
+        }
+
+        const referencedBlobIds = new Set();
+        let mediaBytes = 0;
+        let orphanCount = 0;
+        let orphanBytes = 0;
+
+        for (const m of media) {
+          if (!m || m.isBlobStore) continue;
+          const dId = m.draftId || 'active';
+          if (validDraftIds.has(dId)) {
+            if (m.blobRefId) referencedBlobIds.add(m.blobRefId);
+            if (m.blob && typeof m.blob.size === 'number') mediaBytes += m.blob.size;
+          } else {
+            orphanCount++;
+            if (m.blob && typeof m.blob.size === 'number') {
+              mediaBytes += m.blob.size;
+              orphanBytes += m.blob.size;
+            }
+          }
+        }
+
+        for (const m of media) {
+          if (!m || !m.isBlobStore) continue;
+          const sz = (m.blob && typeof m.blob.size === 'number') ? m.blob.size : 0;
+          mediaBytes += sz;
+          const refs = Array.isArray(m.draftRefs) ? m.draftRefs.filter(r => validDraftIds.has(r)) : [];
+          if (!referencedBlobIds.has(m.id) && refs.length === 0) {
+            orphanCount++;
+            orphanBytes += sz;
+          }
+        }
+
+        let fontBytes = 0;
+        for (const f of fonts) {
+          if (!f) continue;
+          if (f.buffer && typeof f.buffer.byteLength === 'number') fontBytes += f.buffer.byteLength;
+          else if (f.blob && typeof f.blob.size === 'number') fontBytes += f.blob.size;
+        }
+
+        const totalBytes = mediaBytes + fontBytes + projectBytes;
+        resolve({
+          totalBytes,
+          totalMB: (totalBytes / (1024 * 1024)).toFixed(1),
+          mediaBytes,
+          fontBytes,
+          projectBytes,
+          orphanCount,
+          orphanBytes
+        });
+      };
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function pruneOrphanMedia() {
+    const db = await openDB();
+    const { projects, media } = await new Promise((resolve, reject) => {
+      const tx = db.transaction([STORE_PROJECT, STORE_MEDIA], 'readonly');
+      const pReq = tx.objectStore(STORE_PROJECT).getAll();
+      const mReq = tx.objectStore(STORE_MEDIA).getAll();
+      tx.oncomplete = () => resolve({ projects: pReq.result || [], media: mReq.result || [] });
+      tx.onerror = () => reject(tx.error);
+    });
+
+    const validDraftIds = new Set(['active']);
+    for (const p of projects) {
+      if (p && typeof p.id === 'string' && p.id.startsWith('draft:')) validDraftIds.add(p.id);
+    }
+
+    const referencedBlobIds = new Set();
+    const orphanPointers = [];
+    for (const m of media) {
+      if (!m || m.isBlobStore) continue;
+      const dId = m.draftId || 'active';
+      if (validDraftIds.has(dId)) {
+        if (m.blobRefId) referencedBlobIds.add(m.blobRefId);
+      } else {
+        orphanPointers.push(m);
+      }
+    }
+
+    const orphanBlobs = [];
+    const blobsToTrim = [];
+    for (const m of media) {
+      if (!m || !m.isBlobStore) continue;
+      const origRefs = Array.isArray(m.draftRefs) ? m.draftRefs : [];
+      const survivingRefs = origRefs.filter(r => validDraftIds.has(r));
+      if (!referencedBlobIds.has(m.id) && survivingRefs.length === 0) {
+        orphanBlobs.push(m);
+      } else if (survivingRefs.length !== origRefs.length) {
+        blobsToTrim.push({ ...m, draftRefs: survivingRefs });
+      }
+    }
+
+    if (!orphanPointers.length && !orphanBlobs.length && !blobsToTrim.length) {
+      return { deletedPointers: 0, deletedBlobs: 0, freedBytes: 0 };
+    }
+
+    let freedBytes = 0;
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_MEDIA, 'readwrite');
+      const store = tx.objectStore(STORE_MEDIA);
+      orphanPointers.forEach(p => {
+        if (p.blob && typeof p.blob.size === 'number') freedBytes += p.blob.size;
+        store.delete(p.id);
+      });
+      orphanBlobs.forEach(b => {
+        if (b.blob && typeof b.blob.size === 'number') freedBytes += b.blob.size;
+        store.delete(b.id);
+      });
+      blobsToTrim.forEach(b => store.put(b));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+
+    return {
+      deletedPointers: orphanPointers.length,
+      deletedBlobs: orphanBlobs.length,
+      freedBytes
+    };
+  }
+
   global.SmartLogStudioDB = {
     saveProjectState,
     loadProjectState,
@@ -380,6 +566,11 @@
     loadDraftToActive,
     deleteDraft,
     saveSortirHandoff,
-    consumeSortirHandoff
+    consumeSortirHandoff,
+    saveCustomFont,
+    loadCustomFonts,
+    deleteCustomFont,
+    getStorageStats,
+    pruneOrphanMedia
   };
 })(window);

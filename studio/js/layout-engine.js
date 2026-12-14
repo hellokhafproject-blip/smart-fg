@@ -1,5 +1,5 @@
 /**
- * studio/js/layout-engine.js (v3.2.0)
+ * studio/js/layout-engine.js (v4.3.6)
  * Smart Log Studio Layout Engine — Magazine Cetak & Carousel Sosmed (4:5 & 3:4)
  * 100% Client-Side, Offline-Ready (Procedural Frames, Textures, Editorial Typography, Custom PNG Stickers, ZIP & PDF)
  */
@@ -359,7 +359,7 @@
       { id: 'm_cols_5',          name: '5 Kolom Panorama', nameEn: '5 Panorama Cols',      cat: '5-6',  slots: [[0.04, 0.12, 0.172, 0.76], [0.227, 0.12, 0.172, 0.76], [0.414, 0.12, 0.172, 0.76], [0.601, 0.12, 0.172, 0.76], [0.788, 0.12, 0.172, 0.76]], hasTitle: false },
       { id: 'm_grid_3x2',        name: '6 Grid 3×2 Bersih', nameEn: '6 Clean 3×2 Grid',     cat: '5-6',  slots: [[0.04, 0.08, 0.293, 0.40], [0.353, 0.08, 0.293, 0.40], [0.666, 0.08, 0.293, 0.40], [0.04, 0.52, 0.293, 0.40], [0.353, 0.52, 0.293, 0.40], [0.666, 0.52, 0.293, 0.40]], hasTitle: false },
       { id: 'm_grid_6',          name: '6 Foto Galeri', nameEn: '6 Gallery Grid',         cat: '5-6',  slots: [[0.04, 0.08, 0.205, 0.40], [0.265, 0.08, 0.205, 0.40], [0.04, 0.52, 0.205, 0.40], [0.265, 0.52, 0.205, 0.40], [0.53, 0.08, 0.43, 0.40], [0.53, 0.52, 0.43, 0.40]], hasTitle: false },
-      { id: 'm_filmstrip_6',     name: 'Galeri Film 6', nameEn: '6 Film Gallery',         cat: '5-6',  slots: [[0.05, 0.16, 0.27, 0.34], [0.365, 0.16, 0.27, 0.34], [0.68, 0.16, 0.27, 0.34], [0.05, 0.55, 0.27, 0.34], [0.365, 0.55, 0.27, 0.34], [0.68, 0.55, 0.27, 0.34]], hasTitle: true, forceFrame: 'film35' },
+      { id: 'm_filmstrip_6',     name: 'Galeri Film 6', nameEn: '6 Film Gallery',         cat: '5-6',  slots: [[0.05, 0.16, 0.27, 0.34], [0.365, 0.16, 0.27, 0.34], [0.68, 0.16, 0.27, 0.34], [0.05, 0.55, 0.27, 0.34], [0.365, 0.55, 0.27, 0.34], [0.68, 0.55, 0.27, 0.34]], hasTitle: true, forceFrame: 'clean' },
       // 7–12 Foto (Momen Ramai / Resepsi / Keluarga)
       { id: 'm_hero1_grid6',     name: '1 Besar + 6 Grid (7)', nameEn: '1 Hero + 6 Grid (7)',  cat: '7-12', slots: [[0.04, 0.08, 0.43, 0.84], [0.53, 0.08, 0.133, 0.40], [0.678, 0.08, 0.133, 0.40], [0.826, 0.08, 0.133, 0.40], [0.53, 0.52, 0.133, 0.40], [0.678, 0.52, 0.133, 0.40], [0.826, 0.52, 0.133, 0.40]], hasTitle: false },
       { id: 'm_center_flank6',   name: '1 Tengah + 6 Sisi (7)', nameEn: '1 Center + 6 Side (7)', cat: '7-12', slots: [[0.04, 0.08, 0.18, 0.26], [0.04, 0.37, 0.18, 0.26], [0.04, 0.66, 0.18, 0.26], [0.25, 0.08, 0.50, 0.84], [0.78, 0.08, 0.18, 0.26], [0.78, 0.37, 0.18, 0.26], [0.78, 0.66, 0.18, 0.26]], hasTitle: false },
@@ -421,7 +421,7 @@
         { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -438,10 +438,10 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-plaster' }
       ],
       magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -458,8 +458,8 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' }
       ],
       magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -478,8 +478,8 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'velvet' }
       ],
       magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -500,7 +500,7 @@
       magazineSeq: [
         { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
@@ -521,7 +521,7 @@
         { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -538,10 +538,10 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' }
       ],
       magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -558,8 +558,8 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:corduroy-blue' }
       ],
       magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -578,8 +578,8 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:corduroy-green' }
       ],
       magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -600,7 +600,7 @@
       magazineSeq: [
         { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
@@ -621,7 +621,7 @@
         { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -638,10 +638,10 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
       ],
       magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -658,8 +658,8 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'duotone_wash' }
       ],
       magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -678,8 +678,8 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-plaster' }
       ],
       magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -700,7 +700,7 @@
       magazineSeq: [
         { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
@@ -721,7 +721,7 @@
         { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -738,10 +738,10 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
       ],
       magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -758,8 +758,8 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'grain' }
       ],
       magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -778,8 +778,8 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' }
       ],
       magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -800,7 +800,7 @@
       magazineSeq: [
         { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
@@ -821,7 +821,7 @@
         { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -838,10 +838,10 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' }
       ],
       magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -858,8 +858,8 @@
         { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'velvet' }
       ],
       magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -878,8 +878,8 @@
         { tplId: 'c_grid_4',      frameId: 'border', stickerId: 'none', textureId: 'linen' }
       ],
       magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -900,7 +900,7 @@
       magazineSeq: [
         { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
@@ -921,7 +921,7 @@
         { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -940,10 +940,10 @@
         { tplId: 'c_grid_6',      frameId: 'border', stickerId: 'none', textureId: 'velvet' }
       ],
       magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -961,8 +961,8 @@
         { tplId: 'c_grid_4',      frameId: 'border', stickerId: 'none', textureId: 'grain' }
       ],
       magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -981,8 +981,8 @@
         { tplId: 'c_grid_4',      frameId: 'border', stickerId: 'none', textureId: 'linen' }
       ],
       magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -1003,7 +1003,7 @@
       magazineSeq: [
         { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
@@ -1024,7 +1024,7 @@
         { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -1041,10 +1041,10 @@
         { tplId: 'c_trio_3',      frameId: 'rounded', stickerId: 'none', textureId: 'solid' }
       ],
       magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'hairline', stickerId: 'none', textureId: 'solid' }
+        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
     {
@@ -1061,8 +1061,8 @@
         { tplId: 'c_grid_6',         frameId: 'clean', stickerId: 'none', textureId: 'grain' }
       ],
       magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'matte', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -1081,8 +1081,8 @@
         { tplId: 'c_split_2h',    frameId: 'border', stickerId: 'date_badge', textureId: 'solid' }
       ],
       magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'border', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'border', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
+        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
@@ -1100,9 +1100,9 @@
         { tplId: 'c_split_2h', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton', bwPattern: 'alt' }
       ],
       magazineSeq: [
-        { tplId: 'm_breather_left_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cotton' },
+        { tplId: 'm_breather_left_1', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' },
         { tplId: 'm_overlap_inset_2', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'm_breather_float_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cotton' },
+        { tplId: 'm_breather_float_1', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' },
         { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton', bwPattern: 'alt' }
       ]
     },
@@ -1122,7 +1122,7 @@
       magazineSeq: [
         { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
         { tplId: 'm_letterbox_239', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_overlap_gallery_3', frameId: 'hairline', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
+        { tplId: 'm_overlap_gallery_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
         { tplId: 'm_contact_strip_4', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
       ]
     },
@@ -1140,7 +1140,7 @@
       ],
       magazineSeq: [
         { tplId: 'm_overlap_inset_2', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'm_breather_left_1', frameId: 'double_rule', stickerId: 'none', textureId: 'img:linen-beige' },
+        { tplId: 'm_breather_left_1', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' },
         { tplId: 'm_overlap_gallery_3', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' }
       ]
     },
@@ -1175,16 +1175,135 @@
         { tplId: 'c_breather_landscape', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' }
       ],
       magazineSeq: [
-        { tplId: 'm_breather_float_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'm_overlap_inset_2', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'm_heritage_2', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' }
+        { tplId: 'm_breather_float_1', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' },
+        { tplId: 'm_overlap_inset_2', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' },
+        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
       ]
     }
   ];
 
+  const DEFAULT_TEMPLATES = JSON.parse(JSON.stringify(TEMPLATES));
+  const DEFAULT_SERIES_PRESETS = JSON.parse(JSON.stringify(SERIES_PRESETS));
+
+  function getDefaultTemplates() {
+    return JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+  }
+
+  function getDefaultSeriesPresets() {
+    return JSON.parse(JSON.stringify(DEFAULT_SERIES_PRESETS));
+  }
+
+  function applyPresetLibrary(lib) {
+    if (!lib || typeof lib !== 'object') return false;
+    if (lib.templates && typeof lib.templates === 'object') {
+      if (Array.isArray(lib.templates.carousel)) {
+        TEMPLATES.carousel.splice(0, TEMPLATES.carousel.length, ...JSON.parse(JSON.stringify(lib.templates.carousel)));
+      }
+      if (Array.isArray(lib.templates.magazine)) {
+        TEMPLATES.magazine.splice(0, TEMPLATES.magazine.length, ...JSON.parse(JSON.stringify(lib.templates.magazine)));
+      }
+    }
+    if (Array.isArray(lib.seriesPresets)) {
+      SERIES_PRESETS.splice(0, SERIES_PRESETS.length, ...JSON.parse(JSON.stringify(lib.seriesPresets)));
+    }
+    return true;
+  }
+
+  function restoreDefaultPresets() {
+    TEMPLATES.carousel.splice(0, TEMPLATES.carousel.length, ...getDefaultTemplates().carousel);
+    TEMPLATES.magazine.splice(0, TEMPLATES.magazine.length, ...getDefaultTemplates().magazine);
+    SERIES_PRESETS.splice(0, SERIES_PRESETS.length, ...getDefaultSeriesPresets());
+    return true;
+  }
+
+  function inferMagCat(slotCount) {
+    if (slotCount <= 1) return '1';
+    if (slotCount === 2) return '2';
+    if (slotCount <= 4) return '3-4';
+    if (slotCount <= 6) return '5-6';
+    return '7-12';
+  }
+
+  function extractTemplateFromPage(page, mode, name, existingId = null) {
+    const m = mode === 'magazine' ? 'magazine' : 'carousel';
+    const baseTpl = getTemplate(m, page && page.tplId);
+    const cleanName = String(name || baseTpl.name || 'Custom Layout').trim().slice(0, 64) || 'Custom Layout';
+    const baseSlots = Array.isArray(baseTpl.slots) ? baseTpl.slots : [];
+    const customLen = Array.isArray(page && page.slotBoxes) ? page.slotBoxes.length : 0;
+    const slotCount = Math.max(baseSlots.length, customLen);
+    const slots = [];
+    for (let idx = 0; idx < slotCount; idx++) {
+      const cb = page && page.slotBoxes && page.slotBoxes[idx];
+      const def = baseSlots[idx];
+      if (Array.isArray(cb) && cb.length >= 4) {
+        slots.push(cb.slice(0, 5).map(n => Number(n) || 0));
+      } else if (Array.isArray(def) && def.length >= 4) {
+        slots.push(def.slice());
+      }
+    }
+    const out = {
+      id: existingId || ((m === 'magazine' ? 'm_custom_' : 'c_custom_') + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5)),
+      name: cleanName,
+      nameEn: cleanName,
+      slots,
+      hasTitle: Boolean((page && page.title && String(page.title).trim()) || baseTpl.hasTitle),
+      isCustom: true
+    };
+    if (m === 'magazine') out.cat = inferMagCat(slots.length);
+    const boolFlags = ['bottomTitle', 'bottomScrim', 'titleLeft', 'titleRight', 'hasQuote', 'quoteBottom', 'quoteHero', 'footer3', 'magMasthead', 'matteBg', 'microCorners', 'breather', 'overlapInset', 'letterbox', 'contactStrip'];
+    boolFlags.forEach(k => { if (baseTpl[k]) out[k] = true; });
+    if (page && page.quote && String(page.quote).trim()) out.hasQuote = true;
+    if (m === 'magazine') {
+      out.forceFrame = (page && page.frameId) ? page.frameId : 'clean';
+    } else if (page && page.frameId) {
+      out.forceFrame = page.frameId;
+    } else if (baseTpl.forceFrame) {
+      out.forceFrame = baseTpl.forceFrame;
+    }
+    return out;
+  }
+
+  function extractSeriesPresetFromState(stateObj, name, existingId = null) {
+    const st = stateObj || {};
+    const m = st.mode === 'magazine' ? 'magazine' : 'carousel';
+    const existing = existingId ? SERIES_PRESETS.find(x => x.id === existingId) : null;
+    const cleanName = String(name || (existing && existing.nameId) || 'Custom Series').trim().slice(0, 64) || 'Custom Series';
+    const pages = Array.isArray(st.pages) ? st.pages : [];
+    const buildSeq = (targetMode) => {
+      if (!pages.length) {
+        return [{ tplId: targetMode === 'magazine' ? 'm_pano_1' : 'c_hero_1', frameId: targetMode === 'magazine' ? 'clean' : (st.frameId || 'clean'), stickerId: 'none', textureId: st.textureId || 'solid' }];
+      }
+      return pages.slice(0, 8).map(pg => ({
+        tplId: pg.tplId || (targetMode === 'magazine' ? 'm_pano_1' : 'c_hero_1'),
+        frameId: pg.frameId || (targetMode === 'magazine' ? 'clean' : (st.frameId || 'clean')),
+        stickerId: pg.stickerId || 'none',
+        textureId: pg.textureId || st.textureId || 'solid'
+      }));
+    };
+    const fallbackOther = existing
+      ? JSON.parse(JSON.stringify(m === 'carousel' ? existing.magazineSeq : existing.carouselSeq))
+      : (m === 'carousel'
+        ? [{ tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' }, { tplId: 'm_split_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' }]
+        : [{ tplId: 'c_hero_1', frameId: st.frameId || 'clean', stickerId: 'none', textureId: st.textureId || 'solid' }, { tplId: 'c_split_2h', frameId: st.frameId || 'clean', stickerId: 'none', textureId: st.textureId || 'solid' }]);
+    const desc = (existing && existing.descId) || (m === 'magazine' ? 'Preset cetak kustom pengguna' : 'Preset carousel kustom pengguna');
+    return {
+      id: existingId || ('sp_custom_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5)),
+      nameId: cleanName,
+      nameEn: cleanName,
+      descId: desc,
+      descEn: desc,
+      themeId: st.themeId || 'velvet',
+      textureId: st.textureId || 'solid',
+      fontId: st.fontId || 'editorial',
+      isCustom: true,
+      carouselSeq: m === 'carousel' ? buildSeq('carousel') : fallbackOther,
+      magazineSeq: m === 'magazine' ? buildSeq('magazine') : fallbackOther
+    };
+  }
+
   function getTemplate(mode, tplId) {
     const list = TEMPLATES[mode] || TEMPLATES.carousel;
-    return list.find(t => t.id === tplId) || list[0];
+    return list.find(t => t.id === tplId) || list[0] || { id: 'blank_fallback', name: 'Kanvas Kosong', nameEn: 'Blank Canvas', cat: '1', slots: [], hasTitle: false };
   }
 
 
@@ -1235,7 +1354,7 @@
     return {
       id: 'pg_' + Math.random().toString(36).slice(2, 9),
       tplId: tpl.id,
-      frameId: overrides.frameId || tpl.forceFrame || null,
+      frameId: overrides.frameId || tpl.forceFrame || (mode === 'magazine' ? 'clean' : null),
       textureId: overrides.textureId || null,
       stickerId: overrides.stickerId || 'none',
       customStickerId: overrides.customStickerId || null,
@@ -1793,16 +1912,23 @@
       const primaryRect = chosenAdapted[0] || [0.15, 0.15, 0.70, 0.70];
 
       const pageOv = { ...ov };
-      if (!pageOv.frameId && artDir.frames.length) {
-        pageOv.frameId = artDir.frames[pageIdx % artDir.frames.length];
-      }
-      if (!pageOv.textureId && artDir.textures.length) {
-        pageOv.textureId = artDir.textures[pageIdx % artDir.textures.length];
+      const isNoirSeries = seriesPreset && (seriesPreset.id === 'vogue_noir_editorial' || seriesPreset.themeId === 'vogue_noir');
+      if (mode === 'magazine') {
+        pageOv.frameId = pageOv.frameId || 'clean';
+        pageOv.textureId = pageOv.textureId || 'solid';
+      } else {
+        if (!pageOv.frameId && artDir.frames.length) {
+          pageOv.frameId = artDir.frames[pageIdx % artDir.frames.length];
+        }
+        if (!pageOv.textureId && artDir.textures.length) {
+          pageOv.textureId = artDir.textures[pageIdx % artDir.textures.length];
+        }
       }
 
-      const isNoirSeries = seriesPreset && (seriesPreset.id === 'vogue_noir_editorial' || seriesPreset.themeId === 'vogue_noir');
-      const wantsAccentSticker = (pageOv.stickerId && pageOv.stickerId !== 'none') ||
-        (!isNoirSeries && chosenAdapted.length <= 4 && (pageIdx === 0 || isFinalWithPhotos || chosenTpl.breather || pageIdx % 2 === 1));
+      const wantsAccentSticker = mode !== 'magazine' && (
+        (pageOv.stickerId && pageOv.stickerId !== 'none') ||
+        (!isNoirSeries && chosenAdapted.length <= 4 && (pageIdx === 0 || isFinalWithPhotos || chosenTpl.breather || pageIdx % 2 === 1))
+      );
 
       let safeSticker = { stickerId: 'none', stickerX: 0, stickerY: 0, stickerScale: 1 };
       if (wantsAccentSticker) {
@@ -1810,6 +1936,8 @@
           ? [pageOv.stickerId, ...artDir.stickers]
           : artDir.stickers;
         safeSticker = pickFaceSafeSticker(stickerPool, primaryRect, faceRects, chosenTpl, pageIdx);
+      } else if (mode === 'magazine' && pageOv.stickerId && pageOv.stickerId !== 'none') {
+        safeSticker = { stickerId: pageOv.stickerId, stickerX: 0, stickerY: 0, stickerScale: 1 };
       }
       pageOv.stickerId = safeSticker.stickerId;
 
@@ -3375,6 +3503,7 @@
 
   global.SmartLogStudioEngine = {
     THEMES, TEXTURES, FRAMES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
+    getDefaultTemplates, getDefaultSeriesPresets, applyPresetLibrary, restoreDefaultPresets, extractTemplateFromPage, extractSeriesPresetFromState,
     getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, analyzePhotoPalette, computeFaceAutoPan, autoArrangePages, renderTemplateSvg,
     ensurePageLayers, renderPageToCanvas, ensureAssetsForPages, runPreFlight, buildZipBlob, buildPdfBlob, buildPsdBlob, onAssetsReady
   };
