@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `4.3.4`
+* **App Version**: `4.3.5`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-log/`)
 
@@ -18,7 +18,7 @@
 | `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 145 lines (\~9.3 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 180 lines (\~10.7 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.3.4` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 217 lines (\~9.7 KB) |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.3.5` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 217 lines (\~9.7 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`) & `data-device-tier` / `data-input-mode` (`touch` / `hybrid` / `desktop`) | 218 lines (\~6.2 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
 | `js/defaults.js` | Kamus `I18N` (ID/EN), `UMK_REGIONS`, `GL_DATA`/`GL_LABELS`, `STD_CATS`, dan `defaultState()` (`SmartLogDefaults`) | 221 lines (\~21.3 KB) |
@@ -901,4 +901,9 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 - **Streaming `.psd` Layer Extraction & Pixel Cap (`studio/js/layout-engine.js`, `studio/index.html`)**: Added `extractPsdLayerData()` inside `renderPageToCanvas()` (`captureLayers` mode) to extract tight bounding boxes and planar RGBA channels per layer immediately and release temporary `<canvas>` backing stores on every iteration, paired with an adaptive pixel ceiling (`12 MP` for Tier 1–2 devices, `28 MP` for Desktop) in `renderPageToPsdBlob()` to prevent OOM crashes on large Magazine spreads.
 - **Lazy-Asset Export Barrier (`studio/js/layout-engine.js`, `studio/index.html`)**: Added `ensureAssetsForPages()` (with 3-second offline-safe timeout) awaited in `#btnRunUnifiedExport` before rendering JPG, ZIP, PDF, or `.PSD` so recently selected textures, Baroque frames, and stickers are guaranteed to be decoded prior to export.
 - **ObjectURL Lifecycle & `.json` Import Validation (`studio/index.html`)**: Added `revokePhotoUrls()` on draft loads, project resets, `.json` imports, and photo re-linking to eliminate `blob:` memory leaks, and hardened `#importJsonInput` with `presetId`/`themeId`/`fontId` validation plus full mode/select/theme UI synchronization.
-- **Full Offline Pre-Cache (`sw.js`, `studio/index.html`)**: Added all 7 `/sortir/js/*.js` modules (`culling-worker.js`, `db-session.js`, `file-adapter.js`, `lru-cache.js`, `raw-extractor.js`, `studio-ui.js`, `worker-pool.js`) to `CORE_ASSETS`, bumped `OFFLINE_CACHE` to `smartlog-offline-v4.3.4`, and updated Studio script query strings to `?v=4.3.3`.
+- **Full Offline Pre-Cache (`sw.js`, `studio/index.html`)**: Added all 7 `/sortir/js/*.js` modules (`culling-worker.js`, `db-session.js`, `file-adapter.js`, `lru-cache.js`, `raw-extractor.js`, `studio-ui.js`, `worker-pool.js`) to `CORE_ASSETS`, bumped `OFFLINE_CACHE` to `smartlog-offline-v4.3.5`, and updated Studio script query strings to `?v=4.3.3`.
+
+### Update Log `v4.3.5` (Studio Layout Flexibility & Editable Preset Library)
+* **Editable & Persistent Preset Library (`studio/index.html`, `studio/js/layout-engine.js`)**: Seluruh `TEMPLATES` (*Tata Letak Halaman Ini*) dan `SERIES_PRESETS` (*Series Preset 1-Klik*) kini dikelola via penyimpanan persisten (`localStorage` key `smartlog_studio_preset_library_v1` + `SmartLogStudioDB` key `preset_library`), mendukung aksi **Buat Baru** (`+ Simpan Gaya Ini sebagai Series Preset`, `+ Simpan Halaman Ini sebagai Layout`), **Timpa (`Overwrite`)**, **Ubah Nama (`Rename`)**, **Hapus (`Delete`)** untuk preset bawaan maupun kustom, serta **Pulihkan Preset Bawaan** (`restoreDefaultPresets()`).
+* **Print Magazine Clean Default (`studio/js/layout-engine.js`)**: Seluruh template dan `magazineSeq` pada mode **Print Magazine (`magazine`)** kini menggunakan `frameId: 'clean'` dan `stickerId: 'none'` secara default (tanpa injeksi bingkai/stiker otomatis di `autoArrangePages` maupun `createPage`), kecuali dipasang manual oleh pengguna di tab *Style*.
+* **Tahap 1 Studio Flexibility (`studio/index.html`, `studio/js/studio-db.js`)**: Universal Custom Font Importer (`.TTF/.OTF/.WOFF/.WOFF2` + `window.queryLocalFonts()` via `SmartLogStudioDB` `DB_VERSION = 2` store `fonts`), perbaikan preview `#fontGrid` (`22px` & normalisasi tanda kutip ganda + 4 `@font-face` lokal), manajemen multi-ornamen independen, Target Scope granular (halaman & bingkai), kanvas awal bersih + Smart Reset modal, shortcut keyboard penuh, perbaikan `.c-sel-menu` saat scroll/resize, serta tombol cepat di tab `Slot` dan *auto-scroll* `#pageStrip`.
