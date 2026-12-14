@@ -78,6 +78,7 @@
   .layer-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
   .layer-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);cursor:pointer;font-size:11.5px}
   .layer-row.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 14%,var(--pn2))}
+  .layer-row.msel{border-color:#0EA5E9;background:color-mix(in srgb,#0EA5E9 13%,var(--pn2))}
   .layer-row.locked{opacity:.82}
   .layer-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
   .layer-acts{display:flex;align-items:center;gap:2px}
@@ -846,11 +847,12 @@
       <div class="rpanel" id="rp_layer">
         <div class="grp">
           <h4 id="h4LayerOrder" data-i18n-id="Susunan Layer (Depan ke Belakang)" data-i18n-en="Layer Stack (Front to Back)">Susunan Layer (Depan ke Belakang)</h4>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px">
             <button type="button" class="btn sm" id="btnAddExtraSlot">+ Slot Foto</button>
             <button type="button" class="btn sm" id="btnAddExtraText">+ Teks Bebas</button>
             <button type="button" class="btn sm" id="btnAddExtraSticker">+ Stiker Baru</button>
           </div>
+          <button type="button" class="btn sm" id="btnToggleMultiLayer" style="width:100%;margin-bottom:8px" data-i18n-id="Mode Multi-Pilih Layer (Ctrl/Cmd+Klik)" data-i18n-en="Multi-Select Layers (Ctrl/Cmd+Click)">Mode Multi-Pilih Layer (Ctrl/Cmd+Klik)</button>
           <div class="layer-list" id="layerList"></div>
           <div class="layer-row locked" style="margin-top:5px;cursor:default">
             <span id="bgLayerIco" style="display:inline-flex;align-items:center"></span>
@@ -980,9 +982,9 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.3.22"></script>
-<script src="./js/studio-db.js?v=4.3.22"></script>
-<script src="./js/layout-engine.js?v=4.3.22"></script>
+<script src="../js/device-profiler.js?v=4.3.27"></script>
+<script src="./js/studio-db.js?v=4.3.27"></script>
+<script src="./js/layout-engine.js?v=4.3.27"></script>
 <script>
 (function () {
   'use strict';
@@ -1252,6 +1254,8 @@
     activeSlotIdx: 0,
     slotDragMode: 'photo',
     selectedLayerUid: 'slot:0',
+    multiSelectUids: new Set(),
+    multiSelectMode: false,
     tplCat: 'all',
     viewZoom: 1,
     trayFilter: 'all',
@@ -1297,6 +1301,7 @@
     hist.idx = next;
     const obj = JSON.parse(hist.stack[hist.idx]);
     Object.assign(state, obj);
+    if (state.multiSelectUids) state.multiSelectUids.clear();
     $('#modeCarousel').classList.toggle('act', state.mode === 'carousel');
     $('#modeMagazine').classList.toggle('act', state.mode === 'magazine');
     syncSelectOptions();
@@ -1414,11 +1419,12 @@
       if (activePh && activePh.url) {
         thumbEl.innerHTML = `<img src="${activePh.url}" alt="">`;
         nameEl.textContent = activePh.name || L('Foto Terpasang', 'Placed Photo');
-        dimEl.textContent = `${activePh.w || '?'} × ${activePh.h || '?'} px`;
+        updateSlotDimReadout(pg, state.activeSlotIdx, activeSlot, activePh);
       } else {
         thumbEl.textContent = L('Kosong', 'Empty');
         nameEl.textContent = L('Slot masih kosong', 'Slot is empty');
         dimEl.textContent = L('Seret foto atau klik Ganti Foto', 'Drop photo or click Replace Photo');
+        dimEl.style.color = 'var(--mu)';
       }
     }
     if ($('#btnTogglePageLock')) {
@@ -1450,6 +1456,8 @@
     if ($('#btnDupSlot')) $('#btnDupSlot').disabled = !activeSlot;
     if ($('#btnSlotPickPhoto')) $('#btnSlotPickPhoto').disabled = slotCount === 0;
     if ($('#btnDelPage')) $('#btnDelPage').disabled = state.pages.length <= 1;
+    if ($('#btnMovePrev')) $('#btnMovePrev').disabled = state.activePageIdx <= 0;
+    if ($('#btnMoveNext')) $('#btnMoveNext').disabled = state.activePageIdx >= state.pages.length - 1;
     if ($('#selSlotSwap')) {
       const opts = [`<option value="">${L('Tukar dengan...', 'Swap with...')}</option>`];
       for (let i = 0; i < slotCount; i++) {
@@ -1983,6 +1991,15 @@
     const bar = $('#ctxQuickBar');
     const pg = state.pages[state.activePageIdx];
     if (!bar || !pg) return;
+    if (state.multiSelectUids && state.multiSelectUids.size >= 2) {
+      bar.innerHTML = `
+        <div class="ctx-grp">
+          <b>${state.multiSelectUids.size} ${L('Layer Terpilih','Layers Selected')}</b>
+          <button type="button" class="btn sm pr" data-ctx="openLayer">${ic('sliders', 13)}${L('Align & Grup','Align & Group')}</button>
+          <button type="button" class="btn sm" data-ctx="clearMulti">${ic('close', 13)}${L('Batal Multi-Pilih','Clear Multi-Select')}</button>
+        </div>`;
+      return;
+    }
     const uid = state.selectedLayerUid || (pg.slots && pg.slots.length ? ('slot:' + state.activeSlotIdx) : '');
     if (!uid) {
       bar.innerHTML = `
@@ -2058,6 +2075,7 @@
       brandTitle: state.brandTitle, showGuides: state.showGuides,
       selectedSlotIdx: state.activeSlotIdx,
       selectedLayerUid: state.selectedLayerUid,
+      multiSelectUids: Array.from(state.multiSelectUids || []),
       swapTargetIdx: (drag && drag.mode === 'swap') ? drag.targetIdx : -1,
       snapGuides: activeSnapGuides,
       pageNum: state.activePageIdx + 1, totalPages: state.pages.length
@@ -2137,9 +2155,22 @@
     const layers = E.ensurePageLayers(pg, tpl);
     const disp = [...layers].reverse();
 
+    const validUids = new Set(layers.map(l => l.uid));
+    if (state.multiSelectUids && state.multiSelectUids.size) {
+      Array.from(state.multiSelectUids).forEach(u => { if (!validUids.has(u)) state.multiSelectUids.delete(u); });
+    }
+    const multiBtn = $('#btnToggleMultiLayer');
+    if (multiBtn) {
+      const mCnt = state.multiSelectUids ? state.multiSelectUids.size : 0;
+      multiBtn.classList.toggle('pr', !!state.multiSelectMode);
+      multiBtn.textContent = mCnt >= 2
+        ? L(`Mode Multi-Pilih (${mCnt} dipilih)`, `Multi-Select (${mCnt} selected)`)
+        : L('Mode Multi-Pilih Layer (Ctrl/Cmd+Klik)', 'Multi-Select Layers (Ctrl/Cmd+Click)');
+    }
     listEl.innerHTML = disp.map((l, revIdx) => {
       const isAct = state.selectedLayerUid === l.uid;
-      return `<div class="layer-row ${isAct ? 'act' : ''} ${l.locked ? 'locked' : ''}" data-luid="${l.uid}">
+      const isMsel = state.multiSelectUids && state.multiSelectUids.has(l.uid);
+      return `<div class="layer-row ${isAct ? 'act' : ''} ${isMsel ? 'msel' : ''} ${l.locked ? 'locked' : ''}" data-luid="${l.uid}">
         <span class="layer-grip" data-lgrip="${l.uid}" title="${L('Tahan & geser untuk urutkan','Hold & drag to reorder')}">${ic('grip', 12)}</span>
         <span class="layer-name">${getLayerLabel(pg, l)}</span>
         <div class="layer-acts">
@@ -2151,6 +2182,45 @@
         </div>
       </div>`;
     }).join('');
+
+    const multiLayers = (state.multiSelectUids && state.multiSelectUids.size >= 2)
+      ? layers.filter(l => state.multiSelectUids.has(l.uid))
+      : [];
+    if (multiLayers.length >= 2) {
+      const lockedCnt = multiLayers.filter(l => l.locked).length;
+      const unlockedCnt = multiLayers.length - lockedCnt;
+      propEl.innerHTML = `
+        <h4 style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <span>${L('Multi-Pilih & Sejajarkan','Multi-Select & Align')}</span>
+          <span style="font-size:10.5px;color:var(--pr);font-weight:700">${multiLayers.length} ${L('Layer','Layers')}</span>
+        </h4>
+        ${lockedCnt > 0 ? `<div style="font-size:11px;color:var(--wn);margin-bottom:8px">${lockedCnt} ${L('layer terkunci dilewati otomatis','locked layer(s) skipped automatically')}</div>` : ''}
+        <label class="fld">${L('Sejajarkan Horizontal','Align Horizontal')}
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px">
+            <button type="button" class="btn sm" data-malign="left" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Kiri','Left')}</button>
+            <button type="button" class="btn sm" data-malign="centerH" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Tengah-H','Center-H')}</button>
+            <button type="button" class="btn sm" data-malign="right" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Kanan','Right')}</button>
+          </div>
+        </label>
+        <label class="fld">${L('Sejajarkan Vertikal','Align Vertical')}
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px">
+            <button type="button" class="btn sm" data-malign="top" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Atas','Top')}</button>
+            <button type="button" class="btn sm" data-malign="centerV" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Tengah-V','Center-V')}</button>
+            <button type="button" class="btn sm" data-malign="bottom" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Bawah','Bottom')}</button>
+          </div>
+        </label>
+        <label class="fld">${L('Geser Grup Presisi','Group Precision Nudge')}
+          <div class="nudge-pad">
+            <button type="button" class="btn sm" data-mnudge="l" title="${L('Kiri','Left')}" ${unlockedCnt < 1 ? 'disabled' : ''}>${ic('chevL', 13)}</button>
+            <button type="button" class="btn sm" data-mnudge="u" title="${L('Atas','Up')}" ${unlockedCnt < 1 ? 'disabled' : ''}>${ic('up', 13)}</button>
+            <button type="button" class="btn sm" data-mnudge="d" title="${L('Bawah','Down')}" ${unlockedCnt < 1 ? 'disabled' : ''}>${ic('down', 13)}</button>
+            <button type="button" class="btn sm" data-mnudge="r" title="${L('Kanan','Right')}" ${unlockedCnt < 1 ? 'disabled' : ''}>${ic('chevR', 13)}</button>
+          </div>
+        </label>
+        <div style="font-size:11px;color:var(--mu);margin-bottom:8px">${L('Tips: Seret salah satu layer terpilih di kanvas untuk memindahkan grup bersama-sama.','Tip: Drag any selected layer on canvas to move the group together.')}</div>
+        <button type="button" class="btn sm" data-mact="clearMulti" style="width:100%">${ic('close', 13)}${L('Batal Multi-Pilih','Clear Multi-Select')}</button>`;
+      return;
+    }
 
     const sel = layers.find(l => l.uid === state.selectedLayerUid) || layers[0];
     if (!sel) { propEl.innerHTML = ''; return; }
@@ -2337,6 +2407,21 @@
           <label class="fld">${L('Ukuran Teks','Font Size')}
             <input type="range" id="xtSize" min="0.016" max="0.11" step="0.002" value="${xt.fontSize || 0.036}">
           </label>
+          <div class="row2">
+            <label class="fld">${L('Rotasi','Rotate')} (<span id="lblXtRot">${xt.rot || 0}°</span>)
+              <div style="display:flex;gap:4px;align-items:center">
+                <input type="range" id="xtRot" min="-180" max="180" step="5" value="${xt.rot || 0}" style="flex:1">
+                <button type="button" class="btn sm" data-lpact="resetXtRot" style="padding:0 6px;min-height:24px;font-size:10px">0°</button>
+              </div>
+            </label>
+            <label class="fld">${L('Bayangan','Shadow')}
+              <select id="xtShadow">
+                <option value="none" ${(!xt.shadow || xt.shadow === 'none') ? 'selected' : ''}>${L('Tanpa','None')}</option>
+                <option value="soft" ${xt.shadow === 'soft' ? 'selected' : ''}>${L('Lembut','Soft')}</option>
+                <option value="editorial" ${xt.shadow === 'editorial' ? 'selected' : ''}>${L('Editorial','Editorial')}</option>
+              </select>
+            </label>
+          </div>
           ${nudgeHtml}
           <button type="button" class="btn sm" data-lpact="dupLayer" style="width:100%">${ic('copy', 13)}${L('Duplikat Teks','Duplicate Text')}</button>`;
       }
@@ -2415,6 +2500,184 @@
     return null;
   }
 
+  function toggleMultiSelectUid(uid) {
+    if (!uid) return;
+    if (!state.multiSelectUids) state.multiSelectUids = new Set();
+    if (state.multiSelectUids.size === 0 && state.selectedLayerUid && state.selectedLayerUid !== uid) {
+      state.multiSelectUids.add(state.selectedLayerUid);
+    }
+    if (state.multiSelectUids.has(uid)) {
+      state.multiSelectUids.delete(uid);
+      if (state.selectedLayerUid === uid) {
+        const rem = Array.from(state.multiSelectUids);
+        state.selectedLayerUid = rem.length ? rem[rem.length - 1] : uid;
+      }
+    } else {
+      state.multiSelectUids.add(uid);
+      state.selectedLayerUid = uid;
+    }
+    if (state.selectedLayerUid && state.selectedLayerUid.startsWith('slot:')) {
+      state.activeSlotIdx = parseInt(state.selectedLayerUid.split(':')[1], 10) || 0;
+    }
+  }
+
+  function buildGroupMoveItems(pg, tpl, layers) {
+    const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
+    const items = [];
+    layers.forEach(l => {
+      if (!l || l.locked || !state.multiSelectUids || !state.multiSelectUids.has(l.uid)) return;
+      if (l.kind === 'slot') {
+        const cur = (pg.slotBoxes && pg.slotBoxes[l.idx]) || aSlots[l.idx];
+        if (!cur) return;
+        const origBox = [...cur];
+        items.push({
+          uid: l.uid, kind: 'slot', idx: l.idx, origBox,
+          minDx: -origBox[0], maxDx: 1 - origBox[2] - origBox[0],
+          minDy: -origBox[1], maxDy: 1 - origBox[3] - origBox[1]
+        });
+      } else if (l.kind === 'text' || l.kind === 'quote' || l.kind === 'footer' || l.kind === 'sticker') {
+        const lim = l.kind === 'sticker' ? 0.55 : 0.48;
+        const ox = l.kind === 'text' ? (pg.titleOffsetX || 0)
+          : l.kind === 'quote' ? (pg.quoteOffsetX != null ? pg.quoteOffsetX : (pg.titleOffsetX || 0))
+          : l.kind === 'footer' ? (pg.footerOffsetX || 0)
+          : (pg.stickerX || 0);
+        const oy = l.kind === 'text' ? (pg.titleOffsetY || 0)
+          : l.kind === 'quote' ? (pg.quoteOffsetY != null ? pg.quoteOffsetY : (pg.titleOffsetY || 0))
+          : l.kind === 'footer' ? (pg.footerOffsetY || 0)
+          : (pg.stickerY || 0);
+        items.push({
+          uid: l.uid, kind: l.kind, ox, oy,
+          minDx: -lim - ox, maxDx: lim - ox,
+          minDy: -lim - oy, maxDy: lim - oy
+        });
+      } else if (l.kind === 'xtext') {
+        const xt = (pg.extraTexts || []).find(t => t.id === l.refId);
+        if (!xt) return;
+        const ox = xt.x || 0, oy = xt.y || 0, lim = 0.48;
+        items.push({
+          uid: l.uid, kind: 'xtext', refId: l.refId, ox, oy,
+          minDx: -lim - ox, maxDx: lim - ox,
+          minDy: -lim - oy, maxDy: lim - oy
+        });
+      } else if (l.kind === 'xsticker') {
+        const xs = (pg.extraStickers || []).find(s => s.id === l.refId);
+        if (!xs) return;
+        const ox = xs.x || 0, oy = xs.y || 0, lim = 0.55;
+        items.push({
+          uid: l.uid, kind: 'xsticker', refId: l.refId, ox, oy,
+          minDx: -lim - ox, maxDx: lim - ox,
+          minDy: -lim - oy, maxDy: lim - oy
+        });
+      }
+    });
+    return items;
+  }
+
+  function applyGroupDelta(pg, items, rawDx, rawDy) {
+    if (!items || !items.length) return;
+    let minDx = -Infinity, maxDx = Infinity, minDy = -Infinity, maxDy = Infinity;
+    items.forEach(it => {
+      minDx = Math.max(minDx, it.minDx);
+      maxDx = Math.min(maxDx, it.maxDx);
+      minDy = Math.max(minDy, it.minDy);
+      maxDy = Math.min(maxDy, it.maxDy);
+    });
+    const dx = minDx <= maxDx ? Math.max(minDx, Math.min(maxDx, rawDx)) : 0;
+    const dy = minDy <= maxDy ? Math.max(minDy, Math.min(maxDy, rawDy)) : 0;
+    items.forEach(it => {
+      if (it.kind === 'slot') {
+        pg.slotBoxes = pg.slotBoxes || {};
+        pg.slotBoxes[it.idx] = [it.origBox[0] + dx, it.origBox[1] + dy, it.origBox[2], it.origBox[3]];
+      } else if (it.kind === 'text') {
+        pg.titleOffsetX = it.ox + dx; pg.titleOffsetY = it.oy + dy;
+      } else if (it.kind === 'quote') {
+        pg.quoteOffsetX = it.ox + dx; pg.quoteOffsetY = it.oy + dy;
+      } else if (it.kind === 'footer') {
+        pg.footerOffsetX = it.ox + dx; pg.footerOffsetY = it.oy + dy;
+      } else if (it.kind === 'sticker') {
+        pg.stickerX = it.ox + dx; pg.stickerY = it.oy + dy;
+      } else if (it.kind === 'xtext') {
+        const xt = (pg.extraTexts || []).find(t => t.id === it.refId);
+        if (xt) { xt.x = it.ox + dx; xt.y = it.oy + dy; }
+      } else if (it.kind === 'xsticker') {
+        const xs = (pg.extraStickers || []).find(s => s.id === it.refId);
+        if (xs) { xs.x = it.ox + dx; xs.y = it.oy + dy; }
+      }
+    });
+  }
+
+  function alignSelectedLayers(alignType) {
+    const pg = state.pages[state.activePageIdx];
+    if (!pg || !state.multiSelectUids || state.multiSelectUids.size < 2) return;
+    const tpl = E.getTemplate(state.mode, pg.tplId);
+    const layers = E.ensurePageLayers(pg, tpl);
+    const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
+    const hitMap = new Map((canvas._hitBoxes || []).map(b => [b.uid, b.rect]));
+    const entries = [];
+    layers.forEach(l => {
+      if (!l || l.locked || !state.multiSelectUids.has(l.uid)) return;
+      let rect = hitMap.get(l.uid);
+      if (!rect && l.kind === 'slot') rect = (pg.slotBoxes && pg.slotBoxes[l.idx]) || aSlots[l.idx];
+      if (!rect) return;
+      entries.push({ layer: l, rect: [...rect] });
+    });
+    if (entries.length < 2) return;
+    const minX = Math.min(...entries.map(e => e.rect[0]));
+    const maxX = Math.max(...entries.map(e => e.rect[0] + e.rect[2]));
+    const minY = Math.min(...entries.map(e => e.rect[1]));
+    const maxY = Math.max(...entries.map(e => e.rect[1] + e.rect[3]));
+    const gCx = (minX + maxX) / 2;
+    const gCy = (minY + maxY) / 2;
+
+    entries.forEach(({ layer: l, rect }) => {
+      let dx = 0, dy = 0;
+      if (alignType === 'left') dx = minX - rect[0];
+      else if (alignType === 'centerH') dx = (gCx - rect[2] / 2) - rect[0];
+      else if (alignType === 'right') dx = (maxX - rect[2]) - rect[0];
+      else if (alignType === 'top') dy = minY - rect[1];
+      else if (alignType === 'centerV') dy = (gCy - rect[3] / 2) - rect[1];
+      else if (alignType === 'bottom') dy = (maxY - rect[3]) - rect[1];
+
+      if (l.kind === 'slot') {
+        const cur = (pg.slotBoxes && pg.slotBoxes[l.idx]) || aSlots[l.idx];
+        if (!cur) return;
+        pg.slotBoxes = pg.slotBoxes || {};
+        pg.slotBoxes[l.idx] = [
+          Math.max(0, Math.min(1 - cur[2], cur[0] + dx)),
+          Math.max(0, Math.min(1 - cur[3], cur[1] + dy)),
+          cur[2], cur[3]
+        ];
+      } else if (l.kind === 'text') {
+        pg.titleOffsetX = Math.max(-0.48, Math.min(0.48, (pg.titleOffsetX || 0) + dx));
+        pg.titleOffsetY = Math.max(-0.48, Math.min(0.48, (pg.titleOffsetY || 0) + dy));
+      } else if (l.kind === 'quote') {
+        const qx = pg.quoteOffsetX != null ? pg.quoteOffsetX : (pg.titleOffsetX || 0);
+        const qy = pg.quoteOffsetY != null ? pg.quoteOffsetY : (pg.titleOffsetY || 0);
+        pg.quoteOffsetX = Math.max(-0.48, Math.min(0.48, qx + dx));
+        pg.quoteOffsetY = Math.max(-0.48, Math.min(0.48, qy + dy));
+      } else if (l.kind === 'footer') {
+        pg.footerOffsetX = Math.max(-0.48, Math.min(0.48, (pg.footerOffsetX || 0) + dx));
+        pg.footerOffsetY = Math.max(-0.48, Math.min(0.48, (pg.footerOffsetY || 0) + dy));
+      } else if (l.kind === 'sticker') {
+        pg.stickerX = Math.max(-0.55, Math.min(0.55, (pg.stickerX || 0) + dx));
+        pg.stickerY = Math.max(-0.55, Math.min(0.55, (pg.stickerY || 0) + dy));
+      } else if (l.kind === 'xtext') {
+        const xt = (pg.extraTexts || []).find(t => t.id === l.refId);
+        if (xt) {
+          xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx));
+          xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy));
+        }
+      } else if (l.kind === 'xsticker') {
+        const xs = (pg.extraStickers || []).find(s => s.id === l.refId);
+        if (xs) {
+          xs.x = Math.max(-0.55, Math.min(0.55, (xs.x || 0) + dx));
+          xs.y = Math.max(-0.55, Math.min(0.55, (xs.y || 0) + dy));
+        }
+      }
+    });
+    refreshAll();
+  }
+
   canvas.addEventListener('pointermove', (e) => {
     const rect = canvas.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width;
@@ -2435,6 +2698,13 @@
     if (Math.abs(e.clientX - drag.x) > 3 || Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
+
+    if (drag.mode === 'groupMove') {
+      applyGroupDelta(pg, drag.items, dx, dy);
+      syncInputs();
+      drawPreview();
+      return;
+    }
 
     if (drag.mode === 'resize') {
       const delta = (dx + dy) * 1.4;
@@ -2569,6 +2839,34 @@
       return;
     }
 
+    if (e.ctrlKey || e.metaKey || state.multiSelectMode) {
+      toggleMultiSelectUid(hit.uid);
+      if (hit.uid === 'sticker:main' || hit.uid === 'sticker' || hit.uid.startsWith('xsticker:')) state.activeOrnamentUid = hit.uid === 'sticker:main' ? 'sticker' : hit.uid;
+      syncInputs();
+      renderLayerPanel();
+      renderCtxQuickBar();
+      drawPreview();
+      return;
+    }
+
+    if (state.multiSelectUids && state.multiSelectUids.size >= 2 && state.multiSelectUids.has(hit.uid)) {
+      const tpl = E.getTemplate(state.mode, pg.tplId);
+      const layers = E.ensurePageLayers(pg, tpl);
+      const items = buildGroupMoveItems(pg, tpl, layers);
+      state.selectedLayerUid = hit.uid;
+      if (hit.kind === 'slot') state.activeSlotIdx = hit.idx;
+      syncInputs();
+      renderLayerPanel();
+      renderCtxQuickBar();
+      drawPreview();
+      if (items.length) {
+        drag = { mode: 'groupMove', x: e.clientX, y: e.clientY, items, moved: false };
+        canvas.setPointerCapture(e.pointerId);
+      }
+      return;
+    }
+
+    if (state.multiSelectUids) state.multiSelectUids.clear();
     state.selectedLayerUid = hit.uid;
     if (hit.uid === 'sticker:main' || hit.uid === 'sticker' || hit.uid.startsWith('xsticker:')) state.activeOrnamentUid = hit.uid === 'sticker:main' ? 'sticker' : hit.uid;
     if (hit.kind === 'slot') state.activeSlotIdx = hit.idx;
@@ -2699,10 +2997,7 @@
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
     const boxes = (canvas._hitBoxes || []).filter(b => b && b.kind === 'slot' && b.rect);
-    const hitSlot = [...boxes].reverse().find(b => {
-      const [rx, ry, rw, rh2] = b.rect;
-      return nx >= rx && nx <= rx + rw && ny >= ry && ny <= ry + rh2;
-    });
+    const hitSlot = [...boxes].reverse().find(b => hitTestPoint(nx, ny, b, canvas.width, canvas.height));
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
     const targetIdx = hitSlot ? hitSlot.idx : state.activeSlotIdx;
@@ -2712,7 +3007,7 @@
       await addPhotoFiles(e.dataTransfer.files);
       const added = state.photos[beforeLen];
       if (added && pg.slots && pg.slots[targetIdx]) {
-        pg.slots[targetIdx].photoId = added.id;
+        assignPhotoToSlotWithFraming(pg, targetIdx, added.id);
         state.activeSlotIdx = targetIdx;
         state.selectedLayerUid = 'slot:' + targetIdx;
         refreshAll();
@@ -2723,10 +3018,7 @@
 
     const phId = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
     if (phId && state.photoMap[phId] && pg.slots && pg.slots[targetIdx]) {
-      pg.slots[targetIdx].photoId = phId;
-      pg.slots[targetIdx].zoom = 1;
-      pg.slots[targetIdx].panX = 0;
-      pg.slots[targetIdx].panY = 0;
+      assignPhotoToSlotWithFraming(pg, targetIdx, phId);
       state.activeSlotIdx = targetIdx;
       state.selectedLayerUid = 'slot:' + targetIdx;
       refreshAll();
@@ -2771,11 +3063,58 @@
   // ==================== Actions & Listeners ====================
   function setMode(newMode) {
     if (state.mode === newMode) return;
+    const prevMode = state.mode;
+    const hasUserWork = Array.isArray(state.pages) && state.pages.some(pg => pg && (
+      pg.locked ||
+      (pg.slots || []).some(s => s && s.photoId) ||
+      (pg.extraTexts && pg.extraTexts.length > 0) ||
+      (pg.extraStickers && pg.extraStickers.length > 0) ||
+      (pg.quote && String(pg.quote).trim().length > 0)
+    ));
     state.mode = newMode;
     state.presetId = newMode === 'carousel' ? 'carousel_45' : 'mag_20x30';
     $('#modeCarousel').classList.toggle('act', newMode === 'carousel');
     $('#modeMagazine').classList.toggle('act', newMode === 'magazine');
     state.tplCat = 'all';
+    if (state.multiSelectUids) state.multiSelectUids.clear();
+
+    if (hasUserWork) {
+      const targetList = E.TEMPLATES[newMode] || [];
+      state.pages.forEach(pg => {
+        if (!pg) return;
+        const prevTpl = E.getTemplate(prevMode, pg.tplId);
+        const filledCount = (pg.slots || []).filter(s => s && s.photoId).length;
+        const wanted = filledCount > 0 ? filledCount : (prevTpl && prevTpl.slots ? prevTpl.slots.length : 1);
+        let best = targetList.find(t => t.slots && t.slots.length === wanted);
+        if (!best) {
+          const ge = targetList.filter(t => t.slots && t.slots.length >= wanted).sort((a, b) => a.slots.length - b.slots.length);
+          best = ge[0] || targetList.slice().sort((a, b) => (b.slots ? b.slots.length : 0) - (a.slots ? a.slots.length : 0))[0];
+        }
+        if (best) E.changePageTemplate(pg, newMode, best.id);
+        if (Array.isArray(pg.extraTexts)) {
+          pg.extraTexts.forEach(xt => {
+            if (!xt) return;
+            xt.x = Math.max(-0.48, Math.min(0.48, Number(xt.x) || 0));
+            xt.y = Math.max(-0.48, Math.min(0.48, Number(xt.y) || 0));
+          });
+        }
+        if (Array.isArray(pg.extraStickers)) {
+          pg.extraStickers.forEach(xs => {
+            if (!xs) return;
+            xs.x = Math.max(-0.55, Math.min(0.55, Number(xs.x) || 0));
+            xs.y = Math.max(-0.55, Math.min(0.55, Number(xs.y) || 0));
+          });
+        }
+      });
+      state.activePageIdx = Math.max(0, Math.min(state.pages.length - 1, state.activePageIdx));
+      state.activeSlotIdx = 0;
+      state.selectedLayerUid = 'slot:0';
+      syncSelectOptions();
+      refreshAll();
+      if ($('#saveStatus')) $('#saveStatus').textContent = L('Mode diubah — halaman, foto, teks & ornamen dipertahankan', 'Mode switched — pages, photos, text & ornaments preserved');
+      return;
+    }
+
     if (newMode === 'magazine') {
       state.seriesId = 'clean_gallery_print';
       state.themeId = 'minimal'; state.textureId = 'solid'; state.frameId = 'clean'; state.fontId = 'editorial';
@@ -2861,6 +3200,8 @@
       if ($('#resetModal') && $('#resetModal').classList.contains('open')) { $('#resetModal').classList.remove('open'); return; }
       if ($('#localFontModal') && $('#localFontModal').classList.contains('open')) { $('#localFontModal').classList.remove('open'); return; }
       if (document.querySelector('.c-sel.open')) { closeAllCustomSelects(); return; }
+      if (state.multiSelectUids) state.multiSelectUids.clear();
+      state.multiSelectMode = false;
       state.selectedLayerUid = 'slot:0';
       refreshAll(true);
       return;
@@ -3184,9 +3525,16 @@
       state.activeSlotIdx = 0; state.selectedLayerUid = 'slot:0'; refreshAll();
     } else if (act === 'clear' && sl) { sl.photoId = null; sl.zoom = 1; sl.panX = 0; sl.panY = 0; refreshAll(); }
     else if (act === 'openSlot') { document.querySelector('.ws').classList.remove('hide-right'); openRightTab('slot'); }
-    else if (act === 'editLayer') {
+    else if (act === 'clearMulti') {
+      if (state.multiSelectUids) state.multiSelectUids.clear();
+      state.multiSelectMode = false;
+      renderLayerPanel();
+      renderCtxQuickBar();
+      drawPreview();
+    } else if (act === 'editLayer') {
       document.querySelector('.ws').classList.remove('hide-right');
-      if (state.selectedLayerUid === 'text') { openRightTab('text'); $('#inpTitle').focus(); }
+      if (state.selectedLayerUid === 'text:main' || state.selectedLayerUid === 'text') { openRightTab('text'); if ($('#inpTitle')) $('#inpTitle').focus(); }
+      else if (state.selectedLayerUid === 'quote:main' || state.selectedLayerUid === 'quote') { openRightTab('text'); if ($('#inpQuote')) $('#inpQuote').focus(); }
       else if (state.selectedLayerUid === 'sticker:main' || state.selectedLayerUid === 'sticker') openRightTab('style');
       else openRightTab('layer');
     } else if (act === 'delLayer') {
@@ -3363,7 +3711,7 @@
         panY = autoPan.panY;
       }
     }
-    pg.slots[slotIdx] = { photoId, zoom: 1, panX, panY, filter: prevFilter };
+    pg.slots[slotIdx] = { ...pg.slots[slotIdx], photoId, zoom: 1, panX, panY, filter: prevFilter };
   }
 
   if ($('#selTraySort')) {
@@ -3727,7 +4075,9 @@
     $('#canvasBox').addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') {
         pinchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pinchPts.size === 2) {
+        if (pinchPts.size >= 2) {
+          drag = null;
+          activeSnapGuides = null;
           const pts = Array.from(pinchPts.values());
           pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
           pinchStartZoom = state.viewZoom;
@@ -3817,6 +4167,7 @@
       copy.layers = copy.layers.map(l => (l && idMap.has(l.uid)) ? { ...l, ...idMap.get(l.uid) } : l);
     }
     state.pages.splice(state.activePageIdx + 1, 0, copy);
+    if (state.multiSelectUids) state.multiSelectUids.clear();
     state.activePageIdx += 1;
     refreshAll();
   });
@@ -3825,6 +4176,7 @@
     const maxP = state.mode === 'carousel' ? 15 : 40;
     if (state.pages.length >= maxP) return alert(L(`Maksimal ${maxP} halaman.`,`Maximum ${maxP} pages.`));
     state.pages.push(E.createPage(state.mode, state.mode === 'carousel' ? 'c_split_2v' : 'm_split_2'));
+    if (state.multiSelectUids) state.multiSelectUids.clear();
     state.activePageIdx = state.pages.length - 1; state.activeSlotIdx = 0;
     refreshAll();
   });
@@ -3832,6 +4184,7 @@
   $('#btnDelPage').addEventListener('click', () => {
     if (state.pages.length <= 1) return;
     state.pages.splice(state.activePageIdx, 1);
+    if (state.multiSelectUids) state.multiSelectUids.clear();
     state.activePageIdx = Math.max(0, state.activePageIdx - 1); state.activeSlotIdx = 0;
     const remPg = state.pages[state.activePageIdx];
     state.selectedLayerUid = (remPg && remPg.slots && remPg.slots.length) ? 'slot:0' : '';
@@ -3842,6 +4195,12 @@
     const i = state.activePageIdx, j = i + dir;
     if (j < 0 || j >= state.pages.length) return;
     const tmp = state.pages[i]; state.pages[i] = state.pages[j]; state.pages[j] = tmp;
+    if (state.styleSelectedPages && state.styleSelectedPages.size) {
+      const hasI = state.styleSelectedPages.has(i);
+      const hasJ = state.styleSelectedPages.has(j);
+      if (hasI) state.styleSelectedPages.add(j); else state.styleSelectedPages.delete(j);
+      if (hasJ) state.styleSelectedPages.add(i); else state.styleSelectedPages.delete(i);
+    }
     state.activePageIdx = j;
     refreshAll();
   }
@@ -3854,6 +4213,7 @@
     const prevPg = state.activePageIdx;
     const nextPg = Number(chip.dataset.pg) || 0;
     state.activePageIdx = nextPg;
+    if (state.multiSelectUids) state.multiSelectUids.clear();
     state.activeSlotIdx = 0; state.swapSource = null;
     $('#btnSwapMode').classList.remove('pr');
     refreshAll(true);
@@ -4454,6 +4814,18 @@
     refreshAll();
   });
 
+  if ($('#btnToggleMultiLayer')) {
+    $('#btnToggleMultiLayer').addEventListener('click', () => {
+      state.multiSelectMode = !state.multiSelectMode;
+      if (!state.multiSelectMode && state.multiSelectUids && state.multiSelectUids.size <= 1) {
+        state.multiSelectUids.clear();
+      }
+      renderLayerPanel();
+      renderCtxQuickBar();
+      drawPreview();
+    });
+  }
+
   $('#btnAddExtraSticker').addEventListener('click', () => {
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
@@ -4488,7 +4860,7 @@
   $('#layerList').addEventListener('pointermove', (e) => {
     if (!layerDrag) return;
     const listEl = $('#layerList');
-    const rows = Array.from(listEl.querySelectorAll('.layer-row'));
+    const rows = Array.from(listEl.querySelectorAll('.layer-row[data-luid]'));
     const over = rows.find(r => {
       if (r === layerDrag.row) return false;
       const rc = r.getBoundingClientRect();
@@ -4615,6 +4987,7 @@
           pg.extraStickers = (pg.extraStickers || []).filter(s => s.id !== l.refId);
           if (state.selectedLayerUid === uid) state.selectedLayerUid = (pg.slots && pg.slots.length) ? 'slot:0' : '';
         }
+        if (state.multiSelectUids) state.multiSelectUids.delete(uid);
         pushHistory();
       }
       refreshAll();
@@ -4622,8 +4995,13 @@
     }
     const row = e.target.closest('[data-luid]');
     if (!row) return;
-    state.selectedLayerUid = row.dataset.luid;
-    if (state.selectedLayerUid.startsWith('slot:')) state.activeSlotIdx = parseInt(state.selectedLayerUid.split(':')[1], 10) || 0;
+    if (e.ctrlKey || e.metaKey || state.multiSelectMode) {
+      toggleMultiSelectUid(row.dataset.luid);
+    } else {
+      if (state.multiSelectUids) state.multiSelectUids.clear();
+      state.selectedLayerUid = row.dataset.luid;
+      if (state.selectedLayerUid.startsWith('slot:')) state.activeSlotIdx = parseInt(state.selectedLayerUid.split(':')[1], 10) || 0;
+    }
     syncInputs();
     renderLayerPanel();
     renderCtxQuickBar();
@@ -4719,6 +5097,8 @@
       else if (e.target.id === 'xtStyle') xt.fontStyle = e.target.value;
       else if (e.target.id === 'xtColor') xt.color = e.target.value;
       else if (e.target.id === 'xtSize') xt.fontSize = parseFloat(e.target.value);
+      else if (e.target.id === 'xtRot') { xt.rot = parseInt(e.target.value, 10) || 0; if ($('#lblXtRot')) $('#lblXtRot').textContent = `${xt.rot}°`; }
+      else if (e.target.id === 'xtShadow') xt.shadow = e.target.value;
       drawPreview(); renderStrip();
       if (isCommit) pushHistory();
       scheduleAutoSave();
@@ -4750,6 +5130,35 @@
     if (!pg) return;
     const tpl = E.getTemplate(state.mode, pg.tplId);
     const layers = E.ensurePageLayers(pg, tpl);
+
+    const maBtn = e.target.closest('[data-malign]');
+    if (maBtn) {
+      alignSelectedLayers(maBtn.dataset.malign);
+      return;
+    }
+    const mnBtn = e.target.closest('[data-mnudge]');
+    if (mnBtn) {
+      const dir = mnBtn.dataset.mnudge;
+      const step = 0.02;
+      const dx = dir === 'l' ? -step : (dir === 'r' ? step : 0);
+      const dy = dir === 'u' ? -step : (dir === 'd' ? step : 0);
+      const items = buildGroupMoveItems(pg, tpl, layers);
+      if (items.length) {
+        applyGroupDelta(pg, items, dx, dy);
+        refreshAll();
+      }
+      return;
+    }
+    const mActBtn = e.target.closest('[data-mact]');
+    if (mActBtn && mActBtn.dataset.mact === 'clearMulti') {
+      if (state.multiSelectUids) state.multiSelectUids.clear();
+      state.multiSelectMode = false;
+      renderLayerPanel();
+      renderCtxQuickBar();
+      drawPreview();
+      return;
+    }
+
     const sel = layers.find(l => l.uid === state.selectedLayerUid);
     if (!sel) return;
 
@@ -4800,13 +5209,14 @@
     else if (act === 'resetSlotBox' && pg.slotBoxes) { delete pg.slotBoxes[sel.idx]; pushHistory(); refreshAll(); }
     else if (act === 'flipSlotX' && pg.slots && pg.slots[sel.idx]) { pg.slots[sel.idx].flipX = !pg.slots[sel.idx].flipX; pushHistory(); refreshAll(); }
     else if (act === 'resetSlotRot' && pg.slots && pg.slots[sel.idx]) { pg.slots[sel.idx].rot = 0; pushHistory(); refreshAll(); }
+    else if (act === 'resetXtRot' && sel.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === sel.refId); if (xt) { xt.rot = 0; pushHistory(); refreshAll(); } }
     else if (act === 'dupSlot') { duplicateSlotAt(sel.idx); }
     else if (act === 'pickPhoto') {
       if (window.innerWidth < 1024) document.querySelector('[data-mpane="left"]').click();
       else if (!state.photos.length) $('#photoInput').click();
       else { $('.ws').classList.remove('hide-left'); }
     } else if (act === 'clearSlot' && pg.slots[sel.idx]) {
-      pg.slots[sel.idx] = { photoId: null, zoom: 1, panX: 0, panY: 0, filter: 'color' };
+      pg.slots[sel.idx] = { ...pg.slots[sel.idx], photoId: null, zoom: 1, panX: 0, panY: 0, filter: 'color' };
       refreshAll();
     } else if (act === 'openStyle') {
       openRightTab('style');
@@ -4984,12 +5394,40 @@
     const sl = pg && pg.slots && pg.slots[state.activeSlotIdx];
     if (sl) { sl.filter = e.target.value; pushHistory(); refreshAll(); }
   });
+  function updateSlotDimReadout(pg, sIdx, sl, ph) {
+    const dimEl = $('#lblSlotPhotoDim');
+    if (!dimEl || !pg || !sl || !ph) return;
+    const pr = getActivePreset();
+    const tpl = E.getTemplate(state.mode, pg.tplId);
+    const aSlots = E.getAdaptedSlots(tpl, pr.w, pr.h);
+    const rect = (pg.slotBoxes && pg.slotBoxes[sIdx]) || aSlots[sIdx] || [0, 0, 1, 1];
+    const z = Math.max(1, Number(sl.zoom) || 1);
+    if (pr.mode === 'magazine' && pr.cmW) {
+      const inchW = Math.max(0.5, rect[2] * pr.cmW / 2.54);
+      const inchH = Math.max(0.5, rect[3] * pr.cmH / 2.54);
+      const effDpi = Math.round(Math.min((ph.w || 0) / inchW, (ph.h || 0) / inchH) / z);
+      const warn = effDpi < 180;
+      dimEl.textContent = `${ph.w || '?'} × ${ph.h || '?'} px · ${effDpi} DPI${warn ? ' (! Low-Res)' : ''}`;
+      dimEl.style.color = warn ? 'var(--warn, #f59e0b)' : 'var(--mu)';
+    } else {
+      const needW = Math.max(320, rect[2] * pr.w);
+      const needH = Math.max(320, rect[3] * pr.h);
+      const warn = ((ph.w || 0) / z) < needW * 0.7 || ((ph.h || 0) / z) < needH * 0.7;
+      dimEl.textContent = `${ph.w || '?'} × ${ph.h || '?'} px${warn ? ' · ! Low-Res' : ' · OK'}`;
+      dimEl.style.color = warn ? 'var(--warn, #f59e0b)' : 'var(--mu)';
+    }
+  }
+
   function updateCrop(key, val) {
     const pg = state.pages[state.activePageIdx];
     const sl = pg && pg.slots && pg.slots[state.activeSlotIdx];
     if (!sl) return;
     sl[key] = Number(val);
-    if (key === 'zoom') $('#lblZoom').textContent = `${Number(val).toFixed(2)}×`;
+    if (key === 'zoom') {
+      $('#lblZoom').textContent = `${Number(val).toFixed(2)}×`;
+      const ph = sl.photoId ? state.photoMap[sl.photoId] : null;
+      if (ph) updateSlotDimReadout(pg, state.activeSlotIdx, sl, ph);
+    }
     drawPreview(); renderStrip(); scheduleAutoSave();
   }
   $('#rngZoom').addEventListener('input', e => updateCrop('zoom', e.target.value));
@@ -5173,6 +5611,7 @@
       const sIdx = parseInt(chip.dataset.pfslot, 10);
       if (Number.isNaN(pIdx) || Number.isNaN(sIdx)) return;
       const prevPg = state.activePageIdx;
+    if (state.multiSelectUids) state.multiSelectUids.clear();
       state.activePageIdx = Math.max(0, Math.min(state.pages.length - 1, pIdx));
       state.activeSlotIdx = Math.max(0, sIdx);
       state.selectedLayerUid = 'slot:' + state.activeSlotIdx;

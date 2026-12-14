@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `4.3.22`
+* **App Version**: `4.3.27`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-log/`)
 
@@ -18,7 +18,7 @@
 | `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 160 lines (\~9.7 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 196 lines (\~11.5 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.3.22` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 224 lines (\~9.9 KB) |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.3.27` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 224 lines (\~9.9 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`), `getProfile()`/`getTier()`, `data-device-tier`, `data-input-mode`, `data-viewport`, & `data-low-spec` | 244 lines (\~7.5 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
 | `js/defaults.js` | Kamus `I18N` (ID/EN), `UMK_REGIONS`, `GL_DATA`/`GL_LABELS`, `STD_CATS`, dan `defaultState()` (`SmartLogDefaults`) | 221 lines (\~21.3 KB) |
@@ -33,8 +33,8 @@
 | `sortir/js/culling-worker.js` | Module Web Worker (adaptive `aiAnalysisDim` `640`–`1280px`, single-truth `imageOrientation: 'from-image'`): Face-ROI brightness, MediaPipe Face Landmarker WASM (`numFaces: 12`, `EAR < 0.18`), `computeSharpnessHotspot4x4` fallback, 64-bit `dHash` | 581 lines (\~17.7 KB) |
 | `sortir/js/worker-pool.js` | Adaptive Parallel Web Worker pool (`2`–`8` workers per Tier + `aiAnalysisDim`), `detectBatteryThermalGuard()` (`navigator.getBattery()` <= 20% cap 1–2 workers + `40ms` pause), Transferable `ArrayBuffer` + `clusterBurstPhotos` | 520 lines (\~17.8 KB) |
 | `sortir/js/studio-ui.js` | `IntersectionObserver` + 4-concurrent thumb queue, Adaptive Tier Cache (`60`–`250` / `3`–`12`), Instant Thumbnail-First + Cancelable Async Upgrade (`++navRequestId`/`++cmpRequestId`), `150ms` nav throttle, Wrapper-Locked Face Reticle, Adaptive Split-Compare (`2`–`4` slots), Multi-Camera Clock Drift Sync, Battery Saver Badge, Tier 1–2 `>1.500` RAW Folder Guard, WhatsApp Client Matcher, dynamic `beforeunload` (`isScanning`/`isExporting`) | 2,453 lines (\~94.2 KB) |
-| `studio/index.html` | **Studio Layout** SPA (`Carousel Sosmed` & `Magazine Cetak`): 3-step Workflow Bar (`#wfBar`), collapsible sidebars, Contextual Quick Bar (`#ctxQuickBar`), Filmstrip + Grid Overview (`G`) drag-reorder, interactive Canvas manipulation (`pointerdown/move/up`, resize handles, Z-order Layer panel), Drag-and-Drop tray/OS files, SVG icon system (`IC`/`ic()`), 300 DPI JPG/ZIP/PDF exporter, ID/EN & `smartlog.v4.unified` theme/favicon sync | 6,173 lines (\~335.1 KB) |
-| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames, `42` Font Pairings, `53` PNG Stickers, `16` Output Presets (`5` Carousel + `11` Magazine), `50` Carousel Templates, `60` Magazine Spreads, `39` Art-Direction Series Presets, Anti-Monotony `autoArrangePages`, live DPI badge & bleed/spine guides | 3,630 lines (\~212.4 KB) |
+| `studio/index.html` | **Studio Layout** SPA (`Carousel Sosmed` & `Magazine Cetak`): 3-step Workflow Bar (`#wfBar`), collapsible sidebars, Contextual Quick Bar (`#ctxQuickBar`), Filmstrip + Grid Overview (`G`) drag-reorder, interactive Canvas manipulation (`pointerdown/move/up`, resize handles, Z-order Layer panel), Drag-and-Drop tray/OS files, SVG icon system (`IC`/`ic()`), 300 DPI JPG/ZIP/PDF exporter, ID/EN & `smartlog.v4.unified` theme/favicon sync | 6,612 lines (\~357.2 KB) |
+| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames, `42` Font Pairings, `53` PNG Stickers, `16` Output Presets (`5` Carousel + `11` Magazine), `50` Carousel Templates, `60` Magazine Spreads, `39` Art-Direction Series Presets, Anti-Monotony `autoArrangePages`, live DPI badge & bleed/spine guides | 3,663 lines (\~213.8 KB) |
 | `studio/js/studio-db.js` | IndexedDB persistence (`SmartLogStudioDB`) for Studio project auto-save, photo/custom-sticker blobs, and `/sortir/` → `/studio/` photo handoff | 595 lines (\~21.6 KB) |
 
 ## 2. State, Storage & Multi-Device Sync Contract
@@ -1027,3 +1027,40 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
   * Memperbaiki bug rotasi ganda (`2× sl.rot`) pada `extractTemplateFromPage()` saat menyimpan atau menimpa layout kustom dengan `slotMeta`.
   * `changePageTemplate()` kini langsung memanggil `ensurePageLayers(page, tpl)` untuk menyinkronkan Z-order layer; `#btnApplyLayoutAll` menjaga foto yang sudah terpasang tetap aman meski slot sebelumnya kosong dan memanggil `E.ensurePageLayers(pg, tpl)`; penghapusan template di `#tplGrid` kini menjaga minimal 1 template tersisa dan me-remap `pg.tplId` yang terhapus.
 * **Sinkronisasi Versi & Cache (`sw.js`, `studio/js/layout-engine.js`, `studio/index.html`, `ARCHITECTURE.md`)**: Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.22`.
+### Update Log `v4.3.23` (Tahap 1 — Magazine Spine-Safe Grids & Proteksi Properti Eksplorasi Slot)
+* **Penyempurnaan 11 Template `Print Magazine` Aman Lipatan `Spine` (`studio/js/layout-engine.js`)**:
+  * Menata ulang pembagian kolom kiri (`0.04–0.47`) dan kanan (`0.53–0.96`) pada `m_cols_3`, `m_cols_5`, `m_grid_3x2`, `m_filmstrip_6`, `m_5_top2_bot3`, `m_8_asym_mix`, `m_9_hero_8grid`, `m_9_grid_3x3_wide`, `m_10_mosaic`, dan `m_contact_sheet_6` agar foto multi-kolom tidak lagi terbelah garis lipatan `x = 0.50`, serta merapikan `m_scrapbook_4` hingga `0` tumpang tindih.
+* **Proteksi Properti Eksplorasi Slot (`studio/index.html`, `studio/js/layout-engine.js`)**:
+  * `assignPhotoToSlotWithFraming()`, tombol `clearSlot` di `#layerPropBox`, dan `changePageTemplate()` kini mempertahankan `shape`, `rot`, `shadow`, `flipX`, `borderWidth`, `borderColor`, dan `frameId` saat mengganti foto, menghapus foto dari slot, maupun berganti template.
+* **Sinkronisasi Versi & Cache (`sw.js`, `studio/js/layout-engine.js`, `studio/index.html`, `ARCHITECTURE.md`)**: Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.23`.
+### Update Log `v4.3.24` (Tahap 2 — Keamanan Perpindahan Mode Social Carousel ↔ Print Magazine)
+* **Migrasi Halaman Aman di `setMode()` (`studio/index.html`)**:
+  * Saat pengguna sudah memiliki foto terpasang, kutipan, teks bebas (`extraTexts`), stiker (`extraStickers`), atau halaman terkunci (`pg.locked`), perpindahan mode *Social Carousel ↔ Print Magazine* kini mengadaptasi tiap halaman ke template terdekat di mode tujuan melalui `E.changePageTemplate()` sambil mempertahankan seluruh foto, teks, ornamen, dan status kunci halaman (tidak lagi menimpa seluruh proyek dengan `autoArrangePages()`).
+* **Sinkronisasi Versi & Cache (`sw.js`, `studio/js/layout-engine.js`, `studio/index.html`, `ARCHITECTURE.md`)**: Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.24`.
+### Update Log `v4.3.25` (Tahap 3 — Peringatan Real-Time DPI & Low-Res saat Zoom)
+* **Indikator Real-Time `Low-Res` & `DPI` saat Zoom (`studio/index.html`, `studio/js/layout-engine.js`)**:
+  * `drawSlotAt()` kini tetap menampilkan lencana peringatan `! dpi` / `! Low-Res` pada slot aktif saat di-zoom (`zoom > 1.05`) meskipun `Guides` dimatikan (sementara ekspor tetap bersih karena `selectedSlotIdx === -1`).
+  * `#lblSlotPhotoDim` di tab **Slot** kini menghitung dan memperbarui status ketajaman (`DPI` / `! Low-Res`) secara langsung setiap kali slider `#rngZoom` digeser.
+* **Sinkronisasi Versi & Cache (`sw.js`, `studio/js/layout-engine.js`, `studio/index.html`, `ARCHITECTURE.md`)**: Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.25`.
+### Update Log `v4.3.26` (Cross-Device Drag & Drop + Layer Stack Hardening)
+* **Presisi `Drop` Kanvas pada Slot Terputar & Face Auto-Pan (`studio/index.html`)**:
+  * Handler `canvas.drop` (baik untuk file OS maupun foto dari `#photoTray`) kini menggunakan `hitTestPoint()` yang memperhitungkan rotasi slot (`rotDeg`) serta memanggil `assignPhotoToSlotWithFraming()` sehingga properti eksplorasi slot (`shape`, `rot`, `shadow`, `border`) tetap utuh dan *Face Auto-Pan* langsung aktif.
+* **Proteksi Multi-Touch Pinch-Zoom (`studio/index.html`)**:
+  * Saat 2 jari terdeteksi pada `#canvasBox` untuk *pinch-zoom*, `drag` satu jari dan `activeSnapGuides` langsung dibatalkan agar tidak menggeser atau meng-crop foto secara tidak sengaja di tablet/mobile.
+* **Proteksi Batas Bawah FLIP Drag Layer Stack (`studio/index.html`)**:
+  * `#layerList` `pointermove` kini memfilter `.layer-row[data-luid]` agar layer tidak dapat diseret secara visual ke bawah baris `Background (Locked)`.
+* **Sinkronisasi Versi & Cache (`sw.js`, `studio/js/layout-engine.js`, `studio/index.html`, `ARCHITECTURE.md`)**: Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.26`.
+### Update Log `v4.3.27` (Tahap A & Tahap B — Rotasi/Shadow Teks Bebas, Sinkronisasi movePage, & Multi-Select + Align Toolbar)
+* **Tahap A — Rotasi & Bayangan Teks Bebas + Sinkronisasi `movePage` (`studio/js/layout-engine.js`, `studio/index.html`)**:
+  * `drawExtraTextItem()` kini memutar teks bebas (`extraTexts`) di sekitar titik pusat `(cx, cy)` sesuai `xt.rot` (`-180°..180°`), merender efek bayangan proporsional (`xt.shadow`: `none` / `soft` / `editorial`) di dalam `ctx.save()/restore()`, dan mengembalikan hitbox `[bx/W, (cy - bh/2)/H, bw/W, bh/H, rotDeg]`.
+  * Panel properti `#layerPropBox` untuk `xtext` kini dilengkapi slider `#xtRot` + tombol reset `0°` (`resetXtRot`) serta pemilih `#xtShadow`.
+  * `movePage(dir)` kini memetakan ulang indeks `state.styleSelectedPages` saat halaman ditukar dan menyinkronkan status `disabled` pada `#btnMovePrev` / `#btnMoveNext`.
+* **Tahap B — Multi-Select Layer & Align Toolbar (`studio/index.html`, `studio/js/layout-engine.js`)**:
+  * Menambahkan `state.multiSelectUids` (`Set`) dan `state.multiSelectMode` serta tombol `#btnToggleMultiLayer` di tab **Layers** (`#rp_layer`). Mendukung `Ctrl/Cmd + Klik` pada desktop maupun toggle **Mode Multi-Pilih Layer** di perangkat sentuh (tanpa bentrok dengan `Shift + Drag` Quick Swap Slot).
+  * `renderPageToCanvas()` menyorot layer multi-pilihan dengan garis putus-putus `#0EA5E9` pada kanvas dan menyembunyikan handle resize tunggal saat `>= 2` layer terpilih; `#layerList` menyorot baris dengan kelas `.layer-row.msel`.
+  * `#layerPropBox` menampilkan **Multi-Select & Align Toolbar** (`Kiri`, `Tengah-H`, `Kanan`, `Atas`, `Tengah-V`, `Bawah`, `Geser Grup Presisi`, dan `Batal Multi-Pilih`) serta mendukung seret grup langsung di kanvas (`drag.mode === 'groupMove'`) dengan penjepitan batas bersama (*common clamping*) dan melewati layer terkunci (`locked === true`).
+  * `state.multiSelectUids` otomatis dibersihkan saat klik tunggal tanpa modifier, pindah/tambah/hapus halaman, `setMode()`, dan `applyHistory()` (Undo/Redo).
+  * **Audit Penggunaan Riil (`v4.3.27`)**: Mengekspor `createEmptySlot` pada `SmartLogStudioEngine` (mencegah crash `TypeError` saat klik `+ Slot Foto` atau `Terapkan ke Semua`), membersihkan `multiSelectUids` + `multiSelectMode` saat tombol `Escape`, serta menyelaraskan `#ctxQuickBar` untuk status multi-pilih dan routing UID `text:main` / `quote:main`.
+* **Validasi & Sinkronisasi Versi (`sw.js`, `studio/js/layout-engine.js`, `studio/index.html`, `ARCHITECTURE.md`)**:
+  * Validasi `node --check` pada seluruh file JS & blok skrip inline `studio/index.html` (`0` error) serta `check_web_app.py` (`0 JS_SYNTAX`, `0` warning).
+  * Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.27`.

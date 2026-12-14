@@ -1,5 +1,5 @@
 /**
- * studio/js/layout-engine.js (v4.3.22)
+ * studio/js/layout-engine.js (v4.3.27)
  * Smart Log Studio Layout Engine — Magazine Cetak & Carousel Sosmed (4:5 & 3:4)
  * 100% Client-Side, Offline-Ready (Procedural Frames, Textures, Editorial Typography, Custom PNG Stickers, ZIP & PDF)
  */
@@ -358,7 +358,7 @@
       { id: 'm_asym_2_wv',       name: '2 Foto Lebar + Potret', nameEn: '2 Wide + Portrait', cat: '2',    slots: [[0.04, 0.08, 0.60, 0.84], [0.67, 0.08, 0.29, 0.84]], hasTitle: false },
       { id: 'm_center_duo_2',    name: '2 Foto Fokus Tengah', nameEn: '2 Center Focus',   cat: '2',    slots: [[0.18, 0.14, 0.30, 0.72], [0.52, 0.14, 0.30, 0.72]], hasTitle: false },
       // 3–4 Foto
-      { id: 'm_cols_3',          name: '3 Kolom Simetris', nameEn: '3 Symmetric Cols',      cat: '3-4',  slots: [[0.04, 0.10, 0.29, 0.80], [0.355, 0.10, 0.29, 0.80], [0.67, 0.10, 0.29, 0.80]], hasTitle: false },
+      { id: 'm_cols_3',          name: '3 Kolom Editorial', nameEn: '3 Editorial Cols',     cat: '3-4',  slots: [[0.04, 0.10, 0.43, 0.80], [0.53, 0.10, 0.205, 0.80], [0.755, 0.10, 0.205, 0.80]], hasTitle: false },
       { id: 'm_asym_3',          name: '3 Foto Asimetris', nameEn: '3 Asymmetric',      cat: '3-4',  slots: [[0.04, 0.08, 0.43, 0.84], [0.53, 0.08, 0.43, 0.40], [0.53, 0.52, 0.43, 0.40]], hasTitle: false },
       { id: 'm_wide_2stack_3',   name: '1 Lebar + 2 Susun', nameEn: '1 Wide + 2 Stack',     cat: '3-4',  slots: [[0.04, 0.08, 0.62, 0.84], [0.69, 0.08, 0.27, 0.40], [0.69, 0.52, 0.27, 0.40]], hasTitle: false },
       { id: 'm_flank_3',         name: '1 Tengah + 2 Samping', nameEn: '1 Center + 2 Flank',  cat: '3-4',  slots: [[0.04, 0.10, 0.20, 0.80], [0.27, 0.10, 0.46, 0.80], [0.76, 0.10, 0.20, 0.80]], hasTitle: false },
@@ -366,13 +366,13 @@
       { id: 'm_hstrip_4',        name: '4 Strip Horizontal', nameEn: '4 Horizontal Strips',    cat: '3-4',  slots: [[0.04, 0.20, 0.215, 0.60], [0.275, 0.20, 0.215, 0.60], [0.51, 0.20, 0.215, 0.60], [0.745, 0.20, 0.215, 0.60]], hasTitle: false },
       { id: 'm_cinema_4',        name: 'Cinema 4-Strip', nameEn: 'Cinema 4-Strip',        cat: '3-4',  slots: [[0.04, 0.06, 0.92, 0.20], [0.04, 0.28, 0.92, 0.20], [0.04, 0.50, 0.92, 0.20], [0.04, 0.72, 0.92, 0.20]], hasTitle: false },
       { id: 'm_grid_4',          name: '4 Foto Spread 2+2', nameEn: '4 Spread 2+2',     cat: '3-4',  slots: [[0.04, 0.08, 0.205, 0.84], [0.265, 0.08, 0.205, 0.84], [0.53, 0.08, 0.43, 0.40], [0.53, 0.52, 0.43, 0.40]], hasTitle: false },
-      { id: 'm_scrapbook_4',     name: 'Scrapbook Kolase 4', nameEn: 'Scrapbook 4',    cat: '3-4',  slots: [[0.05, 0.16, 0.22, 0.38, -3], [0.24, 0.48, 0.22, 0.40, 3], [0.54, 0.16, 0.40, 0.35, 1.5], [0.54, 0.54, 0.40, 0.36, -2]], hasTitle: true },
+      { id: 'm_scrapbook_4',     name: 'Scrapbook Kolase 4', nameEn: 'Scrapbook 4',    cat: '3-4',  slots: [[0.05, 0.16, 0.20, 0.38, -3], [0.26, 0.48, 0.20, 0.40, 3], [0.54, 0.16, 0.40, 0.35, 1.5], [0.54, 0.54, 0.40, 0.36, -2]], hasTitle: true },
       // 5–6 Foto
       { id: 'm_hero1_grid4',     name: '1 Besar + 4 Grid', nameEn: '1 Hero + 4 Grid',      cat: '5-6',  slots: [[0.53, 0.08, 0.43, 0.84], [0.04, 0.08, 0.205, 0.40], [0.265, 0.08, 0.205, 0.40], [0.04, 0.52, 0.205, 0.40], [0.265, 0.52, 0.205, 0.40]], hasTitle: false },
-      { id: 'm_cols_5',          name: '5 Kolom Panorama', nameEn: '5 Panorama Cols',      cat: '5-6',  slots: [[0.04, 0.12, 0.172, 0.76], [0.227, 0.12, 0.172, 0.76], [0.414, 0.12, 0.172, 0.76], [0.601, 0.12, 0.172, 0.76], [0.788, 0.12, 0.172, 0.76]], hasTitle: false },
-      { id: 'm_grid_3x2',        name: '6 Grid 3×2 Bersih', nameEn: '6 Clean 3×2 Grid',     cat: '5-6',  slots: [[0.04, 0.08, 0.293, 0.40], [0.353, 0.08, 0.293, 0.40], [0.666, 0.08, 0.293, 0.40], [0.04, 0.52, 0.293, 0.40], [0.353, 0.52, 0.293, 0.40], [0.666, 0.52, 0.293, 0.40]], hasTitle: false },
+      { id: 'm_cols_5',          name: '5 Kolom Panorama', nameEn: '5 Panorama Cols',      cat: '5-6',  slots: [[0.04, 0.12, 0.205, 0.76], [0.265, 0.12, 0.205, 0.76], [0.53, 0.12, 0.133, 0.76], [0.678, 0.12, 0.133, 0.76], [0.826, 0.12, 0.133, 0.76]], hasTitle: false },
+      { id: 'm_grid_3x2',        name: '6 Grid 3+3 Bersih', nameEn: '6 Clean 3+3 Grid',     cat: '5-6',  slots: [[0.04, 0.08, 0.21, 0.84], [0.27, 0.08, 0.20, 0.40], [0.27, 0.52, 0.20, 0.40], [0.53, 0.08, 0.21, 0.84], [0.76, 0.08, 0.20, 0.40], [0.76, 0.52, 0.20, 0.40]], hasTitle: false },
       { id: 'm_grid_6',          name: '6 Foto Galeri', nameEn: '6 Gallery Grid',         cat: '5-6',  slots: [[0.04, 0.08, 0.205, 0.40], [0.265, 0.08, 0.205, 0.40], [0.04, 0.52, 0.205, 0.40], [0.265, 0.52, 0.205, 0.40], [0.53, 0.08, 0.43, 0.40], [0.53, 0.52, 0.43, 0.40]], hasTitle: false },
-      { id: 'm_filmstrip_6',     name: 'Galeri Film 6', nameEn: '6 Film Gallery',         cat: '5-6',  slots: [[0.05, 0.16, 0.27, 0.34], [0.365, 0.16, 0.27, 0.34], [0.68, 0.16, 0.27, 0.34], [0.05, 0.55, 0.27, 0.34], [0.365, 0.55, 0.27, 0.34], [0.68, 0.55, 0.27, 0.34]], hasTitle: true, forceFrame: 'clean' },
+      { id: 'm_filmstrip_6',     name: 'Galeri Film 6', nameEn: '6 Film Gallery',         cat: '5-6',  slots: [[0.04, 0.16, 0.205, 0.34], [0.265, 0.16, 0.205, 0.34], [0.04, 0.55, 0.43, 0.34], [0.53, 0.16, 0.43, 0.34], [0.53, 0.55, 0.205, 0.34], [0.755, 0.55, 0.205, 0.34]], hasTitle: true, forceFrame: 'clean' },
       // 7–12 Foto (Momen Ramai / Resepsi / Keluarga)
       { id: 'm_hero1_grid6',     name: '1 Besar + 6 Grid (7)', nameEn: '1 Hero + 6 Grid (7)',  cat: '7-12', slots: [[0.04, 0.08, 0.43, 0.84], [0.53, 0.08, 0.133, 0.40], [0.678, 0.08, 0.133, 0.40], [0.826, 0.08, 0.133, 0.40], [0.53, 0.52, 0.133, 0.40], [0.678, 0.52, 0.133, 0.40], [0.826, 0.52, 0.133, 0.40]], hasTitle: false },
       { id: 'm_center_flank6',   name: '1 Tengah + 6 Sisi (7)', nameEn: '1 Center + 6 Side (7)', cat: '7-12', slots: [[0.04, 0.08, 0.18, 0.26], [0.04, 0.37, 0.18, 0.26], [0.04, 0.66, 0.18, 0.26], [0.25, 0.08, 0.50, 0.84], [0.78, 0.08, 0.18, 0.26], [0.78, 0.37, 0.18, 0.26], [0.78, 0.66, 0.18, 0.26]], hasTitle: false },
@@ -394,14 +394,14 @@
       { id: 'm_4_left1_stack3',   name: '1 Besar + 3 Susun Kanan', nameEn: '1 Hero + 3 Right',    cat: '3-4',  slots: [[0.04, 0.08, 0.60, 0.84], [0.67, 0.08, 0.29, 0.26], [0.67, 0.37, 0.29, 0.26], [0.67, 0.66, 0.29, 0.26]], hasTitle: false },
       { id: 'm_5_hero_4strip',    name: '1 Besar + 4 Strip Kanan', nameEn: '1 Hero + 4 Strips',    cat: '5-6',  slots: [[0.04, 0.08, 0.44, 0.84], [0.52, 0.08, 0.44, 0.19], [0.52, 0.295, 0.44, 0.19], [0.52, 0.51, 0.44, 0.19], [0.52, 0.725, 0.44, 0.19]], hasTitle: false },
       { id: 'm_5_center_flank4',  name: '1 Tengah + 4 Sudut (5)', nameEn: '1 Center + 4 Corners',     cat: '5-6',  slots: [[0.04, 0.08, 0.20, 0.40], [0.04, 0.52, 0.20, 0.40], [0.27, 0.08, 0.46, 0.84], [0.76, 0.08, 0.20, 0.40], [0.76, 0.52, 0.20, 0.40]], hasTitle: false },
-      { id: 'm_5_top2_bot3',      name: '2 Atas + 3 Bawah (5)', nameEn: '2 Top + 3 Bottom',       cat: '5-6',  slots: [[0.04, 0.08, 0.445, 0.40], [0.515, 0.08, 0.445, 0.40], [0.04, 0.52, 0.293, 0.40], [0.353, 0.52, 0.293, 0.40], [0.666, 0.52, 0.293, 0.40]], hasTitle: false },
+      { id: 'm_5_top2_bot3',      name: '2 Atas + 3 Bawah (5)', nameEn: '2 Top + 3 Bottom',       cat: '5-6',  slots: [[0.04, 0.08, 0.43, 0.40], [0.53, 0.08, 0.43, 0.40], [0.04, 0.52, 0.43, 0.40], [0.53, 0.52, 0.205, 0.40], [0.755, 0.52, 0.205, 0.40]], hasTitle: false },
       { id: 'm_6_cols_6',         name: '6 Kolom Panorama', nameEn: '6 Panorama Cols',           cat: '5-6',  slots: [[0.04, 0.12, 0.14, 0.76], [0.196, 0.12, 0.14, 0.76], [0.352, 0.12, 0.14, 0.76], [0.508, 0.12, 0.14, 0.76], [0.664, 0.12, 0.14, 0.76], [0.82, 0.12, 0.14, 0.76]], hasTitle: false },
       { id: 'm_6_top3_bot3_asym', name: '6 Foto Asimetris Ganda', nameEn: '6 Dual Asymmetric',     cat: '5-6',  slots: [[0.04, 0.08, 0.29, 0.40], [0.35, 0.08, 0.14, 0.40], [0.51, 0.08, 0.45, 0.40], [0.04, 0.52, 0.45, 0.40], [0.51, 0.52, 0.14, 0.40], [0.67, 0.52, 0.29, 0.40]], hasTitle: false },
       { id: 'm_7_top1_bot6',      name: '1 Lebar + 6 Bawah (7)', nameEn: '1 Wide + 6 Bottom',      cat: '7-12', slots: [[0.04, 0.08, 0.92, 0.46], [0.04, 0.57, 0.135, 0.35], [0.197, 0.57, 0.135, 0.35], [0.354, 0.57, 0.135, 0.35], [0.511, 0.57, 0.135, 0.35], [0.668, 0.57, 0.135, 0.35], [0.825, 0.57, 0.135, 0.35]], hasTitle: false },
-      { id: 'm_8_asym_mix',       name: '2 Besar + 6 Mini (8)', nameEn: '2 Hero + 6 Mini (8)',       cat: '7-12', slots: [[0.04, 0.08, 0.28, 0.84], [0.35, 0.08, 0.28, 0.84], [0.66, 0.08, 0.14, 0.26], [0.82, 0.08, 0.14, 0.26], [0.66, 0.37, 0.14, 0.26], [0.82, 0.37, 0.14, 0.26], [0.66, 0.66, 0.14, 0.26], [0.82, 0.66, 0.14, 0.26]], hasTitle: false },
-      { id: 'm_9_hero_8grid',     name: '1 Besar + 8 Grid (9)', nameEn: '1 Hero + 8 Grid (9)',       cat: '7-12', slots: [[0.04, 0.08, 0.42, 0.84], [0.50, 0.08, 0.215, 0.19], [0.745, 0.08, 0.215, 0.19], [0.50, 0.295, 0.215, 0.19], [0.745, 0.295, 0.215, 0.19], [0.50, 0.51, 0.215, 0.19], [0.745, 0.51, 0.215, 0.19], [0.50, 0.725, 0.215, 0.19], [0.745, 0.725, 0.215, 0.19]], hasTitle: false },
-      { id: 'm_9_grid_3x3_wide',  name: '9 Foto Grid 3×3 Lega', nameEn: '9 Airy 3×3 Grid',       cat: '7-12', slots: [[0.04, 0.08, 0.293, 0.26], [0.353, 0.08, 0.293, 0.26], [0.666, 0.08, 0.293, 0.26], [0.04, 0.37, 0.293, 0.26], [0.353, 0.37, 0.293, 0.26], [0.666, 0.37, 0.293, 0.26], [0.04, 0.66, 0.293, 0.26], [0.353, 0.66, 0.293, 0.26], [0.666, 0.66, 0.293, 0.26]], hasTitle: false },
-      { id: 'm_10_mosaic',        name: '10 Foto Momen (5×2)',        nameEn: '10 Moments (5×2)',        cat: '7-12', slots: [[0.04, 0.08, 0.172, 0.40], [0.227, 0.08, 0.172, 0.40], [0.414, 0.08, 0.172, 0.40], [0.601, 0.08, 0.172, 0.40], [0.788, 0.08, 0.172, 0.40], [0.04, 0.52, 0.172, 0.40], [0.227, 0.52, 0.172, 0.40], [0.414, 0.52, 0.172, 0.40], [0.601, 0.52, 0.172, 0.40], [0.788, 0.52, 0.172, 0.40]], hasTitle: false },
+      { id: 'm_8_asym_mix',       name: '2 Besar + 6 Mini (8)', nameEn: '2 Hero + 6 Mini (8)',       cat: '7-12', slots: [[0.04, 0.08, 0.205, 0.84], [0.265, 0.08, 0.205, 0.84], [0.53, 0.08, 0.205, 0.26], [0.755, 0.08, 0.205, 0.26], [0.53, 0.37, 0.205, 0.26], [0.755, 0.37, 0.205, 0.26], [0.53, 0.66, 0.205, 0.26], [0.755, 0.66, 0.205, 0.26]], hasTitle: false },
+      { id: 'm_9_hero_8grid',     name: '1 Besar + 8 Grid (9)', nameEn: '1 Hero + 8 Grid (9)',       cat: '7-12', slots: [[0.04, 0.08, 0.43, 0.84], [0.525, 0.08, 0.205, 0.19], [0.755, 0.08, 0.205, 0.19], [0.525, 0.295, 0.205, 0.19], [0.755, 0.295, 0.205, 0.19], [0.525, 0.51, 0.205, 0.19], [0.755, 0.51, 0.205, 0.19], [0.525, 0.725, 0.205, 0.19], [0.755, 0.725, 0.205, 0.19]], hasTitle: false },
+      { id: 'm_9_grid_3x3_wide',  name: '9 Foto Grid 4+5 Lega', nameEn: '9 Airy 4+5 Grid',       cat: '7-12', slots: [[0.04, 0.08, 0.205, 0.40], [0.265, 0.08, 0.205, 0.40], [0.04, 0.52, 0.205, 0.40], [0.265, 0.52, 0.205, 0.40], [0.53, 0.08, 0.43, 0.26], [0.53, 0.37, 0.205, 0.26], [0.755, 0.37, 0.205, 0.26], [0.53, 0.66, 0.205, 0.26], [0.755, 0.66, 0.205, 0.26]], hasTitle: false },
+      { id: 'm_10_mosaic',        name: '10 Foto Momen (5+5)',        nameEn: '10 Moments (5+5)',        cat: '7-12', slots: [[0.04, 0.08, 0.205, 0.40], [0.265, 0.08, 0.205, 0.40], [0.04, 0.52, 0.133, 0.40], [0.188, 0.52, 0.133, 0.40], [0.336, 0.52, 0.133, 0.40], [0.53, 0.08, 0.133, 0.40], [0.678, 0.08, 0.133, 0.40], [0.826, 0.08, 0.133, 0.40], [0.53, 0.52, 0.205, 0.40], [0.755, 0.52, 0.205, 0.40]], hasTitle: false },
       { id: 'm_10_hero2_8mini',   name: '2 Besar + 8 Galeri (10)',    nameEn: '2 Hero + 8 Gallery (10)',    cat: '7-12', slots: [[0.04, 0.08, 0.21, 0.40], [0.27, 0.08, 0.21, 0.40], [0.04, 0.52, 0.21, 0.40], [0.27, 0.52, 0.21, 0.40], [0.515, 0.08, 0.445, 0.27], [0.515, 0.37, 0.215, 0.27], [0.745, 0.37, 0.215, 0.27], [0.515, 0.66, 0.14, 0.26], [0.668, 0.66, 0.14, 0.26], [0.82, 0.66, 0.14, 0.26]], hasTitle: false },
       { id: 'm_12_story_grid',    name: '12 Foto Resepsi 4×3',        nameEn: '12 Reception Grid 4×3',        cat: '7-12', slots: [[0.04, 0.08, 0.215, 0.26], [0.275, 0.08, 0.215, 0.26], [0.51, 0.08, 0.215, 0.26], [0.745, 0.08, 0.215, 0.26], [0.04, 0.37, 0.215, 0.26], [0.275, 0.37, 0.215, 0.26], [0.51, 0.37, 0.215, 0.26], [0.745, 0.37, 0.215, 0.26], [0.04, 0.66, 0.215, 0.26], [0.275, 0.66, 0.215, 0.26], [0.51, 0.66, 0.215, 0.26], [0.745, 0.66, 0.215, 0.26]], hasTitle: false },
       // Non-Boxy Artistic Magazine Spreads (Overlap, Negative Space, Letterbox 2.39:1, Contact Strip)
@@ -412,7 +412,7 @@
       { id: 'm_letterbox_239',    name: 'Sinematik 2.39:1 Bentang',  nameEn: '2.39:1 Cinema Spread',   cat: '1', slots: [[0.04, 0.29, 0.92, 0.42]], hasTitle: true, hasQuote: true, quoteBottom: true, letterbox: true, forceFrame: 'clean' },
       { id: 'm_letterbox_twin',   name: '2 Frame Sinematik 2.39:1',  nameEn: 'Twin 2.39:1 Cinema',     cat: '2', slots: [[0.04, 0.30, 0.44, 0.40], [0.52, 0.30, 0.44, 0.40]], hasTitle: false, letterbox: true, contactStrip: true, forceFrame: 'clean' },
       { id: 'm_contact_strip_4',  name: 'Contact Strip 4 Frame',     nameEn: '4-Frame Contact Strip',  cat: '3-4', slots: [[0.04, 0.26, 0.215, 0.46], [0.275, 0.26, 0.215, 0.46], [0.51, 0.26, 0.215, 0.46], [0.745, 0.26, 0.215, 0.46]], hasTitle: true, contactStrip: true, forceFrame: 'clean' },
-      { id: 'm_contact_sheet_6',  name: 'Contact Sheet 6 Darkroom',  nameEn: '6-Frame Contact Sheet',  cat: '5-6', slots: [[0.05, 0.12, 0.28, 0.35], [0.36, 0.12, 0.28, 0.35], [0.67, 0.12, 0.28, 0.35], [0.05, 0.54, 0.28, 0.35], [0.36, 0.54, 0.28, 0.35], [0.67, 0.54, 0.28, 0.35]], hasTitle: false, contactStrip: true, forceFrame: 'clean' }
+      { id: 'm_contact_sheet_6',  name: 'Contact Sheet 6 Darkroom',  nameEn: '6-Frame Contact Sheet',  cat: '5-6', slots: [[0.04, 0.10, 0.205, 0.37], [0.265, 0.10, 0.205, 0.37], [0.04, 0.53, 0.43, 0.37], [0.53, 0.10, 0.43, 0.37], [0.53, 0.53, 0.205, 0.37], [0.755, 0.53, 0.205, 0.37]], hasTitle: false, contactStrip: true, forceFrame: 'clean' }
     ]
   };
 
@@ -1430,7 +1430,7 @@
     page.slots = tpl.slots.map((_, idx) => {
       const prev = oldSlots[idx];
       const base = prev
-        ? { photoId: prev.photoId, zoom: prev.zoom || 1, panX: prev.panX || 0, panY: prev.panY || 0, filter: prev.filter || 'color' }
+        ? { ...prev, zoom: prev.zoom || 1, panX: prev.panX || 0, panY: prev.panY || 0, filter: prev.filter || 'color' }
         : createEmptySlot(null);
       const m = tpl.slotMeta && tpl.slotMeta[idx];
       if (m) Object.assign(base, m);
@@ -2660,7 +2660,19 @@
     const cx = (0.5 + (xt.x || 0)) * W;
     const cy = (0.5 + (xt.y || 0)) * H;
     const maxW = W * 0.82;
+    const rotDeg = Number(xt.rot) || 0;
+    const rotRad = (rotDeg * Math.PI) / 180;
     ctx.save();
+    if (rotRad) {
+      ctx.translate(cx, cy);
+      ctx.rotate(rotRad);
+      ctx.translate(-cx, -cy);
+    }
+    if (xt.shadow && xt.shadow !== 'none') {
+      ctx.shadowColor = xt.shadow === 'editorial' ? 'rgba(0,0,0,0.48)' : 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = Math.max(4, W * (xt.shadow === 'editorial' ? 0.022 : 0.011));
+      ctx.shadowOffsetY = Math.max(2, W * (xt.shadow === 'editorial' ? 0.009 : 0.004));
+    }
     ctx.fillStyle = xt.color || theme.text;
     ctx.font = `${xt.fontStyle === 'sans' ? '600' : (xt.fontStyle === 'script' ? '400' : '700')} ${fSize}px ${fam}`;
     ctx.textAlign = xt.align || 'center';
@@ -2679,7 +2691,7 @@
     const bw = Math.max(W * 0.12, Math.min(maxW, maxLineW + W * 0.04));
     const bh = Math.max(H * 0.04, totalH + H * 0.015);
     const bx = xt.align === 'left' ? cx : (xt.align === 'right' ? cx - bw : cx - bw / 2);
-    return [bx / W, (cy - bh / 2) / H, bw / W, bh / H];
+    return [bx / W, (cy - bh / 2) / H, bw / W, bh / H, rotDeg];
   }
 
   /**
@@ -2986,7 +2998,7 @@
         }
       }
 
-      if (showGuides && photo && photo.w && photo.h) {
+      if ((showGuides || (opts.selectedSlotIdx === idx && (slot.zoom || 1) > 1.05)) && photo && photo.w && photo.h) {
         let lowLabel = '';
         if (preset.mode === 'magazine' && preset.cmW) {
           const inchW = Math.max(0.5, rect[2] * preset.cmW / 2.54);
@@ -3270,6 +3282,27 @@
     canvas._hitBoxes = hitBoxes;
     canvas._resizeHandle = null;
 
+    const multiSet = (showGuides && Array.isArray(opts.multiSelectUids) && opts.multiSelectUids.length >= 2)
+      ? new Set(opts.multiSelectUids)
+      : null;
+    if (multiSet) {
+      hitBoxes.forEach(mBox => {
+        if (!mBox || !mBox.rect || !multiSet.has(mBox.uid) || mBox.uid === opts.selectedLayerUid) return;
+        const [rx, ry, rw, rh] = mBox.rect;
+        const sx = rx * W, sy = ry * H, sw = rw * W, sh = rh * H;
+        const rotDeg = mBox.rotDeg || 0;
+        const rad = (rotDeg * Math.PI) / 180;
+        const cx = sx + sw / 2, cy = sy + sh / 2;
+        ctx.save();
+        if (rad) { ctx.translate(cx, cy); ctx.rotate(rad); ctx.translate(-cx, -cy); }
+        ctx.strokeStyle = mBox.locked ? '#F59E0B' : '#0EA5E9';
+        ctx.lineWidth = Math.max(1.8, W * 0.0026);
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(sx, sy, sw, sh);
+        ctx.restore();
+      });
+    }
+
     if (showGuides && opts.selectedLayerUid) {
       const selBox = hitBoxes.find(h => h.uid === opts.selectedLayerUid);
       if (selBox && selBox.rect) {
@@ -3288,7 +3321,7 @@
         ctx.lineWidth = Math.max(2, W * 0.003);
         ctx.setLineDash([6, 4]);
         ctx.strokeRect(sx, sy, sw, sh);
-        if (!selBox.locked) {
+        if (!selBox.locked && !multiSet) {
           const hs = Math.max(12, W * 0.022);
           ctx.setLineDash([]);
           ctx.fillStyle = '#FFFFFF';
@@ -3624,7 +3657,7 @@
   global.SmartLogStudioEngine = {
     THEMES, TEXTURES, FRAMES, SLOT_SHAPES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
     getDefaultTemplates, getDefaultSeriesPresets, applyPresetLibrary, restoreDefaultPresets, extractTemplateFromPage, extractSeriesPresetFromState,
-    getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, analyzePhotoPalette, computeFaceAutoPan, autoArrangePages, renderTemplateSvg,
+    getTemplate, getAdaptedSlots, resolvePreset, createEmptySlot, createPage, changePageTemplate, analyzePhotoPalette, computeFaceAutoPan, autoArrangePages, renderTemplateSvg,
     ensurePageLayers, renderPageToCanvas, ensureAssetsForPages, runPreFlight, buildZipBlob, buildPdfBlob, buildPsdBlob, onAssetsReady
   };
 })(window);
