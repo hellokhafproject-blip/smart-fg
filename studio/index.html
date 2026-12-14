@@ -82,9 +82,20 @@
   .rtab.act{color:var(--pr);border-bottom-color:var(--pr);background:var(--pn)}
   .rbody{padding:12px}
   .rpanel{display:none}.rpanel.act{display:block}
-  .stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 16px;min-height:0;overflow:auto;background:var(--bg);gap:10px}
-  .canvas-box{position:relative;display:flex;align-items:center;justify-content:center;flex:1;width:100%;min-height:260px;overflow:auto;padding:8px}
-  #previewCanvas{max-width:100%;max-height:calc(100dvh - 218px);border-radius:6px;box-shadow:0 14px 38px rgba(0,0,0,.22);cursor:grab;touch-action:none;background:#18181b}
+  .stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 16px;min-height:0;overflow:auto;background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--tx) 11%,transparent) 1px,transparent 1px);background-size:18px 18px;gap:10px}
+  .stage-top{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:860px;gap:8px;flex-wrap:wrap}
+  .ws.hide-left.hide-right .stage-top{justify-content:center}
+  .stage-tools{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+  .canvas-box{position:relative;display:flex;align-items:flex-start;justify-content:flex-start;flex:1;width:100%;min-height:260px;overflow:auto;padding:16px}
+  #previewCanvas{margin:auto;flex:0 0 auto;max-width:100%;max-height:calc(100dvh - 218px);border-radius:6px;box-shadow:0 14px 38px rgba(0,0,0,.22);cursor:grab;touch-action:none;background:#18181b}
+  .pal-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .pal-dot{width:24px;height:24px;border-radius:50%;border:1px solid rgba(128,128,128,.45);cursor:pointer;padding:0;flex:none;transition:transform .12s,box-shadow .15s;touch-action:manipulation}
+  .pal-dot:hover{transform:scale(1.1)}
+  .pal-dot.act{box-shadow:0 0 0 2px var(--pn),0 0 0 4px var(--pr)}
+  .pal-custom{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 11px/1 inherit;cursor:pointer;touch-action:manipulation}
+  .pal-custom:hover{border-color:var(--pr)}
+  .pal-hex{font:600 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mu);padding:3px 6px;border-radius:6px;background:var(--pn);border:1px solid var(--bd)}
+  .pal-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
   #previewCanvas:active{cursor:grabbing}
   .strip{display:flex;align-items:center;gap:8px;overflow-x:auto;max-width:100%;padding:6px 4px}
   .pg-thumb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:9px;border:2px solid var(--bd);background:var(--pn);cursor:pointer;transition:border-color .15s}
@@ -349,9 +360,9 @@
   </aside>
 
   <section class="stage" id="paneStage">
-    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:860px;gap:6px;flex-wrap:wrap">
+    <div class="stage-top">
       <span id="stageInfo" style="font-size:12px;font-weight:600;color:var(--mu)">Feed 4:5 • 1080×1350</span>
-      <div class="stage-tools" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <div class="stage-tools">
         <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="chkGuides" checked> <span id="lblGuides">Garis Bantu</span></label>
         <div class="seg" style="padding:2px">
           <button type="button" id="btnZoomOut" title="Perkecil" style="padding:4px 7px"></button>
@@ -439,13 +450,18 @@
           </div>
           <div class="swatches" id="themeSwatches"></div>
           <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)">
-            <label class="fld" id="lblBgColor"><span data-i18n-id="Warna Latar Kustom (Halaman Ini)" data-i18n-en="Custom Background Color (This Page)">Warna Latar Kustom (Halaman Ini)</span>
-              <div style="display:flex;gap:6px;align-items:center">
-                <input type="color" id="inpBgColor" value="#FFFFFF" style="flex:0 0 42px;height:30px;padding:2px">
-                <button type="button" class="btn sm" id="btnResetBgColor" style="flex:1" data-i18n-id="Ikuti Tema" data-i18n-en="Follow Theme">Ikuti Tema</button>
-                <button type="button" class="btn sm" id="btnApplyBgAll" style="flex:1" data-i18n-id="Semua Hal." data-i18n-en="All Pages">Semua Hal.</button>
+            <div class="fld" id="lblBgColor" style="position:relative">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Warna Latar Kustom (Halaman Ini)" data-i18n-en="Custom Background Color (This Page)">Warna Latar Kustom (Halaman Ini)</span>
+                <span class="pal-hex" id="lblBgHex">#FFFFFF</span>
               </div>
-            </label>
+              <div class="pal-bar" id="bgSwatchBar"></div>
+              <input type="color" id="inpBgColor" class="pal-native" value="#FFFFFF">
+              <div class="row2" style="margin-top:8px">
+                <button type="button" class="btn sm" id="btnResetBgColor" data-i18n-id="Ikuti Tema" data-i18n-en="Follow Theme">Ikuti Tema</button>
+                <button type="button" class="btn sm" id="btnApplyBgAll" data-i18n-id="Semua Hal." data-i18n-en="All Pages">Semua Hal.</button>
+              </div>
+            </div>
             <div class="row2" style="margin-top:8px">
               <button type="button" class="btn sm" id="btnCopyStyleNext" data-i18n-id="Salin Gaya ke Hal. Berikutnya" data-i18n-en="Copy Style to Next Page">Salin Gaya ke Hal. Berikutnya</button>
               <button type="button" class="btn sm" id="btnCopyStyleAll" data-i18n-id="Salin Gaya ke Semua" data-i18n-en="Copy Style to All">Salin Gaya ke Semua</button>
@@ -481,14 +497,14 @@
           <div id="stickerPosBox" style="display:none">
             <div class="row2">
               <label class="fld"><span data-i18n-id="Geser X" data-i18n-en="Offset X">Geser X</span>
-                <input type="range" id="rngStX" min="-0.45" max="0.45" step="0.02" value="0">
+                <input type="range" id="rngStX" min="-0.55" max="0.55" step="0.01" value="0">
               </label>
               <label class="fld"><span data-i18n-id="Geser Y" data-i18n-en="Offset Y">Geser Y</span>
-                <input type="range" id="rngStY" min="-0.45" max="0.45" step="0.02" value="0">
+                <input type="range" id="rngStY" min="-0.55" max="0.55" step="0.01" value="0">
               </label>
             </div>
             <label class="fld"><span data-i18n-id="Ukuran Ornamen" data-i18n-en="Ornament Size">Ukuran Ornamen</span> (<span id="lblStScale">1.00×</span>)
-              <input type="range" id="rngStScale" min="0.5" max="2.0" step="0.05" value="1">
+              <input type="range" id="rngStScale" min="0.25" max="2.50" step="0.05" value="1">
             </label>
           </div>
         </div>
@@ -543,11 +559,16 @@
               <input type="range" id="rngTitleOffY" min="-0.35" max="0.35" step="0.02" value="0">
             </label>
           </div>
-          <div style="display:flex;align-items:flex-end;gap:8px">
-            <label class="fld" style="flex:1;margin:0"><span data-i18n-id="Warna Judul Kustom" data-i18n-en="Custom Title Color">Warna Judul Kustom</span>
-              <input type="color" id="inpTitleColor" value="#ffffff" style="height:38px;min-height:38px;width:100%;padding:3px;border-radius:10px;border:1px solid var(--bd);background:var(--pn2);margin-top:4px;cursor:pointer">
-            </label>
-            <button type="button" class="btn sm" id="btnResetTextPos" style="height:38px;min-height:38px" data-i18n-id="Reset Teks" data-i18n-en="Reset Text">Reset Teks</button>
+          <div class="fld" style="margin:0;position:relative">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Warna Judul Kustom" data-i18n-en="Custom Title Color">Warna Judul Kustom</span>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="pal-hex" id="lblTitleHex">#FFFFFF</span>
+                <button type="button" class="btn sm" id="btnResetTextPos" data-i18n-id="Reset Teks" data-i18n-en="Reset Text">Reset Teks</button>
+              </div>
+            </div>
+            <div class="pal-bar" id="titleSwatchBar"></div>
+            <input type="color" id="inpTitleColor" class="pal-native" value="#ffffff">
           </div>
         </div>
       </div>
@@ -605,14 +626,16 @@
 </div>
 
 <div class="grid-ov" id="draftModal">
-  <div class="grid-ov-head" style="max-width:680px;width:100%;margin:0 auto 14px">
-    <div><b id="draftModalTitle" style="font-size:15px" data-i18n-id="Manajer Draf Proyek (Maks. 8)" data-i18n-en="Project Draft Manager (Max 8)">Manajer Draf Proyek (Maks. 8)</b></div>
+  <div class="grid-ov-head" style="max-width:680px;width:100%;margin:0 auto 14px;flex-direction:column;align-items:stretch;gap:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <b id="draftModalTitle" style="font-size:15px" data-i18n-id="Manajer Draf Proyek (Maks. 8)" data-i18n-en="Project Draft Manager (Max 8)">Manajer Draf Proyek (Maks. 8)</b>
+      <button type="button" class="btn sm icon-only" id="btnCloseDrafts" aria-label="Tutup" title="Tutup (Esc)" style="font-size:16px;line-height:1;width:30px;padding:0">&times;</button>
+    </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button type="button" class="btn sm pr" id="btnSaveDraftNow" data-i18n-id="+ Simpan Draf Saat Ini" data-i18n-en="+ Save Current Draft">+ Simpan Draf Saat Ini</button>
       <button type="button" class="btn sm" id="btnExportProjectJson" data-i18n-id="Ekspor .json" data-i18n-en="Export .json">Ekspor .json</button>
       <button type="button" class="btn sm" id="btnImportProjectJson" data-i18n-id="Impor .json" data-i18n-en="Import .json">Impor .json</button>
       <button type="button" class="btn sm" id="btnRelinkPhotos" data-i18n-id="Hubungkan Ulang Foto" data-i18n-en="Re-Link Photos">Hubungkan Ulang Foto</button>
-      <button type="button" class="btn sm" id="btnCloseDrafts" data-i18n-id="Tutup" data-i18n-en="Close">Tutup</button>
     </div>
     <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
     <input type="file" id="relinkFolderInput" webkitdirectory multiple accept="image/*" hidden>
@@ -639,9 +662,10 @@
     </label>
     <label class="fld"><span data-i18n-id="Format Output" data-i18n-en="Output Format">Format Output</span>
       <select id="expModalFormat">
-        <option value="jpg">JPG Halaman Aktif</option>
-        <option value="zip">ZIP Semua Halaman</option>
-        <option value="pdf">PDF Multi-Halaman</option>
+        <option value="jpg" data-i18n-id="JPG Halaman Aktif" data-i18n-en="JPG Active Page">JPG Halaman Aktif</option>
+        <option value="zip" data-i18n-id="ZIP Semua Halaman" data-i18n-en="ZIP All Pages">ZIP Semua Halaman</option>
+        <option value="pdf" data-i18n-id="PDF Multi-Halaman" data-i18n-en="Multi-Page PDF">PDF Multi-Halaman</option>
+        <option value="psd" data-i18n-id="PSD Berlapis (Photoshop / Affinity)" data-i18n-en="Layered PSD (Photoshop / Affinity)">PSD Berlapis (Photoshop / Affinity)</option>
       </select>
     </label>
     <label class="chk-inline" id="expModalSplitWrap">
@@ -654,8 +678,9 @@
     </label>
     <div id="exportPreFlightBox" style="display:none"></div>
     <div id="exportProgress" style="font-size:12px;color:var(--pr);font-weight:600;display:none"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap">
       <button type="button" class="btn sm" id="btnCancelExportModal" data-i18n-id="Batal" data-i18n-en="Cancel">Batal</button>
+      <button type="button" class="btn sm" id="btnExportPsdQuick" data-i18n-id="Ekspor .PSD (Photoshop / Affinity)" data-i18n-en="Export .PSD (Photoshop / Affinity)">Ekspor .PSD (Photoshop / Affinity)</button>
       <button type="button" class="btn sm pr" id="btnRunUnifiedExport" data-i18n-id="Mulai Ekspor" data-i18n-en="Start Export">Mulai Ekspor</button>
     </div>
   </div>
@@ -676,9 +701,9 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.3.2"></script>
-<script src="./js/studio-db.js?v=4.3.2"></script>
-<script src="./js/layout-engine.js?v=4.3.2"></script>
+<script src="../js/device-profiler.js?v=4.3.3"></script>
+<script src="./js/studio-db.js?v=4.3.3"></script>
+<script src="./js/layout-engine.js?v=4.3.3"></script>
 <script>
 (function () {
   'use strict';
@@ -1146,38 +1171,81 @@
       }).join('');
     }
 
+    const getFontWeightFor = (f) => {
+      const fam = String(f.title || '').split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
+      if (/black/i.test(f.id)) return 900;
+      if (/light|airy/i.test(f.id)) return 300;
+      if (/reg|fine/i.test(f.id)) return 400;
+      if (/brittany|thesignature|authentic|cerita|april|aboutheart|alex brush|bebas|bodoni|baskerville|eb garamond|courier|system-ui/.test(fam)) return 400;
+      return 700;
+    };
     const fng = $('#fontGrid');
     if (fng) {
       fng.innerHTML = Object.values(E.FONT_PAIRINGS).map(f => {
-        const fw = /black/i.test(f.id) ? 900 : (/light|airy/i.test(f.id) ? 300 : (/reg|fine/i.test(f.id) ? 400 : 700));
+        const fw = getFontWeightFor(f);
         const fst = /italic/i.test(f.id) ? 'italic' : 'normal';
-        const famName = String(f.title || '').split(',')[0].replace(/['"]/g, '').trim();
-        const loaded = !document.fonts || !famName || document.fonts.check(`${fst} ${fw} 16px "${famName}"`);
-        return `<button type="button" class="font-card ${f.id === state.fontId ? 'act' : ''}" data-vfnt="${f.id}" title="${f.name}${loaded ? '' : ' (' + L('Memuat font...','Loading font...') + ')'}">
+        return `<button type="button" class="font-card ${f.id === state.fontId ? 'act' : ''}" data-vfnt="${f.id}" title="${f.name}">
           <div class="font-card-pair">
-            <span class="font-card-sample" style="font-family:${f.title};font-weight:${fw};font-style:${fst}">${loaded ? 'Aa Bb' : 'Aa…'}</span>
-            <span class="font-card-script" style="font-family:${f.script}">Story</span>
+            <span class="font-card-sample" style="font-family:${f.title};font-weight:${fw};font-style:${fst}">Aa Bb</span>
+            <span class="font-card-script" style="font-family:${f.script};font-weight:400">Story</span>
           </div>
           <span class="font-card-name" style="font-family:${f.sans}">${f.name}</span>
         </button>`;
       }).join('');
       if (document.fonts && typeof document.fonts.load === 'function' && !fng.dataset.fontsTriggered) {
         fng.dataset.fontsTriggered = '1';
-        Promise.allSettled(
-          Object.values(E.FONT_PAIRINGS).map(f => {
-            const fw = /black/i.test(f.id) ? 900 : (/light|airy/i.test(f.id) ? 300 : (/reg|fine/i.test(f.id) ? 400 : 700));
-            const famName = String(f.title || '').split(',')[0].replace(/['"]/g, '').trim();
-            return famName ? document.fonts.load(`${fw} 18px "${famName}"`) : Promise.resolve();
-          })
-        ).then(() => { renderVisualPickers(); drawPreview(); });
+        const loads = [];
+        Object.values(E.FONT_PAIRINGS).forEach(f => {
+          const fw = getFontWeightFor(f);
+          const tFam = String(f.title || '').split(',')[0].replace(/['"]/g, '').trim();
+          const sFam = String(f.script || '').split(',')[0].replace(/['"]/g, '').trim();
+          if (tFam && tFam !== 'Georgia' && tFam !== 'system-ui') loads.push(document.fonts.load(`${fw} 18px "${tFam}"`));
+          if (sFam && sFam !== 'Georgia' && sFam !== 'system-ui') loads.push(document.fonts.load(`400 14px "${sFam}"`));
+        });
+        Promise.allSettled(loads).then(() => { drawPreview(); renderStrip(); });
+        if (typeof document.fonts.addEventListener === 'function') {
+          document.fonts.addEventListener('loadingdone', () => { drawPreview(); renderStrip(); });
+        }
       }
     }
+  }
+
+  function getThemePaletteSwatches() {
+    const t = E.THEMES[state.themeId] || E.THEMES.velvet;
+    const raw = [t.bg, t.card, t.text, t.muted, t.accent, t.border, '#FFFFFF', '#111114'];
+    const out = [];
+    raw.forEach(c => {
+      if (typeof c !== 'string' || !c.startsWith('#')) return;
+      const up = c.toUpperCase();
+      if (!out.includes(up)) out.push(up);
+    });
+    return out.slice(0, 8);
+  }
+
+  function renderColorSwatchBars(activeBgHex, activeTitleHex) {
+    const swatches = getThemePaletteSwatches();
+    const pg = state.pages[state.activePageIdx];
+    const t = E.THEMES[state.themeId] || E.THEMES.velvet;
+    const bgHex = String(activeBgHex || (pg && pg.bgColor) || t.bg || '#FFFFFF').toUpperCase();
+    const titleHex = String(activeTitleHex || (pg && pg.titleColor) || t.text || '#FFFFFF').toUpperCase();
+    const buildBar = (barId, activeHex, dataAttr) => {
+      const bar = $(barId);
+      if (!bar) return;
+      bar.innerHTML = swatches.map(hex =>
+        `<button type="button" class="pal-dot ${hex === activeHex ? 'act' : ''}" ${dataAttr}="${hex}" style="background:${hex}" title="${hex}" aria-label="${hex}"></button>`
+      ).join('') + `<button type="button" class="pal-custom" ${dataAttr}-custom="1">+ ${L('Kustom', 'Custom')}</button>`;
+    };
+    buildBar('#bgSwatchBar', bgHex, 'data-bgsw');
+    buildBar('#titleSwatchBar', titleHex, 'data-ttlsw');
+    if ($('#lblBgHex')) $('#lblBgHex').textContent = bgHex;
+    if ($('#lblTitleHex')) $('#lblTitleHex').textContent = titleHex;
   }
 
   function renderThemes() {
     $('#themeSwatches').innerHTML = Object.values(E.THEMES).map(t =>
       `<button type="button" class="sw-btn ${t.id === state.themeId ? 'act' : ''}" data-theme="${t.id}"><span class="sw-dot" style="background:${t.bg}"></span>${t.name}</button>`
     ).join('');
+    renderColorSwatchBars();
   }
 
   function renderTemplates() {
@@ -1325,8 +1393,11 @@
     $('#lblTScale').textContent = `${(pg.titleScale || 1).toFixed(2)}×`;
     $('#rngTitleOffX').value = pg.titleOffsetX || 0;
     $('#rngTitleOffY').value = pg.titleOffsetY || 0;
-    $('#inpTitleColor').value = pg.titleColor || E.THEMES[state.themeId].text;
-    $('#inpBgColor').value = pg.bgColor || E.THEMES[state.themeId].bg;
+    const curTitleHex = (pg.titleColor || E.THEMES[state.themeId].text || '#FFFFFF').toUpperCase();
+    const curBgHex = (pg.bgColor || E.THEMES[state.themeId].bg || '#FFFFFF').toUpperCase();
+    $('#inpTitleColor').value = curTitleHex;
+    $('#inpBgColor').value = curBgHex;
+    renderColorSwatchBars(curBgHex, curTitleHex);
 
     const slot = (pg.slots && pg.slots[state.activeSlotIdx]) || { zoom: 1, panX: 0, panY: 0, filter: 'color' };
     $('#lblSlotIdx').textContent = `Slot ${state.activeSlotIdx + 1}`;
@@ -1754,13 +1825,13 @@
       } else if (drag.kind === 'text') pg.titleScale = Math.max(0.6, Math.min(2.0, drag.origScale + delta));
       else if (drag.kind === 'quote') pg.quoteScale = Math.max(0.6, Math.min(2.0, drag.origScale + delta));
       else if (drag.kind === 'footer') pg.footerScale = Math.max(0.6, Math.min(2.0, drag.origScale + delta));
-      else if (drag.kind === 'sticker') pg.stickerScale = Math.max(0.4, Math.min(2.4, drag.origScale + delta));
+      else if (drag.kind === 'sticker') pg.stickerScale = Math.max(0.25, Math.min(2.5, drag.origScale + delta));
       else if (drag.kind === 'xtext') {
         const xt = (pg.extraTexts || []).find(t => t.id === drag.refId);
         if (xt) xt.fontSize = Math.max(0.016, Math.min(0.11, drag.origScale + delta * 0.06));
       } else if (drag.kind === 'xsticker') {
         const xs = (pg.extraStickers || []).find(s => s.id === drag.refId);
-        if (xs) xs.scale = Math.max(0.4, Math.min(2.4, drag.origScale + delta));
+        if (xs) xs.scale = Math.max(0.25, Math.min(2.5, drag.origScale + delta));
       }
       syncInputs();
       renderLayerPanel();
@@ -1808,8 +1879,9 @@
       drawPreview();
     } else if (drag.kind === 'text' || drag.kind === 'quote' || drag.kind === 'footer' || drag.kind === 'sticker' || drag.kind === 'xtext' || drag.kind === 'xsticker') {
       const sgX = [], sgY = [];
-      let vx = Math.max(-0.48, Math.min(0.48, drag.ox + dx));
-      let vy = Math.max(-0.48, Math.min(0.48, drag.oy + dy));
+      const posLim = (drag.kind === 'sticker' || drag.kind === 'xsticker') ? 0.55 : 0.48;
+      let vx = Math.max(-posLim, Math.min(posLim, drag.ox + dx));
+      let vy = Math.max(-posLim, Math.min(posLim, drag.oy + dy));
       const sx = snapVal(vx, [0]);
       const sy = snapVal(vy, [0]);
       if (sx.snapped !== null) { vx = 0; sgX.push(0.5); }
@@ -1838,7 +1910,13 @@
     if (!pg) return;
 
     const hit = hitTestPoint(nx, ny, e.pointerType === 'touch');
-    if (!hit) return;
+    if (!hit) {
+      if (state.viewZoom > 1.01 && $('#canvasBox')) {
+        const box = $('#canvasBox');
+        spacePanDrag = { x: e.clientX, y: e.clientY, sl: box.scrollLeft, st: box.scrollTop };
+      }
+      return;
+    }
 
     if (hit.kind === 'slot' && e.shiftKey) {
       drag = { mode: 'swap', kind: 'slot', idx: hit.idx, targetIdx: -1, x: e.clientX, y: e.clientY, moved: false };
@@ -2102,9 +2180,9 @@
         if (dx || dy) {
           e.preventDefault();
           if (l.kind === 'text') { pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetX || 0) + dx)); pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetY || 0) + dy)); }
-          else if (l.kind === 'sticker') { pg.stickerX = Math.max(-0.48, Math.min(0.48, (pg.stickerX || 0) + dx)); pg.stickerY = Math.max(-0.48, Math.min(0.48, (pg.stickerY || 0) + dy)); }
+          else if (l.kind === 'sticker') { pg.stickerX = Math.max(-0.55, Math.min(0.55, (pg.stickerX || 0) + dx)); pg.stickerY = Math.max(-0.55, Math.min(0.55, (pg.stickerY || 0) + dy)); }
           else if (l.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === l.refId); if (xt) { xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx)); xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy)); } }
-          else if (l.kind === 'xsticker') { const xs = (pg.extraStickers || []).find(s => s.id === l.refId); if (xs) { xs.x = Math.max(-0.48, Math.min(0.48, (xs.x || 0) + dx)); xs.y = Math.max(-0.48, Math.min(0.48, (xs.y || 0) + dy)); } }
+          else if (l.kind === 'xsticker') { const xs = (pg.extraStickers || []).find(s => s.id === l.refId); if (xs) { xs.x = Math.max(-0.55, Math.min(0.55, (xs.x || 0) + dx)); xs.y = Math.max(-0.55, Math.min(0.55, (xs.y || 0) + dy)); } }
           refreshAll();
           return;
         }
@@ -2844,8 +2922,26 @@
     state.pages.forEach(p => { p.bgColor = ''; });
     refreshAll();
   });
+  if ($('#bgSwatchBar')) {
+    $('#bgSwatchBar').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.bgswCustom) { $('#inpBgColor').click(); return; }
+      const hex = btn.dataset.bgsw;
+      if (!hex) return;
+      state.pages[state.activePageIdx].bgColor = hex;
+      $('#inpBgColor').value = hex;
+      renderColorSwatchBars(hex, null);
+      drawPreview();
+      renderStrip();
+      pushHistory();
+      scheduleAutoSave();
+    });
+  }
   $('#inpBgColor').addEventListener('input', e => {
-    state.pages[state.activePageIdx].bgColor = e.target.value;
+    const hex = String(e.target.value || '#FFFFFF').toUpperCase();
+    state.pages[state.activePageIdx].bgColor = hex;
+    renderColorSwatchBars(hex, null);
     drawPreview();
     renderStrip();
     scheduleAutoSave();
@@ -2936,7 +3032,30 @@
   });
   $('#rngTitleOffX').addEventListener('input', e => { state.pages[state.activePageIdx].titleOffsetX = Number(e.target.value); drawPreview(); renderStrip(); });
   $('#rngTitleOffY').addEventListener('input', e => { state.pages[state.activePageIdx].titleOffsetY = Number(e.target.value); drawPreview(); renderStrip(); });
-  $('#inpTitleColor').addEventListener('input', e => { state.pages[state.activePageIdx].titleColor = e.target.value; drawPreview(); renderStrip(); });
+  if ($('#titleSwatchBar')) {
+    $('#titleSwatchBar').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.ttlswCustom) { $('#inpTitleColor').click(); return; }
+      const hex = btn.dataset.ttlsw;
+      if (!hex) return;
+      state.pages[state.activePageIdx].titleColor = hex;
+      $('#inpTitleColor').value = hex;
+      renderColorSwatchBars(null, hex);
+      drawPreview();
+      renderStrip();
+      pushHistory();
+      scheduleAutoSave();
+    });
+  }
+  $('#inpTitleColor').addEventListener('input', e => {
+    const hex = String(e.target.value || '#FFFFFF').toUpperCase();
+    state.pages[state.activePageIdx].titleColor = hex;
+    renderColorSwatchBars(null, hex);
+    drawPreview();
+    renderStrip();
+    scheduleAutoSave();
+  });
   $('#btnAddExtraText').addEventListener('click', () => {
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
@@ -3277,6 +3396,34 @@
     return { bytes: new Uint8Array(buf), w, h, blob };
   }
 
+  function renderPageToPsdBlob(pgIndex, scaleFactor = 1) {
+    const preset = getActivePreset();
+    const tier = (window.SmartLogDeviceProfiler && window.SmartLogDeviceProfiler.getTier) ? window.SmartLogDeviceProfiler.getTier() : 4;
+    const maxPx = tier <= 2 ? 12000000 : 28000000;
+    let w = Math.round(preset.w * scaleFactor);
+    let h = Math.round(preset.h * scaleFactor);
+    if (w * h > maxPx) {
+      const k = Math.sqrt(maxPx / (w * h));
+      w = Math.max(200, Math.round(w * k));
+      h = Math.max(200, Math.round(h * k));
+    }
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const layers = [];
+    E.renderPageToCanvas(off, state.pages[pgIndex], {
+      preset, themeId: state.themeId, textureId: state.textureId,
+      frameId: state.frameId, fontId: state.fontId,
+      photoMap: state.photoMap, customStickerMap: state.customStickerMap,
+      brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
+      pageNum: pgIndex + 1, totalPages: state.pages.length,
+      captureLayers: layers
+    });
+    const blob = E.buildPsdBlob(layers, off);
+    off.width = 0; off.height = 0;
+    return blob;
+  }
+
   function downloadBlob(blob, filename) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = filename;
@@ -3526,6 +3673,10 @@
       setBusy(true, L('Mempersiapkan ekspor...', 'Preparing export...'));
       try {
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        if (typeof E.ensureAssetsForPages === 'function') {
+          const targetPages = (fmt === 'jpg' || fmt === 'psd') ? [state.pages[state.activePageIdx]] : state.pages;
+          await E.ensureAssetsForPages(targetPages, { textureId: state.textureId, frameId: state.frameId });
+        }
         if (fmt === 'jpg') {
           const pNum = state.activePageIdx + 1;
           if (doSplit) {
@@ -3553,19 +3704,37 @@
             await ensureFontsAndBreath(40);
           }
           downloadBlob(E.buildZipBlob(entries), `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}${doSplit ? '-split' : ''}.zip`);
+        } else if (fmt === 'psd') {
+          const pNum = state.activePageIdx + 1;
+          $('#exportProgress').textContent = `${L('Menyusun layer PSD','Building PSD layers')} (${state.exportDpi} DPI)...`;
+          await ensureFontsAndBreath(30);
+          const psdBlob = renderPageToPsdBlob(state.activePageIdx, scale);
+          downloadBlob(psdBlob, `smartlog-${state.mode}-page-${pNum}-${dpiTag}.psd`);
         } else {
           const preset = getActivePreset();
           const jpegPages = [];
           for (let i = 0; i < state.pages.length; i++) {
             $('#exportProgress').textContent = `${L('Menyusun halaman PDF','Building PDF page')} ${i + 1}/${state.pages.length} (${state.exportDpi} DPI)...`;
-            jpegPages.push(await renderPageToJpegBytes(i, scale));
+            if (doSplit) {
+              const [left, right] = await renderPageToSplitJpegBytes(i, scale);
+              jpegPages.push(left, right);
+            } else {
+              jpegPages.push(await renderPageToJpegBytes(i, scale));
+            }
             await ensureFontsAndBreath(40);
           }
-          const pdf = E.buildPdfBlob(jpegPages, preset.cmW * 72 / 2.54, preset.cmH * 72 / 2.54);
-          downloadBlob(pdf, `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}.pdf`);
+          const pdfW = (doSplit ? preset.cmW / 2 : preset.cmW) * 72 / 2.54;
+          const pdf = E.buildPdfBlob(jpegPages, pdfW, preset.cmH * 72 / 2.54);
+          downloadBlob(pdf, `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}${doSplit ? '-split' : ''}.pdf`);
         }
         $('#exportSettingsModal').classList.remove('open');
       } finally { setBusy(false); }
+    });
+  }
+  if ($('#btnExportPsdQuick')) {
+    $('#btnExportPsdQuick').addEventListener('click', () => {
+      if ($('#expModalFormat')) $('#expModalFormat').value = 'psd';
+      if ($('#btnRunUnifiedExport')) $('#btnRunUnifiedExport').click();
     });
   }
 
@@ -3754,6 +3923,14 @@
       `${missing.length} photo(s) unlinked on this device. Click "Re-Link Photos" and select the original photo folder.`
     );
   }
+  function revokePhotoUrls(keepUrls) {
+    state.photos.forEach(p => {
+      if (p && p.url && (!keepUrls || !keepUrls.has(p.url))) {
+        try { URL.revokeObjectURL(p.url); } catch (_) {}
+      }
+    });
+  }
+
   if ($('#btnImportProjectJson') && $('#importJsonInput')) {
     $('#btnImportProjectJson').addEventListener('click', () => $('#importJsonInput').click());
     $('#importJsonInput').addEventListener('change', async (e) => {
@@ -3762,41 +3939,54 @@
       if (!f) return;
       try {
         const data = JSON.parse(await f.text());
-        if (!data || !Array.isArray(data.pages)) throw new Error('Invalid project JSON');
+        if (!data || !Array.isArray(data.pages) || !data.pages.length) throw new Error('Invalid project JSON');
         state.mode = data.mode === 'magazine' ? 'magazine' : 'carousel';
-        state.presetId = data.presetId || state.presetId;
+        const modePresets = E.PRESETS[state.mode] || [];
+        const hasPreset = modePresets.some(pr => pr.id === data.presetId);
+        state.presetId = hasPreset ? data.presetId : (modePresets[0] ? modePresets[0].id : state.presetId);
         state.magBasis = data.magBasis || state.magBasis;
         state.bleedMm = Number(data.bleedMm) || 0;
-        state.themeId = data.themeId || state.themeId;
+        state.themeId = (data.themeId && E.THEMES[data.themeId]) ? data.themeId : state.themeId;
         state.textureId = data.textureId || state.textureId;
         state.frameId = data.frameId || state.frameId;
-        state.fontId = data.fontId || state.fontId;
+        state.fontId = (data.fontId && E.FONT_PAIRINGS[data.fontId]) ? data.fontId : state.fontId;
         state.seriesId = data.seriesId || state.seriesId;
         state.momentType = data.momentType || 'general';
         state.location = data.location || '';
         state.brandTitle = data.brandTitle || state.brandTitle;
-        state.exportDpi = Number(data.exportDpi) || 300;
+        state.exportDpi = Math.max(72, Math.min(600, Number(data.exportDpi) || 300));
         state.splitSpread = !!data.splitSpread;
         state.autoTheme = !!data.autoTheme;
-        state.pages = data.pages;
+        state.pages = data.pages.filter(pg => pg && typeof pg === 'object');
+        if (!state.pages.length) throw new Error('Empty pages');
         state.activePageIdx = 0;
         state.activeSlotIdx = 0;
         const manifest = Array.isArray(data.photoManifest) ? data.photoManifest : [];
         const existingByName = new Map(state.photos.map(ph => [String(ph.name || '').toLowerCase(), ph]));
-        state.photos = [];
-        state.photoMap = {};
+        const keptUrls = new Set();
+        const nextPhotos = [];
+        const nextMap = {};
         for (const m of manifest) {
+          if (!m || !m.id) continue;
           const match = existingByName.get(String(m.name || '').toLowerCase());
           if (match && !match.missing) {
+            if (match.url) keptUrls.add(match.url);
             const linked = { ...match, id: m.id, faceBoxes: m.faceBoxes || match.faceBoxes || [], primaryFaceBox: m.primaryFaceBox || match.primaryFaceBox || null };
-            state.photos.push(linked);
-            state.photoMap[linked.id] = linked;
+            nextPhotos.push(linked);
+            nextMap[linked.id] = linked;
           } else {
             const ph = { id: m.id, name: m.name || m.id, url: '', img: null, w: m.w || 1000, h: m.h || 1000, exifTs: m.exifTs || 0, uploadSeq: m.uploadSeq || 0, faceBoxes: m.faceBoxes || [], primaryFaceBox: m.primaryFaceBox || null, missing: true };
-            state.photos.push(ph);
-            state.photoMap[ph.id] = ph;
+            nextPhotos.push(ph);
+            nextMap[ph.id] = ph;
           }
         }
+        revokePhotoUrls(keptUrls);
+        state.photos = nextPhotos;
+        state.photoMap = nextMap;
+        $('#modeCarousel').classList.toggle('act', state.mode === 'carousel');
+        $('#modeMagazine').classList.toggle('act', state.mode === 'magazine');
+        syncSelectOptions();
+        renderThemes();
         updateRelinkBanner();
         refreshAll();
       } catch (err) {
@@ -3816,6 +4006,7 @@
         if (!ph.missing && ph.img) continue;
         const file = byName.get(String(ph.name || '').toLowerCase());
         if (!file) continue;
+        if (ph.url) { try { URL.revokeObjectURL(ph.url); } catch (_) {} }
         const url = URL.createObjectURL(file);
         const img = new Image();
         await new Promise(res => { img.onload = res; img.onerror = res; img.src = url; });
@@ -3863,7 +4054,7 @@
       if (loadBtn && DB) {
         const draft = await DB.loadDraftToActive(loadBtn.dataset.dload);
         if (!draft) return;
-        state.photos.forEach(p => { try { URL.revokeObjectURL(p.url); } catch (_) {} });
+        revokePhotoUrls();
         state.photos = []; state.photoMap = {};
         state.customStickers = []; state.customStickerMap = {};
         const media = await DB.loadAllMedia('active');

@@ -297,7 +297,7 @@
       { id: 'c_asym_2_tall',    name: '1 Besar + 1 Samping',    nameEn: '1 Hero + 1 Side',          slots: [[0.06, 0.08, 0.58, 0.84], [0.67, 0.24, 0.27, 0.52]], hasTitle: false },
       { id: 'c_wide_top_bot',   name: '2 Pita Sinematik',       nameEn: '2 Cinema Bands',           slots: [[0.06, 0.15, 0.88, 0.34], [0.06, 0.53, 0.88, 0.34]], hasTitle: true },
       { id: 'c_diag_duo_clean', name: '2 Offset Bersih',        nameEn: '2 Clean Offset',           slots: [[0.06, 0.08, 0.52, 0.50], [0.42, 0.42, 0.52, 0.50]], hasTitle: false },
-      { id: 'c_overlap_2',      name: 'Tumpuk Diagonal',        nameEn: 'Diagonal Overlap',         slots: [[0.36, 0.10, 0.54, 0.44], [0.10, 0.44, 0.54, 0.44]], hasTitle: true, microCorners: true },
+      { id: 'c_overlap_2',      name: 'Tumpuk Diagonal',        nameEn: 'Diagonal Overlap',         slots: [[0.36, 0.15, 0.54, 0.41], [0.10, 0.48, 0.54, 0.42]], hasTitle: true, microCorners: true },
       { id: 'c_polaroid_2',     name: 'Polaroid Scatter',       nameEn: 'Polaroid Scatter',         slots: [[0.10, 0.14, 0.52, 0.44, -5], [0.38, 0.44, 0.52, 0.44, 4]], hasTitle: true, forceFrame: 'polaroid' },
       // 3 Foto (Full-Bleed Editorial, Kolom, Trio, Filmstrip)
       { id: 'c_bleed_trio',     name: '3 Bleed Editorial',      nameEn: '3 Full Bleed Trio',        slots: [[0.00, 0.00, 0.594, 1.00], [0.602, 0.00, 0.398, 0.496], [0.602, 0.504, 0.398, 0.496]], hasTitle: false, forceFrame: 'clean' },
@@ -308,7 +308,7 @@
       { id: 'c_trio_3',         name: '3 Foto Editorial',       nameEn: '3 Editorial Trio',         slots: [[0.06, 0.07, 0.55, 0.84], [0.64, 0.07, 0.30, 0.405], [0.64, 0.505, 0.30, 0.405]], hasTitle: false },
       { id: 'c_scrapbook_3',    name: 'Scrapbook Kolase',       nameEn: 'Scrapbook Collage',        slots: [[0.08, 0.14, 0.48, 0.39, -4], [0.44, 0.23, 0.48, 0.39, 3.5], [0.22, 0.52, 0.54, 0.35, -1.5]], hasTitle: true, microCorners: true },
       { id: 'c_filmstrip_3',    name: '35mm Filmstrip 3',       nameEn: '35mm Filmstrip 3',         slots: [[0.22, 0.13, 0.56, 0.25], [0.22, 0.40, 0.56, 0.25], [0.22, 0.67, 0.56, 0.25]], hasTitle: true, forceFrame: 'film35' },
-      { id: 'c_vstrip_3',       name: 'Strip 3 Detail',         nameEn: '3 Detail Strip',           slots: [[0.33, 0.11, 0.34, 0.24], [0.33, 0.38, 0.34, 0.24], [0.33, 0.65, 0.34, 0.24]], hasTitle: true },
+      { id: 'c_vstrip_3',       name: 'Strip 3 Detail',         nameEn: '3 Detail Strip',           slots: [[0.33, 0.16, 0.34, 0.23], [0.33, 0.42, 0.34, 0.23], [0.33, 0.68, 0.34, 0.23]], hasTitle: true },
       // 4–9 Foto (Grid Bleed, Mosaik, Kolase Editorial)
       { id: 'c_bleed_grid_4',   name: '4 Bleed Grid 2×2',       nameEn: '4 Full Bleed 2×2',         slots: [[0.00, 0.00, 0.496, 0.496], [0.504, 0.00, 0.496, 0.496], [0.00, 0.504, 0.496, 0.496], [0.504, 0.504, 0.496, 0.496]], hasTitle: false, forceFrame: 'clean' },
       { id: 'c_grid_4',         name: '4 Foto Grid 2×2',        nameEn: '4 Grid 2×2',               slots: [[0.06, 0.08, 0.42, 0.39], [0.52, 0.08, 0.42, 0.39], [0.06, 0.50, 0.42, 0.39], [0.52, 0.50, 0.42, 0.39]], hasTitle: false },
@@ -322,7 +322,7 @@
       { id: 'c_grid_8_clean',   name: '8 Foto Galeri 2×4',      nameEn: '8 Gallery 2×4',            slots: [[0.04, 0.06, 0.445, 0.205], [0.515, 0.06, 0.445, 0.205], [0.04, 0.285, 0.445, 0.205], [0.515, 0.285, 0.445, 0.205], [0.04, 0.51, 0.445, 0.205], [0.515, 0.51, 0.445, 0.205], [0.04, 0.735, 0.445, 0.205], [0.515, 0.735, 0.445, 0.205]], hasTitle: false },
       { id: 'c_grid_9_clean',   name: '9 Foto Grid 3×3',        nameEn: '9 Grid 3×3',               slots: [[0.04, 0.08, 0.293, 0.26], [0.353, 0.08, 0.293, 0.26], [0.666, 0.08, 0.293, 0.26], [0.04, 0.37, 0.293, 0.26], [0.353, 0.37, 0.293, 0.26], [0.666, 0.37, 0.293, 0.26], [0.04, 0.66, 0.293, 0.26], [0.353, 0.66, 0.293, 0.26], [0.666, 0.66, 0.293, 0.26]], hasTitle: false },
       // Non-Boxy Artistic Compositions (Overlap, Negative Space, Letterbox 2.39:1, Contact Strip)
-      { id: 'c_overlap_inset_1',   name: 'Tumpuk Inset Pojok',    nameEn: 'Layered Overlap Inset',    slots: [[0.04, 0.06, 0.78, 0.78], [0.54, 0.52, 0.42, 0.42]], hasTitle: true, bottomTitle: true, overlapInset: true },
+      { id: 'c_overlap_inset_1',   name: 'Tumpuk Inset Pojok',    nameEn: 'Layered Overlap Inset',    slots: [[0.04, 0.05, 0.76, 0.72], [0.54, 0.42, 0.42, 0.36]], hasTitle: true, bottomTitle: true, overlapInset: true },
       { id: 'c_overlap_duo_top',   name: 'Tumpuk Editorial 2',    nameEn: 'Editorial Duo Overlap',    slots: [[0.06, 0.08, 0.62, 0.76], [0.48, 0.22, 0.46, 0.56]], hasTitle: false, overlapInset: true },
       { id: 'c_breather_portrait', name: 'Ruang Kosong Potret',   nameEn: 'Negative Space Portrait',  slots: [[0.32, 0.12, 0.58, 0.62]], hasTitle: true, bottomTitle: true, breather: true },
       { id: 'c_breather_landscape',name: 'Ruang Kosong Lanskap',  nameEn: 'Negative Space Landscape', slots: [[0.10, 0.14, 0.80, 0.42]], hasTitle: true, hasQuote: true, quoteBottom: true, breather: true },
@@ -353,13 +353,13 @@
       { id: 'm_hstrip_4',        name: '4 Strip Horizontal', nameEn: '4 Horizontal Strips',    cat: '3-4',  slots: [[0.04, 0.20, 0.215, 0.60], [0.275, 0.20, 0.215, 0.60], [0.51, 0.20, 0.215, 0.60], [0.745, 0.20, 0.215, 0.60]], hasTitle: false },
       { id: 'm_cinema_4',        name: 'Cinema 4-Strip', nameEn: 'Cinema 4-Strip',        cat: '3-4',  slots: [[0.04, 0.06, 0.92, 0.20], [0.04, 0.28, 0.92, 0.20], [0.04, 0.50, 0.92, 0.20], [0.04, 0.72, 0.92, 0.20]], hasTitle: false },
       { id: 'm_grid_4',          name: '4 Foto Spread 2+2', nameEn: '4 Spread 2+2',     cat: '3-4',  slots: [[0.04, 0.08, 0.205, 0.84], [0.265, 0.08, 0.205, 0.84], [0.53, 0.08, 0.43, 0.40], [0.53, 0.52, 0.43, 0.40]], hasTitle: false },
-      { id: 'm_scrapbook_4',     name: 'Scrapbook Kolase 4', nameEn: 'Scrapbook 4',    cat: '3-4',  slots: [[0.05, 0.10, 0.22, 0.42, -3], [0.24, 0.46, 0.22, 0.42, 3], [0.54, 0.10, 0.40, 0.38, 1.5], [0.54, 0.52, 0.40, 0.38, -2]], hasTitle: true },
+      { id: 'm_scrapbook_4',     name: 'Scrapbook Kolase 4', nameEn: 'Scrapbook 4',    cat: '3-4',  slots: [[0.05, 0.16, 0.22, 0.38, -3], [0.24, 0.48, 0.22, 0.40, 3], [0.54, 0.16, 0.40, 0.35, 1.5], [0.54, 0.54, 0.40, 0.36, -2]], hasTitle: true },
       // 5–6 Foto
       { id: 'm_hero1_grid4',     name: '1 Besar + 4 Grid', nameEn: '1 Hero + 4 Grid',      cat: '5-6',  slots: [[0.53, 0.08, 0.43, 0.84], [0.04, 0.08, 0.205, 0.40], [0.265, 0.08, 0.205, 0.40], [0.04, 0.52, 0.205, 0.40], [0.265, 0.52, 0.205, 0.40]], hasTitle: false },
       { id: 'm_cols_5',          name: '5 Kolom Panorama', nameEn: '5 Panorama Cols',      cat: '5-6',  slots: [[0.04, 0.12, 0.172, 0.76], [0.227, 0.12, 0.172, 0.76], [0.414, 0.12, 0.172, 0.76], [0.601, 0.12, 0.172, 0.76], [0.788, 0.12, 0.172, 0.76]], hasTitle: false },
       { id: 'm_grid_3x2',        name: '6 Grid 3×2 Bersih', nameEn: '6 Clean 3×2 Grid',     cat: '5-6',  slots: [[0.04, 0.08, 0.293, 0.40], [0.353, 0.08, 0.293, 0.40], [0.666, 0.08, 0.293, 0.40], [0.04, 0.52, 0.293, 0.40], [0.353, 0.52, 0.293, 0.40], [0.666, 0.52, 0.293, 0.40]], hasTitle: false },
       { id: 'm_grid_6',          name: '6 Foto Galeri', nameEn: '6 Gallery Grid',         cat: '5-6',  slots: [[0.04, 0.08, 0.205, 0.40], [0.265, 0.08, 0.205, 0.40], [0.04, 0.52, 0.205, 0.40], [0.265, 0.52, 0.205, 0.40], [0.53, 0.08, 0.43, 0.40], [0.53, 0.52, 0.43, 0.40]], hasTitle: false },
-      { id: 'm_filmstrip_6',     name: 'Galeri Film 6', nameEn: '6 Film Gallery',         cat: '5-6',  slots: [[0.05, 0.12, 0.27, 0.36], [0.365, 0.12, 0.27, 0.36], [0.68, 0.12, 0.27, 0.36], [0.05, 0.54, 0.27, 0.36], [0.365, 0.54, 0.27, 0.36], [0.68, 0.54, 0.27, 0.36]], hasTitle: true, forceFrame: 'film35' },
+      { id: 'm_filmstrip_6',     name: 'Galeri Film 6', nameEn: '6 Film Gallery',         cat: '5-6',  slots: [[0.05, 0.16, 0.27, 0.34], [0.365, 0.16, 0.27, 0.34], [0.68, 0.16, 0.27, 0.34], [0.05, 0.55, 0.27, 0.34], [0.365, 0.55, 0.27, 0.34], [0.68, 0.55, 0.27, 0.34]], hasTitle: true, forceFrame: 'film35' },
       // 7–12 Foto (Momen Ramai / Resepsi / Keluarga)
       { id: 'm_hero1_grid6',     name: '1 Besar + 6 Grid (7)', nameEn: '1 Hero + 6 Grid (7)',  cat: '7-12', slots: [[0.04, 0.08, 0.43, 0.84], [0.53, 0.08, 0.133, 0.40], [0.678, 0.08, 0.133, 0.40], [0.826, 0.08, 0.133, 0.40], [0.53, 0.52, 0.133, 0.40], [0.678, 0.52, 0.133, 0.40], [0.826, 0.52, 0.133, 0.40]], hasTitle: false },
       { id: 'm_center_flank6',   name: '1 Tengah + 6 Sisi (7)', nameEn: '1 Center + 6 Side (7)', cat: '7-12', slots: [[0.04, 0.08, 0.18, 0.26], [0.04, 0.37, 0.18, 0.26], [0.04, 0.66, 0.18, 0.26], [0.25, 0.08, 0.50, 0.84], [0.78, 0.08, 0.18, 0.26], [0.78, 0.37, 0.18, 0.26], [0.78, 0.66, 0.18, 0.26]], hasTitle: false },
@@ -367,7 +367,7 @@
       { id: 'm_grid_12',         name: '12 Foto Momen (6×2)', nameEn: '12 Moments (6×2)',   cat: '7-12', slots: [[0.04, 0.10, 0.135, 0.37], [0.19, 0.10, 0.135, 0.37], [0.34, 0.10, 0.135, 0.37], [0.525, 0.10, 0.135, 0.37], [0.675, 0.10, 0.135, 0.37], [0.825, 0.10, 0.135, 0.37], [0.04, 0.53, 0.135, 0.37], [0.19, 0.53, 0.135, 0.37], [0.34, 0.53, 0.135, 0.37], [0.525, 0.53, 0.135, 0.37], [0.675, 0.53, 0.135, 0.37], [0.825, 0.53, 0.135, 0.37]], hasTitle: false }
 ,
       // Tambahan Variasi Cetak Profesional (29–52)
-      { id: 'm_portrait_left_1',  name: '1 Potret Kiri + Ruang Teks', nameEn: '1 Left Portrait + Text', cat: '1',    slots: [[0.04, 0.08, 0.43, 0.84]], hasTitle: true, quoteBottom: true },
+      { id: 'm_portrait_left_1',  name: '1 Potret Kiri + Ruang Teks', nameEn: '1 Left Portrait + Text', cat: '1',    slots: [[0.04, 0.08, 0.43, 0.84]], hasTitle: true, titleRight: true, hasQuote: true },
       { id: 'm_center_square_1',  name: '1 Persegi Fokus Tengah', nameEn: '1 Center Square',     cat: '1',    slots: [[0.25, 0.10, 0.50, 0.80]], hasTitle: false },
       { id: 'm_bleed_strip_1',    name: '1 Strip Sinematik Penuh', nameEn: '1 Full Bleed Strip',    cat: '1',    slots: [[0.00, 0.18, 1.00, 0.64]], hasTitle: false },
       { id: 'm_2_vert_horiz',     name: '2 Foto Potret + Lanskap', nameEn: '2 Portrait + Landscape',    cat: '2',    slots: [[0.04, 0.08, 0.34, 0.84], [0.42, 0.22, 0.54, 0.56]], hasTitle: false },
@@ -2137,7 +2137,7 @@
           else if (meta.anchor === 'top_left') { ax = r[0] * W + drawW * 0.10; ay = r[1] * H + drawH * 0.10; }
           else if (meta.anchor === 'bot_left') { ax = Math.max(drawW * 0.55, r[0] * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
           else if (meta.anchor === 'bot_right') { ax = Math.min(W - drawW * 0.55, (r[0] + r[2]) * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
-          else if (meta.anchor === 'top_edge') { ax = W * 0.5; ay = drawH * 0.45; }
+          else if (meta.anchor === 'top_edge') { ax = W * 0.5; ay = Math.max(drawH * 0.52, H * 0.06); }
         }
         const cx = ax + offX, cy = ay + offY;
         if (rotRad) { ctx.translate(cx, cy); ctx.rotate(rotRad); ctx.translate(-cx, -cy); }
@@ -2159,7 +2159,7 @@
     if (stickerId === 'none') return;
     const offX = (page.stickerX || 0) * W;
     const offY = (page.stickerY || 0) * H;
-    const sc = Math.max(0.45, Math.min(2.4, page.stickerScale || 1));
+    const sc = Math.max(0.25, Math.min(2.5, page.stickerScale || 1));
     const stRotRad = ((page.stickerRot || 0) * Math.PI) / 180;
 
     ctx.save();
@@ -2199,7 +2199,7 @@
         else if (meta.anchor === 'top_left') { ax = r[0] * W + drawW * 0.10; ay = r[1] * H + drawH * 0.10; }
         else if (meta.anchor === 'bot_left') { ax = Math.max(drawW * 0.55, r[0] * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
         else if (meta.anchor === 'bot_right') { ax = Math.min(W - drawW * 0.55, (r[0] + r[2]) * W); ay = Math.min(H - drawH * 0.55, (r[1] + r[3]) * H); }
-        else if (meta.anchor === 'top_edge') { ax = W * 0.5; ay = drawH * 0.45; }
+        else if (meta.anchor === 'top_edge') { ax = W * 0.5; ay = Math.max(drawH * 0.52, H * 0.06); }
         ctx.shadowColor = 'rgba(0,0,0,0.24)';
         ctx.shadowBlur = Math.max(6, W * 0.012);
         ctx.shadowOffsetY = Math.max(2, W * 0.004);
@@ -2219,9 +2219,10 @@
       return hr;
     }
 
-    if (stickerId === 'wax_seal' && primaryRect) {
-      const cx = (primaryRect[0] + primaryRect[2] * 0.5) * W + offX;
-      const cy = (primaryRect[1] + primaryRect[3]) * H + offY;
+    if (stickerId === 'wax_seal') {
+      const rRect = primaryRect || [0.15, 0.15, 0.70, 0.70];
+      const cx = (rRect[0] + rRect[2] * 0.5) * W + offX;
+      const cy = (rRect[1] + rRect[3]) * H + offY;
       const r = Math.max(18, W * 0.068 * sc);
       if (BUNDLED_ASSETS.wax_seal && BUNDLED_ASSETS.wax_seal.complete && BUNDLED_ASSETS.wax_seal.naturalWidth > 0) {
         const aspect = BUNDLED_ASSETS.wax_seal.naturalHeight / BUNDLED_ASSETS.wax_seal.naturalWidth;
@@ -2271,7 +2272,10 @@
       ctx.moveTo(cx, cy - r * 0.05);
       ctx.quadraticCurveTo(cx + r * 0.25, cy - r * 0.2, cx + r * 0.22, cy - r * 0.32);
       ctx.stroke();
-    } else if (stickerId === 'washi_tape' && primaryRect) {
+      ctx.restore();
+      return [(cx - r) / W, (cy - r) / H, (r * 2) / W, (r * 2) / H];
+    } else if (stickerId === 'washi_tape') {
+      const rRect = primaryRect || [0.15, 0.15, 0.70, 0.70];
       const tw = W * 0.14 * sc, th = W * 0.036 * sc;
       const drawTape = (tx, ty, ang) => {
         ctx.save();
@@ -2286,8 +2290,16 @@
         ctx.strokeRect(-tw / 2, -th / 2, tw, th);
         ctx.restore();
       };
-      drawTape(primaryRect[0] * W + tw * 0.18, primaryRect[1] * H, -0.52);
-      drawTape((primaryRect[0] + primaryRect[2]) * W - tw * 0.18, primaryRect[1] * H, 0.52);
+      const tx1 = rRect[0] * W + tw * 0.18 + offX;
+      const tx2 = (rRect[0] + rRect[2]) * W - tw * 0.18 + offX;
+      const ty = rRect[1] * H + offY;
+      drawTape(rRect[0] * W + tw * 0.18, rRect[1] * H, -0.52);
+      drawTape((rRect[0] + rRect[2]) * W - tw * 0.18, rRect[1] * H, 0.52);
+      ctx.restore();
+      const leftX = tx1 - tw * 0.55;
+      const rightX = tx2 + tw * 0.55;
+      const padH = Math.max(th * 1.4, H * 0.06);
+      return [leftX / W, (ty - padH / 2) / H, Math.max(tw, rightX - leftX) / W, padH / H];
     } else if (stickerId === 'monogram_crest') {
       const cx = W * 0.5 + offX;
       const cy = H * 0.82 + offY;
@@ -2305,6 +2317,8 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(initials, cx, cy + r * 0.04);
+      ctx.restore();
+      return [(cx - r) / W, (cy - r) / H, (r * 2) / W, (r * 2) / H];
     } else if (stickerId === 'editorial_rule') {
       const cx = W * 0.5 + offX;
       const cy = H * 0.84 + offY;
@@ -2320,9 +2334,13 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('✦', cx, cy + 1);
-    } else if (stickerId === 'floral_corner' && primaryRect) {
-      const cx = (primaryRect[0] + primaryRect[2]) * W + offX;
-      const cy = primaryRect[1] * H + offY;
+      ctx.restore();
+      const bh = Math.max(H * 0.05, W * 0.04 * sc);
+      return [(cx - half) / W, (cy - bh / 2) / H, (half * 2) / W, bh / H];
+    } else if (stickerId === 'floral_corner') {
+      const rRect = primaryRect || [0.15, 0.15, 0.70, 0.70];
+      const cx = (rRect[0] + rRect[2]) * W + offX;
+      const cy = rRect[1] * H + offY;
       const sz = W * 0.11 * sc;
       if (BUNDLED_ASSETS.floral_peony && BUNDLED_ASSETS.floral_peony.complete) {
         const aspect = BUNDLED_ASSETS.floral_peony.naturalHeight / BUNDLED_ASSETS.floral_peony.naturalWidth;
@@ -2346,9 +2364,12 @@
         ctx.stroke();
         ctx.restore();
       }
-    } else if (stickerId === 'stamp_heart' && primaryRect) {
-      const sx = primaryRect[0] * W - W * 0.02 + offX;
-      const sy = (primaryRect[1] + primaryRect[3]) * H - W * 0.08 + offY;
+      ctx.restore();
+      return [(cx - sz) / W, (cy - sz) / H, (sz * 2) / W, (sz * 2) / H];
+    } else if (stickerId === 'stamp_heart') {
+      const rRect = primaryRect || [0.15, 0.15, 0.70, 0.70];
+      const sx = rRect[0] * W - W * 0.02 + offX;
+      const sy = (rRect[1] + rRect[3]) * H - W * 0.08 + offY;
       const sw = W * 0.13 * sc, sh = W * 0.13 * sc;
       if (BUNDLED_ASSETS.heart_stamp && BUNDLED_ASSETS.heart_stamp.complete && BUNDLED_ASSETS.heart_stamp.naturalWidth > 0) {
         const aspect = BUNDLED_ASSETS.heart_stamp.naturalHeight / BUNDLED_ASSETS.heart_stamp.naturalWidth;
@@ -2369,6 +2390,8 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('♥', sx + sw / 2, sy + sh / 2);
+      ctx.restore();
+      return [sx / W, sy / H, sw / W, sh / H];
     } else if (stickerId === 'date_badge') {
       const bx = W * 0.06 + offX, by = H * 0.66 + offY, bw = W * 0.24 * sc, bh = H * 0.28 * sc;
       const g = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
@@ -2382,9 +2405,11 @@
       ctx.font = `700 ${Math.round(bh * 0.22)}px Georgia, serif`;
       ctx.textAlign = 'center';
       rows.forEach((rTxt, idx) => ctx.fillText(rTxt, bx + bw / 2, by + bh * (0.34 + idx * 0.26)));
+      ctx.restore();
+      return [bx / W, by / H, bw / W, bh / H];
     }
     ctx.restore();
-    const sc2 = Math.max(0.4, Math.min(2.4, page.stickerScale || 1));
+    const sc2 = Math.max(0.25, Math.min(2.5, page.stickerScale || 1));
     const ox2 = (page.stickerX || 0), oy2 = (page.stickerY || 0);
     const bw = 0.18 * sc2, bh = 0.14 * sc2;
     return [0.5 + ox2 - bw / 2, 0.82 + oy2 - bh / 2, bw, bh];
@@ -2479,11 +2504,24 @@
     const activeFrame = page.frameId || tpl.forceFrame || frameId;
     const W = canvas.width;
     const H = canvas.height;
-    const ctx = canvas.getContext('2d');
+    let ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = true;
     try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
 
+    const captureLayers = Array.isArray(opts.captureLayers) ? opts.captureLayers : null;
+    const makeLayerCanvas = () => {
+      const lc = document.createElement('canvas');
+      lc.width = W; lc.height = H;
+      const lctx = lc.getContext('2d');
+      lctx.imageSmoothingEnabled = true;
+      try { lctx.imageSmoothingQuality = 'high'; } catch (e) {}
+      return [lc, lctx];
+    };
+
     // 1. Backdrop
+    const bgTarget = captureLayers ? makeLayerCanvas() : [null, ctx];
+    const mainCtx = ctx;
+    if (captureLayers) ctx = bgTarget[1];
     drawBackdrop(ctx, W, H, theme, activeTex, page, photoMap);
 
     if (tpl.matteBg) {
@@ -2494,6 +2532,12 @@
         drawCoverImage(ctx, firstPhoto.img, 0, 0, W, H, 1.15, 0, 0, 'bw');
         ctx.restore();
       }
+    }
+    if (captureLayers) {
+      ctx = mainCtx;
+      ctx.drawImage(bgTarget[0], 0, 0);
+      captureLayers.push(extractPsdLayerData('Background', bgTarget[0], 255));
+      bgTarget[0].width = 0; bgTarget[0].height = 0;
     }
 
     // 2. Build/Sync Z-ordered Layer Stack & HitBoxes
@@ -2803,6 +2847,16 @@
             drawFittedText(ctx, sub, ax + tOffX, baseY + ts * (0.72 * tLineH) + tOffY, W * 0.38, '500', Math.round(H * 0.019 * Math.min(1.3, tScale)), tFontPack.sans, tTrack * 0.6);
           }
           box = [(W * 0.065 + tOffX) / W, (baseY - ts + tOffY) / H, 0.40, (ts * 2.1) / H];
+        } else if (tpl.titleRight) {
+          const ts = Math.round(H * 0.044 * tScale);
+          const ax = align === 'left' ? W * 0.535 : (align === 'right' ? W * 0.935 : W * 0.735);
+          const baseY = quote ? H * 0.34 : H * 0.45;
+          drawFittedText(ctx, title, ax + tOffX, baseY + tOffY, W * 0.40, '700', ts, tFontPack.title, tTrack);
+          if (sub) {
+            ctx.fillStyle = theme.muted;
+            drawFittedText(ctx, sub, ax + tOffX, baseY + ts * (0.72 * tLineH) + tOffY, W * 0.38, '500', Math.round(H * 0.019 * Math.min(1.3, tScale)), tFontPack.sans, tTrack * 0.6);
+          }
+          box = [(W * 0.535 + tOffX) / W, (baseY - ts + tOffY) / H, 0.40, (ts * 2.1) / H];
         } else if (tpl.quoteHero) {
           const ts = Math.round(H * 0.044 * tScale);
           const ax = align === 'left' ? W * 0.08 : (align === 'right' ? W * 0.92 : W / 2);
@@ -2852,6 +2906,7 @@
       ctx.textAlign = qAlign;
       let qx = W / 2 + qOffX, qy = H * 0.88 + qOffY, qMaxW = W * 0.76;
       if (tpl.titleLeft) { qx = W * 0.265 + qOffX; qy = H * 0.52 + qOffY; qMaxW = W * 0.38; }
+      else if (tpl.titleRight) { qx = W * 0.735 + qOffX; qy = H * 0.52 + qOffY; qMaxW = W * 0.38; }
       else if (tpl.quoteHero) { qx = W / 2 + qOffX; qy = H * 0.68 + qOffY; qMaxW = W * 0.74; }
       else if (tpl.quoteBottom) { qx = W / 2 + qOffX; qy = H * 0.78 + qOffY; qMaxW = W * 0.78; }
       if (qAlign === 'left') qx -= qMaxW / 2;
@@ -2935,8 +2990,14 @@
 
     layers.forEach(layer => {
       if (!layer || layer.visible === false) return;
+      let layerPair = null;
+      if (captureLayers) {
+        layerPair = makeLayerCanvas();
+        ctx = layerPair[1];
+      }
       ctx.save();
-      ctx.globalAlpha = layer.opacity != null ? layer.opacity : 1;
+      const lAlpha = layer.opacity != null ? layer.opacity : 1;
+      if (!captureLayers) ctx.globalAlpha = lAlpha;
       let box = null;
       if (layer.kind === 'slot') {
         box = drawSlotAt(layer.idx);
@@ -2956,6 +3017,18 @@
         if (xs) box = drawStickerBySpec(ctx, { ...xs, isExtra: true }, W, H, activeSlots[0] || tpl.slots[0], theme, fonts, customStickerMap);
       }
       ctx.restore();
+      if (captureLayers) {
+        ctx = mainCtx;
+        if (box) {
+          ctx.save();
+          ctx.globalAlpha = lAlpha;
+          ctx.drawImage(layerPair[0], 0, 0);
+          ctx.restore();
+          const lblMap = { slot: `Slot ${(layer.idx || 0) + 1}`, text: 'Title', quote: 'Quote', footer: 'Footer', sticker: 'Sticker', xtext: 'Extra Text', xsticker: 'Extra Sticker' };
+          captureLayers.push(extractPsdLayerData(layer.label || lblMap[layer.kind] || layer.kind, layerPair[0], Math.round(lAlpha * 255)));
+        }
+        layerPair[0].width = 0; layerPair[0].height = 0;
+      }
       if (box) hitBoxes.push({ uid: layer.uid, kind: layer.kind, idx: layer.idx, refId: layer.refId, rect: box, locked: !!layer.locked });
     });
 
@@ -3146,9 +3219,163 @@
     return new Blob(chunks, { type: 'application/pdf' });
   }
 
+  function extractPsdLayerData(name, layerCanvas, opacityVal) {
+    const enc = new TextEncoder();
+    const lw = layerCanvas.width | 0, lh = layerCanvas.height | 0;
+    const rgba = layerCanvas.getContext('2d').getImageData(0, 0, lw, lh).data;
+    let minX = lw, minY = lh, maxX = -1, maxY = -1;
+    for (let y = 0; y < lh; y++) {
+      const rowOff = y * lw * 4;
+      for (let x = 0; x < lw; x++) {
+        if (rgba[rowOff + x * 4 + 3] > 0) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < minX || maxY < minY) { minX = 0; minY = 0; maxX = 0; maxY = 0; }
+    const bw = (maxX - minX + 1), bh = (maxY - minY + 1), pxCount = bw * bh;
+    const chA = new Uint8Array(pxCount), chR = new Uint8Array(pxCount), chG = new Uint8Array(pxCount), chB = new Uint8Array(pxCount);
+    let p = 0;
+    for (let y = minY; y <= maxY; y++) {
+      const rowOff = y * lw * 4;
+      for (let x = minX; x <= maxX; x++) {
+        const o = rowOff + x * 4;
+        chR[p] = rgba[o]; chG[p] = rgba[o + 1]; chB[p] = rgba[o + 2]; chA[p] = rgba[o + 3];
+        p++;
+      }
+    }
+    const rawName = String(name || 'Layer').replace(/[^\x20-\x7E]/g, '').slice(0, 60) || 'Layer';
+    const nameBytes = enc.encode(rawName);
+    const paddedLen = (1 + nameBytes.length + 3) & ~3;
+    const pascal = new Uint8Array(paddedLen);
+    pascal[0] = nameBytes.length;
+    pascal.set(nameBytes, 1);
+    return {
+      top: minY, left: minX, bottom: maxY + 1, right: maxX + 1,
+      opacity: opacityVal != null ? Math.max(0, Math.min(255, opacityVal | 0)) : 255,
+      chLen: 2 + pxCount, chA, chR, chG, chB, pascal
+    };
+  }
+
+  function ensureAssetsForPages(pages, globalOpts) {
+    const g = globalOpts || {};
+    const rels = new Set();
+    const addFrame = (fid) => {
+      const f = fid && FRAMES[fid];
+      if (f && f.png) rels.add('frames/' + f.png);
+    };
+    const addTex = (tid) => {
+      if (tid && String(tid).startsWith('img:')) rels.add('textures/' + String(tid).slice(4) + '.jpg');
+    };
+    const addStk = (sid) => {
+      if (sid && String(sid).startsWith('png:')) rels.add('stickers/' + String(sid).slice(4) + '.webp');
+    };
+    addTex(g.textureId);
+    addFrame(g.frameId);
+    (pages || []).forEach(pg => {
+      if (!pg) return;
+      addTex(pg.textureId);
+      addFrame(pg.frameId);
+      (pg.slots || []).forEach(sl => { if (sl && sl.frameId) addFrame(sl.frameId); });
+      addStk(pg.stickerId);
+      (pg.extraStickers || []).forEach(xs => { if (xs && xs.stickerId) addStk(xs.stickerId); });
+    });
+    const waitList = [];
+    rels.forEach(rel => {
+      const img = getLazyAsset(rel);
+      if (img && !img.complete) {
+        waitList.push(new Promise(res => {
+          const t = setTimeout(res, 3000);
+          img.addEventListener('load', () => { clearTimeout(t); res(); }, { once: true });
+          img.addEventListener('error', () => { clearTimeout(t); res(); }, { once: true });
+        }));
+      }
+    });
+    return waitList.length ? Promise.all(waitList) : Promise.resolve();
+  }
+
+  function buildPsdBlob(layeredItems, compositeCanvas) {
+    const W = compositeCanvas.width | 0;
+    const H = compositeCanvas.height | 0;
+    const items = (layeredItems || []).filter(it => it && (it.chA || it.canvas));
+
+    const prepared = items.map((it, idx) => {
+      if (it.chA && it.chR && it.chG && it.chB && it.pascal) return it;
+      return extractPsdLayerData(it.name || `Layer ${idx + 1}`, it.canvas, it.opacity);
+    });
+
+    const parts = [];
+    const hdr = new Uint8Array(26), hv = new DataView(hdr.buffer);
+    hdr.set([0x38, 0x42, 0x50, 0x53], 0);
+    hv.setUint16(4, 1, false);
+    hv.setUint16(12, 3, false);
+    hv.setUint32(14, H, false);
+    hv.setUint32(18, W, false);
+    hv.setUint16(22, 8, false);
+    hv.setUint16(24, 3, false);
+    parts.push(hdr);
+
+    parts.push(new Uint8Array(8));
+
+    const layerRecs = [];
+    let layerRecsBytes = 2;
+    let chDataBytes = 0;
+    prepared.forEach(ly => {
+      const extraLen = 8 + ly.pascal.length;
+      const recLen = 16 + 2 + 24 + 12 + 4 + extraLen;
+      const rec = new Uint8Array(recLen), rv = new DataView(rec.buffer);
+      rv.setInt32(0, ly.top, false);
+      rv.setInt32(4, ly.left, false);
+      rv.setInt32(8, ly.bottom, false);
+      rv.setInt32(12, ly.right, false);
+      rv.setUint16(16, 4, false);
+      [-1, 0, 1, 2].forEach((cid, ci) => {
+        rv.setInt16(18 + ci * 6, cid, false);
+        rv.setUint32(18 + ci * 6 + 2, ly.chLen, false);
+      });
+      rec.set([0x38, 0x42, 0x49, 0x4D, 0x6E, 0x6F, 0x72, 0x6D], 42);
+      rec[50] = ly.opacity; rec[51] = 0; rec[52] = 0; rec[53] = 0;
+      rv.setUint32(54, extraLen, false);
+      rec.set(ly.pascal, 66);
+      layerRecs.push(rec);
+      layerRecsBytes += recLen;
+      chDataBytes += ly.chLen * 4;
+    });
+
+    const rawLayerInfoLen = layerRecsBytes + chDataBytes;
+    const layerInfoPad = rawLayerInfoLen & 1 ? 1 : 0;
+    const layerInfoLen = rawLayerInfoLen + layerInfoPad;
+    const lmTotalLen = 4 + layerInfoLen + 4;
+
+    const lmHdr = new Uint8Array(10), lmv = new DataView(lmHdr.buffer);
+    lmv.setUint32(0, lmTotalLen, false);
+    lmv.setUint32(4, layerInfoLen, false);
+    lmv.setInt16(8, prepared.length, false);
+    parts.push(lmHdr);
+    layerRecs.forEach(r => parts.push(r));
+    const rawCompHdr = new Uint8Array([0, 0]);
+    prepared.forEach(ly => {
+      parts.push(rawCompHdr, ly.chA, rawCompHdr, ly.chR, rawCompHdr, ly.chG, rawCompHdr, ly.chB);
+    });
+    if (layerInfoPad) parts.push(new Uint8Array(1));
+    parts.push(new Uint8Array(4));
+
+    const compData = compositeCanvas.getContext('2d').getImageData(0, 0, W, H).data;
+    const totalPx = W * H;
+    const cR = new Uint8Array(totalPx), cG = new Uint8Array(totalPx), cB = new Uint8Array(totalPx);
+    for (let i = 0, o = 0; i < totalPx; i++, o += 4) {
+      cR[i] = compData[o]; cG[i] = compData[o + 1]; cB[i] = compData[o + 2];
+    }
+    parts.push(rawCompHdr, cR, cG, cB);
+    return new Blob(parts, { type: 'image/vnd.adobe.photoshop' });
+  }
+
   global.SmartLogStudioEngine = {
     THEMES, TEXTURES, FRAMES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
     getTemplate, getAdaptedSlots, resolvePreset, createPage, changePageTemplate, analyzePhotoPalette, computeFaceAutoPan, autoArrangePages, renderTemplateSvg,
-    ensurePageLayers, renderPageToCanvas, runPreFlight, buildZipBlob, buildPdfBlob, onAssetsReady
+    ensurePageLayers, renderPageToCanvas, ensureAssetsForPages, runPreFlight, buildZipBlob, buildPdfBlob, buildPsdBlob, onAssetsReady
   };
 })(window);
