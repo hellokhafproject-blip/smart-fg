@@ -7,7 +7,8 @@
       getActivePreset, getStyleTargetPageIndices, drawPreview, renderLayerPanel,
       renderCtxQuickBar, renderColorSwatchBars, renderStrip, syncInputs,
       refreshAll, pushHistory, scheduleAutoSave, triggerCanvasAnim,
-      addPhotoFiles, assignPhotoToSlotWithFraming, showToast, openRightTab
+      addPhotoFiles, assignPhotoToSlotWithFraming, showToast, openRightTab,
+      escHtml, renderTray, setMobilePane
     } = ctx;
 
     let drag = null;
