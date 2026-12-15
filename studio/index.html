@@ -37,15 +37,15 @@
   *{box-sizing:border-box}
   body{margin:0;font:13.5px/1.45 "Inter",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;display:flex;flex-direction:column}
   .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--pn);border-bottom:1px solid var(--bd);flex-wrap:wrap}
-  .bar-l,.bar-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .seg{display:inline-flex;background:var(--pn2);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:3px}
-  .seg button{border:0;background:transparent;color:var(--mu);font:600 12px/1 inherit;padding:7px 11px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
+  .bar-l,.bar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--pn2);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:4px}
+  .seg button{border:0;background:transparent;color:var(--mu);font:600 12px/1 inherit;min-height:30px;padding:6px 11px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
   .seg button.act{background:var(--pr2);color:var(--on,#fff)}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12px/1 inherit;cursor:pointer;text-decoration:none;transition:opacity .15s,border-color .15s}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12px/1 inherit;cursor:pointer;text-decoration:none;transition:opacity .15s,border-color .15s}
   .btn:hover{border-color:var(--pr)}
   .btn.pr{background:var(--pr2);border-color:var(--pr2);color:var(--on,#fff)}
   .btn.pr:hover{background:var(--pr2)}
-  .btn.sm{min-height:30px;padding:0 9px;font-size:11.5px}
+  .btn.sm{min-height:36px;padding:0 10px;font-size:11.5px}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .ws{flex:1;display:grid;grid-template-columns:248px minmax(0,1fr) 348px;min-height:0;transition:grid-template-columns .18s ease}
   .ws.hide-left{grid-template-columns:0 minmax(0,1fr) 348px}
@@ -87,7 +87,7 @@
   .lbtn:hover{border-color:var(--pr)}
   .lbtn.off{opacity:.4}
   .rtab.act{color:var(--pr);border-bottom-color:var(--pr);background:var(--pn)}
-  .rbody{padding:12px}
+  .rbody{padding:12px;-webkit-overflow-scrolling:touch}
   .rpanel{display:none}.rpanel.act{display:block}
   .stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 16px;min-height:0;overflow:auto;background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--tx) 11%,transparent) 1px,transparent 1px);background-size:18px 18px;gap:10px}
   .stage-top{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:860px;gap:8px;flex-wrap:wrap}
@@ -133,13 +133,14 @@
   .chk-inline{display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:11.5px;font-weight:600;color:var(--tx);cursor:pointer;line-height:1.35}
   .chk-inline input{margin-top:2px;flex:none;accent-color:var(--pr)}
   @media(pointer:coarse){
-    .lbtn{width:34px;height:34px;font-size:13px}
-    .btn.sm{min-height:38px;padding:0 12px}
-    .tray-filter .btn{min-height:36px;font-size:11.5px}
-    .seg button{min-height:36px;padding:6px 12px}
+    .lbtn{min-width:36px;height:36px;font-size:13px}
+    .btn,.btn.sm,select,input[type="text"],input[type="number"],.c-sel-btn,.sw-btn,.tpl-btn,.seg button,.tray-filter .btn,.nudge-pad .btn{min-height:42px}
+    .btn.sm{padding:0 12px}
+    .tray-filter .btn{font-size:11.5px}
+    .seg button{padding:6px 12px}
     .rtab{padding:12px 4px;font-size:11.5px}
-    .wf-step{min-height:34px;padding:5px 12px}
-    .sw-btn,.tpl-btn{min-height:40px;padding:8px 10px}
+    .wf-step{min-height:36px;padding:5px 12px}
+    .sw-btn,.tpl-btn{padding:8px 10px}
     input[type="range"]{height:28px}
   }
   .ph-item:hover{border-color:var(--pr)}
@@ -149,11 +150,11 @@
   .grp:last-child{border-bottom:0;margin-bottom:0}
   label.fld{display:block;font-size:11.5px;font-weight:600;color:var(--mu);margin-bottom:8px}
   select option{background:var(--pn);color:var(--tx)}
-  select,input[type="text"],input[type="number"],textarea{width:100%;margin-top:4px;min-height:34px;padding:6px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font:inherit}
+  select,input[type="text"],input[type="number"],textarea{width:100%;margin-top:4px;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font:inherit}
   textarea{min-height:66px;resize:vertical}
   input[type="range"]{width:100%;accent-color:var(--pr)}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .vpick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:224px;overflow-y:auto;overflow-x:hidden;padding:2px;margin-top:4px;margin-bottom:8px}
+  .vpick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px;margin-top:4px;margin-bottom:8px}
   .vpick-card{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;text-align:center;font-size:10px;font-weight:600;min-height:70px;touch-action:manipulation;transition:border-color .15s,background .15s}
   .vpick-card:hover,.vpick-card.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
   .vpick-thumb{width:100%;height:42px;border-radius:5px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--pn);border:1px solid var(--bd);position:relative}
@@ -194,8 +195,6 @@
   .rpanel label.fld{font-size:12px}
   .rpanel select,.rpanel input[type="text"],.rpanel input[type="number"]{min-height:36px}
   .val-num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--tx)}
-  .sticky-scope-grp{position:sticky;top:41px;z-index:10;background:color-mix(in srgb,var(--pn) 95%,transparent) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
-  .sticky-subbar{position:sticky;top:41px;z-index:9;background:color-mix(in srgb,var(--pn2) 96%,transparent);backdrop-filter:blur(8px);padding:6px 0 4px;margin:-4px 0 6px;border-bottom:1px solid color-mix(in srgb,var(--bd) 55%,transparent)}
   .r-acc{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;overflow:hidden}
   .r-acc>summary{list-style:none;cursor:pointer;padding:11px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);display:flex;align-items:center;justify-content:space-between;user-select:none;touch-action:manipulation}
   .r-acc>summary::-webkit-details-marker{display:none}
@@ -269,8 +268,7 @@
     .pane{height:100%;max-height:none;align-self:stretch}
     .pane.right{overflow:hidden;display:flex;flex-direction:column}
     .pane.right .rtabs{position:relative;top:auto;flex:none}
-    .pane.right .rbody{flex:1;min-height:0;overflow-y:auto}
-    .sticky-scope-grp,.sticky-subbar{top:0}
+    .pane.right .rbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
   }
 
   .draft-list{display:flex;flex-direction:column;gap:8px;max-width:680px;width:100%;margin:0 auto}
@@ -279,12 +277,12 @@
   .nudge-pad .btn{flex:1;min-height:32px;padding:0}
   @media(pointer:coarse){.vpick-card{min-height:68px}.font-card{min-height:56px}.nudge-pad .btn{min-height:38px}}
     .swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-  .sw-btn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11.5px;font-weight:600;cursor:pointer;text-align:left}
+  .sw-btn{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11.5px;font-weight:600;cursor:pointer;text-align:left}
   .sw-btn.act{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 25%,transparent)}
   .sw-dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.4);flex:none}
-  .tpl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-  .tpl-btn{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:9px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11px;font-weight:600;cursor:pointer;text-align:left;min-width:0}
-  .tpl-btn-main{display:flex;align-items:center;gap:7px;min-width:0}
+  .tpl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .tpl-btn{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11px;font-weight:600;cursor:pointer;text-align:left;min-width:0}
+  .tpl-btn-main{display:flex;align-items:center;gap:8px;min-width:0}
   .tpl-btn-main span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
   .tpl-btn.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn));color:var(--pr)}
   .preset-bar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
@@ -305,14 +303,12 @@
     .ws,.ws.hide-left,.ws.hide-right,.ws.hide-left.hide-right{grid-template-columns:1fr;grid-template-rows:auto 1fr}
     .ws.hide-left .pane.left,.ws.hide-right .pane.right{padding:12px;overflow-y:auto}
     .pane{max-height:none;border-right:0;border-left:0;border-bottom:1px solid var(--bd);padding-bottom:max(14px,env(safe-area-inset-bottom))}
-    .pane.hide-mob{display:none}
+    .pane.hide-mob,.pane.center.hide-mob-stage{display:none}
     #btnToggleLeft,#btnToggleRight{display:none}
     .mob-tabs{display:flex;gap:6px;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
     .stage{padding:8px 10px;gap:7px}
-    .canvas-box{min-height:200px;padding:4px}
+    .canvas-box{min-height:clamp(280px,56dvh,720px);padding:6px}
     .strip{padding-bottom:max(8px,env(safe-area-inset-bottom))}
-    #previewCanvas{max-height:48dvh}
-    .sticky-scope-grp,.sticky-subbar{position:relative;top:auto;z-index:1;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   }
   @media(min-width:600px) and (max-width:1023px){
     .tray-grid{grid-template-columns:repeat(4,1fr)}
@@ -334,8 +330,9 @@
     .bar{padding:6px 10px;gap:5px}
     .wf-bar{padding:5px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
     .wf-steps{flex-wrap:nowrap;white-space:nowrap}
-    .stage-tools{flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:none;max-width:100%}
-    .ctx-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 8px}
+    .stage-tools{justify-content:flex-start;flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:none;max-width:100%;width:100%;padding:6px 12px;-webkit-overflow-scrolling:touch}
+    .stage-tools::-webkit-scrollbar,.ctx-bar::-webkit-scrollbar{display:none}
+    .ctx-bar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;width:100%;padding:6px 12px;-webkit-overflow-scrolling:touch}
     .ctx-bar .ctx-grp{flex-wrap:nowrap;white-space:nowrap}
     .grid-ov{padding:12px}
     .grid-ov-body{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
@@ -350,24 +347,18 @@
     .tray-grid{grid-template-columns:repeat(2,1fr)}
   }
   html[data-device-tier="1"] .rtabs,
-  html[data-device-tier="1"] .sticky-scope-grp,
-  html[data-device-tier="1"] .sticky-subbar,
   html[data-device-tier="1"] .c-sel-menu,
   html[data-device-tier="1"] .grid-ov,
   html[data-device-tier="1"] .present-nav,
   html[data-low-spec="1"] .rtabs,
-  html[data-low-spec="1"] .sticky-scope-grp,
-  html[data-low-spec="1"] .sticky-subbar,
   html[data-low-spec="1"] .c-sel-menu,
   html[data-low-spec="1"] .grid-ov,
   html[data-low-spec="1"] .present-nav{
     backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
   }
   html[data-device-tier="1"] .rtabs,
-  html[data-device-tier="1"] .sticky-scope-grp,
   html[data-device-tier="1"] .c-sel-menu,
   html[data-low-spec="1"] .rtabs,
-  html[data-low-spec="1"] .sticky-scope-grp,
   html[data-low-spec="1"] .c-sel-menu{
     background:var(--pn) !important;
   }
@@ -414,7 +405,7 @@
 
 <div class="mob-tabs">
   <button type="button" class="btn sm pr" data-mpane="stage" style="flex:1">Kanvas</button>
-  <button type="button" class="btn sm" data-mpane="left" style="flex:1">Foto (<span id="mobPhCnt">0</span>)</button>
+  <button type="button" class="btn sm" id="mobTabPhotos" data-mpane="left" style="flex:1">Foto (<span id="mobPhCnt">0</span>)</button>
   <button type="button" class="btn sm" data-mpane="right" style="flex:1">Desain</button>
 </div>
 
@@ -539,7 +530,7 @@
             <button type="button" class="btn sm" id="btnRestorePresets" data-i18n-id="Pulihkan Preset Bawaan" data-i18n-en="Restore Default Presets">Pulihkan Preset Bawaan</button>
             <button type="button" class="btn sm" id="btnApplyLayoutAll" style="flex:1 1 100%" data-i18n-id="Terapkan Tata Letak ke Semua Hal." data-i18n-en="Apply Layout to All Pages">Terapkan Tata Letak ke Semua Hal.</button>
           </div>
-          <div class="sticky-subbar">
+          <div>
             <div id="tplFilterBar" style="display:flex;gap:4px;flex-wrap:wrap"></div>
           </div>
           <div class="tpl-grid" id="tplGrid"></div>
@@ -555,7 +546,7 @@
       </div>
 
       <div class="rpanel" id="rp_style">
-        <div class="grp sticky-scope-grp">
+        <div class="grp">
           <h4 data-i18n-id="Target Cakupan Gaya" data-i18n-en="Style Target Scope">Target Cakupan Gaya</h4>
           <div class="scope-bar" style="margin-bottom:0">
             <div style="font-size:10.5px;font-weight:700;color:var(--mu)" data-i18n-id="Cakupan Halaman" data-i18n-en="Page Scope">Cakupan Halaman</div>
@@ -982,9 +973,9 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.3.27"></script>
-<script src="./js/studio-db.js?v=4.3.27"></script>
-<script src="./js/layout-engine.js?v=4.3.27"></script>
+<script src="../js/device-profiler.js?v=4.4.1"></script>
+<script src="./js/studio-db.js?v=4.4.1"></script>
+<script src="./js/layout-engine.js?v=4.4.1"></script>
 <script>
 (function () {
   'use strict';
@@ -1027,7 +1018,15 @@
     palette: 'M12 2a10 10 0 1 0 0 20 2 2 0 0 0 2-2v-.5a1.5 1.5 0 0 1 1.5-1.5H18a4 4 0 0 0 4-4c0-5.52-4.48-10-10-10zM7.5 10.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM12 8.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM16.5 10.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z',
     arrowR: 'M5 12h14M12 5l7 7-7 7',
     grip: 'M9 5h2v2H9zm0 6h2v2H9zm0 6h2v2H9zm4-12h2v2h-2zm0 6h2v2h-2zm0 6h2v2h-2z',
-    move: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20'
+    move: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',
+    flipH: 'M12 3v18M8 7l-5 5 5 5V7zM16 7l5 5-5 5V7z',
+    flipV: 'M3 12h18M7 8l5-5 5 5H7zM7 16l5 5 5-5H7z',
+    alignL: 'M4 3v18M8 7h10v4H8zM8 13h6v4H8z',
+    alignC: 'M12 3v18M5 7h14v4H5zM7 13h10v4H7z',
+    alignR: 'M20 3v18M6 7h10v4H6zM10 13h6v4H10z',
+    alignT: 'M3 4h18M7 8v10h4V8zM13 8v6h4V8z',
+    alignM: 'M3 12h18M7 5v14h4V5zM13 7v10h4V7z',
+    alignB: 'M3 20h18M7 6v10h4V6zM13 10v6h4V10z'
   };
   function ic(k, sz = 14) {
     const d = IC[k] || '';
@@ -1302,6 +1301,16 @@
     const obj = JSON.parse(hist.stack[hist.idx]);
     Object.assign(state, obj);
     if (state.multiSelectUids) state.multiSelectUids.clear();
+    state.activePageIdx = Math.max(0, Math.min(Math.max(0, state.pages.length - 1), state.activePageIdx || 0));
+    const _hPg = state.pages[state.activePageIdx];
+    const _hSlots = (_hPg && _hPg.slots) ? _hPg.slots.length : 0;
+    state.activeSlotIdx = _hSlots > 0 ? Math.max(0, Math.min(_hSlots - 1, state.activeSlotIdx || 0)) : 0;
+    if (_hPg) {
+      const _hLayers = E.ensurePageLayers(_hPg, E.getTemplate(state.mode, _hPg.tplId));
+      if (!state.selectedLayerUid || !_hLayers.some(l => l.uid === state.selectedLayerUid)) {
+        state.selectedLayerUid = _hSlots > 0 ? ('slot:' + state.activeSlotIdx) : (_hLayers[0] ? _hLayers[0].uid : '');
+      }
+    }
     $('#modeCarousel').classList.toggle('act', state.mode === 'carousel');
     $('#modeMagazine').classList.toggle('act', state.mode === 'magazine');
     syncSelectOptions();
@@ -1323,14 +1332,36 @@
     btn.addEventListener('click', () => openRightTab(btn.dataset.rtab));
   });
 
+  function setMobilePane(target) {
+    const t = target || 'stage';
+    document.querySelectorAll('[data-mpane]').forEach(b => b.classList.toggle('pr', b.dataset.mpane === t));
+    $('#paneLeft').classList.toggle('hide-mob', t !== 'left');
+    $('#paneRight').classList.toggle('hide-mob', t !== 'right');
+    const stageEl = $('#paneStage');
+    if (stageEl) {
+      stageEl.style.display = '';
+      stageEl.classList.toggle('hide-mob-stage', window.innerWidth < 1024 && t !== 'stage');
+    }
+    if (t === 'stage' || window.innerWidth >= 1024) {
+      requestAnimationFrame(() => { if (typeof applyCanvasZoom === 'function') applyCanvasZoom(); if (typeof drawPreview === 'function') drawPreview(); });
+    }
+  }
+
+  function syncResponsiveWorkspace() {
+    const stageEl = $('#paneStage');
+    if (window.innerWidth >= 1024) {
+      if (stageEl) { stageEl.style.display = ''; stageEl.classList.remove('hide-mob-stage'); }
+    } else {
+      const actBtn = document.querySelector('[data-mpane].pr');
+      setMobilePane(actBtn ? actBtn.dataset.mpane : 'stage');
+    }
+    if (typeof applyCanvasZoom === 'function') applyCanvasZoom();
+    if (typeof drawPreview === 'function') drawPreview();
+    if (typeof renderCtxQuickBar === 'function') renderCtxQuickBar();
+  }
+
   document.querySelectorAll('[data-mpane]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.mpane;
-      document.querySelectorAll('[data-mpane]').forEach(b => b.classList.toggle('pr', b === btn));
-      $('#paneLeft').classList.toggle('hide-mob', target !== 'left');
-      $('#paneRight').classList.toggle('hide-mob', target !== 'right');
-      $('#paneStage').style.display = (window.innerWidth < 1024 && target !== 'stage') ? 'none' : 'flex';
-    });
+    btn.addEventListener('click', () => setMobilePane(btn.dataset.mpane));
   });
 
   function getActivePreset() {
@@ -1458,6 +1489,7 @@
     if ($('#btnDelPage')) $('#btnDelPage').disabled = state.pages.length <= 1;
     if ($('#btnMovePrev')) $('#btnMovePrev').disabled = state.activePageIdx <= 0;
     if ($('#btnMoveNext')) $('#btnMoveNext').disabled = state.activePageIdx >= state.pages.length - 1;
+    if ($('#btnCopyStyleNext')) $('#btnCopyStyleNext').disabled = state.activePageIdx >= state.pages.length - 1;
     if ($('#selSlotSwap')) {
       const opts = [`<option value="">${L('Tukar dengan...', 'Swap with...')}</option>`];
       for (let i = 0; i < slotCount; i++) {
@@ -1510,9 +1542,17 @@
       $('#seriesList').innerHTML = `<div style="font-size:11px;color:var(--mu);padding:8px 4px">${L('Belum ada series preset. Klik "+ Simpan Gaya Ini" atau "Pulihkan Preset Bawaan".','No series presets. Click "+ Save Style" or "Restore Default Presets".')}</div>`;
       return;
     }
+    const _pr = getActivePreset();
+    const _isSp = state.mode === 'magazine';
+    const _prAr = _pr.w / Math.max(1, _pr.h);
     $('#seriesList').innerHTML = E.SERIES_PRESETS.map(sp => {
       const thBg = (E.THEMES[sp.themeId] && E.THEMES[sp.themeId].bg) || '#222';
+      const seq = _isSp ? sp.magazineSeq : sp.carouselSeq;
+      const firstTplId = seq && seq[0] && seq[0].tplId;
+      const firstTpl = firstTplId ? E.getTemplate(state.mode, firstTplId) : null;
+      const spSvg = firstTpl ? E.renderTemplateSvg(firstTpl, _isSp, _prAr) : '';
       return `<div role="button" tabindex="0" class="sp-card ${sp.id === state.seriesId ? 'act' : ''}" data-series="${sp.id}">
+        ${spSvg ? `<div style="flex:none;opacity:.85;transform:scale(.76);transform-origin:left center;margin-right:-8px">${spSvg}</div>` : ''}
         <div style="flex:1;min-width:0"><b>${escHtml(EN ? sp.nameEn : sp.nameId)}</b><small>${escHtml(EN ? sp.descEn : sp.descId)}</small></div>
         <div style="display:flex;align-items:center;gap:5px;flex:none">
           <span class="sw-dot" style="background:${thBg}"></span>
@@ -1604,13 +1644,13 @@
         } else if (s.id === 'stamp_heart') {
           thumbHtml = `<div class="vpick-thumb"><svg width="24" height="26" viewBox="0 0 24 26"><rect x="3" y="2" width="18" height="22" fill="#FAF6EE" stroke="#CBD5E1" stroke-dasharray="2 1.5"/><path d="M12 17s-5-3.2-5-6.4A2.8 2.8 0 0 1 12 9a2.8 2.8 0 0 1 5 1.6C17 13.8 12 17 12 17z" fill="#B91C1C"/></svg></div>`;
         } else if (s.id === 'floral_corner') {
-          thumbHtml = `<div class="vpick-thumb"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="15" cy="11" r="6" fill="#F4A6B8"/><circle cx="11" cy="15" r="5" fill="#FBCFE8"/><path d="M6 19c2-4 6-6 10-6" stroke="#4D7C0F" stroke-width="2" fill="none"/></svg></div>`;
+          thumbHtml = `<div class="vpick-thumb"><svg width="28" height="28" viewBox="0 0 28 28"><g transform="translate(14 16)"><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(-38)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(-14)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(12)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(36)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/></g></svg></div>`;
         } else if (s.id === 'monogram_crest') {
-          thumbHtml = `<div class="vpick-thumb"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#C6A667" stroke-width="1.6"/><text x="13" y="16" text-anchor="middle" font-size="9" font-family="Georgia,serif" fill="#C6A667">SL</text></svg></div>`;
+          thumbHtml = `<div class="vpick-thumb"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11.5" fill="none" stroke="#C6A667" stroke-width="1.4"/><circle cx="14" cy="14" r="9.4" fill="none" stroke="#C6A667" stroke-width="0.7"/><polygon points="14,2.5 15,3.5 14,4.5 13,3.5" fill="#C6A667"/><polygon points="14,23.5 15,24.5 14,25.5 13,24.5" fill="#C6A667"/><polygon points="2.5,14 3.5,13 4.5,14 3.5,15" fill="#C6A667"/><polygon points="23.5,14 24.5,13 25.5,14 24.5,15" fill="#C6A667"/><text x="14" y="16.8" text-anchor="middle" font-size="8" font-weight="700" font-family="Georgia,serif" fill="#C6A667">S·L</text></svg></div>`;
         } else if (s.id === 'editorial_rule') {
-          thumbHtml = `<div class="vpick-thumb"><svg width="32" height="18" viewBox="0 0 32 18"><line x1="2" y1="9" x2="12" y2="9" stroke="#C6A667" stroke-width="1.4"/><polygon points="16,4 18,9 16,14 14,9" fill="#C6A667"/><line x1="20" y1="9" x2="30" y2="9" stroke="#C6A667" stroke-width="1.4"/></svg></div>`;
+          thumbHtml = `<div class="vpick-thumb"><svg width="42" height="20" viewBox="0 0 42 20"><polygon points="3,10 17,8.7 17,11.3" fill="#C6A667"/><polygon points="39,10 25,8.7 25,11.3" fill="#C6A667"/><path d="M21 5 Q22.2 8.8 26 10 Q22.2 11.2 21 15 Q19.8 11.2 16 10 Q19.8 8.8 21 5 Z" fill="#C6A667"/><circle cx="18.2" cy="10" r="0.8" fill="#C6A667"/><circle cx="23.8" cy="10" r="0.8" fill="#C6A667"/></svg></div>`;
         } else if (s.id === 'date_badge') {
-          thumbHtml = `<div class="vpick-thumb"><span style="font-size:8px;line-height:1.05;font-family:Georgia,serif;padding:2px 6px;border-radius:3px;background:linear-gradient(135deg,#94a3b8,#475569);color:#fff;font-weight:700">12<br>12<br>26</span></div>`;
+          thumbHtml = `<div class="vpick-thumb"><svg width="30" height="36" viewBox="0 0 30 36"><rect x="2" y="2" width="26" height="32" fill="#FBF9F5" stroke="#C6A667" stroke-width="1"/><rect x="4" y="4" width="22" height="28" fill="none" stroke="#C6A667" stroke-width="0.6"/><text x="15" y="10" text-anchor="middle" font-size="4.5" font-weight="700" letter-spacing="1" fill="#C6A667">DEC</text><line x1="8" y1="12.5" x2="22" y2="12.5" stroke="#C6A667" stroke-width="0.6"/><text x="15" y="22.5" text-anchor="middle" font-size="11" font-weight="700" font-family="Georgia,serif" fill="#1E293B">15</text><text x="15" y="29.5" text-anchor="middle" font-size="4.2" fill="#64748B">2026</text></svg></div>`;
         } else if (s.id === 'custom_png') {
           thumbHtml = `<div class="vpick-thumb">${ic('image', 16)}</div>`;
         } else {
@@ -2030,6 +2070,7 @@
         </div>
         <div class="ctx-grp">
           <button type="button" class="btn sm" data-ctx="openSlot">${ic('sliders', 13)}${L('Detail Slot','Slot Detail')}</button>
+          <button type="button" class="btn sm" id="btnCtxDelSlot" data-ctx="delSlot" title="${L('Hapus Slot','Delete Slot')}" style="color:var(--er);border-color:color-mix(in srgb,var(--er) 45%,var(--bd))">${ic('trash', 13)}${L('Hapus Slot','Delete Slot')}</button>
         </div>`;
     } else {
       const isExtra = uid.startsWith('xtext:') || uid.startsWith('xsticker:');
@@ -2265,10 +2306,7 @@
               <input type="range" id="lpSlotZoom" min="1" max="2.8" step="0.05" value="${sl.zoom || 1}">
             </label>
           </div>
-          <div class="row2" style="margin-bottom:6px">
-            <button type="button" class="btn sm ${sl.flipX ? 'pr' : ''}" data-lpact="flipSlotX">${L('Balik Horizontal','Flip H')}</button>
-            <button type="button" class="btn sm" data-lpact="resetSlotRot">${L('Reset Rotasi 0°','Reset 0°')}</button>
-          </div>
+          <button type="button" class="btn sm" data-lpact="resetSlotRot" style="width:100%;margin-bottom:8px">${L('Reset Rotasi 0°','Reset 0°')}</button>
           <label class="fld">${L('Bayangan Slot','Slot Shadow')}
             <select id="lpSlotShadow">
               <option value="none" ${shdCur === 'none' ? 'selected' : ''}>${L('Tanpa Bayangan','None')}</option>
@@ -2451,9 +2489,74 @@
       }
     }
 
+    const curPreset = getActivePreset();
+    const aSlots = E.getAdaptedSlots(tpl, curPreset.w, curPreset.h);
+    let posX = 0, posY = 0, boxW = 0, boxH = 0, flipXOn = false, flipYOn = false, canFlip = true;
+    if (sel.kind === 'slot') {
+      const b = (pg.slotBoxes && pg.slotBoxes[sel.idx]) || aSlots[sel.idx] || [0, 0, 0.5, 0.5];
+      posX = Math.round(b[0] * 100); posY = Math.round(b[1] * 100);
+      boxW = Math.round(b[2] * 100); boxH = Math.round(b[3] * 100);
+      const slObj = pg.slots && pg.slots[sel.idx];
+      flipXOn = !!(slObj && slObj.flipX); flipYOn = !!(slObj && slObj.flipY);
+    } else if (sel.kind === 'text') {
+      posX = Math.round((pg.titleOffsetX || 0) * 100); posY = Math.round((pg.titleOffsetY || 0) * 100);
+      flipXOn = !!pg.titleFlipX; flipYOn = !!pg.titleFlipY;
+    } else if (sel.kind === 'quote') {
+      posX = Math.round(((pg.quoteOffsetX != null ? pg.quoteOffsetX : pg.titleOffsetX) || 0) * 100);
+      posY = Math.round(((pg.quoteOffsetY != null ? pg.quoteOffsetY : pg.titleOffsetY) || 0) * 100);
+      flipXOn = !!pg.quoteFlipX; flipYOn = !!pg.quoteFlipY;
+    } else if (sel.kind === 'footer') {
+      posX = Math.round((pg.footerOffsetX || 0) * 100); posY = Math.round((pg.footerOffsetY || 0) * 100);
+      canFlip = false;
+    } else if (sel.kind === 'sticker') {
+      posX = Math.round((pg.stickerX || 0) * 100); posY = Math.round((pg.stickerY || 0) * 100);
+      flipXOn = !!pg.stickerFlipX; flipYOn = !!pg.stickerFlipY;
+    } else if (sel.kind === 'xtext') {
+      const xtObj = (pg.extraTexts || []).find(t => t.id === sel.refId);
+      posX = Math.round(((xtObj && xtObj.x) || 0) * 100); posY = Math.round(((xtObj && xtObj.y) || 0) * 100);
+      flipXOn = !!(xtObj && xtObj.flipX); flipYOn = !!(xtObj && xtObj.flipY);
+    } else if (sel.kind === 'xsticker') {
+      const xsObj = (pg.extraStickers || []).find(s => s.id === sel.refId);
+      posX = Math.round(((xsObj && xsObj.x) || 0) * 100); posY = Math.round(((xsObj && xsObj.y) || 0) * 100);
+      flipXOn = !!(xsObj && xsObj.flipX); flipYOn = !!(xsObj && xsObj.flipY);
+    }
+    const dimRowHtml = sel.kind === 'slot' ? `
+      <div class="row2" style="margin-top:4px">
+        <label class="fld">${L('Lebar (%)','Width (%)')}<input type="number" id="lpDimW" min="8" max="100" step="1" value="${boxW}"></label>
+        <label class="fld">${L('Tinggi (%)','Height (%)')}<input type="number" id="lpDimH" min="8" max="100" step="1" value="${boxH}"></label>
+      </div>` : '';
+    const transformCardHtml = `
+      <div style="padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);margin-bottom:10px">
+        <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin-bottom:6px">${L('Transformasi & Perataan','Transform & Align')}</div>
+        <div class="row2">
+          <label class="fld">${L('Posisi X (%)','Pos X (%)')}<input type="number" id="lpPosX" min="-55" max="100" step="1" value="${posX}"></label>
+          <label class="fld">${L('Posisi Y (%)','Pos Y (%)')}<input type="number" id="lpPosY" min="-55" max="100" step="1" value="${posY}"></label>
+        </div>
+        ${dimRowHtml}
+        ${canFlip ? `<div class="row2" style="margin-top:6px;margin-bottom:8px">
+          <button type="button" class="btn sm ${flipXOn ? 'pr' : ''}" data-lpact="flipObjX" title="${L('Balik Horizontal','Flip Horizontal')}">${ic('flipH', 13)}${L('Flip Horizontal','Flip Horizontal')}</button>
+          <button type="button" class="btn sm ${flipYOn ? 'pr' : ''}" data-lpact="flipObjY" title="${L('Balik Vertikal','Flip Vertical')}">${ic('flipV', 13)}${L('Flip Vertical','Flip Vertical')}</button>
+        </div>` : ''}
+        <label class="fld" style="margin-bottom:6px">${L('Ratakan Horizontal','Align Horizontally')}
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px">
+            <button type="button" class="btn sm" data-calign="h:left" title="${L('Rata Kiri','Align Left')}">${ic('alignL', 13)}${L('Kiri','Left')}</button>
+            <button type="button" class="btn sm" data-calign="h:center" title="${L('Rata Tengah','Align Center')}">${ic('alignC', 13)}${L('Tengah','Center')}</button>
+            <button type="button" class="btn sm" data-calign="h:right" title="${L('Rata Kanan','Align Right')}">${ic('alignR', 13)}${L('Kanan','Right')}</button>
+          </div>
+        </label>
+        <label class="fld" style="margin-bottom:0">${L('Ratakan Vertikal','Align Vertically')}
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px">
+            <button type="button" class="btn sm" data-calign="v:top" title="${L('Rata Atas','Align Top')}">${ic('alignT', 13)}${L('Atas','Top')}</button>
+            <button type="button" class="btn sm" data-calign="v:middle" title="${L('Rata Tengah-V','Align Middle')}">${ic('alignM', 13)}${L('Tengah','Middle')}</button>
+            <button type="button" class="btn sm" data-calign="v:bottom" title="${L('Rata Bawah','Align Bottom')}">${ic('alignB', 13)}${L('Bawah','Bottom')}</button>
+          </div>
+        </label>
+      </div>`;
+
     propEl.innerHTML = `
       <h4>${L('Properti Layer Terpilih','Selected Layer')}</h4>
       <div style="font-size:11.5px;font-weight:600;margin-bottom:8px">${getLayerLabel(pg, sel)}</div>
+      ${transformCardHtml}
       <label class="fld">${L('Opasitas','Opacity')} (<span id="lblLayerOp">${opPct}%</span>)
         <input type="range" id="rngLayerOp" min="0.1" max="1" step="0.05" value="${sel.opacity != null ? sel.opacity : 1}">
       </label>
@@ -2470,6 +2573,21 @@
     }
     return { val, snapped: null };
   }
+  function hitTestSingleBox(nx, ny, b) {
+    if (!b || !b.rect) return false;
+    const ar = (canvas.width && canvas.height) ? (canvas.width / canvas.height) : 1;
+    const [rx, ry, rw, rh2] = b.rect;
+    let tx = nx, ty = ny;
+    if (b.rotDeg) {
+      const cx = rx + rw / 2, cy = ry + rh2 / 2;
+      const dx = (nx - cx) * ar, dy = ny - cy;
+      const rad = -(b.rotDeg * Math.PI) / 180;
+      tx = (dx * Math.cos(rad) - dy * Math.sin(rad)) / ar + cx;
+      ty = dx * Math.sin(rad) + dy * Math.cos(rad) + cy;
+    }
+    return tx >= rx && tx <= rx + rw && ty >= ry && ty <= ry + rh2;
+  }
+
   function hitTestPoint(nx, ny, isTouch = false) {
     const rh = canvas._resizeHandle;
     if (rh && rh.rect) {
@@ -2479,21 +2597,10 @@
         return { mode: 'resize', ...rh };
       }
     }
-    const ar = (canvas.width && canvas.height) ? (canvas.width / canvas.height) : 1;
     const boxes = canvas._hitBoxes || [];
     for (let i = boxes.length - 1; i >= 0; i--) {
       const b = boxes[i];
-      if (!b || !b.rect) continue;
-      const [rx, ry, rw, rh2] = b.rect;
-      let tx = nx, ty = ny;
-      if (b.rotDeg) {
-        const cx = rx + rw / 2, cy = ry + rh2 / 2;
-        const dx = (nx - cx) * ar, dy = ny - cy;
-        const rad = -(b.rotDeg * Math.PI) / 180;
-        tx = (dx * Math.cos(rad) - dy * Math.sin(rad)) / ar + cx;
-        ty = dx * Math.sin(rad) + dy * Math.cos(rad) + cy;
-      }
-      if (tx >= rx && tx <= rx + rw && ty >= ry && ty <= ry + rh2) {
+      if (hitTestSingleBox(nx, ny, b)) {
         return { mode: 'move', ...b };
       }
     }
@@ -2997,7 +3104,7 @@
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
     const boxes = (canvas._hitBoxes || []).filter(b => b && b.kind === 'slot' && b.rect);
-    const hitSlot = [...boxes].reverse().find(b => hitTestPoint(nx, ny, b, canvas.width, canvas.height));
+    const hitSlot = [...boxes].reverse().find(b => hitTestSingleBox(nx, ny, b));
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
     const targetIdx = hitSlot ? hitSlot.idx : state.activeSlotIdx;
@@ -3202,7 +3309,8 @@
       if (document.querySelector('.c-sel.open')) { closeAllCustomSelects(); return; }
       if (state.multiSelectUids) state.multiSelectUids.clear();
       state.multiSelectMode = false;
-      state.selectedLayerUid = 'slot:0';
+      const _ePg = state.pages[state.activePageIdx];
+      state.selectedLayerUid = (_ePg && _ePg.slots && _ePg.slots.length) ? 'slot:0' : '';
       refreshAll(true);
       return;
     }
@@ -3267,23 +3375,26 @@
       if (selLayer && !selLayer.locked) {
         e.preventDefault();
         if (selLayer.kind === 'slot') {
-          const sl = pg.slots && pg.slots[selLayer.idx];
-          if (sl) { sl.photoId = null; sl.zoom = 1; sl.panX = 0; sl.panY = 0; }
+          deleteSlotAt(selLayer.idx);
         } else if (selLayer.kind === 'sticker') {
           pg.stickerId = 'none';
           state.activeOrnamentUid = 'sticker';
-          state.selectedLayerUid = 'slot:0';
+          state.selectedLayerUid = (pg.slots && pg.slots.length) ? 'slot:0' : '';
         } else if (selLayer.kind === 'text') {
-          pg.title = ''; pg.subtitle = '';
+          pg.title = ''; pg.subtitle = ''; pg.hideMainText = true;
+          state.selectedLayerUid = (pg.slots && pg.slots.length) ? 'slot:0' : '';
         } else if (selLayer.kind === 'quote') {
-          pg.quote = '';
+          pg.quote = ''; pg.hideQuote = true;
+          state.selectedLayerUid = (pg.slots && pg.slots.length) ? 'slot:0' : '';
+        } else if (selLayer.kind === 'footer') {
+          pg.edgeText = '';
         } else if (selLayer.kind === 'xtext') {
           pg.extraTexts = (pg.extraTexts || []).filter(t => t.id !== selLayer.refId);
-          state.selectedLayerUid = 'slot:0';
+          state.selectedLayerUid = (pg.slots && pg.slots.length) ? 'slot:0' : '';
         } else if (selLayer.kind === 'xsticker') {
           pg.extraStickers = (pg.extraStickers || []).filter(s => s.id !== selLayer.refId);
           state.activeOrnamentUid = 'sticker';
-          state.selectedLayerUid = 'slot:0';
+          state.selectedLayerUid = (pg.slots && pg.slots.length) ? 'slot:0' : '';
         }
         refreshAll();
         return;
@@ -3296,14 +3407,31 @@
       else if (e.key === 'ArrowRight') dx = step;
       else if (e.key === 'ArrowUp') dy = -step;
       else if (e.key === 'ArrowDown') dy = step;
-      if (selLayer && !selLayer.locked && selLayer.kind !== 'slot') {
+      const nudgeOne = (l) => {
+        if (!l || l.locked) return false;
+        if (l.kind === 'text') { pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetX || 0) + dx)); pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetY || 0) + dy)); return true; }
+        if (l.kind === 'quote') { pg.quoteOffsetX = Math.max(-0.45, Math.min(0.45, (pg.quoteOffsetX || 0) + dx)); pg.quoteOffsetY = Math.max(-0.45, Math.min(0.45, (pg.quoteOffsetY || 0) + dy)); return true; }
+        if (l.kind === 'footer') { pg.footerOffsetX = Math.max(-0.45, Math.min(0.45, (pg.footerOffsetX || 0) + dx)); pg.footerOffsetY = Math.max(-0.45, Math.min(0.45, (pg.footerOffsetY || 0) + dy)); return true; }
+        if (l.kind === 'sticker') { pg.stickerX = Math.max(-0.55, Math.min(0.55, (pg.stickerX || 0) + dx)); pg.stickerY = Math.max(-0.55, Math.min(0.55, (pg.stickerY || 0) + dy)); return true; }
+        if (l.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === l.refId); if (xt) { xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx)); xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy)); return true; } }
+        if (l.kind === 'xsticker') { const xs = (pg.extraStickers || []).find(s => s.id === l.refId); if (xs) { xs.x = Math.max(-0.55, Math.min(0.55, (xs.x || 0) + dx)); xs.y = Math.max(-0.55, Math.min(0.55, (xs.y || 0) + dy)); return true; } }
+        if (l.kind === 'slot' && state.slotDragMode === 'box' && !e.altKey) {
+          const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+          if (!pg.slotBoxes) pg.slotBoxes = {};
+          const b = pg.slotBoxes[l.idx] ? [...pg.slotBoxes[l.idx]] : (aSlots[l.idx] ? [...aSlots[l.idx]] : null);
+          if (b) { b[0] = Math.max(0, Math.min(1 - b[2], b[0] + dx)); b[1] = Math.max(0, Math.min(1 - b[3], b[1] + dy)); pg.slotBoxes[l.idx] = b; return true; }
+        }
+        return false;
+      };
+      if (state.multiSelectUids && state.multiSelectUids.size >= 2 && layers) {
         e.preventDefault();
-        if (selLayer.kind === 'text') { pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetX || 0) + dx)); pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetY || 0) + dy)); }
-        else if (selLayer.kind === 'sticker') { pg.stickerX = Math.max(-0.55, Math.min(0.55, (pg.stickerX || 0) + dx)); pg.stickerY = Math.max(-0.55, Math.min(0.55, (pg.stickerY || 0) + dy)); }
-        else if (selLayer.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === selLayer.refId); if (xt) { xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx)); xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy)); } }
-        else if (selLayer.kind === 'xsticker') { const xs = (pg.extraStickers || []).find(s => s.id === selLayer.refId); if (xs) { xs.x = Math.max(-0.55, Math.min(0.55, (xs.x || 0) + dx)); xs.y = Math.max(-0.55, Math.min(0.55, (xs.y || 0) + dy)); } }
-        refreshAll();
+        let moved = false;
+        layers.forEach(l => { if (state.multiSelectUids.has(l.uid) && nudgeOne(l)) moved = true; });
+        if (moved) refreshAll();
         return;
+      }
+      if (selLayer && !selLayer.locked && (selLayer.kind !== 'slot' || (state.slotDragMode === 'box' && !e.altKey))) {
+        if (nudgeOne(selLayer)) { e.preventDefault(); refreshAll(); return; }
       }
       if (e.altKey && selLayer && selLayer.kind === 'slot' && !selLayer.locked) {
         e.preventDefault();
@@ -3334,28 +3462,8 @@
     }
     if (e.key === '0' && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
-      fitCanvasToViewport();
+      setCanvasZoom(1, false);
       return;
-    }
-    if ((e.key === '[' || e.key === ']') && state.selectedLayerUid) {
-      const pg = state.pages[state.activePageIdx];
-      if (!pg) return;
-      const tpl = E.getTemplate(state.mode, pg.tplId);
-      const layers = E.ensurePageLayers(pg, tpl);
-      const idx = layers.findIndex(l => l.uid === state.selectedLayerUid);
-      if (idx >= 0) {
-        const target = e.key === ']' ? idx + 1 : idx - 1;
-        if (target >= 0 && target < layers.length) {
-          e.preventDefault();
-          const [moved] = layers.splice(idx, 1);
-          layers.splice(target, 0, moved);
-          renderLayerPanel();
-          drawPreview();
-          renderStrip();
-          pushHistory();
-          scheduleAutoSave();
-        }
-      }
     }
   });
 
@@ -3512,6 +3620,7 @@
   $('#ctxQuickBar').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-ctx]');
     if (!btn) return;
+    if (typeof btn.blur === 'function') btn.blur();
     const act = btn.dataset.ctx;
     const pg = state.pages[state.activePageIdx];
     if (!pg) return;
@@ -3524,6 +3633,11 @@
       const tmp = pg.slots[0]; pg.slots[0] = pg.slots[state.activeSlotIdx]; pg.slots[state.activeSlotIdx] = tmp;
       state.activeSlotIdx = 0; state.selectedLayerUid = 'slot:0'; refreshAll();
     } else if (act === 'clear' && sl) { sl.photoId = null; sl.zoom = 1; sl.panX = 0; sl.panY = 0; refreshAll(); }
+    else if (act === 'delSlot') {
+      const uid = state.selectedLayerUid || ('slot:' + state.activeSlotIdx);
+      const dIdx = uid.startsWith('slot:') ? (parseInt(uid.split(':')[1], 10) || 0) : state.activeSlotIdx;
+      if (deleteSlotAt(dIdx)) refreshAll();
+    }
     else if (act === 'openSlot') { document.querySelector('.ws').classList.remove('hide-right'); openRightTab('slot'); }
     else if (act === 'clearMulti') {
       if (state.multiSelectUids) state.multiSelectUids.clear();
@@ -3541,7 +3655,7 @@
       const uid = state.selectedLayerUid || '';
       if (uid.startsWith('xtext:')) pg.extraTexts = (pg.extraTexts || []).filter(t => ('xtext:' + t.id) !== uid);
       if (uid.startsWith('xsticker:')) pg.extraStickers = (pg.extraStickers || []).filter(s => ('xsticker:' + s.id) !== uid);
-      state.selectedLayerUid = 'slot:0'; refreshAll();
+      state.selectedLayerUid = (pg.slots && pg.slots.length) ? 'slot:0' : ''; refreshAll();
     } else if (act === 'openLayer') { document.querySelector('.ws').classList.remove('hide-right'); openRightTab('layer'); }
   });
 
@@ -3884,8 +3998,11 @@
     } else {
       state.pages = genPages.length ? genPages : state.pages;
     }
+    if (state.multiSelectUids) state.multiSelectUids.clear();
     state.activePageIdx = Math.min(state.activePageIdx, state.pages.length - 1);
     state.activeSlotIdx = 0;
+    const _arrPg = state.pages[state.activePageIdx];
+    state.selectedLayerUid = (_arrPg && _arrPg.slots && _arrPg.slots.length) ? 'slot:0' : '';
     refreshAll();
     renderStrip(true);
     triggerCanvasAnim('pg-anim-next');
@@ -3999,7 +4116,7 @@
     state.seriesId = sp.id;
     state.themeId = sp.themeId;
     state.textureId = sp.textureId;
-    state.pages.forEach(p => { p.bgColor = ''; });
+    state.pages.forEach(p => { if (p && !p.locked) p.bgColor = ''; });
     state.fontId = sp.fontId;
     if (state.mode === 'magazine') state.frameId = 'clean';
     if (state.photos.length) {
@@ -4018,13 +4135,55 @@
     refreshAll();
   });
 
+  function deleteSlotAt(delIdx) {
+    const pg = state.pages[state.activePageIdx];
+    if (!pg || !Array.isArray(pg.slots) || delIdx < 0 || delIdx >= pg.slots.length) return false;
+    const tpl = E.getTemplate(state.mode, pg.tplId);
+    const layers = E.ensurePageLayers(pg, tpl);
+    const uid = 'slot:' + delIdx;
+    const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+    const curCount = typeof pg.slotCount === 'number' ? pg.slotCount : Math.max(tpl && tpl.slots ? tpl.slots.length : 0, pg.slots.length);
+    const oldBoxes = pg.slotBoxes || {};
+    const nextBoxes = {};
+    let wIdx = 0;
+    for (let i = 0; i < curCount; i++) {
+      if (i === delIdx) continue;
+      if (oldBoxes[i]) nextBoxes[wIdx] = [...oldBoxes[i]];
+      else if (aSlots[i]) nextBoxes[wIdx] = [...aSlots[i]];
+      wIdx++;
+    }
+    pg.slots.splice(delIdx, 1);
+    pg.slotBoxes = nextBoxes;
+    pg.slotCount = pg.slots.length;
+    pg.layers = layers.filter(x => x.uid !== uid).map(x => {
+      if (x.kind === 'slot' && x.idx > delIdx) {
+        return { ...x, idx: x.idx - 1, uid: 'slot:' + (x.idx - 1) };
+      }
+      return x;
+    });
+    if (state.activeSlotIdx >= pg.slotCount) state.activeSlotIdx = Math.max(0, pg.slotCount - 1);
+    state.selectedLayerUid = pg.slotCount > 0 ? ('slot:' + state.activeSlotIdx) : (pg.layers[0] ? pg.layers[0].uid : '');
+    return true;
+  }
+
   function fitCanvasToViewport() {
     const box = $('#canvasBox');
     const preset = getActivePreset();
     const ar = preset.w / Math.max(1, preset.h);
-    const pad = window.innerWidth < 768 ? 16 : 28;
-    const availW = Math.max(180, (box ? box.clientWidth : window.innerWidth - 40) - pad);
-    const availH = Math.max(160, (box ? box.clientHeight : window.innerHeight - 240) - pad);
+    const isNarrow = window.innerWidth < 1024;
+    const pad = window.innerWidth < 768 ? 12 : (isNarrow ? 18 : 28);
+    let rawW = box ? box.clientWidth : 0;
+    let rawH = box ? box.clientHeight : 0;
+    if (isNarrow) {
+      const strip = $('#pageStrip');
+      const stripH = strip ? strip.offsetHeight : 76;
+      const topRect = box ? box.getBoundingClientRect().top : 168;
+      const estH = Math.max(240, window.innerHeight - Math.max(110, topRect) - stripH - 16);
+      rawW = Math.max(rawW, Math.round(window.innerWidth * 0.90));
+      rawH = Math.max(rawH, Math.round(estH * 0.92));
+    }
+    const availW = Math.max(180, (rawW || (window.innerWidth - 32)) - pad);
+    const availH = Math.max(200, (rawH || (window.innerHeight - 220)) - pad);
     let fitW = availW;
     let fitH = fitW / ar;
     if (fitH > availH) {
@@ -4937,29 +5096,7 @@
       } else if (act === 'del') {
         const l = layers[idx];
         if (l.kind === 'slot') {
-          const delIdx = l.idx;
-          const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
-          const curCount = typeof pg.slotCount === 'number' ? pg.slotCount : Math.max(tpl && tpl.slots ? tpl.slots.length : 0, (pg.slots || []).length);
-          const oldBoxes = pg.slotBoxes || {};
-          const nextBoxes = {};
-          let wIdx = 0;
-          for (let i = 0; i < curCount; i++) {
-            if (i === delIdx) continue;
-            if (oldBoxes[i]) nextBoxes[wIdx] = [...oldBoxes[i]];
-            else if (aSlots[i]) nextBoxes[wIdx] = [...aSlots[i]];
-            wIdx++;
-          }
-          if (Array.isArray(pg.slots)) pg.slots.splice(delIdx, 1);
-          pg.slotBoxes = nextBoxes;
-          pg.slotCount = (pg.slots || []).length;
-          pg.layers = layers.filter(x => x.uid !== uid).map(x => {
-            if (x.kind === 'slot' && x.idx > delIdx) {
-              return { ...x, idx: x.idx - 1, uid: 'slot:' + (x.idx - 1) };
-            }
-            return x;
-          });
-          if (state.activeSlotIdx >= pg.slotCount) state.activeSlotIdx = Math.max(0, pg.slotCount - 1);
-          state.selectedLayerUid = pg.slotCount > 0 ? ('slot:' + state.activeSlotIdx) : (pg.layers[0] ? pg.layers[0].uid : '');
+          deleteSlotAt(l.idx);
         } else if (l.kind === 'text') {
           pg.title = '';
           pg.subtitle = '';
@@ -5023,6 +5160,39 @@
       drawPreview(); renderStrip();
       if (isCommit) pushHistory();
       scheduleAutoSave();
+      return;
+    }
+    if (e.target.id === 'lpPosX' || e.target.id === 'lpPosY' || e.target.id === 'lpDimW' || e.target.id === 'lpDimH') {
+      const val = (parseFloat(e.target.value) || 0) / 100;
+      if (sel.kind === 'slot') {
+        const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+        pg.slotBoxes = pg.slotBoxes || {};
+        const cur = pg.slotBoxes[sel.idx] ? [...pg.slotBoxes[sel.idx]] : [...(aSlots[sel.idx] || [0.1, 0.1, 0.5, 0.5])];
+        if (e.target.id === 'lpPosX') cur[0] = Math.max(0, Math.min(1 - cur[2], val));
+        else if (e.target.id === 'lpPosY') cur[1] = Math.max(0, Math.min(1 - cur[3], val));
+        else if (e.target.id === 'lpDimW') cur[2] = Math.max(0.08, Math.min(1 - cur[0], val));
+        else if (e.target.id === 'lpDimH') cur[3] = Math.max(0.08, Math.min(1 - cur[1], val));
+        pg.slotBoxes[sel.idx] = cur;
+      } else if (sel.kind === 'text') {
+        if (e.target.id === 'lpPosX') pg.titleOffsetX = Math.max(-0.48, Math.min(0.48, val));
+        else if (e.target.id === 'lpPosY') pg.titleOffsetY = Math.max(-0.48, Math.min(0.48, val));
+      } else if (sel.kind === 'quote') {
+        if (e.target.id === 'lpPosX') pg.quoteOffsetX = Math.max(-0.48, Math.min(0.48, val));
+        else if (e.target.id === 'lpPosY') pg.quoteOffsetY = Math.max(-0.48, Math.min(0.48, val));
+      } else if (sel.kind === 'footer') {
+        if (e.target.id === 'lpPosX') pg.footerOffsetX = Math.max(-0.48, Math.min(0.48, val));
+        else if (e.target.id === 'lpPosY') pg.footerOffsetY = Math.max(-0.48, Math.min(0.48, val));
+      } else if (sel.kind === 'sticker') {
+        if (e.target.id === 'lpPosX') pg.stickerX = Math.max(-0.55, Math.min(0.55, val));
+        else if (e.target.id === 'lpPosY') pg.stickerY = Math.max(-0.55, Math.min(0.55, val));
+      } else if (sel.kind === 'xtext') {
+        const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
+        if (xt) { if (e.target.id === 'lpPosX') xt.x = Math.max(-0.48, Math.min(0.48, val)); else if (e.target.id === 'lpPosY') xt.y = Math.max(-0.48, Math.min(0.48, val)); }
+      } else if (sel.kind === 'xsticker') {
+        const xs = (pg.extraStickers || []).find(s => s.id === sel.refId);
+        if (xs) { if (e.target.id === 'lpPosX') xs.x = Math.max(-0.55, Math.min(0.55, val)); else if (e.target.id === 'lpPosY') xs.y = Math.max(-0.55, Math.min(0.55, val)); }
+      }
+      drawPreview(); renderStrip(); if (isCommit) pushHistory(); scheduleAutoSave();
       return;
     }
     if (sel.kind === 'slot') {
@@ -5162,6 +5332,15 @@
     const sel = layers.find(l => l.uid === state.selectedLayerUid);
     if (!sel) return;
 
+    const cAlignBtn = e.target.closest('[data-calign]');
+    if (cAlignBtn && !sel.locked) {
+      const [axis, mode] = String(cAlignBtn.dataset.calign || '').split(':');
+      if (axis && mode && E.alignCanvasElement(pg, sel.uid, axis, mode, getActivePreset(), canvas._hitBoxes)) {
+        refreshAll();
+      }
+      return;
+    }
+
     const nBtn = e.target.closest('[data-nudge]');
     if (nBtn && !sel.locked) {
       const dir = nBtn.dataset.nudge;
@@ -5207,7 +5386,16 @@
     if (act === 'modePhoto') { state.slotDragMode = 'photo'; renderLayerPanel(); renderCtxQuickBar(); }
     else if (act === 'modeBox') { state.slotDragMode = 'box'; renderLayerPanel(); renderCtxQuickBar(); }
     else if (act === 'resetSlotBox' && pg.slotBoxes) { delete pg.slotBoxes[sel.idx]; pushHistory(); refreshAll(); }
-    else if (act === 'flipSlotX' && pg.slots && pg.slots[sel.idx]) { pg.slots[sel.idx].flipX = !pg.slots[sel.idx].flipX; pushHistory(); refreshAll(); }
+    else if ((act === 'flipObjX' || act === 'flipObjY') && !sel.locked) {
+      const isY = act === 'flipObjY';
+      if (sel.kind === 'slot' && pg.slots && pg.slots[sel.idx]) { if (isY) pg.slots[sel.idx].flipY = !pg.slots[sel.idx].flipY; else pg.slots[sel.idx].flipX = !pg.slots[sel.idx].flipX; }
+      else if (sel.kind === 'text') { if (isY) pg.titleFlipY = !pg.titleFlipY; else pg.titleFlipX = !pg.titleFlipX; }
+      else if (sel.kind === 'quote') { if (isY) pg.quoteFlipY = !pg.quoteFlipY; else pg.quoteFlipX = !pg.quoteFlipX; }
+      else if (sel.kind === 'sticker') { if (isY) pg.stickerFlipY = !pg.stickerFlipY; else pg.stickerFlipX = !pg.stickerFlipX; }
+      else if (sel.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === sel.refId); if (xt) { if (isY) xt.flipY = !xt.flipY; else xt.flipX = !xt.flipX; } }
+      else if (sel.kind === 'xsticker') { const xs = (pg.extraStickers || []).find(s => s.id === sel.refId); if (xs) { if (isY) xs.flipY = !xs.flipY; else xs.flipX = !xs.flipX; } }
+      refreshAll();
+    }
     else if (act === 'resetSlotRot' && pg.slots && pg.slots[sel.idx]) { pg.slots[sel.idx].rot = 0; pushHistory(); refreshAll(); }
     else if (act === 'resetXtRot' && sel.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === sel.refId); if (xt) { xt.rot = 0; pushHistory(); refreshAll(); } }
     else if (act === 'dupSlot') { duplicateSlotAt(sel.idx); }
@@ -5627,6 +5815,7 @@
   }
 
   let presentIdx = 0;
+  let exitingPresentToWindow = false;
   function getFullscreenElement() {
     return document.fullscreenElement || document.webkitFullscreenElement || null;
   }
@@ -5714,8 +5903,14 @@
     const ov = $('#presentModal');
     if (!ov || !ov.classList.contains('open')) return;
     if (!getFullscreenElement()) {
-      closePresentationMode();
+      if (exitingPresentToWindow) {
+        exitingPresentToWindow = false;
+        renderPresentationPage();
+      } else {
+        closePresentationMode();
+      }
     } else {
+      exitingPresentToWindow = false;
       renderPresentationPage();
     }
   }
@@ -5730,8 +5925,10 @@
   if ($('#btnTogglePresentFs')) $('#btnTogglePresentFs').addEventListener('click', () => {
     const ov = $('#presentModal');
     if (!ov) return;
-    if (getFullscreenElement()) exitMonitorFullscreen();
-    else requestMonitorFullscreen(ov);
+    if (getFullscreenElement()) {
+      exitingPresentToWindow = true;
+      exitMonitorFullscreen();
+    } else requestMonitorFullscreen(ov);
   });
   if ($('#btnClosePresent')) $('#btnClosePresent').addEventListener('click', closePresentationMode);
   if ($('#btnPresPrev')) $('#btnPresPrev').addEventListener('click', () => {
@@ -6542,7 +6739,14 @@
     if ($('#lblBgLayerName')) $('#lblBgLayerName').textContent = L('Latar Belakang (Terkunci)', 'Background (Locked)');
     document.querySelectorAll('.rtab').forEach(b => { if (rtabs[b.dataset.rtab]) b.textContent = rtabs[b.dataset.rtab]; });
     const mobTabs = { stage: L('Kanvas', 'Canvas'), right: L('Desain', 'Design') };
-    document.querySelectorAll('[data-mpane]').forEach(b => { if (mobTabs[b.dataset.mpane]) b.textContent = mobTabs[b.dataset.mpane]; });
+    document.querySelectorAll('[data-mpane]').forEach(b => {
+      if (b.dataset.mpane === 'left') {
+        const cnt = ($('#mobPhCnt') && $('#mobPhCnt').textContent) || String((state.photos || []).length || 0);
+        b.innerHTML = `${L('Foto', 'Photos')} (<span id="mobPhCnt">${cnt}</span>)`;
+      } else if (mobTabs[b.dataset.mpane]) {
+        b.textContent = mobTabs[b.dataset.mpane];
+      }
+    });
     const selBasis = $('#selMagBasis');
     if (selBasis && selBasis.options.length >= 2) {
       selBasis.options[0].textContent = L('1 Halaman Tertutup (Bentang ×2)', '1 Closed Page (Spread ×2)');
@@ -6601,7 +6805,11 @@
     }
   });
 
-  window.addEventListener('resize', () => { renderCtxQuickBar(); });
+  let _resizeRaf = 0;
+  window.addEventListener('resize', () => {
+    if (_resizeRaf) cancelAnimationFrame(_resizeRaf);
+    _resizeRaf = requestAnimationFrame(() => { _resizeRaf = 0; syncResponsiveWorkspace(); });
+  });
 
   applyLanguage();
 

@@ -1,5 +1,5 @@
 /**
- * studio/js/layout-engine.js (v4.3.27)
+ * studio/js/layout-engine.js (v4.4.1)
  * Smart Log Studio Layout Engine — Magazine Cetak & Carousel Sosmed (4:5 & 3:4)
  * 100% Client-Side, Offline-Ready (Procedural Frames, Textures, Editorial Typography, Custom PNG Stickers, ZIP & PDF)
  */
@@ -2052,24 +2052,40 @@
 
   // ==================== SVG Template Thumbnail Generator ====================
   function renderTemplateSvg(tpl, isSpread, aspectRatio) {
-    const ar = aspectRatio || (isSpread ? 1.6 : 0.8);
-    const vbW = ar >= 1 ? 80 : Math.max(36, Math.round(60 * ar));
-    const vbH = ar >= 1 ? Math.max(26, Math.round(80 / ar)) : 60;
+    const ar = Math.max(0.45, Math.min(3.2, Number(aspectRatio) || (isSpread ? 1.6 : 0.8)));
+    const vbW = isSpread ? 120 : 80;
+    const vbH = Math.max(36, Math.round(vbW / ar));
+    const frame = `<rect x="0.75" y="0.75" width="${(vbW - 1.5).toFixed(1)}" height="${(vbH - 1.5).toFixed(1)}" rx="2.5" fill="none" stroke="currentColor" stroke-opacity="0.26" stroke-width="1"/>`;
     const rects = getAdaptedSlots(tpl, vbW, vbH).map(r => {
       const x = r[0] * vbW, y = r[1] * vbH, w = r[2] * vbW, h = r[3] * vbH, rot = r[4] || 0;
       const cx = (x + w / 2).toFixed(1), cy = (y + h / 2).toFixed(1);
       const tf = rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : '';
-      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1"${tf}/>`;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-opacity="0.82" stroke-width="1.35"${tf}/>`;
     }).join('');
     let txt = '';
-    if (tpl.hasTitle) {
-      if (tpl.titleLeft) txt = `<line x1="8" y1="22" x2="32" y2="22" stroke="currentColor" stroke-width="2"/><line x1="11" y1="27" x2="29" y2="27" stroke="currentColor" stroke-width="1.2" opacity=".6"/>`;
-      else if (tpl.bottomTitle) txt = `<line x1="14" y1="50" x2="34" y2="50" stroke="currentColor" stroke-width="1.8"/>`;
-      else if (tpl.quoteHero || tpl.quoteBottom) txt = `<line x1="12" y1="38" x2="36" y2="38" stroke="currentColor" stroke-width="1.6"/><line x1="10" y1="43" x2="38" y2="43" stroke="currentColor" stroke-width="1" opacity=".6"/><line x1="14" y1="47" x2="34" y2="47" stroke="currentColor" stroke-width="1" opacity=".6"/>`;
-      else txt = `<line x1="12" y1="6" x2="36" y2="6" stroke="currentColor" stroke-width="1.8"/>`;
+    if (tpl.hasTitle || tpl.hasQuote) {
+      if (tpl.titleLeft) {
+        const y1 = (vbH * 0.42).toFixed(1), y2 = (vbH * 0.54).toFixed(1), y3 = (vbH * 0.64).toFixed(1);
+        txt = `<line x1="${(vbW * 0.08).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.40).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="${(vbW * 0.11).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.37).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".68"/>${tpl.hasQuote ? `<line x1="${(vbW * 0.14).toFixed(1)}" y1="${y3}" x2="${(vbW * 0.34).toFixed(1)}" y2="${y3}" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".48"/>` : ''}`;
+      } else if (tpl.titleRight) {
+        const y1 = (vbH * 0.42).toFixed(1), y2 = (vbH * 0.54).toFixed(1);
+        txt = `<line x1="${(vbW * 0.58).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.90).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="${(vbW * 0.61).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.87).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".68"/>`;
+      } else if (tpl.bottomTitle) {
+        const y1 = (vbH * 0.86).toFixed(1);
+        txt = `<line x1="${(vbW * 0.22).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.78).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`;
+      } else if (tpl.quoteHero) {
+        const y1 = (vbH * 0.56).toFixed(1), y2 = (vbH * 0.66).toFixed(1), y3 = (vbH * 0.75).toFixed(1);
+        txt = `<line x1="${(vbW * 0.20).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.80).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="${(vbW * 0.16).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.84).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".68"/><line x1="${(vbW * 0.26).toFixed(1)}" y1="${y3}" x2="${(vbW * 0.74).toFixed(1)}" y2="${y3}" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".50"/>`;
+      } else if (tpl.quoteBottom) {
+        const y1 = (vbH * 0.74).toFixed(1), y2 = (vbH * 0.84).toFixed(1);
+        txt = `<line x1="${(vbW * 0.22).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.78).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"/><line x1="${(vbW * 0.18).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.82).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".62"/>`;
+      } else {
+        const y1 = (vbH * 0.085).toFixed(1);
+        txt = `<line x1="${(vbW * 0.20).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.80).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="${tpl.magMasthead ? '2.6' : '2.1'}" stroke-linecap="round"/>`;
+      }
     }
-    const gutter = isSpread ? `<line x1="40" y1="2" x2="40" y2="48" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 2" opacity=".45"/>` : '';
-    return `<svg viewBox="0 0 ${vbW} ${vbH}" width="${isSpread ? 44 : 30}" height="${isSpread ? 28 : 36}" style="display:block;flex:none">${rects}${txt}${gutter}</svg>`;
+    const gutter = isSpread ? `<line x1="${(vbW / 2).toFixed(1)}" y1="2" x2="${(vbW / 2).toFixed(1)}" y2="${(vbH - 2).toFixed(1)}" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.5 2" opacity="0.62"/>` : '';
+    return `<svg viewBox="0 0 ${vbW} ${vbH}" width="${isSpread ? 76 : 52}" height="${isSpread ? 48 : 64}" style="display:block;flex:none">${frame}${rects}${txt}${gutter}</svg>`;
   }
 
   // ==================== Procedural Paths, Filters & Textures ====================
@@ -2349,8 +2365,15 @@
     const rRect = primaryRect || [0.15, 0.15, 0.70, 0.70];
     let hitRect = null;
 
+    const flipX = !!spec.flipX;
+    const flipY = !!spec.flipY;
     const applyLocalRotate = (cx, cy) => {
-      if (rotRad) { ctx.translate(cx, cy); ctx.rotate(rotRad); ctx.translate(-cx, -cy); }
+      if (rotRad || flipX || flipY) {
+        ctx.translate(cx, cy);
+        if (rotRad) ctx.rotate(rotRad);
+        if (flipX || flipY) ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+        ctx.translate(-cx, -cy);
+      }
     };
 
     ctx.save();
@@ -2482,17 +2505,25 @@
     } else if (stickerId === 'monogram_crest') {
       const cx = W * 0.5 + offX;
       const cy = (spec.isExtra ? H * 0.5 : H * 0.82) + offY;
-      const r = W * 0.052 * sc;
+      const r = W * 0.056 * sc;
       applyLocalRotate(cx, cy);
       ctx.strokeStyle = theme.accent;
       ctx.lineWidth = Math.max(1.5, W * 0.0028);
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-      ctx.lineWidth = Math.max(1, W * 0.0014);
-      ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2); ctx.stroke();
-      const raw = ((page && page.title) || 'K P').trim();
-      const initials = raw.split(/[\s&]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('·') || 'K·P';
+      ctx.lineWidth = Math.max(0.9, W * 0.0014);
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.83, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = theme.accent;
-      ctx.font = `700 ${Math.round(r * 0.62)}px ${fonts.title}`;
+      const pip = Math.max(2, r * 0.09);
+      [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(ang => {
+        const px = cx + Math.cos(ang) * r * 0.915;
+        const py = cy + Math.sin(ang) * r * 0.915;
+        ctx.beginPath();
+        ctx.moveTo(px, py - pip); ctx.lineTo(px + pip, py); ctx.lineTo(px, py + pip); ctx.lineTo(px - pip, py);
+        ctx.closePath(); ctx.fill();
+      });
+      const raw = ((page && page.title) || 'S L').trim();
+      const initials = raw.split(/[\s&]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('·') || 'S·L';
+      ctx.font = `700 ${Math.round(r * 0.58)}px ${fonts.title}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(initials, cx, cy + r * 0.04);
@@ -2501,19 +2532,39 @@
     } else if (stickerId === 'editorial_rule') {
       const cx = W * 0.5 + offX;
       const cy = (spec.isExtra ? H * 0.5 : H * 0.84) + offY;
-      const half = W * 0.16 * sc;
+      const half = W * 0.18 * sc;
+      const gap = W * 0.024 * sc;
       applyLocalRotate(cx, cy);
-      ctx.strokeStyle = theme.accent;
-      ctx.lineWidth = Math.max(1, W * 0.002);
-      ctx.beginPath();
-      ctx.moveTo(cx - half, cy); ctx.lineTo(cx - W * 0.02 * sc, cy);
-      ctx.moveTo(cx + W * 0.02 * sc, cy); ctx.lineTo(cx + half, cy);
-      ctx.stroke();
       ctx.fillStyle = theme.accent;
-      ctx.font = `600 ${Math.round(W * 0.022 * sc)}px Georgia, serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('✦', cx, cy + 1);
+      // Symmetrical tapered editorial wings
+      const wingH = Math.max(1.4, W * 0.0022 * sc);
+      ctx.beginPath();
+      ctx.moveTo(cx - gap, cy - wingH * 0.65);
+      ctx.lineTo(cx - half, cy);
+      ctx.lineTo(cx - gap, cy + wingH * 0.65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + gap, cy - wingH * 0.65);
+      ctx.lineTo(cx + half, cy);
+      ctx.lineTo(cx + gap, cy + wingH * 0.65);
+      ctx.closePath();
+      ctx.fill();
+      // Center floret diamond + flanking micro-dots
+      const dr = Math.max(4, W * 0.011 * sc);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - dr);
+      ctx.quadraticCurveTo(cx + dr * 0.25, cy - dr * 0.25, cx + dr, cy);
+      ctx.quadraticCurveTo(cx + dr * 0.25, cy + dr * 0.25, cx, cy + dr);
+      ctx.quadraticCurveTo(cx - dr * 0.25, cy + dr * 0.25, cx - dr, cy);
+      ctx.quadraticCurveTo(cx - dr * 0.25, cy - dr * 0.25, cx, cy - dr);
+      ctx.closePath();
+      ctx.fill();
+      const dotR = Math.max(1.2, dr * 0.24);
+      ctx.beginPath();
+      ctx.arc(cx - gap * 0.65, cy, dotR, 0, Math.PI * 2);
+      ctx.arc(cx + gap * 0.65, cy, dotR, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
       const bh = Math.max(H * 0.05, W * 0.04 * sc);
       return [(cx - half) / W, (cy - bh / 2) / H, (half * 2) / W, bh / H, rotDeg];
@@ -2522,15 +2573,6 @@
       const cy = (spec.isExtra ? H * 0.5 : rRect[1] * H) + offY;
       const sz = W * 0.11 * sc;
       applyLocalRotate(cx, cy);
-      if (BUNDLED_ASSETS.floral_peony && BUNDLED_ASSETS.floral_peony.complete) {
-        const aspect = BUNDLED_ASSETS.floral_peony.naturalHeight / BUNDLED_ASSETS.floral_peony.naturalWidth;
-        const dw = sz * 2, dh = dw * aspect;
-        ctx.shadowColor = 'rgba(0,0,0,0.22)';
-        ctx.shadowBlur = 10;
-        ctx.drawImage(BUNDLED_ASSETS.floral_peony, cx - dw * 0.52, cy - dh * 0.45, dw, dh);
-        ctx.restore();
-        return [(cx - dw * 0.52) / W, (cy - dh * 0.45) / H, dw / W, dh / H, rotDeg];
-      }
       ctx.strokeStyle = theme.accent;
       ctx.lineWidth = Math.max(1.5, W * 0.0025);
       for (let k = 0; k < 5; k++) {
@@ -2574,21 +2616,45 @@
       ctx.restore();
       return [sx / W, sy / H, sw / W, sh / H, rotDeg];
     } else if (stickerId === 'date_badge') {
-      const bw = W * 0.24 * sc, bh = H * 0.28 * sc;
+      const bw = W * 0.19 * sc, bh = W * 0.24 * sc;
       const bx = (spec.isExtra ? W * 0.5 - bw / 2 : W * 0.06) + offX;
-      const by = (spec.isExtra ? H * 0.5 - bh / 2 : H * 0.66) + offY;
+      const by = (spec.isExtra ? H * 0.5 - bh / 2 : H * 0.68) + offY;
       applyLocalRotate(bx + bw / 2, by + bh / 2);
-      const g = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
-      g.addColorStop(0, theme.muted);
-      g.addColorStop(1, theme.bg);
-      ctx.fillStyle = g;
+      ctx.shadowColor = 'rgba(0,0,0,0.14)';
+      ctx.shadowBlur = Math.max(6, bw * 0.08);
+      ctx.shadowOffsetY = Math.max(2, bw * 0.03);
+      ctx.fillStyle = theme.card || '#FBF9F5';
       ctx.fillRect(bx, by, bw, bh);
-      const parts = ((page && page.subtitle) || '12 • 12 • 26').replace(/[^0-9]/g, ' ').trim().split(/\s+/).slice(0, 3);
-      const rows = parts.length === 3 ? parts : ['12', '12', '26'];
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = `700 ${Math.round(bh * 0.22)}px Georgia, serif`;
+      ctx.shadowColor = 'transparent';
+      // Hairline double border
+      const lw = Math.max(1, W * 0.0014);
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = lw;
+      ctx.strokeRect(bx + lw * 0.5, by + lw * 0.5, bw - lw, bh - lw);
+      const inset = Math.max(3.5, bw * 0.045);
+      ctx.lineWidth = Math.max(0.8, lw * 0.72);
+      ctx.strokeRect(bx + inset, by + inset, bw - inset * 2, bh - inset * 2);
+      // Parse date tokens
+      const rawSub = ((page && page.subtitle) || '').trim();
+      const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const nums = rawSub.replace(/[^0-9]/g, ' ').trim().split(/\s+/).filter(Boolean);
+      const wordMon = rawSub.match(/\b(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)[a-z]*\b/i);
+      const dayTxt = nums[0] ? nums[0].padStart(2, '0').slice(0, 2) : '15';
+      const monIdx = nums[1] ? Math.max(0, Math.min(11, (parseInt(nums[1], 10) || 12) - 1)) : 11;
+      const monTxt = wordMon ? wordMon[0].slice(0, 3).toUpperCase() : monthNames[monIdx];
+      const yrTxt = (nums[2] && nums[2].length === 4) ? nums[2] : (nums[2] ? ('20' + nums[2].slice(-2)) : '2026');
+      ctx.fillStyle = theme.accent;
       ctx.textAlign = 'center';
-      rows.forEach((rTxt, idx) => ctx.fillText(rTxt, bx + bw / 2, by + bh * (0.34 + idx * 0.26)));
+      ctx.textBaseline = 'middle';
+      drawFittedText(ctx, monTxt, bx + bw / 2, by + bh * 0.24, bw * 0.72, '600', Math.round(bh * 0.115), fonts.sans, 0.24);
+      ctx.beginPath();
+      ctx.moveTo(bx + bw * 0.26, by + bh * 0.34);
+      ctx.lineTo(bx + bw * 0.74, by + bh * 0.34);
+      ctx.stroke();
+      ctx.fillStyle = theme.text;
+      drawFittedText(ctx, dayTxt, bx + bw / 2, by + bh * 0.58, bw * 0.76, '700', Math.round(bh * 0.34), fonts.title, 0.02);
+      ctx.fillStyle = theme.muted;
+      drawFittedText(ctx, yrTxt, bx + bw / 2, by + bh * 0.82, bw * 0.70, '500', Math.round(bh * 0.105), fonts.sans, 0.18);
       ctx.restore();
       return [bx / W, by / H, bw / W, bh / H, rotDeg];
     }
@@ -2605,6 +2671,8 @@
       y: page.stickerY || 0,
       scale: page.stickerScale || 1,
       rot: page.stickerRot || 0,
+      flipX: !!page.stickerFlipX,
+      flipY: !!page.stickerFlipY,
       customStickerId: page.customStickerId,
       isExtra: false
     }, W, H, primaryRect, theme, fonts, customStickerMap, page);
@@ -2663,9 +2731,10 @@
     const rotDeg = Number(xt.rot) || 0;
     const rotRad = (rotDeg * Math.PI) / 180;
     ctx.save();
-    if (rotRad) {
+    if (rotRad || xt.flipX || xt.flipY) {
       ctx.translate(cx, cy);
-      ctx.rotate(rotRad);
+      if (rotRad) ctx.rotate(rotRad);
+      if (xt.flipX || xt.flipY) ctx.scale(xt.flipX ? -1 : 1, xt.flipY ? -1 : 1);
       ctx.translate(-cx, -cy);
     }
     if (xt.shadow && xt.shadow !== 'none') {
@@ -2919,10 +2988,10 @@
       applySlotShapePath(ctx, effectiveShape, ix, iy, iw, ih);
       ctx.save();
       ctx.clip();
-      if (slot.flipX) {
-        ctx.translate(ix + iw / 2, 0);
-        ctx.scale(-1, 1);
-        ctx.translate(-(ix + iw / 2), 0);
+      if (slot.flipX || slot.flipY) {
+        ctx.translate(ix + iw / 2, iy + ih / 2);
+        ctx.scale(slot.flipX ? -1 : 1, slot.flipY ? -1 : 1);
+        ctx.translate(-(ix + iw / 2), -(iy + ih / 2));
       }
       if (photo && photo.img && photo.img.complete) {
         drawCoverImage(ctx, photo.img, ix, iy, iw, ih, slot.zoom, slot.panX, slot.panY, slot.filter || 'color');
@@ -3084,10 +3153,18 @@
         ctx.fillStyle = tColor;
         const align = page.titleAlign || (tpl.bottomTitle ? 'right' : 'center');
         ctx.textAlign = align;
+        const applyTextFlip = (px, py) => {
+          if (page.titleFlipX || page.titleFlipY) {
+            ctx.translate(px, py);
+            ctx.scale(page.titleFlipX ? -1 : 1, page.titleFlipY ? -1 : 1);
+            ctx.translate(-px, -py);
+          }
+        };
         if (tpl.titleLeft) {
           const ts = Math.round(H * 0.044 * tScale);
           const ax = align === 'left' ? W * 0.065 : (align === 'right' ? W * 0.465 : W * 0.265);
           const baseY = quote ? H * 0.34 : H * 0.45;
+          applyTextFlip(W * 0.265 + tOffX, baseY + tOffY);
           drawFittedText(ctx, title, ax + tOffX, baseY + tOffY, W * 0.40, '700', ts, tFontPack.title, tTrack);
           if (sub) {
             ctx.fillStyle = theme.muted;
@@ -3098,6 +3175,7 @@
           const ts = Math.round(H * 0.044 * tScale);
           const ax = align === 'left' ? W * 0.535 : (align === 'right' ? W * 0.935 : W * 0.735);
           const baseY = quote ? H * 0.34 : H * 0.45;
+          applyTextFlip(W * 0.735 + tOffX, baseY + tOffY);
           drawFittedText(ctx, title, ax + tOffX, baseY + tOffY, W * 0.40, '700', ts, tFontPack.title, tTrack);
           if (sub) {
             ctx.fillStyle = theme.muted;
@@ -3107,6 +3185,7 @@
         } else if (tpl.quoteHero) {
           const ts = Math.round(H * 0.044 * tScale);
           const ax = align === 'left' ? W * 0.08 : (align === 'right' ? W * 0.92 : W / 2);
+          applyTextFlip(W / 2 + tOffX, H * 0.56 + tOffY);
           drawFittedText(ctx, title, ax + tOffX, H * 0.56 + tOffY, W * 0.84, '700', ts, tFontPack.title, tTrack);
           if (sub) {
             ctx.fillStyle = theme.muted;
@@ -3116,16 +3195,19 @@
         } else if (tpl.quoteBottom) {
           const ts = Math.round(H * 0.038 * tScale);
           const ax = align === 'left' ? W * 0.08 : (align === 'right' ? W * 0.92 : W / 2);
+          applyTextFlip(W / 2 + tOffX, H * 0.72 + tOffY);
           drawFittedText(ctx, title, ax + tOffX, H * 0.72 + tOffY, W * 0.84, '700', ts, tFontPack.title, tTrack);
           box = [(W * 0.15 + tOffX) / W, (H * 0.72 - ts + tOffY) / H, 0.70, (ts * 1.4) / H];
         } else if (tpl.bottomTitle) {
           const ts = Math.round(H * 0.038 * tScale);
           const ax = align === 'left' ? W * 0.08 : (align === 'center' ? W / 2 : W * 0.92);
+          applyTextFlip(W / 2 + tOffX, H * 0.82 + tOffY);
           drawFittedText(ctx, title, ax + tOffX, H * 0.82 + tOffY, W * 0.80, '400', ts, tFontPack.script, tTrack * 0.4);
           box = [(W * 0.35 + tOffX) / W, (H * 0.82 - ts + tOffY) / H, 0.58, (ts * 1.4) / H];
         } else {
           const ts = Math.round((tpl.magMasthead ? H * 0.056 : H * 0.042) * tScale);
           const ax = align === 'left' ? W * 0.07 : (align === 'right' ? W * 0.93 : W / 2);
+          applyTextFlip(W / 2 + tOffX, H * 0.095 + tOffY);
           drawFittedText(ctx, title, ax + tOffX, H * 0.095 + tOffY, W * 0.86, '700', ts, tFontPack.title, tTrack);
           if (sub && !tpl.footer3) {
             ctx.fillStyle = theme.muted;
@@ -3161,10 +3243,17 @@
       const qLineH = Math.max(1.0, Math.min(2.0, page.titleLineHeight || 1.42));
       const qTrack = Math.max(-0.02, Math.min(0.30, page.titleLetterSpacing || 0)) * 0.5;
       const lines = wrapTextLines(ctx, quote, qMaxW).slice(0, 5);
+      const bx = qAlign === 'left' ? qx : (qAlign === 'right' ? qx - qMaxW : qx - qMaxW / 2);
+      const bh = lines.length * qSize * Math.max(1.3, qLineH);
+      if (page.quoteFlipX || page.quoteFlipY) {
+        const qcx = bx + qMaxW / 2, qcy = qy - qSize + bh / 2;
+        ctx.translate(qcx, qcy);
+        ctx.scale(page.quoteFlipX ? -1 : 1, page.quoteFlipY ? -1 : 1);
+        ctx.translate(-qcx, -qcy);
+      }
       lines.forEach((ln, idx) => drawFittedText(ctx, ln, qx, qy + idx * qSize * qLineH, qMaxW, 'italic 500', qSize, fonts.title, qTrack));
       ctx.restore();
-      const bx = qAlign === 'left' ? qx : (qAlign === 'right' ? qx - qMaxW : qx - qMaxW / 2);
-      return [bx / W, (qy - qSize) / H, qMaxW / W, (lines.length * qSize * Math.max(1.3, qLineH)) / H];
+      return [bx / W, (qy - qSize) / H, qMaxW / W, bh / H];
     }
 
     function drawFooterLayer() {
@@ -3654,10 +3743,107 @@
     return new Blob(parts, { type: 'image/vnd.adobe.photoshop' });
   }
 
+  function alignCanvasElement(page, uid, axis, alignMode, preset, hitBoxes) {
+    if (!page || !uid) return false;
+    const ax = (axis === 'h' || axis === 'v') ? axis : ((['left', 'center', 'right'].includes(axis)) ? 'h' : 'v');
+    const md = alignMode || axis;
+    const modeName = (preset && preset.mode) || (String(page.tplId || '').startsWith('m_') ? 'magazine' : 'carousel');
+    const tpl = getTemplate(modeName, page.tplId);
+    const W = (preset && preset.w) || 1000;
+    const H = (preset && preset.h) || 1000;
+    const aSlots = getAdaptedSlots(tpl, W, H);
+    let rect = Array.isArray(hitBoxes) ? (hitBoxes.find(h => h && h.uid === uid && Array.isArray(h.rect)) || {}).rect : null;
+
+    if (!rect) {
+      if (uid.startsWith('slot:')) {
+        const idx = parseInt(uid.split(':')[1], 10) || 0;
+        rect = (page.slotBoxes && page.slotBoxes[idx]) || aSlots[idx];
+      } else if (uid === 'sticker:main' || uid === 'sticker') {
+        rect = getStickerBoundsNorm(page.stickerId, aSlots[0], page.stickerX || 0, page.stickerY || 0, page.stickerScale || 1)[0];
+      } else if (uid.startsWith('xsticker:')) {
+        const xs = (page.extraStickers || []).find(s => ('xsticker:' + s.id) === uid);
+        if (xs) rect = getStickerBoundsNorm(xs.stickerId, [0.5, 0.5, 0, 0], xs.x || 0, xs.y || 0, xs.scale || 1)[0];
+      } else if (uid.startsWith('xtext:')) {
+        const xt = (page.extraTexts || []).find(t => ('xtext:' + t.id) === uid);
+        if (xt) rect = [0.5 + (xt.x || 0) - 0.18, 0.5 + (xt.y || 0) - 0.04, 0.36, 0.08];
+      } else if (uid === 'text:main' || uid === 'text') {
+        rect = [0.12 + (page.titleOffsetX || 0), 0.08 + (page.titleOffsetY || 0), 0.76, 0.12];
+      } else if (uid === 'quote:main' || uid === 'quote') {
+        const qx = page.quoteOffsetX != null ? page.quoteOffsetX : (page.titleOffsetX || 0);
+        const qy = page.quoteOffsetY != null ? page.quoteOffsetY : (page.titleOffsetY || 0);
+        rect = [0.12 + qx, 0.78 + qy, 0.76, 0.12];
+      } else if (uid === 'footer:main' || uid === 'footer') {
+        rect = [0.06 + (page.footerOffsetX || 0), 0.93 + (page.footerOffsetY || 0), 0.88, 0.05];
+      }
+    }
+    if (!rect || rect.length < 4) return false;
+    const [rx, ry, rw, rh] = rect;
+    let dx = 0, dy = 0;
+    if (ax === 'h') {
+      if (md === 'left') dx = 0 - rx;
+      else if (md === 'center') dx = ((1 - rw) / 2) - rx;
+      else if (md === 'right') dx = (1 - rw) - rx;
+    } else {
+      if (md === 'top') dy = 0 - ry;
+      else if (md === 'middle' || md === 'center') dy = ((1 - rh) / 2) - ry;
+      else if (md === 'bottom') dy = (1 - rh) - ry;
+    }
+
+    if (uid.startsWith('slot:')) {
+      const idx = parseInt(uid.split(':')[1], 10) || 0;
+      const cur = (page.slotBoxes && page.slotBoxes[idx]) || aSlots[idx];
+      if (!cur) return false;
+      page.slotBoxes = page.slotBoxes || {};
+      page.slotBoxes[idx] = [
+        Math.max(0, Math.min(1 - cur[2], cur[0] + dx)),
+        Math.max(0, Math.min(1 - cur[3], cur[1] + dy)),
+        cur[2], cur[3]
+      ];
+      return true;
+    }
+    if (uid === 'text:main' || uid === 'text') {
+      page.titleOffsetX = Math.max(-0.48, Math.min(0.48, (page.titleOffsetX || 0) + dx));
+      page.titleOffsetY = Math.max(-0.48, Math.min(0.48, (page.titleOffsetY || 0) + dy));
+      return true;
+    }
+    if (uid === 'quote:main' || uid === 'quote') {
+      const qx = page.quoteOffsetX != null ? page.quoteOffsetX : (page.titleOffsetX || 0);
+      const qy = page.quoteOffsetY != null ? page.quoteOffsetY : (page.titleOffsetY || 0);
+      page.quoteOffsetX = Math.max(-0.48, Math.min(0.48, qx + dx));
+      page.quoteOffsetY = Math.max(-0.48, Math.min(0.48, qy + dy));
+      return true;
+    }
+    if (uid === 'footer:main' || uid === 'footer') {
+      page.footerOffsetX = Math.max(-0.48, Math.min(0.48, (page.footerOffsetX || 0) + dx));
+      page.footerOffsetY = Math.max(-0.48, Math.min(0.48, (page.footerOffsetY || 0) + dy));
+      return true;
+    }
+    if (uid === 'sticker:main' || uid === 'sticker') {
+      page.stickerX = Math.max(-0.55, Math.min(0.55, (page.stickerX || 0) + dx));
+      page.stickerY = Math.max(-0.55, Math.min(0.55, (page.stickerY || 0) + dy));
+      return true;
+    }
+    if (uid.startsWith('xtext:')) {
+      const xt = (page.extraTexts || []).find(t => ('xtext:' + t.id) === uid);
+      if (!xt) return false;
+      xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx));
+      xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy));
+      return true;
+    }
+    if (uid.startsWith('xsticker:')) {
+      const xs = (page.extraStickers || []).find(s => ('xsticker:' + s.id) === uid);
+      if (!xs) return false;
+      xs.x = Math.max(-0.55, Math.min(0.55, (xs.x || 0) + dx));
+      xs.y = Math.max(-0.55, Math.min(0.55, (xs.y || 0) + dy));
+      return true;
+    }
+    return false;
+  }
+
   global.SmartLogStudioEngine = {
     THEMES, TEXTURES, FRAMES, SLOT_SHAPES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
     getDefaultTemplates, getDefaultSeriesPresets, applyPresetLibrary, restoreDefaultPresets, extractTemplateFromPage, extractSeriesPresetFromState,
     getTemplate, getAdaptedSlots, resolvePreset, createEmptySlot, createPage, changePageTemplate, analyzePhotoPalette, computeFaceAutoPan, autoArrangePages, renderTemplateSvg,
-    ensurePageLayers, renderPageToCanvas, ensureAssetsForPages, runPreFlight, buildZipBlob, buildPdfBlob, buildPsdBlob, onAssetsReady
+    ensurePageLayers, alignCanvasElement, renderPageToCanvas, ensureAssetsForPages, runPreFlight, buildZipBlob, buildPdfBlob, buildPsdBlob, onAssetsReady
   };
 })(window);

@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `4.3.27`
+* **App Version**: `4.4.1`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-log/`)
 
@@ -18,7 +18,7 @@
 | `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 160 lines (\~9.7 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 196 lines (\~11.5 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.3.27` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 224 lines (\~9.9 KB) |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.4.1` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 224 lines (\~9.9 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`), `getProfile()`/`getTier()`, `data-device-tier`, `data-input-mode`, `data-viewport`, & `data-low-spec` | 244 lines (\~7.5 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
 | `js/defaults.js` | Kamus `I18N` (ID/EN), `UMK_REGIONS`, `GL_DATA`/`GL_LABELS`, `STD_CATS`, dan `defaultState()` (`SmartLogDefaults`) | 221 lines (\~21.3 KB) |
@@ -33,8 +33,8 @@
 | `sortir/js/culling-worker.js` | Module Web Worker (adaptive `aiAnalysisDim` `640`–`1280px`, single-truth `imageOrientation: 'from-image'`): Face-ROI brightness, MediaPipe Face Landmarker WASM (`numFaces: 12`, `EAR < 0.18`), `computeSharpnessHotspot4x4` fallback, 64-bit `dHash` | 581 lines (\~17.7 KB) |
 | `sortir/js/worker-pool.js` | Adaptive Parallel Web Worker pool (`2`–`8` workers per Tier + `aiAnalysisDim`), `detectBatteryThermalGuard()` (`navigator.getBattery()` <= 20% cap 1–2 workers + `40ms` pause), Transferable `ArrayBuffer` + `clusterBurstPhotos` | 520 lines (\~17.8 KB) |
 | `sortir/js/studio-ui.js` | `IntersectionObserver` + 4-concurrent thumb queue, Adaptive Tier Cache (`60`–`250` / `3`–`12`), Instant Thumbnail-First + Cancelable Async Upgrade (`++navRequestId`/`++cmpRequestId`), `150ms` nav throttle, Wrapper-Locked Face Reticle, Adaptive Split-Compare (`2`–`4` slots), Multi-Camera Clock Drift Sync, Battery Saver Badge, Tier 1–2 `>1.500` RAW Folder Guard, WhatsApp Client Matcher, dynamic `beforeunload` (`isScanning`/`isExporting`) | 2,453 lines (\~94.2 KB) |
-| `studio/index.html` | **Studio Layout** SPA (`Carousel Sosmed` & `Magazine Cetak`): 3-step Workflow Bar (`#wfBar`), collapsible sidebars, Contextual Quick Bar (`#ctxQuickBar`), Filmstrip + Grid Overview (`G`) drag-reorder, interactive Canvas manipulation (`pointerdown/move/up`, resize handles, Z-order Layer panel), Drag-and-Drop tray/OS files, SVG icon system (`IC`/`ic()`), 300 DPI JPG/ZIP/PDF exporter, ID/EN & `smartlog.v4.unified` theme/favicon sync | 6,612 lines (\~357.2 KB) |
-| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames, `42` Font Pairings, `53` PNG Stickers, `16` Output Presets (`5` Carousel + `11` Magazine), `50` Carousel Templates, `60` Magazine Spreads, `39` Art-Direction Series Presets, Anti-Monotony `autoArrangePages`, live DPI badge & bleed/spine guides | 3,663 lines (\~213.8 KB) |
+| `studio/index.html` | **Studio Layout** SPA (`Carousel Sosmed` & `Magazine Cetak`): 3-step Workflow Bar (`#wfBar`), collapsible sidebars, Contextual Quick Bar (`#ctxQuickBar`), Filmstrip + Grid Overview (`G`) drag-reorder, interactive Canvas manipulation (`pointerdown/move/up`, resize handles, Z-order Layer panel), Drag-and-Drop tray/OS files, SVG icon system (`IC`/`ic()`), 300 DPI JPG/ZIP/PDF exporter, ID/EN & `smartlog.v4.unified` theme/favicon sync | 6,820 lines (\~372.2 KB) |
+| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames, `42` Font Pairings, `53` PNG Stickers, `16` Output Presets (`5` Carousel + `11` Magazine), `50` Carousel Templates, `60` Magazine Spreads, `39` Art-Direction Series Presets, Anti-Monotony `autoArrangePages`, live DPI badge & bleed/spine guides | 3,849 lines (\~224.2 KB) |
 | `studio/js/studio-db.js` | IndexedDB persistence (`SmartLogStudioDB`) for Studio project auto-save, photo/custom-sticker blobs, and `/sortir/` → `/studio/` photo handoff | 595 lines (\~21.6 KB) |
 
 ## 2. State, Storage & Multi-Device Sync Contract
@@ -1064,3 +1064,45 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 * **Validasi & Sinkronisasi Versi (`sw.js`, `studio/js/layout-engine.js`, `studio/index.html`, `ARCHITECTURE.md`)**:
   * Validasi `node --check` pada seluruh file JS & blok skrip inline `studio/index.html` (`0` error) serta `check_web_app.py` (`0 JS_SYNTAX`, `0` warning).
   * Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.27`.
+### Update Log `v4.3.28` (Mitigasi Bug UI/UX & Fitur Runtime Studio Layout)
+* **Perbaikan `canvas.drop` via `hitTestSingleBox()` (`studio/index.html`)**:
+  * Memisahkan `hitTestSingleBox(nx, ny, b)` dari `hitTestPoint(nx, ny, isTouch)` agar `canvas.drop` menguji koordinat slot target secara akurat (termasuk slot berotasi maupun saat bertumpuk dengan teks/stiker).
+* **Mode Presentasi Tombol `Normal / Windowed` (`studio/index.html`)**:
+  * Menambahkan penanda `exitingPresentToWindow` pada `#btnTogglePresentFs` dan `handlePresentFullscreenChange()` agar keluar dari layar penuh tetap mempertahankan overlay presentasi dalam mode jendela, bukan menutup presentasi.
+* **Pemulihan State Undo/Redo, Auto-Arrange, & Fallback Tanpa Slot (`studio/index.html`)**:
+  * `applyHistory(step)` kini menjepit ulang `activePageIdx` dan `activeSlotIdx` ke rentang valid serta memvalidasi `selectedLayerUid` terhadap layer halaman hasil pulihan.
+  * `#btnAutoArrange`, `Escape`, dan `#ctxQuickBar` `delLayer` kini menggunakan fallback aman `(pg.slots && pg.slots.length) ? 'slot:0' : ''` saat halaman tidak memiliki slot.
+* **Proteksi Halaman Terkunci & Status Tombol UI (`studio/index.html`)**:
+  * `#themeSwatches` kini melewati halaman terkunci (`p.locked`) saat mereset `bgColor`, dan `#btnCopyStyleNext` otomatis dinonaktifkan saat berada di halaman terakhir.
+* **Sinkronisasi Versi & Cache (`sw.js`, `studio/js/layout-engine.js`, `studio/index.html`, `ARCHITECTURE.md`)**:
+  * Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.3.28` beserta pembaruan metrik inventaris file.
+### Update Log `v4.4.0` (5 Perbaikan Krusial UI/UX & Fitur Studio Layout 320px–8K)
+* **1. Perbaikan Scroll & Tumpang Tindih Right Sidebar (`studio/index.html`)**:
+  * Menghapus aturan `position: sticky` pada `.sticky-scope-grp` dan `.sticky-subbar` (hanya bar tab `.rtabs` yang tetap sticky di puncak panel) serta membersihkan kelas CSS yatim `.sticky-scope-grp`/`.sticky-subbar` dari seluruh media query dan profil perangkat low-spec.
+  * Menghapus batas tinggi dan scrollbar ganda (*nested scroll trap*) pada `.vpick-grid` di dalam accordion `<details class="r-acc">`, dan menambahkan `-webkit-overflow-scrolling: touch` pada `.rbody` agar gulir 1 arah berjalan mulus di semua ukuran layar.
+* **2. Optimasi `fitCanvasToViewport()` pada Tablet & Mobile `< 1024px` (`studio/index.html`)**:
+  * Menghapus pembatas `#previewCanvas{max-height:48dvh}` dan mengganti `.canvas-box` mobile dari `min-height:200px` menjadi `min-height:clamp(280px,56dvh,720px);padding:6px`.
+  * Memperbarui `fitCanvasToViewport()` pada layar `< 1024px` agar menghitung ruang panggung dari `window.innerWidth` (90%) dan sisa tinggi viewport dikurangi `#pageStrip` dan bar atas, sehingga kanvas tampil besar (82%–90% ruang stage) dan mudah disentuh.
+* **3. Perapian `.stage-tools` & `.ctx-bar` pada Layar Sempit `320px–640px` (`studio/index.html`)**:
+  * Mengatur `justify-content: flex-start; overflow-x: auto; width: 100%; padding: 6px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;` serta menyembunyikan `::-webkit-scrollbar` pada `@media(max-width:767px)` agar tombol paling kiri (`Guides`) hingga paling kanan (`Delete`) tidak terpotong.
+* **4. Tombol Cepat `Hapus Slot` (`#btnCtxDelSlot`) & Audit 100% Shortcut Keyboard (`studio/index.html`)**:
+  * Mengekstrak helper bersama `deleteSlotAt(delIdx)` yang digunakan oleh panel `#layerList`, tombol baru `#btnCtxDelSlot` (`data-ctx="delSlot"`) di `#ctxQuickBar`, serta tombol `Delete`/`Backspace` pada slot aktif yang tidak terkunci.
+  * Memastikan tombol `[data-ctx]` melakukan `blur()` setelah diklik agar fokus tidak memblokir shortcut keyboard; memperluas `Arrow*` (`Shift+Arrow`) untuk menggeser `multiSelectUids`, `slot` pada mode `box`, `quote`, dan `footer`; memperbaiki tombol `0` agar memanggil `setCanvasZoom(1, false)`; dan menghapus blok duplikat mati `[`/`]` pada handler `keydown`.
+* **5. Sinkronisasi Terjemahan Mobile Tab `Foto (0)` → `Photos (0)` (`studio/index.html`)**:
+  * Menambahkan `id="mobTabPhotos"` pada `[data-mpane="left"]` dan memperbarui `applyLanguage()` agar jumlah foto `#mobPhCnt` ikut diterjemahkan dinamis antara `Foto (N)` dan `Photos (N)`.
+* **Validasi & Sinkronisasi Versi (`sw.js`, `studio/js/layout-engine.js`, `studio/index.html`, `ARCHITECTURE.md`)**:
+  * Validasi `node --check` pada seluruh file JS & blok skrip inline `studio/index.html` (`0` error) serta `check_web_app.py` (`0 JS_SYNTAX`, `0` warning).
+  * Versi aplikasi dan cache `sw.js` disinkronkan ke `smartlog-offline-v4.4.0`.
+### Update Log `v4.4.1` (Tahap 1 & Tahap 2 — Template SVG, Stiker Editorial, FlipY, Responsive Resize, Universal Transform & Align, Standar Kontrol 36px/42px)
+* **Tahap 1 — Engine Render, SVG Template, Stiker Editorial & `flipY` (`studio/js/layout-engine.js`)**:
+  * **Perbesaran & Kejelasan `renderTemplateSvg()`**: Dimensi SVG diperbesar menjadi `52×64px` (Carousel) dan `76×48px` (Magazine) dengan kontras slot lebih tajam, indikator posisi judul/kutipan proporsional, serta garis lipatan *spine* tengah yang tegas pada Magazine; seluruh `TEMPLATES` (`50` Carousel, `60` Magazine) & `SERIES_PRESETS` (`39`) teraudit tanpa anomali.
+  * **Redesain Stiker Editorial & Deduplikasi**: Mendekopel pratinjau `Monogram Crest` dari `Watercolor Peony`, meredesain `Date Stack Card` (`date_badge`) dengan *hairline double border* dan tanggal serif elegan, serta `Editorial Rule` (`editorial_rule`) dengan ornamen garis meruncing dan berlian tengah.
+  * **Dukungan Penuh `flipY` & Helper `alignCanvasElement()`**: Menambahkan transformasi `flipY` pada seluruh elemen kanvas (`drawSlotAt`, `drawStickerOverlay`, `drawStickerBySpec`, `drawMainTextLayer`, `drawQuoteLayer`, `drawExtraTextItem`) dan mengekspor `alignCanvasElement()` untuk perataan 1-klik (`left`/`center`/`right`/`top`/`middle`/`bottom`) terhadap kanvas.
+* **Tahap 2 — Perbaikan Resize Layar, Universal Transform & Align, Sinkronisasi Galeri, & Standar Tombol (`studio/index.html`, `sw.js`, `ARCHITECTURE.md`)**:
+  * **Pemulihan Layar Kanvas saat Resize (`#7`)**: Mengganti manipulasi inline `style.display = 'none'` pada `setMobilePane(target)` dengan kelas CSS (`.hide-mob` / `.hide-mob-stage`) serta menambahkan `syncResponsiveWorkspace()` pada `window.resize` (`requestAnimationFrame`) sehingga pengembalian jendela dari ukuran Mobile ke Desktop (`>= 1024px`) langsung memulihkan 3 kolom beserta `fitCanvasToViewport()` + `drawPreview()` tanpa perlu refresh.
+  * **Kartu Universal Transformasi & Perataan (`#layerPropBox`)**: Menyatukan kontrol `X`, `Y`, `W/H` (slot), `Flip Horizontal` (`flipObjX`), `Flip Vertical` (`flipObjY`), serta 6 tombol **Align to Canvas** (`Left` | `Center` | `Right` dan `Top` | `Middle` | `Bottom` via `[data-calign]`) untuk seluruh jenis objek kanvas (`slot`, `text`, `quote`, `footer`, `sticker`, `xtext`, `xsticker`), sekaligus membersihkan tombol duplikat `flipSlotX` yang yatim.
+  * **Sinkronisasi Galeri Stiker & Preview `Series Presets`**: Menyelaraskan 100% thumbnail SVG di `#stickerGrid` (`floral_corner`, `monogram_crest`, `editorial_rule`, `date_badge`) dengan hasil render kanvas aktual, serta menambahkan pratinjau diagram `E.renderTemplateSvg()` pada setiap kartu di `#seriesList`.
+  * **Standarisasi Tinggi & Proporsi Kontrol (`36px` / `42px` Sentuh)**: Menyeragamkan tinggi input, select, tombol, dan swatch pada panel kanan menjadi `36px` di desktop dan `42px` pada `@media(pointer:coarse)` dengan jarak konsisten `8px`.
+* **Validasi & Sinkronisasi Cache (`sw.js`, `ARCHITECTURE.md`)**:
+  * Validasi `node --check` pada `sw.js`, `studio/js/layout-engine.js`, `studio/js/studio-db.js`, `js/device-profiler.js`, dan blok skrip inline `studio/index.html` (`0` error), serta `check_web_app.py studio/index.html` (`0 JS_SYNTAX`, `0` warning).
+  * Versi cache `sw.js` diperbarui ke `smartlog-offline-v4.4.1` dan `smart-log-repository.zip` dibangun ulang.
