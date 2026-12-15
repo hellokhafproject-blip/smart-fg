@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="./css/studio.css?v=4.6.1">
+<link rel="stylesheet" href="./css/studio.css?v=4.6.6">
 </head>
 <body>
 <header class="bar">
@@ -142,13 +142,13 @@
           </label>
           <div id="magPrintOpts" style="display:none">
             <div class="row2">
-              <label class="fld"><span data-i18n-id="Patokan Percetakan Tujuan" data-i18n-en="Target Print Basis">Patokan Percetakan Tujuan</span>
+              <label class="fld"><span class="hp-wrap"><span data-i18n-id="Patokan Percetakan Tujuan" data-i18n-en="Target Print Basis">Patokan Percetakan Tujuan</span><button type="button" class="hp" data-hp="magBasis" aria-label="Info Print Basis">?</button></span>
                 <select id="selMagBasis">
                   <option value="closed">1 Halaman Tertutup (Bentang ×2)</option>
                   <option value="spread">Bentang 2 Halaman Terbuka (Langsung)</option>
                 </select>
               </label>
-              <label class="fld"><span data-i18n-id="Batas Aman / Bleed (Area Potong)" data-i18n-en="Safe Margin / Bleed">Batas Aman / Bleed (Area Potong)</span>
+              <label class="fld"><span class="hp-wrap"><span data-i18n-id="Batas Aman / Bleed (Area Potong)" data-i18n-en="Safe Margin / Bleed">Batas Aman / Bleed (Area Potong)</span><button type="button" class="hp" data-hp="bleedMargin" aria-label="Info Bleed">?</button></span>
                 <select id="selBleedMm">
                   <option value="0">Tanpa Bleed (0 mm)</option>
                   <option value="3" selected>Standar Cetak (+3 mm / sisi)</option>
@@ -183,7 +183,7 @@
         </div>
 
         <div class="grp">
-          <h4 data-i18n-id="3. Series Preset (1-Klik Semua Slide)" data-i18n-en="3. Series Presets (1-Click All)">3. Series Preset (1-Klik Semua Slide)</h4>
+          <h4><span class="hp-wrap"><span data-i18n-id="3. Series Preset (1-Klik Semua Slide)" data-i18n-en="3. Series Presets (1-Click All)">3. Series Preset (1-Klik Semua Slide)</span><button type="button" class="hp" data-hp="seriesPreset" aria-label="Info Series Preset">?</button></span></h4>
           <div class="preset-bar">
             <button type="button" class="btn sm" id="btnSaveSeriesPreset" data-i18n-id="+ Simpan Gaya Ini sebagai Series Preset" data-i18n-en="+ Save Style as Series Preset">+ Simpan Gaya Ini sebagai Series Preset</button>
           </div>
@@ -193,7 +193,7 @@
 
       <div class="rpanel" id="rp_style">
         <div class="grp">
-          <h4 data-i18n-id="Target Cakupan Gaya" data-i18n-en="Style Target Scope">Target Cakupan Gaya</h4>
+          <h4><span class="hp-wrap"><span data-i18n-id="Target Cakupan Gaya" data-i18n-en="Style Target Scope">Target Cakupan Gaya</span><button type="button" class="hp" data-hp="styleScope" aria-label="Info Style Scope">?</button></span></h4>
           <div class="scope-bar" style="margin-bottom:0">
             <div style="font-size:10.5px;font-weight:700;color:var(--mu)" data-i18n-id="Cakupan Halaman" data-i18n-en="Page Scope">Cakupan Halaman</div>
             <div class="scope-seg" id="stylePageScopeBar">
@@ -389,7 +389,7 @@
             <label class="fld"><span data-i18n-id="Lokasi / Venue (Where)" data-i18n-en="Location / Venue (Where)">Lokasi / Venue (Where)</span>
               <input type="text" id="inpLocation" placeholder="Contoh: Kudus / Ubud, Bali">
             </label>
-            <label class="fld" style="margin-bottom:0"><span data-i18n-id="Watermark Studio (Dari Smart Log)" data-i18n-en="Studio Watermark (From Smart Log)">Watermark Studio (Dari Smart Log)</span>
+            <label class="fld" style="margin-bottom:0"><span class="hp-wrap"><span data-i18n-id="Watermark Studio (Dari Smart Log)" data-i18n-en="Studio Watermark (From Smart Log)">Watermark Studio (Dari Smart Log)</span><button type="button" class="hp" data-hp="watermarkStudio" aria-label="Info Watermark">?</button></span>
               <input type="text" id="inpBrand" placeholder="Nama Studio">
             </label>
           </div>
@@ -4334,6 +4334,47 @@
       syncPasteboardOverlay, updateSlotDimReadout, applyCanvasZoom, SKIP_CSEL_IDS
     });
   }
+
+  var STUDIO_TIPS = {
+    magBasis: {
+      id: ['Patokan Percetakan Tujuan', 'Pilih 1 Halaman Tertutup jika percetakan membagi file per halaman tunggal, atau Bentang 2 Halaman jika memakai layout spread penuh 300 DPI.'],
+      en: ['Target Print Basis', 'Use Single Closed Page when your print lab expects individual pages, or 2-Page Spread for full panoramic album spreads at 300 DPI.']
+    },
+    bleedMargin: {
+      id: ['Batas Aman / Bleed Cetak', 'Garis aman agar teks dan wajah subjek tidak terpotong pisau trimming percetakan. Aktifkan Garis Bantu di atas kanvas untuk melihat batasnya.'],
+      en: ['Safe Margin / Bleed', 'Protects text and faces from print-trimming blades. Toggle Guides above the canvas to preview safe zones.']
+    },
+    seriesPreset: {
+      id: ['Series Preset (1-Klik)', 'Menerapkan paket tata letak sampul, isi, dan penutup secara seragam ke seluruh halaman sekaligus.'],
+      en: ['1-Click Series Presets', 'Applies cohesive cover, body, and closing layouts across all slides in one click.']
+    },
+    styleScope: {
+      id: ['Target Cakupan Gaya', 'Tentukan apakah perubahan warna, tekstur, dan bingkai berlaku untuk halaman ini saja, halaman terpilih, atau seluruh proyek.'],
+      en: ['Style Target Scope', 'Choose whether background, texture, and frame changes apply to this page only, selected pages, or all pages.']
+    },
+    watermarkStudio: {
+      id: ['Watermark Studio Otomatis', 'Tarik nama/identitas studio secara otomatis dari Pengaturan Smart Log dan tampilkan di tepi halaman.'],
+      en: ['Auto Studio Watermark', 'Automatically pulls your studio brand name from Smart Log Settings onto the page margin.']
+    }
+  };
+  var _hpTmr = null;
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-hp]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var k = b.getAttribute('data-hp'), item = STUDIO_TIPS[k];
+    if (!item) return;
+    var pair = EN ? item.en : item.id;
+    var old = document.getElementById('hpToast');
+    if (old) old.remove();
+    clearTimeout(_hpTmr);
+    var box = document.createElement('div');
+    box.id = 'hpToast'; box.className = 'hp-toast';
+    box.innerHTML = '<div style="flex:1"><b>' + escHtml(pair[0]) + '</b><span>' + escHtml(pair[1]) + '</span></div><button type="button" aria-label="Close">&times;</button>';
+    box.querySelector('button').onclick = function(){ box.remove(); };
+    document.body.appendChild(box);
+    _hpTmr = setTimeout(function(){ if (box.parentNode) box.remove(); }, 7500);
+  });
 
   bootStudio();
 })();

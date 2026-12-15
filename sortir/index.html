@@ -352,6 +352,30 @@ button { cursor: pointer; border: 0; background: none; }
   font-size: 12.5px;
   color: #fde68a;
   min-width: 0;
+  flex: 1 1 280px;
+}
+.relink-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.relink-ttl-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--mu, #cbd5e1);
+}
+.relink-ttl-select {
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(15, 23, 42, 0.65);
+  color: #f8fafc;
+  font: 600 11.5px/1 inherit;
+  cursor: pointer;
 }
 
 /* Batch Bar & Sensitivity Panel */
@@ -980,51 +1004,6 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
   max-height: 46vh;
   overflow-y: auto;
 }
-.clock-sync-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-}
-.clock-sync-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.clock-sync-model {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.clock-sync-count {
-  font-size: 11.5px;
-  color: var(--muted);
-}
-.clock-sync-ctrl {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.clock-sync-input {
-  width: 82px;
-  padding: 6px 8px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--bg);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-}
 
 
 @media (max-height: 480px) and (orientation: landscape) {
@@ -1035,6 +1014,13 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
   .modal-header { padding: 6px 12px; min-height: 44px; }
   .zoom-stage, .compare-grid { max-height: calc(92dvh - 54px); }
 }
+    .hp{position:relative;display:inline-grid;place-items:center;flex-shrink:0;width:18px;height:18px;min-width:18px;min-height:18px;margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--bd,rgba(255,255,255,.14));background:var(--pn2,#2A2E38);color:var(--mu,#A1A7B3);font-size:11px;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle;white-space:nowrap;transition:color .15s,border-color .15s}
+    .hp:hover,.hp:focus-visible{color:var(--pr,#7C3AED);border-color:var(--pr,#7C3AED)}
+    .hp-wrap{display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap}
+    .hp-wrap .hp{margin-left:0}
+    .hp-toast{position:fixed;right:16px;bottom:16px;z-index:9999;max-width:340px;padding:12px 14px;border-radius:12px;border:1px solid var(--bd,rgba(255,255,255,.14));background:var(--pn,#21242C);color:var(--tx,#F4F4F6);box-shadow:0 12px 32px rgba(0,0,0,.38);font-size:12.5px;line-height:1.45;display:flex;align-items:flex-start;gap:10px}
+    .hp-toast b{display:block;margin-bottom:2px;font-size:13px}
+    .hp-toast button{border:0;background:none;color:var(--mu,#A1A7B3);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
 </style>
 </head>
 <body>
@@ -1156,10 +1142,22 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
         <i data-lucide="alert-triangle" width="16" height="16" style="flex-shrink:0"></i>
         <span id="relinkBannerText">Sesi dipulihkan dari penyimpanan lokal. Hubungkan ulang folder asli untuk mengaktifkan pratinjau penuh &amp; ekspor.</span>
       </div>
-      <button type="button" class="btn btn-primary btn-sm" id="btnRelinkFolder">
-        <i data-lucide="folder-open" width="14" height="14"></i>
-        <span>Pilih Ulang Folder Asli untuk Ekspor</span>
-      </button>
+      <div class="relink-banner-actions">
+        <label class="relink-ttl-wrap">
+          <span>Batas simpan:</span>
+          <select id="selResumeTtl" class="relink-ttl-select" aria-label="Batas waktu pemulihan sesi">
+            <option value="3">3 Jam</option>
+            <option value="6">6 Jam</option>
+            <option value="12" selected>12 Jam</option>
+            <option value="24">24 Jam</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-sm" id="btnDismissResume" title="Hapus sesi lokal dan kembali ke tampilan awal">Tutup</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnRelinkFolder">
+          <i data-lucide="folder-open" width="14" height="14"></i>
+          <span>Pilih Ulang Folder Asli untuk Ekspor</span>
+        </button>
+      </div>
     </section>
 
     <!-- Live Sensitivity Control Panel -->
@@ -1174,11 +1172,11 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
       </div>
       <div class="sens-grid">
         <label class="sens-field">
-          <span class="sens-field-head"><span>Batas Tajam Wajah Min</span><span id="valMinSharp">1500</span></span>
+          <span class="sens-field-head"><span class="hp-wrap"><span>Batas Tajam Wajah Min</span><button type="button" class="hp" data-hp="batasTajam" aria-label="Info Batas Tajam">?</button></span><span id="valMinSharp">1500</span></span>
           <input type="range" id="rngMinSharp" min="300" max="3500" step="50" value="1500">
         </label>
         <label class="sens-field">
-          <span class="sens-field-head"><span>Cahaya Wajah Min</span><span id="valMinBright">70</span></span>
+          <span class="sens-field-head"><span class="hp-wrap"><span>Cahaya Wajah Min</span><button type="button" class="hp" data-hp="batasCahaya" aria-label="Info Cahaya">?</button></span><span id="valMinBright">70</span></span>
           <input type="range" id="rngMinBright" min="20" max="130" step="5" value="70">
         </label>
         <label class="sens-field">
@@ -1187,7 +1185,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
         </label>
         <label class="check-row" style="margin:0">
           <input type="checkbox" id="chkRequireEyes" checked>
-          <span>Wajib Mata Terbuka (EAR &ge; 0.18)</span>
+          <span class="hp-wrap"><span>Wajib Mata Terbuka (EAR &ge; 0.18)</span><button type="button" class="hp" data-hp="mataTerbuka" aria-label="Info EAR">?</button></span>
         </label>
       </div>
     </section>
@@ -1377,7 +1375,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
   <!-- Modal Opsi Ekspor Universal Fallback (Safari/Firefox) -->
   <div class="modal-backdrop hidden" id="fallbackExportModal">
     <div class="dialog-card">
-      <h3>Ekspor Foto Terpilih</h3>
+      <h3>Ekspor Foto Terpilih <button type="button" class="hp" data-hp="eksporSortir" aria-label="Info Ekspor">?</button></h3>
       <p>Browser ini menggunakan mode kompatibilitas universal. Pilih metode penyimpanan yang paling nyaman (file asli di komputer tetap aman):</p>
       <div class="export-stack">
         <button type="button" class="btn btn-emerald" id="fbBtnZip">
@@ -1404,7 +1402,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
   <!-- Modal Cocokkan Daftar Nama Foto Klien -->
   <div class="modal-backdrop hidden" id="clientListModal">
     <div class="dialog-card">
-      <h3>Cocokkan Daftar Nama Foto Klien</h3>
+      <h3>Cocokkan Daftar Nama Foto Klien <button type="button" class="hp" data-hp="cocokNama" aria-label="Info Cocokkan Nama">?</button></h3>
       <p>Tempel daftar nama file kiriman klien (dipisah koma, baris baru, atau titik koma). Ekstensi opsional—misal <code>IMG_0123</code> otomatis mencocokkan JPG &amp; RAW.</p>
       <textarea id="clientListInput" class="client-ta" placeholder="Contoh:&#10;IMG_0104, IMG_0112.JPG&#10;DSC_0458&#10;DSC_0490"></textarea>
       <label class="check-row">
@@ -1428,7 +1426,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
 
   <div class="modal-backdrop hidden" id="clockSyncModal" role="dialog" aria-modal="true" aria-labelledby="clockSyncTitle" style="justify-content:center;align-items:center;padding:20px">
     <div class="modal-card">
-      <h3 class="modal-title" id="clockSyncTitle">Sinkronisasi Jam Kamera</h3>
+      <h3 class="modal-title" id="clockSyncTitle">Sinkronisasi Jam Kamera <button type="button" class="hp" data-hp="clockSync" aria-label="Info Sinkronisasi Jam">?</button></h3>
       <p class="modal-desc">Sesuaikan selisih waktu (&plusmn; menit) per model kamera agar urutan kronologis dan pengelompokan <strong>Pose Mirip</strong> antar-kamera akurat 100%.</p>
       <div class="clock-sync-list" id="clockSyncList"></div>
       <div class="top-actions" style="justify-content:flex-end;margin-top:16px">
@@ -1555,8 +1553,57 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
       });
     })();
   </script>
+  <script>
+    (function(){
+      var TIPS = {
+        batasTajam: {
+          id: ['Batas Tajam Wajah (Laplacian)', 'Mengukur ketajaman detail pada pita mata & alis (24%–52% area wajah). Naikkan angka untuk seleksi lebih ketat, atau turunkan untuk foto low-light.'],
+          en: ['Min Face Sharpness (Laplacian)', 'Measures ocular-band sharpness (eyes & brows). Raise for stricter culling or lower for soft low-light shots.']
+        },
+        batasCahaya: {
+          id: ['Rentang Cahaya Wajah', 'Menjaga wajah tidak terlalu gelap (underexposed) atau terlalu terang/gosong (overexposed) sebelum lolos ke Siap Edit.'],
+          en: ['Face Brightness Range', 'Filters out severely underexposed or blown-out faces before marking them Ready to Edit.']
+        },
+        mataTerbuka: {
+          id: ['Wajib Mata Terbuka (EAR)', 'Mendeteksi kedipan lewat Eye Aspect Ratio (EAR). Pada foto grup >= 4 orang, toleransi kuorum otomatis menjaga momen tetap lolos bila >= 80% mata terbuka.'],
+          en: ['Require Open Eyes (EAR)', 'Detects blinks via Eye Aspect Ratio. For groups >= 4 people, group quorum passes shots if >= 80% have open eyes.']
+        },
+        eksporSortir: {
+          id: ['Ekspor & Sidecar XMP', 'Menyalin/memaketkan foto lolos ke folder Siap_Edit, Siap_Upload, arsip ZIP, atau sidecar XMP Rating untuk Adobe Lightroom.'],
+          en: ['Export & XMP Sidecar', 'Exports selected photos into Ready_Edit, Ready_Upload, ZIP archive, or Adobe Lightroom XMP rating sidecars.']
+        },
+        cocokNama: {
+          id: ['Cocokkan Daftar Klien', 'Tempel daftar nomor/nama file pilihan dari Portal Client Smart Log untuk langsung menandai dan memfilter foto yang diminta klien.'],
+          en: ['Match Client Selection', 'Paste the file list submitted from Smart Log Client Portal to automatically select and filter client picks.']
+        },
+        clockSync: {
+          id: ['Sinkronisasi Jam Multi-Kamera', 'Menyelaraskan selisih jam EXIF antar kamera (misal Kamera A & Kamera B) agar urutan foto akad/resepsi tetap kronologis.'],
+          en: ['Multi-Camera Clock Sync', 'Offsets EXIF timestamps across camera bodies so multi-shooter event timelines stay in chronological order.']
+        }
+      };
+      var tmr = null;
+      document.addEventListener('click', function(e){
+        var btn = e.target.closest('[data-hp]');
+        if (!btn) return;
+        e.preventDefault(); e.stopPropagation();
+        var k = btn.getAttribute('data-hp'), item = TIPS[k];
+        if (!item) return;
+        var isEn = document.documentElement.lang === 'en';
+        var pair = isEn ? item.en : item.id;
+        var old = document.getElementById('hpToast');
+        if (old) old.remove();
+        clearTimeout(tmr);
+        var box = document.createElement('div');
+        box.id = 'hpToast'; box.className = 'hp-toast';
+        box.innerHTML = '<div style="flex:1"><b>' + pair[0] + '</b><span>' + pair[1] + '</span></div><button type="button" aria-label="Close">&times;</button>';
+        box.querySelector('button').onclick = function(){ box.remove(); };
+        document.body.appendChild(box);
+        tmr = setTimeout(function(){ if (box.parentNode) box.remove(); }, 7500);
+      });
+    })();
+  </script>
   <script src="../js/device-profiler.js"></script>
   <script src="../studio/js/studio-db.js?v=4.5.13"></script>
-  <script type="module" src="./js/studio-ui.js?v=4.6.0"></script>
+  <script type="module" src="./js/studio-ui.js?v=4.7.1"></script>
 </body>
 </html>

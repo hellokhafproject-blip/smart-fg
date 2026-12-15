@@ -13,7 +13,7 @@
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart Log &amp; Studio Suite V2</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=4.6.4">
+<link rel="stylesheet" href="./css/app.css?v=4.6.7">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -106,9 +106,9 @@ window.goSortirSmooth = function(e) {
 <script src="./js/canvas-export.js"></script>
 <script src="./js/ai-assistant.js"></script>
 <script src="./js/app-sync.js?v=4.5.15"></script>
-<script src="./js/app-views-core.js?v=4.5.15"></script>
-<script src="./js/app-views-tools.js?v=4.6.2"></script>
-<script src="./js/app-events.js?v=4.6.4"></script>
+<script src="./js/app-views-core.js?v=4.6.6"></script>
+<script src="./js/app-views-tools.js?v=4.6.6"></script>
+<script src="./js/app-events.js?v=4.6.6"></script>
 <script src="./js/app-diag.js?v=4.5.15"></script>
 <script>
 (()=>{
@@ -1440,6 +1440,8 @@ function handleImageUpload(...args) { return eventsApi.handleImageUpload(...args
 eventsApi = window.SmartLogAppEvents.init({
   $,
   L,
+  glLabel,
+  glText,
   t,
   rp,
   pct,

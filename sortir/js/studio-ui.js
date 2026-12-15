@@ -65,7 +65,8 @@ import {
   savePhotoResultsBatch,
   updatePhotoUserStatus,
   listSessions,
-  loadSession
+  loadSession,
+  deleteSession
 } from './db-session.js';
 import { CullingWorkerPool, clusterBurstPhotos } from './worker-pool.js';
 
@@ -150,6 +151,8 @@ const els = {
   valMaxBright: $('#valMaxBright'),
   relinkBanner: $('#relinkBanner'),
   relinkBannerText: $('#relinkBannerText'),
+  selResumeTtl: $('#selResumeTtl'),
+  btnDismissResume: $('#btnDismissResume'),
   btnRelinkFolder: $('#btnRelinkFolder'),
   batchBar: $('#batchBar'),
   batchInfoText: $('#batchInfoText'),
@@ -387,7 +390,7 @@ function evaluateAiDecision(item) {
     return { pass: false, reason: 'eyes_closed', label: 'Mata Terpejam', badgeCls: 'badge-warn' };
   }
 
-  const effectiveMinSharp = sceneType === 'object' ? Math.round(s.minSharp * 0.85) : s.minSharp;
+  const effectiveMinSharp = sceneType === 'group' ? Math.round(s.minSharp * 0.78) : (sceneType === 'object' ? Math.round(s.minSharp * 0.80) : s.minSharp);
   if (sharp < effectiveMinSharp) {
     return { pass: false, reason: 'blurry', label: 'Blur / Kurang Tajam', badgeCls: 'badge-warn' };
   }
@@ -409,7 +412,7 @@ function evaluateAiDecision(item) {
 }
 
 function getEyeStatusMeta(item) {
-  const hasFace = (item.facesDetected || 0) > 0 || item.earLeft != null || Boolean(item.faceBox);
+  const hasFace = (item.facesDetected || 0) > 0 || item.earLeft != null || (Boolean(item.faceBox) && !item.isFallbackHotspot);
   if (!hasFace) return { text: 'Objek / Tanpa Wajah', cls: '' };
   const closed = Boolean(
     item.eyesClosed ||
@@ -500,8 +503,13 @@ function updateCountsAndTabs() {
   if (els.relinkBanner) {
     els.relinkBanner.classList.toggle('hidden', !(hasPhotos && state.needsRelink));
     if (hasPhotos && state.needsRelink && els.relinkBannerText) {
-      els.relinkBannerText.textContent = `Sesi "${state.projectName}" (${counts.all} foto) dipulihkan dari penyimpanan lokal. Hubungkan ulang folder asli untuk mengaktifkan pratinjau penuh & ekspor.`;
+      const remMs = getResumeRemainingMs();
+      const remTxt = remMs !== null ? ` · Berakhir dalam ${formatRemainingTime(remMs)}` : '';
+      const hasLegacyScan = state.results.some((r) => !r.isCorrupt && !r.isDuplicate && Number(r.analysisVersion || 1) < 2);
+      const legacyTxt = hasLegacyScan ? ' · Deteksi wajah versi baru tersedia (pilih ulang folder untuk akurasi maksimal).' : '';
+      els.relinkBannerText.textContent = `Sesi "${state.projectName}" (${counts.all} foto) dipulihkan dari penyimpanan lokal. Hubungkan ulang folder asli untuk mengaktifkan pratinjau penuh & ekspor.${remTxt}${legacyTxt}`;
     }
+    if (els.selResumeTtl) els.selResumeTtl.value = String(getResumeTtlHours());
   }
 
   const targetFolder = els.exportStageSelect?.value || 'Foto_Terpilih';
@@ -1025,7 +1033,7 @@ function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
   const faceSharp = box.sharpness != null ? Number(box.sharpness) : Number(item?.blurScore || 0);
   const minSharp = Number(state?.sensitivity?.minSharp || 1500);
   const isClosed = Boolean(box.eyesClosed) && !box.isHotspot && sceneType !== 'object';
-  const isBlurry = faceSharp < (sceneType === 'object' ? Math.round(minSharp * 0.85) : minSharp);
+  const isBlurry = faceSharp < (sceneType === 'group' ? Math.round(minSharp * 0.78) : (sceneType === 'object' ? Math.round(minSharp * 0.80) : minSharp));
 
   if (isClosed) {
     els.zoomFocusBox.classList.add('is-alert');
@@ -1678,6 +1686,7 @@ function relinkEntriesToSession(scanResult) {
 
   state.needsRelink = false;
   state.isRelinking = false;
+  stopResumeExpiryWatcher();
   thumbCache.clear();
   highResPreviewCache.clear();
   updateCountsAndTabs();
@@ -1685,13 +1694,108 @@ function relinkEntriesToSession(scanResult) {
   showToast('Folder asli berhasil dihubungkan ulang. Ekspor & pratinjau penuh aktif!');
 }
 
+const RESUME_TTL_KEY = 'SL_SORTIR_RESUME_TTL_HOURS';
+const ALLOWED_RESUME_TTLS = [3, 6, 12, 24];
+let resumeExpiryTimer = null;
+
+function getResumeTtlHours() {
+  try {
+    const raw = Number(localStorage.getItem(RESUME_TTL_KEY));
+    if (ALLOWED_RESUME_TTLS.includes(raw)) return raw;
+  } catch (_) {}
+  return 12;
+}
+
+function setResumeTtlHours(hours) {
+  const val = ALLOWED_RESUME_TTLS.includes(Number(hours)) ? Number(hours) : 12;
+  try { localStorage.setItem(RESUME_TTL_KEY, String(val)); } catch (_) {}
+  return val;
+}
+
+function getResumeRemainingMs() {
+  if (!state.needsRelink || !state.sessionSavedAt) return null;
+  const ttlMs = getResumeTtlHours() * 3600 * 1000;
+  return Math.max(0, (state.sessionSavedAt + ttlMs) - Date.now());
+}
+
+function formatRemainingTime(ms) {
+  const totalMin = Math.max(1, Math.ceil(ms / 60000));
+  const hrs = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  if (hrs > 0 && mins > 0) return `${hrs}j ${mins}m`;
+  if (hrs > 0) return `${hrs} jam`;
+  return `${mins} menit`;
+}
+
+function stopResumeExpiryWatcher() {
+  if (resumeExpiryTimer) {
+    clearInterval(resumeExpiryTimer);
+    resumeExpiryTimer = null;
+  }
+}
+
+async function expireAndResetToDefault(sessionId, notify = true) {
+  stopResumeExpiryWatcher();
+  if (sessionId) {
+    try { await deleteSession(sessionId); } catch (_) {}
+  }
+  state.sessionId = null;
+  state.projectName = '';
+  state.rootHandle = null;
+  state.entries = [];
+  state.entryMap = new Map();
+  state.results = [];
+  state.resultMap = new Map();
+  state.filtered = [];
+  state.selectedId = null;
+  state.needsRelink = false;
+  state.isRelinking = false;
+  state.sessionSavedAt = 0;
+  thumbCache.clear();
+  highResPreviewCache.clear();
+  applyFilter();
+  if (notify) {
+    showToast(`Sesi lokal kedaluwarsa (> ${getResumeTtlHours()} jam). Kembali ke tampilan awal Sortir Foto Cerdas.`);
+  }
+}
+
+function startResumeExpiryWatcher() {
+  stopResumeExpiryWatcher();
+  if (!state.needsRelink || !state.sessionSavedAt) return;
+  resumeExpiryTimer = setInterval(() => {
+    if (!state.needsRelink || !state.results.length) {
+      stopResumeExpiryWatcher();
+      return;
+    }
+    const rem = getResumeRemainingMs();
+    if (rem !== null && rem <= 0) {
+      expireAndResetToDefault(state.sessionId, true);
+    } else {
+      updateCountsAndTabs();
+    }
+  }, 30000);
+}
+
 async function resumeLatestSessionIfAny() {
   try {
     const sessions = await listSessions();
     if (!sessions || !sessions.length) return;
-    const latest = sessions[0];
-    if (!latest?.sessionId) return;
-    const loaded = await loadSession(latest.sessionId);
+    const ttlMs = getResumeTtlHours() * 3600 * 1000;
+    const now = Date.now();
+
+    let latestValid = null;
+    for (const s of sessions) {
+      if (!s?.sessionId) continue;
+      const savedAt = Number(s.updatedAt || s.createdAt || 0);
+      if (!savedAt || (now - savedAt) >= ttlMs) {
+        await deleteSession(s.sessionId).catch(() => {});
+      } else if (!latestValid) {
+        latestValid = s;
+      }
+    }
+
+    if (!latestValid) return;
+    const loaded = await loadSession(latestValid.sessionId);
     if (!loaded?.session || !Array.isArray(loaded.results) || !loaded.results.length) return;
 
     state.sessionId = loaded.session.sessionId;
@@ -1704,7 +1808,9 @@ async function resumeLatestSessionIfAny() {
     state.resultMap = new Map(loaded.results.map((r) => [r.photoId, r]));
     state.selectedId = loaded.results[0]?.photoId || null;
     state.needsRelink = true;
+    state.sessionSavedAt = Number(loaded.session.updatedAt || loaded.session.createdAt || now);
     applyFilter();
+    startResumeExpiryWatcher();
   } catch (_) {
     // Abaikan jika IndexedDB belum tersedia
   }
@@ -1757,6 +1863,10 @@ async function syncSessionLogToSheets(manual = false) {
 }
 
 async function startCullingSession(scanResult) {
+  if (state.isScanning) {
+    showToast('Pemindaian sedang berlangsung, tunggu selesai atau batalkan terlebih dahulu.');
+    return;
+  }
   const { engine, rootName, rootHandle, entries } = scanResult;
   if (!entries.length) {
     closeLoadingSplashSmooth();
@@ -1969,8 +2079,10 @@ async function handleExportXmp() {
     state.isExporting = true;
     updateBeforeUnloadGuard();
     try {
-      exportXmpBundleAsZip(entries, (e) => ratingMap.get(e.id), `${state.projectName}_Label_XMP.zip`);
+      await exportXmpBundleAsZip(entries, (e) => ratingMap.get(e.id), `${state.projectName}_Label_XMP.zip`);
       showToast('Paket label .XMP berhasil diunduh.');
+    } catch (err) {
+      showToast(err?.message || 'Gagal mengunduh paket .XMP.');
     } finally {
       state.isExporting = false;
       updateBeforeUnloadGuard();
@@ -2105,6 +2217,20 @@ els.btnPickFolderEmpty.addEventListener('click', () => triggerPickFolder(false))
 if (els.btnRelinkFolder) {
   els.btnRelinkFolder.addEventListener('click', () => triggerPickFolder(true));
 }
+els.selResumeTtl?.addEventListener('change', (e) => {
+  const hrs = setResumeTtlHours(e.target.value);
+  const rem = getResumeRemainingMs();
+  if (rem !== null && rem <= 0) {
+    expireAndResetToDefault(state.sessionId, true);
+  } else {
+    updateCountsAndTabs();
+    showToast(`Batas simpan sesi lokal diatur ke ${hrs} jam.`);
+  }
+});
+els.btnDismissResume?.addEventListener('click', () => {
+  expireAndResetToDefault(state.sessionId, false);
+  showToast('Sesi lokal ditutup. Kembali ke tampilan awal.');
+});
 els.fallbackInput.addEventListener('change', async (ev) => {
   const files = ev.target.files;
   if (!files || !files.length) {
@@ -2317,8 +2443,15 @@ async function handleSendToStudio() {
     if (!entry) continue;
     try {
       let blob = null;
-      if (entry.isRaw && r.previewBlob) blob = r.previewBlob;
-      else if (typeof entry.getFile === 'function') blob = await entry.getFile();
+      if (typeof entry.getFile === 'function') {
+        const rawOrImgFile = await entry.getFile();
+        if (entry.isRaw) {
+          const extracted = await extractPhotoPreviewAndMeta(rawOrImgFile);
+          blob = extracted?.previewBlob || null;
+        } else {
+          blob = rawOrImgFile;
+        }
+      }
       if (blob) {
         const rawFaces = getItemFaces(r);
         const faceBoxes = rawFaces

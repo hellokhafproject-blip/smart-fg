@@ -2,7 +2,40 @@
 
 Riwayat lengkap pembaruan, perbaikan bug, audit keamanan, dan pemekaran modular untuk Core SPA (`index.html`), `/sortir/`, `/studio/`, dan `Code.gs.txt`. Untuk spesifikasi arsitektur aktif saat ini, lihat [ARCHITECTURE.md](https://www.google.com/search?q=.%2FARCHITECTURE.md).
 
-## Rilis Terbaru (`v2.9.31` – `v4.6.4`)
+## Rilis Terbaru (`v2.9.31` – `v4.7.1`)
+
+### Update Log `v4.7.1` (Audit Mendalam Sortir Foto Cerdas: RAW Handoff, Offline fflate, Quota Guard & Dead-Code Cleanup)
+* **Perbaikan RAW Handoff ke Studio Layout (`sortir/js/studio-ui.js`)**: `handleSendToStudio()` kini mengekstrak `previewBlob` JPEG via `extractPhotoPreviewAndMeta()` untuk file RAW agar tidak mengirim biner `.ARW/.CR2/.NEF` mentah ke `SmartLogStudioDB`.
+* **Offline-Safe Dynamic Import `fflate` (`sortir/js/file-adapter.js`, `sortir/js/studio-ui.js`)**: Memindahkan `fflate` dari impor statis ke *dynamic import on-demand* (`ensureFflate()`) agar modul Sortir 100% dapat dibuka dan memindai folder lokal saat offline.
+* **QuotaExceededError Guard & Double-Scan Lock (`sortir/js/db-session.js`, `sortir/js/studio-ui.js`)**: Menangani kuota penyimpanan penuh dengan *auto-prune* sesi lama (`pruneOldSessions(3)`) serta memblokir pemanggilan ganda `startCullingSession()` saat `state.isScanning` aktif.
+* **Pembersihan Dead-Code CSS (`sortir/index.html`)**: Menghapus 6 aturan CSS yatim (`.clock-sync-row`, `.clock-sync-meta`, `.clock-sync-model`, `.clock-sync-count`, `.clock-sync-ctrl`, `.clock-sync-input`).
+* **Sinkronisasi (`sw.js`, `sortir/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.7.1` dan query `./js/studio-ui.js?v=4.7.1`.
+
+### Update Log `v4.7.0` (Accuracy-First Face Detection, Gamma-Lift, Multi-Scale Integral Image & Cross-Burst Consistency — `sortir/js/culling-worker.js`, `sortir/js/worker-pool.js`, `sortir/js/db-session.js`, `sortir/js/studio-ui.js`)
+* **Layer 1 MediaPipe 2-Pass + Gamma-Lift (`sortir/js/culling-worker.js`)**: Menaikkan resolusi analisis minimal ke `1024px–1280px`, `numFaces: 24`, `minFaceDetectionConfidence: 0.34`, menambahkan *Gamma Lift* otomatis pada foto malam / *direct flash*, serta *2-Pass Upper-Center Crop* (`y: 0.03..0.68`) untuk mendeteksi wajah grup lebar.
+* **Main-Thread MediaPipe Fallback & Cross-Burst Propagation (`sortir/js/worker-pool.js`)**: Menambahkan verifikasi MediaPipe di *main thread* bila Module Worker WASM gagal, serta propagasi ROI wajah antar-foto dalam satu *Burst Stack* (`>= 50%` saudara berwajah).
+* **Layer 3 Multi-Scale Integral Image (`sortir/js/culling-worker.js`)**: Mengganti *flood-fill* `96×96` dengan *Integral Image* `192px` multi-skala (`5.5%–50%`), rentang kulit adaptif *direct flash*, pemisahan leher/tangan, dan batas `centerY <= 0.84`.
+* **Saliency Objek/Cincin & Ambang Tajam Adaptif (`sortir/js/culling-worker.js`, `sortir/js/studio-ui.js`, `sortir/js/db-session.js`)**: Pembobotan kontras lokal pada `computeSaliency8x8`, perbaikan `getEyeStatusMeta` (`!isFallbackHotspot`), kalibrasi `effectiveMinSharp` untuk `group` (`0.78x`) dan `object` (`0.80x`), serta `analysisVersion: 2`.
+* **Sinkronisasi (`sw.js`, `sortir/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.7.0` dan memperbarui query `./js/studio-ui.js?v=4.7.0`.
+
+### Update Log `v4.6.8` (Batas Waktu Pemulihan Sesi Lokal Sortir Foto `3 / 6 / 12 / 24 Jam` — `sortir/js/studio-ui.js`, `sortir/index.html`)
+* **Batas Waktu Pemulihan Sesi (`3 / 6 / 12 / 24 Jam`) (`sortir/js/studio-ui.js`, `sortir/index.html`)**: Menambahkan pengaturan durasi kedaluwarsa sesi lokal (`SL_SORTIR_RESUME_TTL_HOURS`, default `12 jam`, pilihan `3 / 6 / 12 / 24 jam`) pada banner pemulihan sesi (`#relinkBanner`), lengkap dengan hitung mundur waktu tersisa dan tombol **Tutup**. Sesi yang melewati batas waktu otomatis dihapus dari IndexedDB saat boot maupun secara *live* dan langsung mengembalikan halaman ke tampilan default **Sortir Foto Cerdas**.
+* **Sinkronisasi (`sw.js`, `sortir/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.6.8` dan memperbarui query `./js/studio-ui.js?v=4.6.8`.
+
+### Update Log `v4.6.7` (Audit UI/UX Navigasi Tab Pengaturan Tablet `768px–899px` — `css/app.css`)
+* **Penghapusan Scrollbar Horizontal & Pemotongan Tab (`css/app.css`)**: Mengubah `.set-nav` pada rentang `768px–899px` dari baris horizontal `overflow-x: auto` menjadi grid fleksibel membungkus (`flex-wrap: wrap; overflow: visible`) dengan tombol proporsional (`flex: 1 1 calc(33.333% - 8px); min-width: 170px`), sehingga seluruh 7 tab Pengaturan tampil utuh tanpa scrollbar abu-abu atau terpotong.
+* **Sinkronisasi (`sw.js`, `index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.6.7` dan memperbarui query `./css/app.css?v=4.6.7`.
+
+### Update Log `v4.6.6` (Perbaikan Menyeluruh Tombol `(?)`, Layout `.hp` & Cakupan Tooltip Semua Modul — Core SPA, `/sortir/`, `/studio/`)
+* **Perbaikan Tombol `(?)` yang Tidak Berfungsi (`index.html`, `js/app-events.js`)**: Meneruskan `glLabel` dan `glText` ke `SmartLogAppEvents.init()` serta mendestrukturisasinya di `js/app-events.js`, sehingga seluruh tombol `(?)` (`data-a="tip"`) tidak lagi memicu `ReferenceError: glLabel is not defined`.
+* **Perbaikan Layout `.hp` / `.hp-wrap` (`css/app.css`, `js/app-views-core.js`, `js/app-views-tools.js`)**: Menambahkan `flex-shrink: 0; line-height: 1` pada `.hp` agar tidak gepeng di kontainer flex, serta membungkus label+ikon dengan `.hp-wrap` pada `Teks Logo Invoice` (`.set-logo-row > label`), `kpiNj`, `Cek Pasar`, `Override Kesulitan`, dan `PIN Kunci Mode Owner` agar `(?)` tidak turun ke baris sendiri.
+* **Cakupan `(?)` dari Akar Sampai Daun (`js/defaults.js`, `js/app-views-core.js`, `js/app-views-tools.js`, `sortir/index.html`, `studio/index.html`, `studio/css/studio.css`)**: Menambahkan 13 entri glosarium baru di `GL_DATA`/`GL_LABELS` untuk seluruh fitur Core SPA (Dashboard SOP/Target/Audit, Kalkulator Mandiri/Freelance/Volume, Katalog, Catat Job, Log, Jadwal, Tugas, Invoice, Ringkasan, AI, Pengaturan, Diagnosa) serta memasang sistem tooltip `(?)` mandiri pada modul **Sortir Foto Cerdas** dan **Studio Layout**.
+* **Sinkronisasi (`sw.js`, `index.html`, `studio/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.6.6` dan memperbarui query aset ke `?v=4.6.6`.
+
+### Update Log `v4.6.5` (Perbaikan Responsif Toolbar Studio & Tombol Bahasa `ID / EN` — `studio/css/studio.css`, `js/app-events.js`)
+* **Perbaikan Tombol Bahasa `Indonesia / English` (`js/app-events.js`)**: Memperbaiki `ReferenceError: el is not defined` pada handler klik `setLang` (serta `toggleMstEdit`, `purgeTrash`, `delInvArchive`, dan `delTask`) dengan menggunakan `btn` yang terdeklarasi, sehingga tombol segmen bahasa di Pengaturan langsung menggeser pill dan mengubah bahasa `ID <-> EN`.
+* **Penyelarasan Toolbar Studio Mobile & Tablet (`studio/css/studio.css`, `studio/index.html`)**: Pada Mobile (`<= 767px`), mengubah `.wf-bar`, `.stage-tools`, dan `.ctx-bar` agar membungkus rapi terpusat tanpa memotong `Urutan Layer`, `+ Halaman`, atau `Hapus` di tepi kanan. Pada Tablet (`768px–1023px`), memadatkan padding & jarak `.stage-tools` agar seluruh tombol sejajar dalam 1 baris tanpa menyisakan tombol `Hapus` yatim di baris kedua.
+* **Sinkronisasi (`sw.js`, `index.html`, `studio/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.6.5` dan memperbarui query aset ke `?v=4.6.5`.
 
 ### Update Log `v4.6.4` (Eksekusi Deep-Audit Keamanan Portal Client, Memori Ekspor & Pembersihan Dead-Code — `Code.gs.txt`, `js/app-events.js`, `css/app.css`, `index.html`, `sortir/index.html`)
 * **Otorisasi `sop_client_action` & Penguncian `accessKey` (`Code.gs.txt`, `js/app-events.js`)**: Mengecualikan `sop_client_action` dari `verifyAppToken()` agar klien di Magic Link dapat mengirim pilihan foto/revisi tanpa membocorkan `APP_TOKEN`, serta menutup celah bypass `accessKey` kosong (`String(payload.key || '') !== String(b.accessKey)`). Menyinkronkan string `copyGasCode` di `js/app-events.js` 100% dengan `Code.gs.txt`.

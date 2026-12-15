@@ -9,7 +9,16 @@
  * Anti-Overwrite Filename Collision (_2, _3, ... beserta sidecar .xmp).
  */
 
-import { zipSync, Zip, ZipPassThrough } from 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js';
+let fflateModPromise = null;
+async function ensureFflate() {
+  if (!fflateModPromise) {
+    fflateModPromise = import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js').catch((err) => {
+      fflateModPromise = null;
+      throw new Error('Modul arsip ZIP tidak tersedia saat offline. Hubungkan internet atau gunakan folder lokal.');
+    });
+  }
+  return fflateModPromise;
+}
 
 export const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp']);
 export const RAW_EXTS = new Set(['cr2', 'cr3', 'nef', 'arw', 'raf', 'dng']);
@@ -570,6 +579,7 @@ export async function writeXmpSidecarsChromium(entries, ratingResolver, onProgre
  * sebagai Zero-Compression Streaming ZIP via fflate dengan anti-tabrakan nama file (`_2`, `_3`, ...).
  */
 export async function exportSelectedAsZip(selectedEntries, zipFilename = 'Foto_Terpilih.zip', onProgress = null, targetFolder = EXPORT_FOLDER_NAME) {
+  const { Zip, ZipPassThrough } = await ensureFflate();
   const chunks = [];
   let doneResolve;
   let doneReject;
@@ -631,7 +641,8 @@ export async function exportSelectedAsZip(selectedEntries, zipFilename = 'Foto_T
 /**
  * Universal Fallback: Ekspor paket file .XMP dalam satu arsip ZIP ringan (mendukung pasangan RAW + JPG).
  */
-export function exportXmpBundleAsZip(entries, ratingResolver, zipFilename = 'Label_Lightroom_XMP.zip') {
+export async function exportXmpBundleAsZip(entries, ratingResolver, zipFilename = 'Label_Lightroom_XMP.zip') {
+  const { zipSync } = await ensureFflate();
   const filesMap = {};
   const expanded = expandPairedEntries(entries);
 

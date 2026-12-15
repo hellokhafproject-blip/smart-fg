@@ -1,7 +1,9 @@
 /**
  * worker-pool.js
  * Mengelola hingga 8 Web Worker paralel untuk menganalisis ribuan foto dengan aman,
+ * menjalankan Main-Thread MediaPipe Fallback bila Module Worker WASM gagal,
  * menggabungkan hasil ke dalam Burst Stacks (Pose Mirip) via 64-bit dHash Hamming Distance,
+ * menyelaraskan deteksi wajah antar-foto dalam 1 Burst Stack,
  * menghitung relativeSharpness per burst, mengisolasi file korup / 0 KB & duplikat biner,
  * serta meneruskan metadata EXIF, sceneType, groupBoundingBox, dan focusHotspots.
  */
@@ -9,6 +11,383 @@
 import { extractPhotoPreviewAndMeta, getAdaptiveDeviceProfile } from './raw-extractor.js';
 
 const DEFAULT_MAX_WORKERS = 8;
+const MT_LEFT_EYE_IDX = [33, 160, 158, 133, 153, 144];
+const MT_RIGHT_EYE_IDX = [362, 385, 387, 263, 373, 380];
+
+let mtFaceLandmarker = null;
+let mtLandmarkerPromise = null;
+let mtLandmarkerFailed = false;
+
+async function ensureMainThreadLandmarker() {
+  if (mtFaceLandmarker) return mtFaceLandmarker;
+  if (mtLandmarkerFailed) return null;
+  if (mtLandmarkerPromise) return mtLandmarkerPromise;
+
+  mtLandmarkerPromise = (async () => {
+    try {
+      const visionMod = await import(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs'
+      );
+      const { FilesetResolver, FaceLandmarker } = visionMod;
+      const vision = await FilesetResolver.forVisionTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm'
+      );
+      mtFaceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath:
+            'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+          delegate: 'CPU'
+        },
+        outputFaceBlendshapes: true,
+        runningMode: 'IMAGE',
+        numFaces: 24,
+        minFaceDetectionConfidence: 0.34,
+        minFacePresenceConfidence: 0.34
+      });
+      return mtFaceLandmarker;
+    } catch (_) {
+      mtLandmarkerFailed = true;
+      return null;
+    }
+  })();
+
+  return mtLandmarkerPromise;
+}
+
+function mtDist2D(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function mtComputeEAR(landmarks, indices) {
+  const p1 = landmarks[indices[0]];
+  const p2 = landmarks[indices[1]];
+  const p3 = landmarks[indices[2]];
+  const p4 = landmarks[indices[3]];
+  const p5 = landmarks[indices[4]];
+  const p6 = landmarks[indices[5]];
+  if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6) return 0.3;
+  const horiz = mtDist2D(p1, p4);
+  if (horiz < 1e-5) return 0.3;
+  return (mtDist2D(p2, p6) + mtDist2D(p3, p5)) / (2.0 * horiz);
+}
+
+function mtComputeFaceBox(landmarks) {
+  let minX = 1, minY = 1, maxX = 0, maxY = 0;
+  for (let i = 0; i < landmarks.length; i++) {
+    const pt = landmarks[i];
+    if (pt.x < minX) minX = pt.x;
+    if (pt.y < minY) minY = pt.y;
+    if (pt.x > maxX) maxX = pt.x;
+    if (pt.y > maxY) maxY = pt.y;
+  }
+  minX = Math.max(0, minX);
+  minY = Math.max(0, minY);
+  maxX = Math.min(1, maxX);
+  maxY = Math.min(1, maxY);
+  return { x: minX, y: minY, w: Math.max(0.01, maxX - minX), h: Math.max(0.01, maxY - minY) };
+}
+
+function mtComputeYawMetrics(landmarks) {
+  const nose = landmarks[1];
+  const leftCheek = landmarks[234];
+  const rightCheek = landmarks[454];
+  if (!nose || !leftCheek || !rightCheek) return { isCandid: false, frontalConfidence: 0.85 };
+  const span = Math.abs(rightCheek.x - leftCheek.x);
+  if (span < 0.02) return { isCandid: true, frontalConfidence: 0.45 };
+  const yawAsym = Math.abs(Math.abs(nose.x - leftCheek.x) - Math.abs(rightCheek.x - nose.x)) / span;
+  const frontalConfidence = Math.max(0.35, Math.min(1.0, 1.0 - yawAsym * 0.85));
+  return { isCandid: yawAsym > 0.36, frontalConfidence: Math.round(frontalConfidence * 1000) / 1000 };
+}
+
+function mtIsHeadDownOrPrayerPose(landmarks) {
+  const leftEye = landmarks[33];
+  const rightEye = landmarks[263];
+  const nose = landmarks[1];
+  const chin = landmarks[152];
+  if (!leftEye || !rightEye || !nose || !chin) return false;
+  const eyeMidY = (leftEye.y + rightEye.y) * 0.5;
+  const faceSpanY = Math.max(0.02, chin.y - eyeMidY);
+  const noseOffsetRatio = (nose.y - eyeMidY) / faceSpanY;
+  return noseOffsetRatio > 0.58 || noseOffsetRatio < 0.18;
+}
+
+function mtGetOcularBandBox(box) {
+  const x = Math.max(0, box.x + box.w * 0.1);
+  const y = Math.max(0, box.y + box.h * 0.24);
+  return {
+    x,
+    y,
+    w: Math.min(1 - x, Math.max(0.01, box.w * 0.8)),
+    h: Math.min(1 - y, Math.max(0.01, box.h * 0.28))
+  };
+}
+
+function mtComputeRegionStats(rgba, width, height, roiNorm) {
+  const x0 = Math.max(0, Math.floor(roiNorm.x * width));
+  const y0 = Math.max(0, Math.floor(roiNorm.y * height));
+  const x1 = Math.min(width - 1, Math.ceil((roiNorm.x + roiNorm.w) * width));
+  const y1 = Math.min(height - 1, Math.ceil((roiNorm.y + roiNorm.h) * height));
+  let sum = 0, clippedHigh = 0, count = 0;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const idx = (y * width + x) * 4;
+      const luma = 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
+      sum += luma;
+      if (luma > 246) clippedHigh++;
+      count++;
+    }
+  }
+  return {
+    brightness: count ? Math.round((sum / count) * 10) / 10 : 128,
+    clipRatio: count ? Math.round((clippedHigh / count) * 1000) / 1000 : 0
+  };
+}
+
+function mtComputeRegionLaplacianVariance(rgba, width, height, roiNorm) {
+  const x0 = Math.max(1, Math.floor(roiNorm.x * width));
+  const y0 = Math.max(1, Math.floor(roiNorm.y * height));
+  const x1 = Math.min(width - 2, Math.ceil((roiNorm.x + roiNorm.w) * width));
+  const y1 = Math.min(height - 2, Math.ceil((roiNorm.y + roiNorm.h) * height));
+  if (x1 <= x0 + 2 || y1 <= y0 + 2) return 0;
+
+  const lumaAt = (px, py) => {
+    const idx = (py * width + px) * 4;
+    return 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
+  };
+
+  let sum = 0, sumSq = 0, count = 0;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const c = lumaAt(x, y);
+      const lap = lumaAt(x, y - 1) + lumaAt(x - 1, y) + lumaAt(x + 1, y) + lumaAt(x, y + 1) - 4 * c;
+      sum += lap;
+      sumSq += lap * lap;
+      count++;
+    }
+  }
+  if (!count) return 0;
+  const mean = sum / count;
+  return Math.round(Math.max(0, sumSq / count - mean * mean) * 10) / 10;
+}
+
+function mtBoxIoU(a, b) {
+  const x0 = Math.max(a.x, b.x);
+  const y0 = Math.max(a.y, b.y);
+  const x1 = Math.min(a.x + a.w, b.x + b.w);
+  const y1 = Math.min(a.y + a.h, b.y + b.h);
+  if (x1 <= x0 || y1 <= y0) return 0;
+  const inter = (x1 - x0) * (y1 - y0);
+  const union = a.w * a.h + b.w * b.h - inter;
+  return union > 0 ? inter / union : 0;
+}
+
+function mtComputeUnionBox(boxes) {
+  if (!boxes || !boxes.length) return null;
+  let minX = 1, minY = 1, maxX = 0, maxY = 0;
+  for (const b of boxes) {
+    if (b.x < minX) minX = b.x;
+    if (b.y < minY) minY = b.y;
+    if (b.x + b.w > maxX) maxX = b.x + b.w;
+    if (b.y + b.h > maxY) maxY = b.y + b.h;
+  }
+  const padX = Math.max(0.02, (maxX - minX) * 0.06);
+  const padY = Math.max(0.02, (maxY - minY) * 0.06);
+  const x = Math.max(0, minX - padX);
+  const y = Math.max(0, minY - padY);
+  const rx = Math.min(1, maxX + padX);
+  const ry = Math.min(1, maxY + padY);
+  return {
+    x: Math.round(x * 10000) / 10000,
+    y: Math.round(y * 10000) / 10000,
+    w: Math.round(Math.max(0.01, rx - x) * 10000) / 10000,
+    h: Math.round(Math.max(0.01, ry - y) * 10000) / 10000
+  };
+}
+
+function mtExtractFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset = null) {
+  const list = [];
+  if (!Array.isArray(landmarksList) || !landmarksList.length) return list;
+  for (let f = 0; f < landmarksList.length; f++) {
+    let lm = landmarksList[f];
+    if (cropOffset) {
+      lm = lm.map((pt) => ({
+        x: cropOffset.x + pt.x * cropOffset.w,
+        y: cropOffset.y + pt.y * cropOffset.h,
+        z: pt.z
+      }));
+    }
+    const box = mtComputeFaceBox(lm);
+    const ocularBox = mtGetOcularBandBox(box);
+    const eL = mtComputeEAR(lm, MT_LEFT_EYE_IDX);
+    const eR = mtComputeEAR(lm, MT_RIGHT_EYE_IDX);
+    const sharpness = Math.round(mtComputeRegionLaplacianVariance(rgba, w, h, ocularBox) * 1.8);
+    const roiStats = mtComputeRegionStats(rgba, w, h, box);
+    const yaw = mtComputeYawMetrics(lm);
+
+    const bs = blendshapesList?.[f]?.categories || [];
+    const smileL = bs.find((c) => c.categoryName === 'mouthSmileLeft')?.score || 0;
+    const smileR = bs.find((c) => c.categoryName === 'mouthSmileRight')?.score || 0;
+    const smile = Math.round(((smileL + smileR) / 2) * 1000) / 1000;
+
+    const prayerOrSmile = mtIsHeadDownOrPrayerPose(lm) || smile >= 0.45;
+    const earThreshold = prayerOrSmile ? 0.135 : 0.18;
+    const faceEyesClosed = Math.min(eL, eR) < earThreshold;
+    const rankScore = (sharpness * sharpness) * yaw.frontalConfidence;
+
+    list.push({
+      x: box.x,
+      y: box.y,
+      w: box.w,
+      h: box.h,
+      sharpness,
+      frontalConfidence: yaw.frontalConfidence,
+      eyesClosed: faceEyesClosed,
+      earLeft: Math.round(eL * 1000) / 1000,
+      earRight: Math.round(eR * 1000) / 1000,
+      brightness: roiStats.brightness,
+      clipRatio: roiStats.clipRatio,
+      isCandid: yaw.isCandid,
+      smileScore: smile,
+      rankScore: Math.round(rankScore * 100) / 100
+    });
+  }
+  return list;
+}
+
+async function refineItemWithMainThreadMediaPipe(item, entry, landmarker, analysisDim = 1280) {
+  if (!item || !entry || !landmarker || typeof document === 'undefined') return item;
+  const file = await entry.getFile();
+  const extracted = await extractPhotoPreviewAndMeta(file);
+  if (!extracted || extracted.isCorrupt || !extracted.previewBlob) return item;
+
+  let bitmap = null;
+  try {
+    bitmap = await createImageBitmap(extracted.previewBlob, { imageOrientation: 'from-image' });
+  } catch (_) {
+    try {
+      bitmap = await createImageBitmap(extracted.previewBlob);
+    } catch (_) {
+      return item;
+    }
+  }
+
+  try {
+    const targetDim = Math.max(1024, Number(analysisDim) || 1280);
+    const scale = Math.min(1, targetDim / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(16, Math.round(bitmap.width * scale));
+    const h = Math.max(16, Math.round(bitmap.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const rgba = imgData.data;
+
+    let surfaceCanvas = canvas;
+    if (Number(item.frameBrightness) < 96) {
+      const gCanvas = document.createElement('canvas');
+      gCanvas.width = w;
+      gCanvas.height = h;
+      const gCtx = gCanvas.getContext('2d', { willReadFrequently: true });
+      const gData = gCtx.createImageData(w, h);
+      const lut = new Uint8ClampedArray(256);
+      for (let i = 0; i < 256; i++) lut[i] = Math.min(255, Math.round(255 * Math.pow(i / 255, 0.70)));
+      for (let i = 0; i < rgba.length; i += 4) {
+        gData.data[i] = lut[rgba[i]];
+        gData.data[i + 1] = lut[rgba[i + 1]];
+        gData.data[i + 2] = lut[rgba[i + 2]];
+        gData.data[i + 3] = rgba[i + 3];
+      }
+      gCtx.putImageData(gData, 0, 0);
+      surfaceCanvas = gCanvas;
+    }
+
+    let res1 = null;
+    try { res1 = landmarker.detect(surfaceCanvas); } catch (_) { res1 = null; }
+    let detectedFaces = mtExtractFaces(res1?.faceLandmarks, res1?.faceBlendshapes, rgba, w, h, null);
+
+    if (detectedFaces.length === 0 || (w > h * 1.15 && detectedFaces.length <= 2)) {
+      const cropRect = { x: 0.02, y: 0.03, w: 0.96, h: 0.68 };
+      const cw = Math.max(320, Math.round(w * 1.25));
+      const ch = Math.max(240, Math.round(h * cropRect.h * 1.25));
+      const cropCanvas = document.createElement('canvas');
+      cropCanvas.width = cw;
+      cropCanvas.height = ch;
+      const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
+      cropCtx.drawImage(surfaceCanvas, cropRect.x * w, cropRect.y * h, cropRect.w * w, cropRect.h * h, 0, 0, cw, ch);
+      let res2 = null;
+      try { res2 = landmarker.detect(cropCanvas); } catch (_) { res2 = null; }
+      const pass2Faces = mtExtractFaces(res2?.faceLandmarks, res2?.faceBlendshapes, rgba, w, h, cropRect);
+      for (const pf of pass2Faces) {
+        if (!detectedFaces.some((ef) => mtBoxIoU(ef, pf) > 0.35)) detectedFaces.push(pf);
+      }
+    }
+
+    if (detectedFaces.length === 0) {
+      item.needsMainThreadVerify = false;
+      return item;
+    }
+
+    detectedFaces.sort((a, b) => b.rankScore - a.rankScore);
+    const facesDetected = detectedFaces.length;
+    const sceneType = facesDetected === 1 ? 'solo' : facesDetected === 2 ? 'couple' : 'group';
+    const primary = detectedFaces[0];
+
+    let blurScore = primary.sharpness;
+    let eyesClosed = primary.eyesClosed;
+    let groupBoundingBox = facesDetected === 2 ? mtComputeUnionBox(detectedFaces) : null;
+
+    if (facesDetected >= 3) {
+      const maxFaceH = Math.max(...detectedFaces.map((fc) => fc.h));
+      const coreSubjects = detectedFaces.filter((fc) => fc.h >= maxFaceH * 0.45);
+      const corePool = coreSubjects.length > 0 ? coreSubjects : detectedFaces;
+      blurScore = Math.round(corePool.reduce((acc, fc) => acc + fc.sharpness, 0) / corePool.length);
+      const openRatio = corePool.filter((fc) => !fc.eyesClosed).length / corePool.length;
+      eyesClosed = facesDetected >= 4 ? openRatio < 0.80 : openRatio < 1;
+      groupBoundingBox = mtComputeUnionBox(corePool);
+    }
+
+    const effectiveBlurThreshold = sceneType === 'group' ? 1170 : 1500;
+    let aiCategory = 'passed';
+    if (eyesClosed) aiCategory = 'eyes_closed';
+    else if (blurScore < effectiveBlurThreshold) aiCategory = 'blurry';
+    else if (item.exposureIssue) aiCategory = 'exposure';
+
+    item.facesDetected = facesDetected;
+    item.detectionSource = 'mediapipe-main';
+    item.needsMainThreadVerify = false;
+    item.sceneType = sceneType;
+    item.isFallbackHotspot = false;
+    item.focusHotspots = [];
+    item.faceBox = { x: primary.x, y: primary.y, w: primary.w, h: primary.h };
+    item.faceBoxes = detectedFaces.map((fc) => ({
+      x: fc.x, y: fc.y, w: fc.w, h: fc.h,
+      sharpness: fc.sharpness,
+      frontalConfidence: fc.frontalConfidence,
+      eyesClosed: fc.eyesClosed,
+      earLeft: fc.earLeft,
+      earRight: fc.earRight,
+      rankScore: fc.rankScore
+    }));
+    item.groupBoundingBox = groupBoundingBox;
+    item.earLeft = primary.earLeft;
+    item.earRight = primary.earRight;
+    item.smileScore = primary.smileScore;
+    item.blurScore = blurScore;
+    item.brightness = primary.brightness;
+    item.faceClipRatio = primary.clipRatio;
+    item.eyesClosed = eyesClosed;
+    item.aiCategory = aiCategory;
+    if (!item.isEditedVersion) {
+      item.sceneTag = facesDetected >= 3 ? 'Group / Event' : (primary.isCandid ? 'Candid' : 'Portrait / Couple');
+    }
+    return item;
+  } finally {
+    bitmap.close();
+  }
+}
 
 /**
  * Menghitung jarak Hamming antara dua 64-bit dHash (string hex 16 karakter).
@@ -35,26 +414,21 @@ function computeQualityScore(item) {
 
   let score = 0;
 
-  // Penalti keras untuk cacat teknis
   if (item.aiCategory === 'eyes_closed') score -= 500;
   if (item.aiCategory === 'blurry') score -= 350;
   if (item.aiCategory === 'exposure') score -= 220;
 
-  // Ketajaman wajah/subjek (dinormalisasi agar tidak mendominasi mutlak)
   score += Math.min(300, (Number(item.blurScore) || 0) * 0.8);
 
-  // Keterbukaan mata (EAR)
   if (item.earLeft != null && item.earRight != null) {
     const minEar = Math.min(item.earLeft, item.earRight);
     score += Math.min(120, minEar * 320);
   }
 
-  // Ekspresi senyum
   if (item.smileScore != null) {
     score += item.smileScore * 140;
   }
 
-  // Bonus eksposur seimbang (ideal 95..165)
   const b = Number(item.brightness) || 128;
   const expPenalty = Math.abs(b - 130) * 0.4;
   score -= expPenalty;
@@ -64,6 +438,7 @@ function computeQualityScore(item) {
 
 /**
  * Mengelompokkan foto berpose mirip (Burst Stack) berdasarkan kedekatan dHash 64-bit & timestamp,
+ * menyelaraskan deteksi wajah antar-saudara dalam 1 burst jika mayoritas berwajah,
  * menghitung relativeSharpness terhadap foto tertajam dalam burst yang sama,
  * lalu menandai pemenang tiap grup sebagai Rekomendasi Terbaik (isBestShot).
  */
@@ -129,6 +504,28 @@ export function clusterBurstPhotos(results, options = {}) {
   for (const group of clusters) {
     const cId = group.length > 1 ? `CLS-${String(clusterSeq++).padStart(4, '0')}` : null;
 
+    // Cross-Burst Face Propagation: jika >= 50% saudara burst punya wajah,
+    // wariskan ROI wajah ke saudara yang sempat jatuh ke Object agar konsisten.
+    if (group.length >= 2) {
+      const faceSiblings = group.filter((it) => Number(it.facesDetected || 0) > 0 && Array.isArray(it.faceBoxes) && it.faceBoxes.length > 0);
+      if (faceSiblings.length > 0 && faceSiblings.length >= Math.ceil(group.length * 0.5)) {
+        const ref = faceSiblings[0];
+        for (const it of group) {
+          if (Number(it.facesDetected || 0) === 0 && it.isFallbackHotspot) {
+            it.facesDetected = ref.facesDetected;
+            it.sceneType = ref.sceneType;
+            it.isFallbackHotspot = false;
+            it.focusHotspots = [];
+            it.faceBox = ref.faceBox ? { ...ref.faceBox } : null;
+            it.faceBoxes = ref.faceBoxes.map((fb) => ({ ...fb, eyesClosed: false }));
+            it.groupBoundingBox = ref.groupBoundingBox ? { ...ref.groupBoundingBox } : null;
+            if (!it.isEditedVersion) it.sceneTag = ref.sceneTag;
+            it.detectionSource = `${it.detectionSource || 'none'}+burst`;
+          }
+        }
+      }
+    }
+
     let bestItem = null;
     let bestScore = -Infinity;
     let maxSharpness = 1;
@@ -145,7 +542,6 @@ export function clusterBurstPhotos(results, options = {}) {
       }
     }
 
-    // Relative Burst Scoring: hitung relativeSharpness terhadap foto tertajam di burst
     for (const item of group) {
       const sharp = Number(item.blurScore) || 0;
       item.relativeSharpness = group.length > 1
@@ -213,7 +609,7 @@ export class CullingWorkerPool {
     this.workerCount = Math.max(1, Math.min(workerCount || prof.maxWorkers || hw, DEFAULT_MAX_WORKERS));
     this.activeWorkerLimit = this.workerCount;
     this.lowPowerMode = false;
-    this.aiAnalysisDim = prof.aiAnalysisDim || 1024;
+    this.aiAnalysisDim = Math.max(1024, prof.aiAnalysisDim || 1280);
     this.workers = [];
     this.aborted = false;
   }
@@ -279,6 +675,9 @@ export class CullingWorkerPool {
     this._initWorkers(this.activeWorkerLimit);
     const total = entries.length;
     if (total === 0) return [];
+
+    const entryById = new Map();
+    for (const e of entries) entryById.set(e.id, e);
 
     const results = new Array(total);
     let nextIndex = 0;
@@ -528,6 +927,36 @@ export class CullingWorkerPool {
     }
 
     const validResults = results.filter(Boolean);
+
+    // Main-Thread MediaPipe Fallback: jika worker gagal memuat WASM MediaPipe
+    // dan foto masih 'none' atau hanya mengandalkan Layer 3 'ycbcr', verifikasi dengan akurasi penuh.
+    if (!this.aborted) {
+      const verifyQueue = validResults.filter(
+        (r) => !r.isCorrupt && !r.isDuplicate && (r.needsMainThreadVerify || r.detectionSource === 'ycbcr')
+      );
+      if (verifyQueue.length > 0) {
+        const landmarker = await ensureMainThreadLandmarker();
+        if (landmarker) {
+          let vDone = 0;
+          const vTotal = verifyQueue.length;
+          for (const item of verifyQueue) {
+            if (this.aborted) break;
+            const entry = entryById.get(item.photoId);
+            if (entry) {
+              try {
+                await refineItemWithMainThreadMediaPipe(item, entry, landmarker, this.aiAnalysisDim);
+              } catch (_) {}
+            }
+            vDone++;
+            if (onProgress && (vDone % 4 === 0 || vDone === vTotal)) {
+              onProgress(total, total, `Verifikasi AI Wajah ${vDone}/${vTotal}: ${item.name}`);
+            }
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+      }
+    }
+
     const clustered = clusterBurstPhotos(validResults);
     this.terminate();
     return clustered;

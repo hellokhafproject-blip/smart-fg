@@ -114,9 +114,7 @@ export async function loadSession(sessionId) {
  * @param {string} sessionId
  * @param {Array<Object>} items
  */
-export async function savePhotoResultsBatch(sessionId, items) {
-  if (!items || !items.length) return 0;
-  const db = await openSortirDB();
+async function writePhotoResultsBatchTx(db, sessionId, items) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_RESULTS, 'readwrite');
     const store = tx.objectStore(STORE_RESULTS);
@@ -139,6 +137,8 @@ export async function savePhotoResultsBatch(sessionId, items) {
         uid: makeUid(sessionId, photoId),
         sessionId,
         photoId,
+        analysisVersion: Number(item.analysisVersion) || 1,
+        detectionSource: item.detectionSource || '',
         name: item.name || '',
         relativePath: item.relativePath || photoId,
         ext: item.ext || '',
@@ -183,7 +183,27 @@ export async function savePhotoResultsBatch(sessionId, items) {
 
     tx.oncomplete = () => resolve(items.length);
     tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Transaksi IndexedDB dibatalkan.'));
   });
+}
+
+export async function savePhotoResultsBatch(sessionId, items) {
+  if (!items || !items.length) return 0;
+  const db = await openSortirDB();
+  try {
+    return await writePhotoResultsBatchTx(db, sessionId, items);
+  } catch (err) {
+    const isQuota = err?.name === 'QuotaExceededError' || /quota/i.test(String(err?.message || ''));
+    if (isQuota) {
+      try {
+        await pruneOldSessions(3);
+        return await writePhotoResultsBatchTx(db, sessionId, items);
+      } catch (_) {
+        return 0;
+      }
+    }
+    throw err;
+  }
 }
 
 export async function updatePhotoUserStatus(sessionId, photoId, userStatus) {
