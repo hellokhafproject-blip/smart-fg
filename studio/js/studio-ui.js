@@ -5,7 +5,7 @@
     const {
       E, $, L, ic, escHtml, state, canvas,
       getActivePreset, pushHistory, scheduleAutoSave,
-      syncPasteboardOverlay, updateSlotDimReadout, applyCanvasZoom
+      syncPasteboardOverlay, updateSlotDimReadout, applyCanvasZoom, SKIP_CSEL_IDS
     } = ctx;
 
     function syncCustomSelectUI(sel) {

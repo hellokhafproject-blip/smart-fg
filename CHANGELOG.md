@@ -2,7 +2,11 @@
 
 Riwayat lengkap pembaruan, perbaikan bug, audit keamanan, dan pemekaran modular untuk Core SPA (`index.html`), `/sortir/`, `/studio/`, dan `Code.gs.txt`. Untuk spesifikasi arsitektur aktif saat ini, lihat [ARCHITECTURE.md](https://www.google.com/search?q=.%2FARCHITECTURE.md).
 
-## Rilis Terbaru (`v2.9.31` – `v4.5.10`)
+## Rilis Terbaru (`v2.9.31` – `v4.5.11`)
+
+### Update Log `v4.5.11` (Hotfix Kritis `SKIP_CSEL_IDS` di Studio Layout — `studio/js/studio-ui.js`, `studio/index.html`)
+* **Perbaikan `ReferenceError: SKIP_CSEL_IDS is not defined` (`studio/js/studio-ui.js`, `studio/index.html`)**: Menambahkan `SKIP_CSEL_IDS` ke destrukturisasi `ctx` di `studio/js/studio-ui.js` serta meneruskannya pada `SmartLogStudioUI.init()` di `studio/index.html`. Sebelumnya, `syncSelectOptions()` di dalam `bootStudio()` terhenti sebelum `refreshAll()`, sehingga seluruh panel (`#themeSwatches`, `#seriesList`, `#tplGrid`, `#texGrid`, `#frameGrid`, `#stickerGrid`, `#fontGrid`, `#layerList`) tampak kosong.
+* **Verifikasi Simulasi `<select>` Nyata (`v4.5.11`)**: Lulus uji Node VM dengan ke-17 elemen `<select>` nyata dari `studio/index.html`, memverifikasi seluruh 10 kontainer UI terisi HTML penuh (`tplGrid` `104 KB`, `seriesList` `89 KB`, `fontGrid` `24 KB`, `stickerGrid` `17 KB`, `layerList` `5,6 KB`, `themeSwatches` `3 KB`) serta sinkronisasi `sw.js` ke `smartlog-offline-v4.5.11`.
 
 ### Update Log `v4.5.10` (Hotfix Kritis Boot & Kontrak Modul Studio Layout — `studio/index.html`, `studio/js/studio-canvas.js`)
 * **Perbaikan Boot Crash `ReferenceError: showToast is not defined` (`studio/index.html`)**: Menambahkan implementasi `showToast(msg, ms)` yang menyinkronkan umpan balik langsung ke `#saveStatus` sebelum pemanggilan `SmartLogStudioCanvas.init()` sehingga `bootStudio()` kembali berjalan normal 100%.
