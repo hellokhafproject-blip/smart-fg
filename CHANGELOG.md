@@ -2,7 +2,25 @@
 
 Riwayat lengkap pembaruan, perbaikan bug, audit keamanan, dan pemekaran modular untuk Core SPA (`index.html`), `/sortir/`, `/studio/`, dan `Code.gs.txt`. Untuk spesifikasi arsitektur aktif saat ini, lihat [ARCHITECTURE.md](https://www.google.com/search?q=.%2FARCHITECTURE.md).
 
-## Rilis Terbaru (`v2.9.31` – `v4.5.11`)
+## Rilis Terbaru (`v2.9.31` – `v4.5.15`)
+
+### Update Log `v4.5.15` (Audit & Penyempurnaan UI/UX Halaman Settings — `js/app-views-tools.js`, `css/app.css`)
+* **Perbaikan Konflik Media Query `.set-shell` Lintas Layar (`css/app.css`)**: Menghapus `.set-shell` dari aturan paksa `1fr !important` pada rentang `640px–1099px`, menata navigasi horizontal pada `768px–899px`, 2-kolom sticky pada `900px–1099px` & `1100px+`, dan Master-Detail ber-ikon pada mobile `<= 767px`.
+* **Penyelarasan Tab `Profil Bisnis`, `Harga`, `Master Data`, `Alat & Overhead`, & `Tema` (`js/app-views-tools.js`, `css/app.css`)**: Menambahkan ikon navigasi `.set-nav-ico`, menyelaraskan tinggi `Teks Logo Invoice` & `Logo Gambar Kop Invoice` (`.set-logo-row`), mengganti `Bahasa (ID / EN)` menjadi segmented control `.set-lang-seg`, menambahkan tombol `Simpan & Sinkronkan` di kartu identitas pertama, menyamakan tinggi tombol `+6,5%` (`44px`) & grid 2-kolom `5 Profit Tier` di tablet, membuat `#masterSearch` fleksibel, merapikan baris `Biaya Tetap Bulanan` di mobile, serta menambahkan tanda centang aktif `.swa.on::after` pada swatch warna/gradien.
+* **Sinkronisasi (`sw.js`, `index.html`, `ARCHITECTURE.md`)**: Memperbarui cache `sw.js` dan query aset `index.html` ke `v4.5.15`.
+
+### Update Log `v4.5.14` (Sinkronisasi Tombol Kembali Dinamis di `sortir/index.html`)
+* **Tombol Kembali Dinamis (`sortir/index.html`)**: Menambahkan pembacaan `brand.title` / `cfg.brandName` / `cfg.tabTitle` dari `smartlog.v4.unified` (fallback `'Smart Log'`) untuk memperbarui `#sortirBackLabel`, atribut `title` pada `#sortirBackBtn`, dan `document.title`.
+* **Sinkronisasi Cache (`sw.js`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.5.14`.
+
+### Update Log `v4.5.13` (Studio Layout Step 1 — 10-Slide Series Presets, Z-Order Layer, Miniatur SVG, Sliding Pill & Aset Asli Stiker)
+* **Ekspansi `SERIES_PRESETS` Menjadi 10 Slide/Spread & Z-Order `ensurePageLayers` (`studio/js/layout-engine.js`, `studio/index.html`)**: Memperluas seluruh 39 preset di `SERIES_PRESETS` menjadi 10 langkah variatif di `carouselSeq` dan `magazineSeq` (menyertakan minimal 1–2 spread penuh `m_pano_1` / `m_bleed_strip_1`, `frameId: 'clean'`, `stickerId: 'none'` di Magazine, serta `descEn` berbahasa Inggris). Mengkalibrasi urutan default `ensurePageLayers` menjadi `Background -> Photo Slots -> Ornaments/Stickers -> Title, Subtitle, Quote & Footer`.
+* **Preview Aset Asli Stiker & 10 Miniatur SVG di Series Presets (`studio/js/studio-ui.js`, `studio/css/studio.css`)**: Mengganti ilustrasi SVG datar pada `wax_seal` (`./assets/stickers/wax-seal.webp`) dan `stamp_heart` (`./assets/stickers/heart-stamp.webp`) di `#stickerGrid`, serta menambahkan deretan horizontal 10 miniatur SVG (`.sp-strip`) lengkap dengan titik indikator ornamen/teks pada setiap kartu `#seriesList`.
+* **Switcher Mode `Carousel` / `Magazine` + GPU Sliding Pill & Tombol Kembali Dinamis (`studio/index.html`, `studio/css/studio.css`)**: Mengubah label `#modeCarousel` & `#modeMagazine` menjadi `Carousel` dan `Magazine` dengan kapsul `#modeSegPill` (`transform: translateX(...) 260ms cubic-bezier(0.22, 1, 0.36, 1)`), serta membaca nama brand/tab aktif dari `smartlog.v4.unified` untuk label `#backBtn`.
+
+### Update Log `v4.5.12` (Hardening Ekspor `toBlob` Null-Safety & Memori Kanvas — `studio/js/studio-io.js`)
+* **Guard `canvas.toBlob() === null` (`studio/js/studio-io.js`)**: Menambahkan `canvasToJpegBlobSafe(cv, quality)` dengan *fallback* otomatis ke `toDataURL('image/jpeg', quality)` (konversi base64 → `Uint8Array`/`Blob`) pada `renderPageToJpegBytes()` dan `renderPageToSplitJpegBytes()`, serta membungkus pelepasan memori `off.width = 0; off.height = 0` di blok `try/finally` agar ekspor `300 DPI` tetap aman di iOS Safari dan perangkat RAM terbatas.
+* **Sinkronisasi (`sw.js`, `ARCHITECTURE.md`, `studio/index.html`)**: Menaikkan query aset `studio/index.html` dan cache `sw.js` ke `smartlog-offline-v4.5.12`, serta memverifikasi `node --check` dan uji fallback `toBlob -> null` di Node VM.
 
 ### Update Log `v4.5.11` (Hotfix Kritis `SKIP_CSEL_IDS` di Studio Layout — `studio/js/studio-ui.js`, `studio/index.html`)
 * **Perbaikan `ReferenceError: SKIP_CSEL_IDS is not defined` (`studio/js/studio-ui.js`, `studio/index.html`)**: Menambahkan `SKIP_CSEL_IDS` ke destrukturisasi `ctx` di `studio/js/studio-ui.js` serta meneruskannya pada `SmartLogStudioUI.init()` di `studio/index.html`. Sebelumnya, `syncSelectOptions()` di dalam `bootStudio()` terhenti sebelum `refreshAll()`, sehingga seluruh panel (`#themeSwatches`, `#seriesList`, `#tplGrid`, `#texGrid`, `#frameGrid`, `#stickerGrid`, `#fontGrid`, `#layerList`) tampak kosong.

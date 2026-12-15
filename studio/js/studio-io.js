@@ -10,23 +10,43 @@
     } = ctx;
 
     // ==================== Sequential High-Res Export Engine ====================
+    async function canvasToJpegBlobSafe(cv, quality = 0.93) {
+      const blob = await new Promise(res => {
+        try {
+          if (typeof cv.toBlob === 'function') cv.toBlob(res, 'image/jpeg', quality);
+          else res(null);
+        } catch (_) { res(null); }
+      });
+      if (blob && typeof blob.arrayBuffer === 'function') {
+        const buf = await blob.arrayBuffer();
+        return { blob, bytes: new Uint8Array(buf) };
+      }
+      const dataUrl = cv.toDataURL('image/jpeg', quality);
+      const b64 = String(dataUrl || '').split(',')[1] || '';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return { blob: new Blob([bytes], { type: 'image/jpeg' }), bytes };
+    }
+
     async function renderPageToJpegBytes(pgIndex, scaleFactor = 1) {
       const preset = getActivePreset();
       const off = document.createElement('canvas');
       off.width = Math.round(preset.w * scaleFactor);
       off.height = Math.round(preset.h * scaleFactor);
-      E.renderPageToCanvas(off, state.pages[pgIndex], {
-        preset, themeId: state.themeId, textureId: state.textureId,
-        frameId: state.frameId, fontId: state.fontId,
-        photoMap: state.photoMap, customStickerMap: state.customStickerMap,
-        brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
-        pageNum: pgIndex + 1, totalPages: state.pages.length
-      });
-      const blob = await new Promise(res => off.toBlob(res, 'image/jpeg', 0.93));
-      const buf = await blob.arrayBuffer();
-      const w = off.width, h = off.height;
-      off.width = 0; off.height = 0;
-      return { bytes: new Uint8Array(buf), w, h, blob };
+      try {
+        E.renderPageToCanvas(off, state.pages[pgIndex], {
+          preset, themeId: state.themeId, textureId: state.textureId,
+          frameId: state.frameId, fontId: state.fontId,
+          photoMap: state.photoMap, customStickerMap: state.customStickerMap,
+          brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
+          pageNum: pgIndex + 1, totalPages: state.pages.length
+        });
+        const { blob, bytes } = await canvasToJpegBlobSafe(off, 0.93);
+        return { bytes, w: off.width, h: off.height, blob };
+      } finally {
+        off.width = 0; off.height = 0;
+      }
     }
 
     function renderPageToPsdBlob(pgIndex, scaleFactor = 1) {
@@ -107,23 +127,28 @@
         pageNum: pgIndex + 1, totalPages: state.pages.length
       });
       const halfW = Math.floor(off.width / 2);
-      const fullH = off.height;
-      const captureHalf = async (sx, sw) => {
-        const half = document.createElement('canvas');
-        half.width = sw;
-        half.height = fullH;
-        const hctx = half.getContext('2d');
-        hctx.drawImage(off, sx, 0, sw, fullH, 0, 0, sw, fullH);
-        const blob = await new Promise(res => half.toBlob(res, 'image/jpeg', 0.93));
-        const buf = await blob.arrayBuffer();
-        half.width = 0; half.height = 0;
-        return { bytes: new Uint8Array(buf), w: sw, h: fullH, blob };
-      };
-      const left = await captureHalf(0, halfW);
-      await ensureFontsAndBreath(40);
-      const right = await captureHalf(halfW, off.width - halfW);
-      off.width = 0; off.height = 0;
-      return [left, right];
+      const fullW = off.width, fullH = off.height;
+      try {
+        const captureHalf = async (sx, sw) => {
+          const half = document.createElement('canvas');
+          half.width = sw;
+          half.height = fullH;
+          try {
+            const hctx = half.getContext('2d');
+            hctx.drawImage(off, sx, 0, sw, fullH, 0, 0, sw, fullH);
+            const { blob, bytes } = await canvasToJpegBlobSafe(half, 0.93);
+            return { bytes, w: sw, h: fullH, blob };
+          } finally {
+            half.width = 0; half.height = 0;
+          }
+        };
+        const left = await captureHalf(0, halfW);
+        await ensureFontsAndBreath(40);
+        const right = await captureHalf(halfW, fullW - halfW);
+        return [left, right];
+      } finally {
+        off.width = 0; off.height = 0;
+      }
     }
 
     if ($('#chkSplitSpread')) {

@@ -191,21 +191,31 @@
       const _prAr = _pr.w / Math.max(1, _pr.h);
       $('#seriesList').innerHTML = E.SERIES_PRESETS.map(sp => {
         const thBg = (E.THEMES[sp.themeId] && E.THEMES[sp.themeId].bg) || '#222';
-        const seq = _isSp ? sp.magazineSeq : sp.carouselSeq;
-        const firstTplId = seq && seq[0] && seq[0].tplId;
-        const firstTpl = firstTplId ? E.getTemplate(state.mode, firstTplId) : null;
-        const spSvg = firstTpl ? E.renderTemplateSvg(firstTpl, _isSp, _prAr) : '';
+        const seq = (_isSp ? sp.magazineSeq : sp.carouselSeq) || [];
+        const previewItems = Array.from({ length: 10 }, (_, idx) => seq[Math.min(idx, Math.max(0, seq.length - 1))] || {});
+        const miniHtml = previewItems.map((item, idx) => {
+          const tpl = item && item.tplId ? E.getTemplate(state.mode, item.tplId) : null;
+          const svg = tpl ? E.renderTemplateSvg(tpl, _isSp, _prAr) : '';
+          const hasOrn = !_isSp && item && item.stickerId && item.stickerId !== 'none';
+          const hasTxt = !!(tpl && (tpl.hasTitle || tpl.hasQuote || tpl.bottomTitle));
+          return `<span class="sp-mini" title="${_isSp ? 'Spread' : 'Slide'} ${idx + 1}">
+            ${svg}
+            ${(hasOrn || hasTxt) ? `<span class="sp-dots">${hasOrn ? '<i class="sp-dot-orn"></i>' : ''}${hasTxt ? '<i class="sp-dot-txt"></i>' : ''}</span>` : ''}
+          </span>`;
+        }).join('');
         return `<div role="button" tabindex="0" class="sp-card ${sp.id === state.seriesId ? 'act' : ''}" data-series="${sp.id}">
-          ${spSvg ? `<div style="flex:none;opacity:.85;transform:scale(.76);transform-origin:left center;margin-right:-8px">${spSvg}</div>` : ''}
-          <div style="flex:1;min-width:0"><b>${escHtml(ctx.EN ? sp.nameEn : sp.nameId)}</b><small>${escHtml(ctx.EN ? sp.descEn : sp.descId)}</small></div>
-          <div style="display:flex;align-items:center;gap:5px;flex:none">
-            <span class="sw-dot" style="background:${thBg}"></span>
-            <div class="preset-acts">
-              <button type="button" class="p-act-btn" data-sp-overwrite="${sp.id}" title="${tOver}" aria-label="${tOver}">${PRESET_ICONS.overwrite}</button>
-              <button type="button" class="p-act-btn" data-sp-rename="${sp.id}" title="${tRen}" aria-label="${tRen}">${PRESET_ICONS.rename}</button>
-              <button type="button" class="p-act-btn del" data-sp-delete="${sp.id}" title="${tDel}" aria-label="${tDel}">${PRESET_ICONS.del}</button>
+          <div class="sp-head">
+            <div style="flex:1;min-width:0"><b>${escHtml(ctx.EN ? sp.nameEn : sp.nameId)}</b><small>${escHtml(ctx.EN ? sp.descEn : sp.descId)}</small></div>
+            <div style="display:flex;align-items:center;gap:5px;flex:none">
+              <span class="sw-dot" style="background:${thBg}"></span>
+              <div class="preset-acts">
+                <button type="button" class="p-act-btn" data-sp-overwrite="${sp.id}" title="${tOver}" aria-label="${tOver}">${PRESET_ICONS.overwrite}</button>
+                <button type="button" class="p-act-btn" data-sp-rename="${sp.id}" title="${tRen}" aria-label="${tRen}">${PRESET_ICONS.rename}</button>
+                <button type="button" class="p-act-btn del" data-sp-delete="${sp.id}" title="${tDel}" aria-label="${tDel}">${PRESET_ICONS.del}</button>
+              </div>
             </div>
           </div>
+          <div class="sp-strip" aria-label="${L('Pratinjau 10 slide','10-slide preview')}">${miniHtml}</div>
         </div>`;
       }).join('');
     }
@@ -282,11 +292,11 @@
           } else if (s.id === 'none') {
             thumbHtml = `<div class="vpick-thumb">${ic('close', 16)}</div>`;
           } else if (s.id === 'wax_seal') {
-            thumbHtml = `<div class="vpick-thumb"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#B8860B"/><circle cx="13" cy="13" r="7" fill="none" stroke="#F6E2A8" stroke-width="1.2"/></svg></div>`;
+            thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/wax-seal.webp" loading="lazy" alt=""></div>`;
           } else if (s.id === 'washi_tape') {
             thumbHtml = `<div class="vpick-thumb"><svg width="30" height="22" viewBox="0 0 30 22"><rect x="2" y="6" width="26" height="9" rx="1" transform="rotate(-8 15 11)" fill="#EFE6D5" stroke="#C8B99E"/></svg></div>`;
           } else if (s.id === 'stamp_heart') {
-            thumbHtml = `<div class="vpick-thumb"><svg width="24" height="26" viewBox="0 0 24 26"><rect x="3" y="2" width="18" height="22" fill="#FAF6EE" stroke="#CBD5E1" stroke-dasharray="2 1.5"/><path d="M12 17s-5-3.2-5-6.4A2.8 2.8 0 0 1 12 9a2.8 2.8 0 0 1 5 1.6C17 13.8 12 17 12 17z" fill="#B91C1C"/></svg></div>`;
+            thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/heart-stamp.webp" loading="lazy" alt=""></div>`;
           } else if (s.id === 'floral_corner') {
             thumbHtml = `<div class="vpick-thumb"><svg width="28" height="28" viewBox="0 0 28 28"><g transform="translate(14 16)"><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(-38)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(-14)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(12)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(36)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/></g></svg></div>`;
           } else if (s.id === 'monogram_crest') {

@@ -26,7 +26,9 @@
           else document.documentElement.removeAttribute('data-theme');
           if (d && (d.lang === 'en' || d.lang === 'id')) document.documentElement.lang = d.lang;
           var cfg = d && d.cfg ? d.cfg : {};
-          var brandName = (cfg.brandName || 'Smart Log').trim();
+          var brObj = d && (d.brand || cfg.brand) || null;
+          var brandName = ((brObj && brObj.title) || cfg.brandName || cfg.tabTitle || 'Smart Log').trim() || 'Smart Log';
+          window._slBrandName = brandName;
           var tIcon = cfg.tabIcon || 'none';
           var accCol = (acc && /^#[0-9a-f]{3,8}$/i.test(acc.trim())) ? acc.trim() : '#6a47e0';
           var ini = brandName.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase() || 'SL';
@@ -71,7 +73,13 @@
               }
             }
           }
-          if (cfg.brandName) document.title = 'Sortir Foto · ' + brandName;
+          if (brandName && !/^smart\s*log$/i.test(brandName)) document.title = 'Sortir Foto · ' + brandName;
+          document.addEventListener('DOMContentLoaded', function() {
+            var bEl = document.getElementById('sortirBackBtn');
+            var bLbl = document.getElementById('sortirBackLabel');
+            if (bLbl) bLbl.textContent = brandName;
+            if (bEl) bEl.setAttribute('title', 'Kembali ke ' + brandName);
+          });
         }
       } catch (e) {}
     })();
@@ -1033,9 +1041,9 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
     <!-- Top Bar -->
     <header class="topbar">
       <div class="brand-group">
-        <a href="../index.html" class="back-btn" title="Kembali ke Smart Log" onclick="try{sessionStorage.setItem('sl_skip_launch','1')}catch(e){}">
+        <a href="../index.html" class="back-btn" id="sortirBackBtn" title="Kembali ke Smart Log" onclick="try{sessionStorage.setItem('sl_skip_launch','1')}catch(e){}">
           <i data-lucide="arrow-left" width="15" height="15"></i>
-          <span>Smart Log</span>
+          <span id="sortirBackLabel">Smart Log</span>
         </a>
         <div class="title-wrap">
           <h1>

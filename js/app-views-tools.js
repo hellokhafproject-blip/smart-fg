@@ -781,7 +781,8 @@ function renderSettings() {
 
   if (isGuest()) return `<div class="card"><div class="pv wn">${t('maskedNotice')}</div></div>`;
   const m = getSetupMetrics(), c = S.cfg, v = S.vendor;
-  const navBtn = (id, label) => `<button type="button" class="${SET_TAB===id?'on':''}" data-a="setTab" data-v="${id}">${label}</button>`;
+  const navIcons = { profile:'tag', client:'eye', pricing:'calc', master:'list', gear:'sliders', theme:'palette', data:'dl' };
+  const navBtn = (id, label) => `<button type="button" class="${SET_TAB===id?'on':''}" data-a="setTab" data-v="${id}"><span class="set-nav-ico">${ic(navIcons[id]||'sliders',15)}</span><span class="set-nav-txt">${label}</span></button>`;
   let panel = '';
 
   if (SET_TAB === 'profile') {
@@ -809,9 +810,9 @@ function renderSettings() {
           <label>${L('Awalan Nomor Invoice','Invoice Number Prefix')}<input data-cfg="invPrefix" maxlength="12" value="${esc(c.invPrefix||'KP-')}" placeholder="KP-"></label>
           <label>${L('Catatan Footer Default Invoice','Default Invoice Footer Note')}<input data-cfg="invQuote" value="${esc(c.invQuote||'')}" placeholder="${L('Kosongkan = teks ucapan studio otomatis','Empty = auto studio thank-you note')}"></label>
         </div>
-        <div class="g2" style="margin-top:10px">
+        <div class="g2 set-logo-row" style="margin-top:10px">
           <label>${L('Teks Logo Invoice','Invoice Logo Text')} ${hp('logoText')}<textarea data-vnd="logoText" rows="2" placeholder="STUDIO">${esc(v.logoText)}</textarea></label>
-          <div class="pv" style="margin:0;display:flex;flex-direction:column;justify-content:center;gap:6px">
+          <div class="pv set-logo-box">
             <div style="font-size:11.5px;font-weight:600;color:var(--mu)">${L('Logo Gambar Kop Invoice','Invoice Header Logo')}</div>
             <div style="font-size:12px;color:var(--tx)">${getBrand().mode==='upload'&&getBrand().customDataUrl?L('Otomatis memakai Logo Kustom aktif dari Tampilan & Tema.','Automatically synced from Appearance Custom Logo.'):L('Memakai Teks Logo Invoice (atau unggah Logo Kustom di Tampilan & Tema).','Using Invoice Logo Text (or upload a Custom Logo in Appearance).')}</div>
           </div>
@@ -826,6 +827,9 @@ function renderSettings() {
           </div>
           <span class="tag-ok">${L('Pratinjau Kop Invoice','Invoice Header Preview')}</span>
         </div>
+        <div class="set-sync-bar">
+          <button type="button" class="btn sm" data-a="saveProfileSync">${L('Simpan & Sinkronkan','Save & Sync')}</button>
+        </div>
       </div>
       <div class="card">
         <h3>${L('Target Bisnis, Bahasa & Keamanan PIN','Business Goals, Language & PIN Lock')}</h3>
@@ -833,9 +837,9 @@ function renderSettings() {
           <label>${L('Target Omzet Bulanan','Monthly Revenue Goal')}<div class="rp-box"><span class="rp-pfx">Rp</span><input class="rp-inp" type="text" inputmode="numeric" data-cfg-rp="goalRevenue" value="${fmtNum(c.goalRevenue)}"></div></label>
           <label>${L('Target Job / Bulan','Monthly Job Goal')}<input type="number" min="1" step="1" data-cfg="goalJobs" value="${Math.max(1,+c.goalJobs||1)}"></label>
         </div>
-        <div class="srow">
+        <div class="srow" style="flex-wrap:wrap;gap:8px">
           <span>${L('Bahasa (ID / EN)','Language (ID / EN)')}</span>
-          <div class="pills" style="margin:0"><button type="button" class="pill ${S.lang==='id'?'on':''}" data-a="setLang" data-v="id">Indonesia</button><button type="button" class="pill ${S.lang==='en'?'on':''}" data-a="setLang" data-v="en">English</button></div>
+          <div class="set-lang-seg" role="group" aria-label="${L('Bahasa','Language')}"><button type="button" class="set-lang-btn ${S.lang==='id'?'on':''}" data-a="setLang" data-v="id">Indonesia</button><button type="button" class="set-lang-btn ${S.lang==='en'?'on':''}" data-a="setLang" data-v="en">English</button></div>
         </div>
         <div class="sl-tog-card ${c.timeGuardOn!==false?'is-active':''}">
           <div class="sl-tog-head">
@@ -870,7 +874,7 @@ function renderSettings() {
             ${hasPin ? `<button type="button" class="btn sm ghost" data-a="clearOwnerPin">${L('Hapus PIN','Clear PIN')}</button>` : ''}
           </div>
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <div class="set-sync-bar">
           <button type="button" class="btn sm" data-a="saveProfileSync">${L('Simpan & Sinkronkan','Save & Sync')}</button>
         </div>
       </div>`;
@@ -936,7 +940,7 @@ function renderSettings() {
           <label>${L('Pilih Wilayah UMK (Indonesia)','Select Regional UMK')}<select id="umkPresetSel"><option value="custom">${L('-- Input Manual Daerah Lain --','-- Custom Region --')}</option>${UMK_REGIONS.map(r=>`<option value="${r.umk}" ${matchedReg&&matchedReg.umk===r.umk?'selected':''}>${esc(r.name)} (${rp(r.umk)})</option>`).join('')}</select></label>
           <label>${L('Nama Wilayah / Kota','Region Name')}<input id="wilayahNameInp" data-cfg="wilayah" value="${esc(c.wilayah)}"></label>
           <label>UMK (Rp/bln) ${hp('umk')}<div class="rp-box"><span class="rp-pfx">Rp</span><input id="umkValInp" class="rp-inp" type="text" inputmode="numeric" data-cfg-rp="umk" value="${fmtNum(c.umk)}"></div></label>
-          <label>${L('Simulasi Kenaikan Tahunan','Annual Adjust')}<button type="button" class="btn sm ghost" style="width:100%;margin-top:4px;min-height:40px" data-a="bumpUmk" data-v="1.065">+6,5% (${L('Tahun Depan','Next Year')})</button></label>
+          <label>${L('Simulasi Kenaikan Tahunan','Annual Adjust')}<button type="button" class="btn sm ghost set-price-bump" data-a="bumpUmk" data-v="1.065">+6,5% (${L('Tahun Depan','Next Year')})</button></label>
         </div>
       </div>
       <div class="card">
@@ -952,7 +956,7 @@ function renderSettings() {
       </div>
       <div class="card">
         <h3>C. 5 Profit Tier ${hp('profitTier')}</h3>
-        <div class="g3">${Object.entries(c.tiers).map(([tn,tv])=>`<label>${esc(tn)} (${pct(tv)})<input type="number" step="0.05" data-tier="${esc(tn)}" value="${tv}"></label>`).join('')}</div>
+        <div class="g3 set-tiers-grid">${Object.entries(c.tiers).map(([tn,tv])=>`<label>${esc(tn)} (${pct(tv)})<input type="number" step="0.05" data-tier="${esc(tn)}" value="${tv}"></label>`).join('')}</div>
       </div>`;
   } else if (SET_TAB === 'master') {
     const mq = MASTER_Q.trim().toLowerCase(), isCmp = MASTER_VIEW === 'compact';
@@ -973,7 +977,7 @@ function renderSettings() {
         <button type="button" class="pill ${MASTER_TAB==='tpl'?'on':''}" data-a="mTab" data-v="tpl">Template (${S.templates.length})</button>
       </div>
       <div class="mst-toolbar-r" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <input id="masterSearch" value="${esc(MASTER_Q)}" placeholder="${L('Filter di tab ini...','Filter in this tab...')}" style="margin:0;width:190px;min-height:36px">
+        <input id="masterSearch" value="${esc(MASTER_Q)}" placeholder="${L('Filter di tab ini...','Filter in this tab...')}" style="margin:0;flex:1 1 160px;min-width:140px;min-height:36px">
         <div class="pills" style="margin:0">
           <button type="button" class="pill ${isCmp?'on':''}" data-a="mView" data-v="compact">${L('Ringkas','Compact')}</button>
           <button type="button" class="pill ${!isCmp?'on':''}" data-a="mView" data-v="cards">${L('Kartu','Cards')}</button>
@@ -1104,7 +1108,7 @@ function renderSettings() {
         <h3>${L('Biaya Tetap Bulanan','Monthly Fixed Overhead')} ${hp('overhead')} <span class="mu" style="font-weight:600;font-size:13px">(${rp(ohTotal)}/${L('bln','mo')})</span></h3>
         ${S.overhead.map((o,i)=>`<div class="srow" style="flex-wrap:wrap">
           <div style="flex:1;min-width:170px"><b>${esc(o.name)}</b></div>
-          <div style="display:flex;align-items:center;gap:8px">
+          <div class="oh-row-ctrl">
             <div class="rp-box" style="width:148px"><span class="rp-pfx">Rp</span><input class="rp-inp" type="text" inputmode="numeric" value="${fmtNum(o.amount)}" data-ohamt="${i}"></div>
             <label class="tg" aria-label="${L('Aktifkan biaya','Toggle overhead')}"><input type="checkbox" data-ohact="${i}" ${o.active?'checked':''}><i></i></label>
             <button type="button" class="ib" style="width:32px;height:32px" data-a="delOverhead" data-v="${i}" aria-label="${L('Hapus biaya','Delete overhead')}">${ic('trash',14)}</button>

@@ -417,782 +417,5404 @@
   };
 
   const SERIES_PRESETS = [
-    {
-      id: 'minimal_wide_print',
-      nameId: 'Minimalis Margin Lebar',
-      nameEn: 'Wide Margin Minimal',
-      descId: 'Putih bersih, ruang bernapas lega & tipografi klasik',
-      descEn: 'Putih bersih, ruang bernapas lega & tipografi klasik',
-      themeId: 'minimal', textureId: 'solid', fontId: 'classic',
-      carouselSeq: [
-        { tplId: 'c_matte_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'plaster_gallery',
-      nameId: 'Galeri Plaster Halus',
-      nameEn: 'Plaster Art Gallery',
-      descId: 'Tekstur dinding plaster putih, garis tipis & bersih',
-      descEn: 'Tekstur dinding plaster putih, garis tipis & bersih',
-      themeId: 'minimal', textureId: 'img:paper-plaster', fontId: 'cormorant_light',
-      carouselSeq: [
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-plaster' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-plaster' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-plaster' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-plaster' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'cotton_watercolor',
-      nameId: 'Kertas Kapas Watercolor',
-      nameEn: 'Cotton Watercolor',
-      descId: 'Kertas kapas bertekstur lembut, bingkai matte',
-      descEn: 'Kertas kapas bertekstur lembut, bingkai matte',
-      themeId: 'ivory', textureId: 'img:paper-cotton', fontId: 'playfair_reg',
-      carouselSeq: [
-        { tplId: 'c_story_split', frameId: 'matte', stickerId: 'png:floral-babybreath', textureId: 'img:paper-cotton' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'royal_baroque_gold',
-      nameId: 'Royal Baroque Emas',
-      nameEn: 'Royal Baroque Gold',
-      descId: 'Maroon velvet, bingkai ukiran emas & segel lilin',
-      descEn: 'Maroon velvet, bingkai ukiran emas & segel lilin',
-      themeId: 'velvet', textureId: 'velvet', fontId: 'luxury',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'oval_gold', stickerId: 'wax_seal', textureId: 'velvet' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'velvet' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'velvet' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'velvet' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'baroque_silver_navy',
-      nameId: 'Baroque Perak & Navy',
-      nameEn: 'Silver Baroque Navy',
-      descId: 'Korduroi midnight navy, bingkai perak & monogram',
-      descEn: 'Korduroi midnight navy, bingkai perak & monogram',
-      themeId: 'navy', textureId: 'img:corduroy-navy', fontId: 'cinzel_reg',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'oval_silver', stickerId: 'monogram_crest', textureId: 'img:corduroy-navy' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:corduroy-navy' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:corduroy-navy' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:corduroy-navy' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'baroque_rosegold',
-      nameId: 'Baroque Rose Gold',
-      nameEn: 'Rose Gold Baroque',
-      descId: 'Champagne lembut, mahkota rose gold & peony',
-      descEn: 'Champagne lembut, mahkota rose gold & peony',
-      themeId: 'champagne', textureId: 'img:paper-cream', fontId: 'signature',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'oval_rosegold', stickerId: 'png:floral-blush', textureId: 'img:paper-cream' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'baroque_ivory_crest',
-      nameId: 'Baroque Gading Klasik',
-      nameEn: 'Ivory Carved Baroque',
-      descId: 'Krem gading, bingkai ukiran ivory & surat segel',
-      descEn: 'Krem gading, bingkai ukiran ivory & surat segel',
-      themeId: 'ivory', textureId: 'img:linen-beige', fontId: 'cormorant_bold',
-      carouselSeq: [
-        { tplId: 'c_hero_1', frameId: 'oval_ivory', stickerId: 'png:env-ivory', textureId: 'img:linen-beige' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'dusty_blue_corduroy',
-      nameId: 'Korduroi Dusty Blue',
-      nameEn: 'Dusty Blue Corduroy',
-      descId: 'Korduroi biru lembut, bunga sudut & sudut siku',
-      descEn: 'Korduroi biru lembut, bunga sudut & sudut siku',
-      themeId: 'dusty_blue', textureId: 'img:corduroy-blue', fontId: 'classic',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'oval_floral_blue', stickerId: 'png:floral-blue', textureId: 'img:corduroy-blue' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:corduroy-blue' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:corduroy-blue' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:corduroy-blue' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'sage_corduroy_bot',
-      nameId: 'Korduroi Sage Botanical',
-      nameEn: 'Sage Corduroy Botanical',
-      descId: 'Korduroi hijau sage, amplop lilin & bunga putih',
-      descEn: 'Korduroi hijau sage, amplop lilin & bunga putih',
-      themeId: 'sage', textureId: 'img:corduroy-green', fontId: 'cormorant_light',
-      carouselSeq: [
-        { tplId: 'c_story_split', frameId: 'corner_brackets', stickerId: 'png:env-sage', textureId: 'img:corduroy-green' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:corduroy-green' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:corduroy-green' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:corduroy-green' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'espresso_corduroy',
-      nameId: 'Korduroi Espresso Hangat',
-      nameEn: 'Espresso Corduroy',
-      descId: 'Korduroi cokelat tua, garis ganda emas & wax seal',
-      descEn: 'Korduroi cokelat tua, garis ganda emas & wax seal',
-      themeId: 'espresso', textureId: 'img:corduroy-espresso', fontId: 'luxury',
-      carouselSeq: [
-        { tplId: 'c_hero_1', frameId: 'double_rule', stickerId: 'wax_seal', textureId: 'img:corduroy-espresso' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:corduroy-espresso' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:corduroy-espresso' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:corduroy-espresso' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'linen_natural_boho',
-      nameId: 'Linen Natural & Lavender',
-      nameEn: 'Natural Linen Boho',
-      descId: 'Kain linen krem alami, kertas sobek & lavender',
-      descEn: 'Kain linen krem alami, kertas sobek & lavender',
-      themeId: 'champagne', textureId: 'img:linen-beige', fontId: 'senja',
-      carouselSeq: [
-        { tplId: 'c_scrapbook_3', frameId: 'torn', stickerId: 'png:floral-lavender', textureId: 'img:linen-beige' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'ivory_peony_romance',
-      nameId: 'Ivory Peony Romance',
-      nameEn: 'Ivory Peony Romance',
-      descId: 'Kertas krem handmade, peony cat air & tanda tangan',
-      descEn: 'Kertas krem handmade, peony cat air & tanda tangan',
-      themeId: 'ivory', textureId: 'img:paper-cream', fontId: 'auth_signature',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'oval_floral_cream', stickerId: 'png:floral-peony', textureId: 'img:paper-cream' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'hydrangea_garden',
-      nameId: 'Taman Hydrangea Biru',
-      nameEn: 'Blue Hydrangea Garden',
-      descId: 'Biru lembut, buket hydrangea & bingkai garis ganda',
-      descEn: 'Biru lembut, buket hydrangea & bingkai garis ganda',
-      themeId: 'dusty_blue', textureId: 'duotone_wash', fontId: 'alex_brush',
-      carouselSeq: [
-        { tplId: 'c_hero_1', frameId: 'double_rule', stickerId: 'png:floral-corner-blue', textureId: 'duotone_wash' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'duotone_wash' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'duotone_wash' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'duotone_wash' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'magnolia_minimal',
-      nameId: 'Magnolia Editorial',
-      nameEn: 'Magnolia Minimalist',
-      descId: 'Galeri putih bersih dengan aksen magnolia lembut',
-      descEn: 'Galeri putih bersih dengan aksen magnolia lembut',
-      themeId: 'minimal', textureId: 'img:paper-plaster', fontId: 'playfair_senja',
-      carouselSeq: [
-        { tplId: 'c_story_split', frameId: 'hairline', stickerId: 'png:floral-magnolia', textureId: 'img:paper-plaster' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-plaster' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-plaster' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-plaster' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'cerita_senja_warm',
-      nameId: 'Cerita Senja Hangat',
-      nameEn: 'Warm Sunset Story',
-      descId: 'Terracotta hangat, tipografi Cerita Senja & kraft',
-      descEn: 'Terracotta hangat, tipografi Cerita Senja & kraft',
-      themeId: 'terracotta', textureId: 'img:paper-cream', fontId: 'senja',
-      carouselSeq: [
-        { tplId: 'c_quote_slide', frameId: 'polaroid_wide', stickerId: 'png:env-kraft', textureId: 'img:paper-cream' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'washi_torn_journal',
-      nameId: 'Jurnal Washi & Kertas Sobek',
-      nameEn: 'Washi & Torn Journal',
-      descId: 'Kolase scrapbook kertas sobek & washi tape merah',
-      descEn: 'Kolase scrapbook kertas sobek & washi tape merah',
-      themeId: 'ivory', textureId: 'img:paper-cotton', fontId: 'april_june',
-      carouselSeq: [
-        { tplId: 'c_scrapbook_3', frameId: 'round_scrapbook', stickerId: 'png:washi-red', textureId: 'img:paper-cotton' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'postcard_wax_vintage',
-      nameId: 'Kartu Pos & Segel Antik',
-      nameEn: 'Vintage Postcard Seal',
-      descId: 'Kertas antik, amplop segel merah & perangko pos',
-      descEn: 'Kertas antik, amplop segel merah & perangko pos',
-      themeId: 'espresso', textureId: 'img:paper-cream', fontId: 'thesignature',
-      carouselSeq: [
-        { tplId: 'c_overlap_2', frameId: 'stamp', stickerId: 'png:env-redwax', textureId: 'img:paper-cream' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'polaroid_memory',
-      nameId: 'Memori Polaroid Klasik',
-      nameEn: 'Classic Polaroid Story',
-      descId: 'Susunan polaroid miring dengan kliping kutipan',
-      descEn: 'Susunan polaroid miring dengan kliping kutipan',
-      themeId: 'slate', textureId: 'grain', fontId: 'aboutheart',
-      carouselSeq: [
-        { tplId: 'c_polaroid_2', frameId: 'polaroid', stickerId: 'png:quote-everything', textureId: 'grain' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'grain' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'antique_love_letter',
-      nameId: 'Surat Cinta Antik',
-      nameEn: 'Antique Love Letter',
-      descId: 'Kartu pos hati pink, kertas sobek & kaligrafi',
-      descEn: 'Kartu pos hati pink, kertas sobek & kaligrafi',
-      themeId: 'champagne', textureId: 'img:linen-beige', fontId: 'corm_brittany',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'stamp', stickerId: 'png:stamp-love', textureId: 'img:linen-beige' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'bold_magazine_cover',
-      nameId: 'Sampul Majalah Modern',
-      nameEn: 'Modern Magazine Cover',
-      descId: 'Judul besar Bebas Neue, garis tipis & foto penuh',
-      descEn: 'Judul besar Bebas Neue, garis tipis & foto penuh',
-      themeId: 'newsprint', textureId: 'grain', fontId: 'bold_zine',
-      carouselSeq: [
-        { tplId: 'c_magazine_cover', frameId: 'hairline', stickerId: 'editorial_rule', textureId: 'grain' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'grain' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'noir_high_contrast',
-      nameId: 'Noir Hitam-Putih Tajam',
-      nameEn: 'High-Contrast Noir',
-      descId: 'Gelap obsidian, roll film 35mm & B&W kontras tinggi',
-      descEn: 'Gelap obsidian, roll film 35mm & B&W kontras tinggi',
-      themeId: 'dark', textureId: 'solid', fontId: 'modern',
-      carouselSeq: [
-        { tplId: 'c_filmstrip_3', frameId: 'film35', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'typewriter_zine_log',
-      nameId: 'Zine Mesin Tik Klasik',
-      nameEn: 'Typewriter Editorial Zine',
-      descId: 'Kertas koran, font mesin tik & cap pos bulat',
-      descEn: 'Kertas koran, font mesin tik & cap pos bulat',
-      themeId: 'newsprint', textureId: 'img:paper-cotton', fontId: 'typewriter_zine',
-      carouselSeq: [
-        { tplId: 'c_quote_slide', frameId: 'border', stickerId: 'png:postmark-circle', textureId: 'img:paper-cotton' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'akad_heritage_gold',
-      nameId: 'Akad & Ngunduh Heritage',
-      nameEn: 'Heritage Ceremony',
-      descId: 'Velvet maroon, mahkota emas, font Cinzel & footer 3-kolom',
-      descEn: 'Velvet maroon, mahkota emas, font Cinzel & footer 3-kolom',
-      themeId: 'velvet', textureId: 'velvet', fontId: 'cinzel_sig',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'double_rule', stickerId: 'wax_seal', textureId: 'velvet' },
-        { tplId: 'c_hero_1', frameId: 'hairline', stickerId: 'none', textureId: 'velvet' },
-        { tplId: 'c_split_2h', frameId: 'border', stickerId: 'none', textureId: 'velvet' },
-        { tplId: 'c_grid_4', frameId: 'clean', stickerId: 'none', textureId: 'velvet' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'sage_botanical',
-      nameId: 'Sage Botanical & Baroque',
-      nameEn: 'Sage Botanical',
-      descId: 'Hijau sage, bingkai oval perunggu, amplop lilin & bunga lembut',
-      descEn: 'Sage green, bronze oval frame, wax envelope & soft florals',
-      themeId: 'sage', textureId: 'linen', fontId: 'classic',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'oval_bronze', stickerId: 'png:env-sage', textureId: 'linen' },
-        { tplId: 'c_hero_1',      frameId: 'double_rule', stickerId: 'png:floral-blush', textureId: 'grain' },
-        { tplId: 'c_story_split', frameId: 'torn', stickerId: 'png:floral-babybreath', textureId: 'linen' },
-        { tplId: 'c_grid_4',      frameId: 'border', stickerId: 'none', textureId: 'linen' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'champagne_signature',
-      nameId: 'Champagne Signature',
-      nameEn: 'Champagne Signature',
-      descId: 'Champagne hangat, tanda tangan kaligrafi & amplop ivory',
-      descEn: 'Warm champagne, signature calligraphy & ivory envelope',
-      themeId: 'champagne', textureId: 'grain', fontId: 'signature',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'oval_gold', stickerId: 'png:env-ivory', textureId: 'grain' },
-        { tplId: 'c_matte_1',     frameId: 'matte', stickerId: 'png:floral-magnolia', textureId: 'grain' },
-        { tplId: 'c_quote_slide', frameId: 'torn', stickerId: 'png:quote-everything', textureId: 'linen' },
-        { tplId: 'c_trio_3',      frameId: 'rounded', stickerId: 'none', textureId: 'grain' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'clean_gallery_print',
-      nameId: 'Galeri Putih Cetak (Clean)',
-      nameEn: 'Clean Print Gallery',
-      descId: 'Putih bersih tanpa ornamen, margin lega & variasi grid cetak 1–12 foto',
-      descEn: 'Clean white print spread, zero ornaments, 1–12 photo grids',
-      themeId: 'minimal', textureId: 'solid', fontId: 'editorial',
-      carouselSeq: [
-        { tplId: 'c_hero_1',   frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_split_2v', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_trio_3',   frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_grid_4',   frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'velvet_editorial',
-      nameId: 'Velvet Editorial',
-      nameEn: 'Velvet Editorial',
-      descId: 'Maroon velvet, sampul perangko, split horizon & grid 3×2',
-      descEn: 'Velvet maroon, stamp cover, split horizon & 3×2 grid',
-      themeId: 'velvet', textureId: 'velvet', fontId: 'editorial',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'stamp', stickerId: 'none', textureId: 'velvet' },
-        { tplId: 'c_hero_1',      frameId: 'clean', stickerId: 'wax_seal', textureId: 'split_horizon' },
-        { tplId: 'c_overlap_2',   frameId: 'border', stickerId: 'date_badge', textureId: 'grain' },
-        { tplId: 'c_story_split', frameId: 'torn', stickerId: 'floral_corner', textureId: 'solid' },
-        { tplId: 'c_split_2v',    frameId: 'border', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_grid_6',      frameId: 'border', stickerId: 'none', textureId: 'velvet' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'midnight_classic',
-      nameId: 'Midnight Classic',
-      nameEn: 'Midnight Classic',
-      descId: 'Navy bertekstur, oval klasik, strip 3 detail & perangko',
-      descEn: 'Textured navy, classic oval, 3-square strip & stamp',
-      themeId: 'navy', textureId: 'grain', fontId: 'classic',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'oval', stickerId: 'monogram_crest', textureId: 'grain' },
-        { tplId: 'c_hero_1',      frameId: 'stamp', stickerId: 'wax_seal', textureId: 'grain' },
-        { tplId: 'c_vstrip_3',    frameId: 'clean', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_split_2h',    frameId: 'stamp', stickerId: 'wax_seal', textureId: 'grain' },
-        { tplId: 'c_grid_4',      frameId: 'border', stickerId: 'none', textureId: 'grain' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'swarna_heritage',
-      nameId: 'Swarna Heritage',
-      nameEn: 'Swarna Heritage',
-      descId: 'Espresso hangat, bingkai matte & gaya lookbook elegan',
-      descEn: 'Warm espresso, matte frames & heritage lookbook',
-      themeId: 'espresso', textureId: 'grain', fontId: 'luxury',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'oval', stickerId: 'floral_corner', textureId: 'grain' },
-        { tplId: 'c_matte_1',     frameId: 'matte', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_overlap_2',   frameId: 'double_rule', stickerId: 'wax_seal', textureId: 'grain' },
-        { tplId: 'c_grid_4',      frameId: 'border', stickerId: 'none', textureId: 'linen' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'terracotta_boho',
-      nameId: 'Terracotta Scrapbook',
-      nameEn: 'Terracotta Scrapbook',
-      descId: 'Terracotta hangat, washi tape, kertas sobek & kolase miring',
-      descEn: 'Warm terracotta, washi tape, torn paper & tilted collage',
-      themeId: 'terracotta', textureId: 'linen', fontId: 'editorial',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'torn', stickerId: 'washi_tape', textureId: 'linen' },
-        { tplId: 'c_scrapbook_3', frameId: 'polaroid', stickerId: 'washi_tape', textureId: 'grain' },
-        { tplId: 'c_quote_slide', frameId: 'torn', stickerId: 'floral_corner', textureId: 'linen' },
-        { tplId: 'c_polaroid_2',  frameId: 'polaroid', stickerId: 'stamp_heart', textureId: 'grain' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_pano_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_filmstrip_6', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_grid_8', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'dusty_romance',
-      nameId: 'Dusty Blue Romance',
-      nameEn: 'Dusty Blue Romance',
-      descId: 'Biru lembut, bingkai kubah arch, lencana monogram & narasi',
-      descEn: 'Soft dusty blue, arch frames, monogram crest & narrative',
-      themeId: 'dusty_blue', textureId: 'duotone_wash', fontId: 'classic',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'arch', stickerId: 'monogram_crest', textureId: 'duotone_wash' },
-        { tplId: 'c_story_split', frameId: 'double_rule', stickerId: 'editorial_rule', textureId: 'duotone_wash' },
-        { tplId: 'c_split_2h',    frameId: 'arch', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_trio_3',      frameId: 'rounded', stickerId: 'none', textureId: 'duotone_wash' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_wide_2stack_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_panoramic_quote', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'ivory_minimal',
-      nameId: 'Ivory Minimalist',
-      nameEn: 'Ivory Minimalist',
-      descId: 'Krem bersih, kertas sobek, script romantis & galeri lega',
-      descEn: 'Clean cream, torn paper, romantic script & airy gallery',
-      themeId: 'ivory', textureId: 'grain', fontId: 'romantic',
-      carouselSeq: [
-        { tplId: 'c_cover_stamp', frameId: 'arch', stickerId: 'stamp_heart', textureId: 'grain' },
-        { tplId: 'c_hero_1',      frameId: 'torn', stickerId: 'floral_corner', textureId: 'solid' },
-        { tplId: 'c_split_2v',    frameId: 'polaroid', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_trio_3',      frameId: 'rounded', stickerId: 'none', textureId: 'solid' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_vert_horiz', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_3_left2_right1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_4_2x2_wide', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'zine_newsprint',
-      nameId: 'Editorial Zine / Koran',
-      nameEn: 'Editorial Zine',
-      descId: 'Kertas zine, sampul majalah, roll film 35mm & garis editorial',
-      descEn: 'Zine paper, magazine masthead, 35mm film & editorial rules',
-      themeId: 'newsprint', textureId: 'grain', fontId: 'editorial',
-      carouselSeq: [
-        { tplId: 'c_magazine_cover', frameId: 'border', stickerId: 'editorial_rule', textureId: 'grain' },
-        { tplId: 'c_quote_slide',    frameId: 'clean', stickerId: 'date_badge', textureId: 'grain' },
-        { tplId: 'c_filmstrip_3',    frameId: 'film35', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_grid_6',         frameId: 'clean', stickerId: 'none', textureId: 'grain' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_chapter_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_center_duo_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_flank_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_5_top2_bot3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'cinema_mono',
-      nameId: 'Cinema Monochrome',
-      nameEn: 'Cinema Monochrome',
-      descId: 'Gelap sinematik, roll film 35mm, strip 4 & B&W kontras',
-      descEn: 'Cinematic dark, 35mm film, 4-strip & high-contrast B&W',
-      themeId: 'dark', textureId: 'solid', fontId: 'modern',
-      carouselSeq: [
-        { tplId: 'c_full_1',      frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_filmstrip_3', frameId: 'film35', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'c_cinema_4',    frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'c_split_2h',    frameId: 'border', stickerId: 'date_badge', textureId: 'solid' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_portrait_left_1', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_2_offset_diag', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_hero1_grid4', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_6_top3_bot3_asym', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    }    ,{
-      id: 'kinfolk_alabaster',
-      nameId: 'Kinfolk Warm Alabaster',
-      nameEn: 'Kinfolk Warm Alabaster',
-      descId: 'Ruang napas editorial luas, kertas kapas & ritme tenang',
-      descEn: 'Airy editorial negative space, cotton paper & calm rhythm',
-      themeId: 'kinfolk', textureId: 'img:paper-cotton', fontId: 'cormorant_light',
-      carouselSeq: [
-        { tplId: 'c_breather_portrait', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'c_overlap_inset_1', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'c_breather_landscape', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'c_split_2h', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton', bwPattern: 'alt' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_breather_left_1', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'm_overlap_inset_2', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'm_breather_float_1', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton' },
-        { tplId: 'm_asym_2_wv', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cotton', bwPattern: 'alt' }
-      ]
-    },
-    {
-      id: 'vogue_noir_editorial',
-      nameId: 'Vogue High-Contrast Noir',
-      nameEn: 'Vogue High-Contrast Noir',
-      descId: 'Monokrom kontras tajam, letterbox 2.39:1 & tipografi tegas',
-      descEn: 'High-contrast noir, 2.39:1 letterbox & bold editorial type',
-      themeId: 'vogue_noir', textureId: 'solid', fontId: 'playfair_black',
-      carouselSeq: [
-        { tplId: 'c_edge_title_bot', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_letterbox_239', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'c_asym_inset_3', frameId: 'hairline', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'c_contact_strip_3', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_cover_2', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_letterbox_239', frameId: 'clean', stickerId: 'none', textureId: 'solid' },
-        { tplId: 'm_overlap_gallery_3', frameId: 'clean', stickerId: 'none', textureId: 'solid', bwPattern: 'alt' },
-        { tplId: 'm_contact_strip_4', frameId: 'clean', stickerId: 'none', textureId: 'solid' }
-      ]
-    },
-    {
-      id: 'tuscan_olive_archive',
-      nameId: 'Tuscan Clay & Olive',
-      nameEn: 'Tuscan Clay & Olive',
-      descId: 'Nuansa hangat Mediterania, linen alami & komposisi berlapis',
-      descEn: 'Warm Mediterranean tones, natural linen & layered spreads',
-      themeId: 'tuscan', textureId: 'img:linen-beige', fontId: 'classic',
-      carouselSeq: [
-        { tplId: 'c_overlap_inset_1', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'c_overlap_duo_top', frameId: 'hairline', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'c_breather_portrait', frameId: 'double_rule', stickerId: 'none', textureId: 'img:linen-beige' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_overlap_inset_2', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'm_breather_left_1', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' },
-        { tplId: 'm_overlap_gallery_3', frameId: 'clean', stickerId: 'none', textureId: 'img:linen-beige' }
-      ]
-    },
-    {
-      id: 'kodachrome_cinema',
-      nameId: 'Cinematic Kodachrome',
-      nameEn: 'Cinematic Kodachrome',
-      descId: 'Contact strip analog, frame 2.39:1 & grain film halus',
-      descEn: 'Analog contact strips, 2.39:1 cinema frames & subtle film grain',
-      themeId: 'kodachrome', textureId: 'grain', fontId: 'editorial',
-      carouselSeq: [
-        { tplId: 'c_letterbox_239', frameId: 'clean', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_contact_strip_3', frameId: 'clean', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'c_letterbox_duo', frameId: 'clean', stickerId: 'none', textureId: 'grain', bwPattern: 'alt' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_letterbox_twin', frameId: 'clean', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'm_contact_strip_4', frameId: 'clean', stickerId: 'none', textureId: 'grain' },
-        { tplId: 'm_contact_sheet_6', frameId: 'clean', stickerId: 'none', textureId: 'grain', bwPattern: 'alt' }
-      ]
-    },
-    {
-      id: 'botanical_press',
-      nameId: 'Botanical Archive',
-      nameEn: 'Botanical Archive',
-      descId: 'Arsip kertas krem botani dengan ruang napas & tipografi serif',
-      descEn: 'Botanical paper archive with generous whitespace & serif type',
-      themeId: 'botanical', textureId: 'img:paper-cream', fontId: 'playfair_reg',
-      carouselSeq: [
-        { tplId: 'c_breather_portrait', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'c_overlap_inset_1', frameId: 'border', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'c_breather_landscape', frameId: 'hairline', stickerId: 'none', textureId: 'img:paper-cream' }
-      ],
-      magazineSeq: [
-        { tplId: 'm_breather_float_1', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'm_overlap_inset_2', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' },
-        { tplId: 'm_heritage_2', frameId: 'clean', stickerId: 'none', textureId: 'img:paper-cream' }
-      ]
-    }
+      {
+          "id": "minimal_wide_print",
+          "nameId": "Minimalis Margin Lebar",
+          "nameEn": "Wide Margin Minimal",
+          "descId": "Putih bersih, ruang bernapas lega & tipografi klasik",
+          "descEn": "Clean white, generous breathing room & classic typography",
+          "themeId": "minimal",
+          "textureId": "solid",
+          "fontId": "classic",
+          "carouselSeq": [
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_cover_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_wide_2stack_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_hero1_grid4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_6_top3_bot3_asym",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "plaster_gallery",
+          "nameId": "Galeri Plaster Halus",
+          "nameEn": "Plaster Art Gallery",
+          "descId": "Tekstur dinding plaster putih, garis tipis & bersih",
+          "descEn": "White plaster wall texture, hairline rules & clean gallery",
+          "themeId": "minimal",
+          "textureId": "img:paper-plaster",
+          "fontId": "cormorant_light",
+          "carouselSeq": [
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "editorial_rule",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "editorial_rule",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "hairline",
+                  "stickerId": "editorial_rule",
+                  "textureId": "img:paper-plaster"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_heritage_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_vert_horiz",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_3_left2_right1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_hero_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_5_top2_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_grid_8",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              }
+          ]
+      },
+      {
+          "id": "cotton_watercolor",
+          "nameId": "Kertas Kapas Watercolor",
+          "nameEn": "Cotton Watercolor",
+          "descId": "Kertas kapas bertekstur lembut, bingkai matte",
+          "descEn": "Soft textured cotton paper, matte frames & botanical accent",
+          "themeId": "ivory",
+          "textureId": "img:paper-cotton",
+          "fontId": "playfair_reg",
+          "carouselSeq": [
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "matte",
+                  "stickerId": "png:floral-babybreath",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:floral-babybreath",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:floral-babybreath",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "matte",
+                  "stickerId": "png:floral-babybreath",
+                  "textureId": "img:paper-cotton"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_chapter_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_duo_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_flank_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_5_center_flank4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_hero1_grid6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_12_story_grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              }
+          ]
+      },
+      {
+          "id": "royal_baroque_gold",
+          "nameId": "Royal Baroque Emas",
+          "nameEn": "Royal Baroque Gold",
+          "descId": "Maroon velvet, bingkai ukiran emas & segel lilin",
+          "descEn": "Maroon velvet, carved gold oval frames & wax seal",
+          "themeId": "velvet",
+          "textureId": "velvet",
+          "fontId": "luxury",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "oval_gold",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "velvet",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "oval_gold",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_offset_diag",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_contact_strip_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_filmstrip_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_9_hero_8grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_wide_band_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "baroque_silver_navy",
+          "nameId": "Baroque Perak & Navy",
+          "nameEn": "Silver Baroque Navy",
+          "descId": "Korduroi midnight navy, bingkai perak & monogram",
+          "descEn": "Midnight navy corduroy, silver oval frames & monogram crest",
+          "themeId": "navy",
+          "textureId": "img:corduroy-navy",
+          "fontId": "cinzel_reg",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "oval_silver",
+                  "stickerId": "monogram_crest",
+                  "textureId": "img:corduroy-navy"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-navy"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "monogram_crest",
+                  "textureId": "img:corduroy-navy"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-navy",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "monogram_crest",
+                  "textureId": "img:corduroy-navy"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-navy"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "oval_silver",
+                  "stickerId": "monogram_crest",
+                  "textureId": "img:corduroy-navy"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_overlap_inset_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_3_mosaic_gap",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_flank6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "baroque_rosegold",
+          "nameId": "Baroque Rose Gold",
+          "nameEn": "Rose Gold Baroque",
+          "descId": "Champagne lembut, mahkota rose gold & peony",
+          "descEn": "Soft champagne, rose gold crown frame & blush peony",
+          "themeId": "champagne",
+          "textureId": "img:paper-cream",
+          "fontId": "signature",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "oval_rosegold",
+                  "stickerId": "png:floral-blush",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "png:floral-blush",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "png:floral-blush",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "oval_rosegold",
+                  "stickerId": "png:floral-blush",
+                  "textureId": "img:paper-cream"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_cover_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_wide_2stack_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_hero1_grid4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_6_top3_bot3_asym",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              }
+          ]
+      },
+      {
+          "id": "baroque_ivory_crest",
+          "nameId": "Baroque Gading Klasik",
+          "nameEn": "Ivory Carved Baroque",
+          "descId": "Krem gading, bingkai ukiran ivory & surat segel",
+          "descEn": "Ivory cream linen, carved ivory frame & sealed envelope",
+          "themeId": "ivory",
+          "textureId": "img:linen-beige",
+          "fontId": "cormorant_bold",
+          "carouselSeq": [
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "oval_ivory",
+                  "stickerId": "png:env-ivory",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:env-ivory",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:env-ivory",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "oval_ivory",
+                  "stickerId": "png:env-ivory",
+                  "textureId": "img:linen-beige"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_heritage_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_vert_horiz",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_3_left2_right1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_hero_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_5_top2_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_grid_8",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              }
+          ]
+      },
+      {
+          "id": "dusty_blue_corduroy",
+          "nameId": "Korduroi Dusty Blue",
+          "nameEn": "Dusty Blue Corduroy",
+          "descId": "Korduroi biru lembut, bunga sudut & sudut siku",
+          "descEn": "Soft blue corduroy, corner brackets & hydrangea florals",
+          "themeId": "dusty_blue",
+          "textureId": "img:corduroy-blue",
+          "fontId": "classic",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "oval_floral_blue",
+                  "stickerId": "png:floral-blue",
+                  "textureId": "img:corduroy-blue"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-blue"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "png:floral-blue",
+                  "textureId": "img:corduroy-blue"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-blue",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "png:floral-blue",
+                  "textureId": "img:corduroy-blue"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-blue"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "oval_floral_blue",
+                  "stickerId": "png:floral-blue",
+                  "textureId": "img:corduroy-blue"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_chapter_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_duo_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_flank_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_5_center_flank4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_hero1_grid6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_12_story_grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "sage_corduroy_bot",
+          "nameId": "Korduroi Sage Botanical",
+          "nameEn": "Sage Corduroy Botanical",
+          "descId": "Korduroi hijau sage, amplop lilin & bunga putih",
+          "descEn": "Sage green corduroy, wax envelope & white florals",
+          "themeId": "sage",
+          "textureId": "img:corduroy-green",
+          "fontId": "cormorant_light",
+          "carouselSeq": [
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "corner_brackets",
+                  "stickerId": "png:env-sage",
+                  "textureId": "img:corduroy-green"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-green"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:env-sage",
+                  "textureId": "img:corduroy-green"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-green",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:env-sage",
+                  "textureId": "img:corduroy-green"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-green"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "corner_brackets",
+                  "stickerId": "png:env-sage",
+                  "textureId": "img:corduroy-green"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_offset_diag",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_contact_strip_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_filmstrip_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_9_hero_8grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_wide_band_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "espresso_corduroy",
+          "nameId": "Korduroi Espresso Hangat",
+          "nameEn": "Espresso Corduroy",
+          "descId": "Korduroi cokelat tua, garis ganda emas & wax seal",
+          "descEn": "Dark espresso corduroy, gold double rules & wax seal",
+          "themeId": "espresso",
+          "textureId": "img:corduroy-espresso",
+          "fontId": "luxury",
+          "carouselSeq": [
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "double_rule",
+                  "stickerId": "wax_seal",
+                  "textureId": "img:corduroy-espresso"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-espresso"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "wax_seal",
+                  "textureId": "img:corduroy-espresso"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-espresso",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "wax_seal",
+                  "textureId": "img:corduroy-espresso"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:corduroy-espresso"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "double_rule",
+                  "stickerId": "wax_seal",
+                  "textureId": "img:corduroy-espresso"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_overlap_inset_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_3_mosaic_gap",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_flank6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "linen_natural_boho",
+          "nameId": "Linen Natural & Lavender",
+          "nameEn": "Natural Linen Boho",
+          "descId": "Kain linen krem alami, kertas sobek & lavender",
+          "descEn": "Natural cream linen, torn paper & dried lavender",
+          "themeId": "champagne",
+          "textureId": "img:linen-beige",
+          "fontId": "senja",
+          "carouselSeq": [
+              {
+                  "tplId": "c_scrapbook_3",
+                  "frameId": "torn",
+                  "stickerId": "png:floral-lavender",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:floral-lavender",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_overlap_inset_1",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_breather_landscape",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:floral-lavender",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_mosaic_5",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_edge_title_bot",
+                  "frameId": "torn",
+                  "stickerId": "png:floral-lavender",
+                  "textureId": "img:linen-beige"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_cover_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_wide_2stack_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_hero1_grid4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_6_top3_bot3_asym",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              }
+          ]
+      },
+      {
+          "id": "ivory_peony_romance",
+          "nameId": "Ivory Peony Romance",
+          "nameEn": "Ivory Peony Romance",
+          "descId": "Kertas krem handmade, peony cat air & tanda tangan",
+          "descEn": "Handmade cream paper, watercolor peony & signature script",
+          "themeId": "ivory",
+          "textureId": "img:paper-cream",
+          "fontId": "auth_signature",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "oval_floral_cream",
+                  "stickerId": "png:floral-peony",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "png:floral-peony",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "png:floral-peony",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "oval_floral_cream",
+                  "stickerId": "png:floral-peony",
+                  "textureId": "img:paper-cream"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_heritage_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_vert_horiz",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_3_left2_right1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_hero_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_5_top2_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_grid_8",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              }
+          ]
+      },
+      {
+          "id": "hydrangea_garden",
+          "nameId": "Taman Hydrangea Biru",
+          "nameEn": "Blue Hydrangea Garden",
+          "descId": "Biru lembut, buket hydrangea & bingkai garis ganda",
+          "descEn": "Soft blue wash, hydrangea bouquet & double-rule frames",
+          "themeId": "dusty_blue",
+          "textureId": "duotone_wash",
+          "fontId": "alex_brush",
+          "carouselSeq": [
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "double_rule",
+                  "stickerId": "png:floral-corner-blue",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:floral-corner-blue",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:floral-corner-blue",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "double_rule",
+                  "stickerId": "png:floral-corner-blue",
+                  "textureId": "duotone_wash"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_chapter_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_duo_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_flank_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_5_center_flank4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_hero1_grid6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_12_story_grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "magnolia_minimal",
+          "nameId": "Magnolia Editorial",
+          "nameEn": "Magnolia Minimalist",
+          "descId": "Galeri putih bersih dengan aksen magnolia lembut",
+          "descEn": "Clean white plaster gallery with soft magnolia accents",
+          "themeId": "minimal",
+          "textureId": "img:paper-plaster",
+          "fontId": "playfair_senja",
+          "carouselSeq": [
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "hairline",
+                  "stickerId": "png:floral-magnolia",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "editorial_rule",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "png:floral-magnolia",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "hairline",
+                  "stickerId": "editorial_rule",
+                  "textureId": "img:paper-plaster"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_offset_diag",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_asym_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_contact_strip_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_filmstrip_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_9_hero_8grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "m_wide_band_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              }
+          ]
+      },
+      {
+          "id": "cerita_senja_warm",
+          "nameId": "Cerita Senja Hangat",
+          "nameEn": "Warm Sunset Story",
+          "descId": "Terracotta hangat, tipografi Cerita Senja & kraft",
+          "descEn": "Warm terracotta, Cerita Senja script & kraft envelope",
+          "themeId": "terracotta",
+          "textureId": "img:paper-cream",
+          "fontId": "senja",
+          "carouselSeq": [
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "polaroid_wide",
+                  "stickerId": "png:env-kraft",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:env-kraft",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:env-kraft",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "polaroid_wide",
+                  "stickerId": "png:env-kraft",
+                  "textureId": "img:paper-cream"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_overlap_inset_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_3_mosaic_gap",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_flank6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              }
+          ]
+      },
+      {
+          "id": "washi_torn_journal",
+          "nameId": "Jurnal Washi & Kertas Sobek",
+          "nameEn": "Washi & Torn Journal",
+          "descId": "Kolase scrapbook kertas sobek & washi tape merah",
+          "descEn": "Scrapbook torn paper collage & red washi tape",
+          "themeId": "ivory",
+          "textureId": "img:paper-cotton",
+          "fontId": "april_june",
+          "carouselSeq": [
+              {
+                  "tplId": "c_scrapbook_3",
+                  "frameId": "round_scrapbook",
+                  "stickerId": "png:washi-red",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:washi-red",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_overlap_inset_1",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_breather_landscape",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:washi-red",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_mosaic_5",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_edge_title_bot",
+                  "frameId": "round_scrapbook",
+                  "stickerId": "png:washi-red",
+                  "textureId": "img:paper-cotton"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_cover_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_wide_2stack_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_hero1_grid4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_6_top3_bot3_asym",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              }
+          ]
+      },
+      {
+          "id": "postcard_wax_vintage",
+          "nameId": "Kartu Pos & Segel Antik",
+          "nameEn": "Vintage Postcard Seal",
+          "descId": "Kertas antik, amplop segel merah & perangko pos",
+          "descEn": "Antique cream paper, red wax envelope & vintage stamps",
+          "themeId": "espresso",
+          "textureId": "img:paper-cream",
+          "fontId": "thesignature",
+          "carouselSeq": [
+              {
+                  "tplId": "c_overlap_2",
+                  "frameId": "stamp",
+                  "stickerId": "png:env-redwax",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:env-redwax",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:env-redwax",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "stamp",
+                  "stickerId": "png:env-redwax",
+                  "textureId": "img:paper-cream"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_heritage_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_vert_horiz",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_3_left2_right1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_hero_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_5_top2_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_grid_8",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              }
+          ]
+      },
+      {
+          "id": "polaroid_memory",
+          "nameId": "Memori Polaroid Klasik",
+          "nameEn": "Classic Polaroid Story",
+          "descId": "Susunan polaroid miring dengan kliping kutipan",
+          "descEn": "Tilted polaroid arrangements with quote clippings",
+          "themeId": "slate",
+          "textureId": "grain",
+          "fontId": "aboutheart",
+          "carouselSeq": [
+              {
+                  "tplId": "c_polaroid_2",
+                  "frameId": "polaroid",
+                  "stickerId": "png:quote-everything",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:quote-everything",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_overlap_inset_1",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_breather_landscape",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:quote-everything",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_mosaic_5",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_edge_title_bot",
+                  "frameId": "polaroid",
+                  "stickerId": "png:quote-everything",
+                  "textureId": "grain"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_chapter_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_duo_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_flank_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_5_center_flank4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_hero1_grid6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_12_story_grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "antique_love_letter",
+          "nameId": "Surat Cinta Antik",
+          "nameEn": "Antique Love Letter",
+          "descId": "Kartu pos hati pink, kertas sobek & kaligrafi",
+          "descEn": "Pink heart postcard, torn paper & romantic calligraphy",
+          "themeId": "champagne",
+          "textureId": "img:linen-beige",
+          "fontId": "corm_brittany",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "stamp",
+                  "stickerId": "png:stamp-love",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:stamp-love",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:stamp-love",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "stamp",
+                  "stickerId": "png:stamp-love",
+                  "textureId": "img:linen-beige"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_offset_diag",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_asym_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_contact_strip_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_filmstrip_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_9_hero_8grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_wide_band_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              }
+          ]
+      },
+      {
+          "id": "bold_magazine_cover",
+          "nameId": "Sampul Majalah Modern",
+          "nameEn": "Modern Magazine Cover",
+          "descId": "Judul besar Bebas Neue, garis tipis & foto penuh",
+          "descEn": "Bold Bebas Neue masthead, hairline rules & full-bleed photos",
+          "themeId": "newsprint",
+          "textureId": "grain",
+          "fontId": "bold_zine",
+          "carouselSeq": [
+              {
+                  "tplId": "c_magazine_cover",
+                  "frameId": "hairline",
+                  "stickerId": "editorial_rule",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "editorial_rule",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "editorial_rule",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "hairline",
+                  "stickerId": "editorial_rule",
+                  "textureId": "grain"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_overlap_inset_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_3_mosaic_gap",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_flank6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "noir_high_contrast",
+          "nameId": "Noir Hitam-Putih Tajam",
+          "nameEn": "High-Contrast Noir",
+          "descId": "Gelap obsidian, roll film 35mm & B&W kontras tinggi",
+          "descEn": "Deep obsidian, 35mm film strips & high-contrast B&W",
+          "themeId": "dark",
+          "textureId": "solid",
+          "fontId": "modern",
+          "carouselSeq": [
+              {
+                  "tplId": "c_filmstrip_3",
+                  "frameId": "film35",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "filter": "noir"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_overlap_duo_top",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_letterbox_duo",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_cinema_4",
+                  "frameId": "film35",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_contact_strip_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_asym_inset_3",
+                  "frameId": "matte_dark",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_grid_8_clean",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_full_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_offset_diag",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_contact_strip_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_filmstrip_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_9_hero_8grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_wide_band_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "typewriter_zine_log",
+          "nameId": "Zine Mesin Tik Klasik",
+          "nameEn": "Typewriter Editorial Zine",
+          "descId": "Kertas koran, font mesin tik & cap pos bulat",
+          "descEn": "Newsprint zine, typewriter font & vintage circle postmark",
+          "themeId": "newsprint",
+          "textureId": "img:paper-cotton",
+          "fontId": "typewriter_zine",
+          "carouselSeq": [
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "border",
+                  "stickerId": "png:postmark-circle",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "png:postmark-circle",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "png:postmark-circle",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "border",
+                  "stickerId": "png:postmark-circle",
+                  "textureId": "img:paper-cotton"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_heritage_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_vert_horiz",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_3_left2_right1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_hero_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_5_top2_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_grid_8",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              }
+          ]
+      },
+      {
+          "id": "akad_heritage_gold",
+          "nameId": "Akad & Ngunduh Heritage",
+          "nameEn": "Heritage Ceremony",
+          "descId": "Velvet maroon, mahkota emas, font Cinzel & footer 3-kolom",
+          "descEn": "Maroon velvet, gold crest, Cinzel serif & 3-column footer",
+          "themeId": "velvet",
+          "textureId": "velvet",
+          "fontId": "cinzel_sig",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "double_rule",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "velvet",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "double_rule",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_chapter_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_duo_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_flank_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_5_center_flank4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_hero1_grid6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_12_story_grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "sage_botanical",
+          "nameId": "Sage Botanical & Baroque",
+          "nameEn": "Sage Botanical",
+          "descId": "Hijau sage, bingkai oval perunggu, amplop lilin & bunga lembut",
+          "descEn": "Sage green, bronze oval frame, wax envelope & soft florals",
+          "themeId": "sage",
+          "textureId": "linen",
+          "fontId": "classic",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "oval_bronze",
+                  "stickerId": "png:env-sage",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "double_rule",
+                  "stickerId": "none",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "png:env-sage",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "linen",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "linen",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "png:env-sage",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "linen",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "oval_bronze",
+                  "stickerId": "png:env-sage",
+                  "textureId": "linen"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_offset_diag",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_contact_strip_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_filmstrip_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_9_hero_8grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_wide_band_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "champagne_signature",
+          "nameId": "Champagne Signature",
+          "nameEn": "Champagne Signature",
+          "descId": "Champagne hangat, tanda tangan kaligrafi & amplop ivory",
+          "descEn": "Warm champagne, signature calligraphy & ivory envelope",
+          "themeId": "champagne",
+          "textureId": "grain",
+          "fontId": "signature",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "oval_gold",
+                  "stickerId": "png:env-ivory",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:env-ivory",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:env-ivory",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "oval_gold",
+                  "stickerId": "png:env-ivory",
+                  "textureId": "grain"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_overlap_inset_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_3_mosaic_gap",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_flank6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "clean_gallery_print",
+          "nameId": "Galeri Putih Cetak (Clean)",
+          "nameEn": "Clean Print Gallery",
+          "descId": "Putih bersih tanpa ornamen, margin lega & variasi grid cetak 1–12 foto",
+          "descEn": "Clean white print spread, zero ornaments, 1–12 photo grids",
+          "themeId": "minimal",
+          "textureId": "solid",
+          "fontId": "editorial",
+          "carouselSeq": [
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_split_2v",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-plaster",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_cover_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_wide_2stack_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_hero1_grid4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_6_top3_bot3_asym",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "velvet_editorial",
+          "nameId": "Velvet Editorial",
+          "nameEn": "Velvet Editorial",
+          "descId": "Maroon velvet, sampul perangko, split horizon & grid 3×2",
+          "descEn": "Velvet maroon, stamp cover, split horizon & 3×2 grid",
+          "themeId": "velvet",
+          "textureId": "velvet",
+          "fontId": "editorial",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "stamp",
+                  "stickerId": "none",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_overlap_2",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "velvet",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "velvet"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "stamp",
+                  "stickerId": "wax_seal",
+                  "textureId": "velvet"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_heritage_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_vert_horiz",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_3_left2_right1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_hero_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_5_top2_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_grid_8",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "midnight_classic",
+          "nameId": "Midnight Classic",
+          "nameEn": "Midnight Classic",
+          "descId": "Navy bertekstur, oval klasik, strip 3 detail & perangko",
+          "descEn": "Textured navy, classic oval, 3-square strip & stamp",
+          "themeId": "navy",
+          "textureId": "grain",
+          "fontId": "classic",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "oval",
+                  "stickerId": "monogram_crest",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "stamp",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_vstrip_3",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "wax_seal",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "monogram_crest",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "oval",
+                  "stickerId": "wax_seal",
+                  "textureId": "grain"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_chapter_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_duo_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_flank_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_5_center_flank4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_hero1_grid6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_12_story_grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "swarna_heritage",
+          "nameId": "Swarna Heritage",
+          "nameEn": "Swarna Heritage",
+          "descId": "Espresso hangat, bingkai matte & gaya lookbook elegan",
+          "descEn": "Warm espresso, matte frames & heritage lookbook",
+          "themeId": "espresso",
+          "textureId": "grain",
+          "fontId": "luxury",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "oval",
+                  "stickerId": "floral_corner",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_overlap_2",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "wax_seal",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "floral_corner",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "oval",
+                  "stickerId": "wax_seal",
+                  "textureId": "grain"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_offset_diag",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_contact_strip_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_filmstrip_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_9_hero_8grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_wide_band_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "terracotta_boho",
+          "nameId": "Terracotta Scrapbook",
+          "nameEn": "Terracotta Scrapbook",
+          "descId": "Terracotta hangat, washi tape, kertas sobek & kolase miring",
+          "descEn": "Warm terracotta, washi tape, torn paper & tilted collage",
+          "themeId": "terracotta",
+          "textureId": "linen",
+          "fontId": "editorial",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "torn",
+                  "stickerId": "washi_tape",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_scrapbook_3",
+                  "frameId": "polaroid",
+                  "stickerId": "none",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "washi_tape",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_overlap_inset_1",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "linen",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_breather_landscape",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "linen",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "washi_tape",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_mosaic_5",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "linen",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "linen"
+              },
+              {
+                  "tplId": "c_edge_title_bot",
+                  "frameId": "torn",
+                  "stickerId": "washi_tape",
+                  "textureId": "linen"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_overlap_inset_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_3_mosaic_gap",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_flank6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "dusty_romance",
+          "nameId": "Dusty Blue Romance",
+          "nameEn": "Dusty Blue Romance",
+          "descId": "Biru lembut, bingkai kubah arch, lencana monogram & narasi",
+          "descEn": "Soft dusty blue, arch frames, monogram crest & narrative",
+          "themeId": "dusty_blue",
+          "textureId": "duotone_wash",
+          "fontId": "classic",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "arch",
+                  "stickerId": "monogram_crest",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "editorial_rule",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "monogram_crest",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "duotone_wash"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "arch",
+                  "stickerId": "editorial_rule",
+                  "textureId": "duotone_wash"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_cover_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_wide_2stack_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_hero1_grid4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_6_top3_bot3_asym",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "ivory_minimal",
+          "nameId": "Ivory Minimalist",
+          "nameEn": "Ivory Minimalist",
+          "descId": "Krem bersih, kertas sobek, script romantis & galeri lega",
+          "descEn": "Clean cream, torn paper, romantic script & airy gallery",
+          "themeId": "ivory",
+          "textureId": "grain",
+          "fontId": "romantic",
+          "carouselSeq": [
+              {
+                  "tplId": "c_cover_stamp",
+                  "frameId": "arch",
+                  "stickerId": "stamp_heart",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_hero_1",
+                  "frameId": "torn",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2v",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "double_rule",
+                  "stickerId": "floral_corner",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_cols_3_clean",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_hero1_3strip",
+                  "frameId": "torn",
+                  "stickerId": "stamp_heart",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_bleed_trio",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_6",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_top_bleed_quote",
+                  "frameId": "arch",
+                  "stickerId": "floral_corner",
+                  "textureId": "grain"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_heritage_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_vert_horiz",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_3_left2_right1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_hero_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_5_top2_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_grid_8",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "zine_newsprint",
+          "nameId": "Editorial Zine / Koran",
+          "nameEn": "Editorial Zine",
+          "descId": "Kertas zine, sampul majalah, roll film 35mm & garis editorial",
+          "descEn": "Zine paper, magazine masthead, 35mm film & editorial rules",
+          "themeId": "newsprint",
+          "textureId": "grain",
+          "fontId": "editorial",
+          "carouselSeq": [
+              {
+                  "tplId": "c_magazine_cover",
+                  "frameId": "border",
+                  "stickerId": "editorial_rule",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_filmstrip_3",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "date_badge",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "editorial_rule",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "border",
+                  "stickerId": "date_badge",
+                  "textureId": "grain"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_chapter_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_duo_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_flank_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_5_center_flank4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_hero1_grid6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_12_story_grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "cinema_mono",
+          "nameId": "Cinema Monochrome",
+          "nameEn": "Cinema Monochrome",
+          "descId": "Gelap sinematik, roll film 35mm, strip 4 & B&W kontras",
+          "descEn": "Cinematic dark, 35mm film, 4-strip & high-contrast B&W",
+          "themeId": "dark",
+          "textureId": "solid",
+          "fontId": "modern",
+          "carouselSeq": [
+              {
+                  "tplId": "c_full_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "filter": "noir"
+              },
+              {
+                  "tplId": "c_filmstrip_3",
+                  "frameId": "film35",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_cinema_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_overlap_duo_top",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_letterbox_duo",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_cinema_4",
+                  "frameId": "film35",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_contact_strip_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_asym_inset_3",
+                  "frameId": "matte_dark",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_grid_8_clean",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_full_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_offset_diag",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_contact_strip_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_filmstrip_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_9_hero_8grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_wide_band_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "kinfolk_alabaster",
+          "nameId": "Kinfolk Warm Alabaster",
+          "nameEn": "Kinfolk Warm Alabaster",
+          "descId": "Ruang napas editorial luas, kertas kapas & ritme tenang",
+          "descEn": "Airy editorial negative space, cotton paper & calm rhythm",
+          "themeId": "kinfolk",
+          "textureId": "img:paper-cotton",
+          "fontId": "cormorant_light",
+          "carouselSeq": [
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_overlap_inset_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_breather_landscape",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "editorial_rule",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "editorial_rule",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "hairline",
+                  "stickerId": "editorial_rule",
+                  "textureId": "img:paper-cotton"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_breather_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_overlap_inset_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_asym_2_wv",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_3_mosaic_gap",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_flank6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cotton"
+              }
+          ]
+      },
+      {
+          "id": "vogue_noir_editorial",
+          "nameId": "Vogue High-Contrast Noir",
+          "nameEn": "Vogue High-Contrast Noir",
+          "descId": "Monokrom kontras tajam, letterbox 2.39:1 & tipografi tegas",
+          "descEn": "High-contrast noir, 2.39:1 letterbox & bold editorial type",
+          "themeId": "vogue_noir",
+          "textureId": "solid",
+          "fontId": "playfair_black",
+          "carouselSeq": [
+              {
+                  "tplId": "c_edge_title_bot",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "filter": "noir"
+              },
+              {
+                  "tplId": "c_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_asym_inset_3",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_overlap_duo_top",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_letterbox_duo",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_cinema_4",
+                  "frameId": "film35",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_contact_strip_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_asym_inset_3",
+                  "frameId": "matte_dark",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_grid_8_clean",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "c_full_1",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_offset_diag",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_asym_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_contact_strip_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_filmstrip_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_9_hero_8grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_wide_band_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "tuscan_olive_archive",
+          "nameId": "Tuscan Clay & Olive",
+          "nameEn": "Tuscan Clay & Olive",
+          "descId": "Nuansa hangat Mediterania, linen alami & komposisi berlapis",
+          "descEn": "Warm Mediterranean tones, natural linen & layered spreads",
+          "themeId": "tuscan",
+          "textureId": "img:linen-beige",
+          "fontId": "classic",
+          "carouselSeq": [
+              {
+                  "tplId": "c_overlap_inset_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_overlap_duo_top",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "date_badge",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "washi_tape",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "clean",
+                  "stickerId": "date_badge",
+                  "textureId": "img:linen-beige"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_heritage_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_vert_horiz",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_3_left2_right1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_breather_float_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_hero_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_5_top2_bot3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_grid_8",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              },
+              {
+                  "tplId": "m_panoramic_quote",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:linen-beige"
+              }
+          ]
+      },
+      {
+          "id": "kodachrome_cinema",
+          "nameId": "Cinematic Kodachrome",
+          "nameEn": "Cinematic Kodachrome",
+          "descId": "Contact strip analog, frame 2.39:1 & grain film halus",
+          "descEn": "Analog contact strips, 2.39:1 cinema frames & subtle film grain",
+          "themeId": "kodachrome",
+          "textureId": "grain",
+          "fontId": "editorial",
+          "carouselSeq": [
+              {
+                  "tplId": "c_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_contact_strip_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_letterbox_duo",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_overlap_duo_top",
+                  "frameId": "double_rule",
+                  "stickerId": "editorial_rule",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_letterbox_duo",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_cinema_4",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_contact_strip_3",
+                  "frameId": "torn",
+                  "stickerId": "editorial_rule",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_asym_inset_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_grid_8_clean",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_full_1",
+                  "frameId": "clean",
+                  "stickerId": "editorial_rule",
+                  "textureId": "grain",
+                  "filter": "warm"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_chapter_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_center_duo_2",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_flank_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_4_2x2_wide",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_5_center_flank4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_hero1_grid6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_12_story_grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              }
+          ]
+      },
+      {
+          "id": "botanical_press",
+          "nameId": "Botanical Archive",
+          "nameEn": "Botanical Archive",
+          "descId": "Arsip kertas krem botani dengan ruang napas & tipografi serif",
+          "descEn": "Botanical paper archive with generous whitespace & serif type",
+          "themeId": "botanical",
+          "textureId": "img:paper-cream",
+          "fontId": "playfair_reg",
+          "carouselSeq": [
+              {
+                  "tplId": "c_breather_portrait",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_overlap_inset_1",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "grain"
+              },
+              {
+                  "tplId": "c_breather_landscape",
+                  "frameId": "border",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_story_split",
+                  "frameId": "double_rule",
+                  "stickerId": "png:wax-seal-sage",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_split_2h",
+                  "frameId": "matte",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "warm"
+              },
+              {
+                  "tplId": "c_trio_3",
+                  "frameId": "rounded",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "c_quote_slide",
+                  "frameId": "torn",
+                  "stickerId": "png:floral-babybreath",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_asym_3_air",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "grain",
+                  "filter": "bw"
+              },
+              {
+                  "tplId": "c_grid_4",
+                  "frameId": "hairline",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "c_matte_1",
+                  "frameId": "hairline",
+                  "stickerId": "png:wax-seal-sage",
+                  "textureId": "img:paper-cream"
+              }
+          ],
+          "magazineSeq": [
+              {
+                  "tplId": "m_portrait_left_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_pano_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_2_offset_diag",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_letterbox_239",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_asym_3",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream",
+                  "bwPattern": "alt"
+              },
+              {
+                  "tplId": "m_contact_strip_4",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_filmstrip_6",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_bleed_strip_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "solid"
+              },
+              {
+                  "tplId": "m_9_hero_8grid",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              },
+              {
+                  "tplId": "m_wide_band_1",
+                  "frameId": "clean",
+                  "stickerId": "none",
+                  "textureId": "img:paper-cream"
+              }
+          ]
+      }
   ];
 
   const DEFAULT_TEMPLATES = JSON.parse(JSON.stringify(TEMPLATES));
@@ -1454,6 +6076,12 @@
     for (let i = 0; i < slotCount; i++) {
       validMap.set('slot:' + i, { uid: 'slot:' + i, kind: 'slot', idx: i, visible: true, locked: false, opacity: 1 });
     }
+    if (page.stickerId && page.stickerId !== 'none') {
+      validMap.set('sticker:main', { uid: 'sticker:main', kind: 'sticker', key: 'main', visible: true, locked: false, opacity: 1 });
+    }
+    page.extraStickers.forEach(xs => {
+      if (xs && xs.id) validMap.set('xsticker:' + xs.id, { uid: 'xsticker:' + xs.id, kind: 'xsticker', refId: xs.id, visible: xs.visible !== false, locked: !!xs.locked, opacity: xs.opacity != null ? xs.opacity : 1 });
+    });
     const hasMainText = !!((page.title && String(page.title).trim()) || (page.subtitle && String(page.subtitle).trim()));
     if (!page.hideMainText || hasMainText) {
       validMap.set('text:main', { uid: 'text:main', kind: 'text', key: 'main', visible: true, locked: false, opacity: 1 });
@@ -1465,14 +6093,8 @@
     if (!page.hideFooter) {
       validMap.set('footer:main', { uid: 'footer:main', kind: 'footer', key: 'main', visible: true, locked: false, opacity: 1 });
     }
-    if (page.stickerId && page.stickerId !== 'none') {
-      validMap.set('sticker:main', { uid: 'sticker:main', kind: 'sticker', key: 'main', visible: true, locked: false, opacity: 1 });
-    }
     page.extraTexts.forEach(xt => {
       if (xt && xt.id) validMap.set('xtext:' + xt.id, { uid: 'xtext:' + xt.id, kind: 'xtext', refId: xt.id, visible: xt.visible !== false, locked: !!xt.locked, opacity: xt.opacity != null ? xt.opacity : 1 });
-    });
-    page.extraStickers.forEach(xs => {
-      if (xs && xs.id) validMap.set('xsticker:' + xs.id, { uid: 'xsticker:' + xs.id, kind: 'xsticker', refId: xs.id, visible: xs.visible !== false, locked: !!xs.locked, opacity: xs.opacity != null ? xs.opacity : 1 });
     });
 
     const existing = Array.isArray(page.layers) ? page.layers : [];
@@ -2020,7 +6642,7 @@
 
       page.slots = chosenAdapted.map((rect, sIdx) => {
         const picked = assignments[sIdx];
-        let filter = 'color';
+        let filter = ov.filter || 'color';
         if (ov.bwPattern === 'alt' && sIdx % 2 === 1) filter = 'bw';
         else if (isNoirSeries) filter = sIdx % 2 === 0 ? 'noir' : 'bw';
         else if (chosenTpl.breather && pageIdx > 0 && artDir.filters.length > 1) {

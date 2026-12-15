@@ -9,15 +9,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="./css/studio.css?v=4.5.11">
+<link rel="stylesheet" href="./css/studio.css?v=4.5.13">
 </head>
 <body>
 <header class="bar">
   <div class="bar-l">
     <a class="btn sm" href="../index.html" id="backBtn">Smart Log</a>
-    <div class="seg" role="tablist">
-      <button type="button" id="modeCarousel" class="act">Carousel Sosmed</button>
-      <button type="button" id="modeMagazine">Magazine Cetak</button>
+    <div class="seg has-pill" role="tablist" id="modeSeg">
+      <span class="seg-pill" id="modeSegPill" aria-hidden="true"></span>
+      <button type="button" id="modeCarousel" class="act" role="tab" aria-selected="true">Carousel</button>
+      <button type="button" id="modeMagazine" role="tab" aria-selected="false">Magazine</button>
     </div>
     <button type="button" class="btn sm icon-only" id="btnUndo" title="Undo (Ctrl+Z)" disabled></button>
     <button type="button" class="btn sm icon-only" id="btnRedo" title="Redo (Ctrl+Y)" disabled></button>
@@ -619,12 +620,12 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.5.11"></script>
-<script src="./js/studio-db.js?v=4.5.11"></script>
-<script src="./js/layout-engine.js?v=4.5.11"></script>
-<script src="./js/studio-io.js?v=4.5.11"></script>
-<script src="./js/studio-canvas.js?v=4.5.11"></script>
-<script src="./js/studio-ui.js?v=4.5.11"></script>
+<script src="../js/device-profiler.js?v=4.5.13"></script>
+<script src="./js/studio-db.js?v=4.5.13"></script>
+<script src="./js/layout-engine.js?v=4.5.13"></script>
+<script src="./js/studio-io.js?v=4.5.13"></script>
+<script src="./js/studio-canvas.js?v=4.5.13"></script>
+<script src="./js/studio-ui.js?v=4.5.13"></script>
 <script>
 (function () {
   'use strict';
@@ -702,7 +703,7 @@
     return SL_MOODBOARDS[norm] || SL_MOODBOARDS['studio-default'];
   }
   function readSmartLogPrefs() {
-    const out = { title: 'SMART LOG STUDIO', sub: '', tabTitle: '', theme: 'light', lang: 'id', acc: '', tabIcon: '', moodboard: 'studio-default', lastDarkMoodboard: 'studio-default', brand: null, palette: null };
+    const out = { title: 'SMART LOG STUDIO', sub: '', tabTitle: '', backTitle: 'Smart Log', theme: 'light', lang: 'id', acc: '', tabIcon: '', moodboard: 'studio-default', lastDarkMoodboard: 'studio-default', brand: null, palette: null };
     try {
       const b = localStorage.getItem('SL_STUDIO_BRAND');
       if (b) Object.assign(out, JSON.parse(b));
@@ -724,6 +725,8 @@
           else if (brTop && brTop.title) out.title = brTop.title;
           if (c.tabTitle) out.tabTitle = c.tabTitle;
           else if (c.brandName) out.tabTitle = c.brandName;
+          const dynBack = (brTop && brTop.title) || c.brandName || c.tabTitle || '';
+          if (String(dynBack).trim()) out.backTitle = String(dynBack).trim();
           if (brTop && brTop.subtitle !== undefined) out.sub = brTop.subtitle;
           if (c.acc) out.acc = c.acc;
           if (c.tabIcon) out.tabIcon = c.tabIcon;
@@ -964,8 +967,7 @@
         state.selectedLayerUid = _hSlots > 0 ? ('slot:' + state.activeSlotIdx) : (_hLayers[0] ? _hLayers[0].uid : '');
       }
     }
-    $('#modeCarousel').classList.toggle('act', state.mode === 'carousel');
-    $('#modeMagazine').classList.toggle('act', state.mode === 'magazine');
+    syncModePill();
     syncSelectOptions();
     refreshAll(true);
     updateUndoUI();
@@ -1094,6 +1096,29 @@
   });
 
   // ==================== Actions & Listeners ====================
+  function syncModePill() {
+    const seg = $('#modeSeg');
+    const pill = $('#modeSegPill');
+    const actBtn = state.mode === 'magazine' ? $('#modeMagazine') : $('#modeCarousel');
+    const cBtn = $('#modeCarousel');
+    const mBtn = $('#modeMagazine');
+    if (cBtn) {
+      cBtn.classList.toggle('act', state.mode === 'carousel');
+      cBtn.setAttribute('aria-selected', state.mode === 'carousel' ? 'true' : 'false');
+    }
+    if (mBtn) {
+      mBtn.classList.toggle('act', state.mode === 'magazine');
+      mBtn.setAttribute('aria-selected', state.mode === 'magazine' ? 'true' : 'false');
+    }
+    if (!seg || !pill || !actBtn) return;
+    const w = actBtn.offsetWidth;
+    const left = actBtn.offsetLeft;
+    if (w > 0) {
+      seg.classList.add('has-pill');
+      pill.style.width = w + 'px';
+      pill.style.transform = `translateX(${Math.max(0, left - 3)}px)`;
+    }
+  }
   function setMode(newMode) {
     if (state.mode === newMode) return;
     const prevMode = state.mode;
@@ -1106,8 +1131,7 @@
     ));
     state.mode = newMode;
     state.presetId = newMode === 'carousel' ? 'carousel_45' : 'mag_20x30';
-    $('#modeCarousel').classList.toggle('act', newMode === 'carousel');
-    $('#modeMagazine').classList.toggle('act', newMode === 'magazine');
+    syncModePill();
     state.tplCat = 'all';
     if (state.multiSelectUids) state.multiSelectUids.clear();
 
@@ -2056,19 +2080,20 @@
     state.pages.forEach(p => { if (p && !p.locked) p.bgColor = ''; });
     state.fontId = sp.fontId;
     if (state.mode === 'magazine') state.frameId = 'clean';
-    if (state.photos.length) {
-      state.pages = E.autoArrangePages(state.photos, state.mode, null, $('#inpTitle').value || L('Momen Spesial','Special Moments'), $('#inpSub').value || '12.12.26', sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle });
-      state.activePageIdx = 0; state.activeSlotIdx = 0;
-    } else {
-      const seq = (state.mode === 'carousel' ? sp.carouselSeq : sp.magazineSeq) || [];
-      state.pages.forEach((pg, i) => {
-        const ov = seq[Math.min(i, Math.max(0, seq.length - 1))] || {};
-        if (ov.tplId) E.changePageTemplate(pg, state.mode, ov.tplId);
-        pg.frameId = ov.frameId || (state.mode === 'magazine' ? 'clean' : null);
-        pg.textureId = ov.textureId || null;
-        pg.stickerId = ov.stickerId || 'none';
-      });
-    }
+    state.pageCount = 10;
+    state.pages = E.autoArrangePages(
+      state.photos,
+      state.mode,
+      10,
+      $('#inpTitle').value || L('Momen Spesial', 'Special Moments'),
+      $('#inpSub').value || '12.12.26',
+      sp,
+      { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: false, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle }
+    );
+    state.activePageIdx = 0;
+    state.activeSlotIdx = 0;
+    const _spFirstPg = state.pages[0];
+    state.selectedLayerUid = (_spFirstPg && _spFirstPg.slots && _spFirstPg.slots.length) ? 'slot:0' : '';
     refreshAll();
   });
 
@@ -3916,8 +3941,7 @@
         state.pages = Array.isArray(draft.pages) && draft.pages.length ? draft.pages : state.pages;
         state.activePageIdx = Math.min(draft.activePageIdx || 0, state.pages.length - 1);
         state.activeSlotIdx = 0;
-        $('#modeCarousel').classList.toggle('act', state.mode === 'carousel');
-        $('#modeMagazine').classList.toggle('act', state.mode === 'magazine');
+        syncModePill();
         syncSelectOptions();
         refreshAll();
         $('#draftModal').classList.remove('open');
@@ -4098,8 +4122,7 @@
             state.brandTitle = saved.brandTitle || state.brandTitle;
             state.pages = saved.pages;
             state.activePageIdx = Math.min(saved.activePageIdx || 0, state.pages.length - 1);
-            $('#modeCarousel').classList.toggle('act', state.mode === 'carousel');
-            $('#modeMagazine').classList.toggle('act', state.mode === 'magazine');
+            syncModePill();
             syncSelectOptions();
             const lbl = $('#saveStatus');
             if (lbl) lbl.textContent = L('Dipulihkan otomatis', 'Restored');
@@ -4120,7 +4143,8 @@
     document.title = isDefaultStudio
       ? (EN ? 'Smart Log Studio — Carousel & Print Magazine' : 'Smart Log Studio — Carousel & Majalah Cetak')
       : `${baseBrand} — Studio`;
-    setBtnIco('#backBtn', 'back', 'Smart Log');
+    const backLabel = (slBrand && slBrand.backTitle && slBrand.backTitle.trim()) ? slBrand.backTitle.trim() : 'Smart Log';
+    setBtnIco('#backBtn', 'back', backLabel);
     setBtnIco('#btnUndo', 'undo', '');
     setBtnIco('#btnRedo', 'redo', '');
     setBtnIco('#btnZoomOut', 'minus', '', 13);
@@ -4138,8 +4162,9 @@
     setBtnIco('#btnCloseGrid', 'close', L('Tutup (Esc)', 'Close (Esc)'));
     if ($('#gridModalTitle')) $('#gridModalTitle').textContent = L('Semua Halaman', 'All Pages');
     if ($('#gridModalHint')) $('#gridModalHint').textContent = L('Klik untuk lompat · Seret untuk urutkan', 'Click to jump · Drag to reorder');
-    $('#modeCarousel').textContent = L('Carousel Sosmed', 'Social Carousel');
-    $('#modeMagazine').textContent = L('Magazine Cetak', 'Print Magazine');
+    $('#modeCarousel').textContent = 'Carousel';
+    $('#modeMagazine').textContent = 'Magazine';
+    requestAnimationFrame(syncModePill);
     $('#btnResetProject').textContent = L('Reset', 'Reset');
     setBtnIco('#btnAutoArrange', 'sparkles', L('Susun Otomatis', 'Auto Arrange'));
     if ($('#btnOpenExportModal')) $('#btnOpenExportModal').title = L('Pengaturan & Ekspor Proyek', 'Project Settings & Export');
@@ -4270,7 +4295,7 @@
   let _resizeRaf = 0;
   window.addEventListener('resize', () => {
     if (_resizeRaf) cancelAnimationFrame(_resizeRaf);
-    _resizeRaf = requestAnimationFrame(() => { _resizeRaf = 0; syncResponsiveWorkspace(); });
+    _resizeRaf = requestAnimationFrame(() => { _resizeRaf = 0; syncResponsiveWorkspace(); syncModePill(); });
   });
 
   applyLanguage();
