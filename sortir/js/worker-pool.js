@@ -1,8 +1,9 @@
 /**
  * worker-pool.js
- * Mengelola hingga 6 Web Worker paralel untuk menganalisis ribuan foto dengan aman,
+ * Mengelola hingga 8 Web Worker paralel untuk menganalisis ribuan foto dengan aman,
  * menggabungkan hasil ke dalam Burst Stacks (Pose Mirip) via 64-bit dHash Hamming Distance,
- * mengisolasi file korup / 0 KB & duplikat biner, serta meneruskan metadata EXIF & gaya.
+ * menghitung relativeSharpness per burst, mengisolasi file korup / 0 KB & duplikat biner,
+ * serta meneruskan metadata EXIF, sceneType, groupBoundingBox, dan focusHotspots.
  */
 
 import { extractPhotoPreviewAndMeta, getAdaptiveDeviceProfile } from './raw-extractor.js';
@@ -63,8 +64,8 @@ function computeQualityScore(item) {
 
 /**
  * Mengelompokkan foto berpose mirip (Burst Stack) berdasarkan kedekatan dHash 64-bit & timestamp,
+ * menghitung relativeSharpness terhadap foto tertajam dalam burst yang sama,
  * lalu menandai pemenang tiap grup sebagai Rekomendasi Terbaik (isBestShot).
- * File korup & duplikat biner diisolasi agar tidak ikut cluster maupun terpilih isBestShot.
  */
 export function clusterBurstPhotos(results, options = {}) {
   const maxHamming = options.maxHamming ?? 10;
@@ -78,12 +79,14 @@ export function clusterBurstPhotos(results, options = {}) {
     if (r.isCorrupt || r.aiCategory === 'corrupt') {
       r.clusterId = null;
       r.isBestShot = false;
+      r.relativeSharpness = 0;
       r.aiCategory = 'corrupt';
       r._qualityScore = -2000;
       isolated.push(r);
     } else if (r.isDuplicate || r.aiCategory === 'duplicate') {
       r.clusterId = null;
       r.isBestShot = false;
+      r.relativeSharpness = 1;
       r.aiCategory = 'duplicate';
       r._qualityScore = -1500;
       isolated.push(r);
@@ -128,8 +131,11 @@ export function clusterBurstPhotos(results, options = {}) {
 
     let bestItem = null;
     let bestScore = -Infinity;
+    let maxSharpness = 1;
 
     for (const item of group) {
+      const sharp = Number(item.blurScore) || 0;
+      if (sharp > maxSharpness) maxSharpness = sharp;
       item.clusterId = cId;
       item.isBestShot = false;
       item._qualityScore = computeQualityScore(item);
@@ -137,6 +143,14 @@ export function clusterBurstPhotos(results, options = {}) {
         bestScore = item._qualityScore;
         bestItem = item;
       }
+    }
+
+    // Relative Burst Scoring: hitung relativeSharpness terhadap foto tertajam di burst
+    for (const item of group) {
+      const sharp = Number(item.blurScore) || 0;
+      item.relativeSharpness = group.length > 1
+        ? Math.round((sharp / maxSharpness) * 1000) / 1000
+        : 1;
     }
 
     if (group.length > 1 && bestItem) {
@@ -155,7 +169,11 @@ export function clusterBurstPhotos(results, options = {}) {
       for (const item of group) {
         if (item === bestItem) continue;
         if (item.aiCategory === 'passed') {
-          item.aiCategory = 'burst';
+          if (item.relativeSharpness < 0.68) {
+            item.aiCategory = 'blurry';
+          } else {
+            item.aiCategory = 'burst';
+          }
         }
       }
     } else if (group.length === 1 && bestItem) {
@@ -224,12 +242,6 @@ export class CullingWorkerPool {
     this.workers = [];
   }
 
-  /**
-   * Memproses seluruh daftar PhotoFileEntry secara paralel.
-   * Item korup (0 KB / header rusak) dan duplikat biner langsung diisolasi sebelum decode berat.
-   * @param {Array<Object>} entries
-   * @param {{ onProgress?: Function, onBatchReady?: Function }} callbacks
-   */
   async processAll(entries, callbacks = {}) {
     this.aborted = false;
     const { onProgress, onBatchReady, onPowerModeChange } = callbacks;
@@ -287,7 +299,11 @@ export class CullingWorkerPool {
       isCorrupt: Boolean(entry.isCorrupt),
       userStatus: 'auto',
       isBestShot: false,
-      clusterId: null
+      clusterId: null,
+      sceneType: 'object',
+      groupBoundingBox: null,
+      focusHotspots: [],
+      relativeSharpness: 1
     });
 
     const runOnWorker = (worker, workerIdx) => {
@@ -302,7 +318,6 @@ export class CullingWorkerPool {
           const entry = entries[idx];
 
           try {
-            // Isolasi instan file 0 KB / korup atau duplikat biner sebelum decode berat
             if (entry.size === 0) {
               const corruptItem = {
                 ...buildBaseEntryMeta(entry),
@@ -311,6 +326,7 @@ export class CullingWorkerPool {
                 aiCategory: 'corrupt',
                 isCorrupt: true,
                 blurScore: 0,
+                relativeSharpness: 0,
                 brightness: 0,
                 frameBrightness: 0,
                 earLeft: null,
@@ -360,6 +376,7 @@ export class CullingWorkerPool {
                   aiCategory: 'corrupt',
                   isCorrupt: true,
                   blurScore: 0,
+                  relativeSharpness: 0,
                   brightness: 0,
                   frameBrightness: 0,
                   earLeft: null,
@@ -415,7 +432,6 @@ export class CullingWorkerPool {
                   worker.addEventListener('message', handleMsg);
                   worker.addEventListener('error', handleErr);
 
-                  // Kirim menggunakan Standard Transferable ArrayBuffer (tanpa SharedArrayBuffer)
                   worker.postMessage(
                     {
                       type: 'ANALYZE',
@@ -468,6 +484,7 @@ export class CullingWorkerPool {
               aiCategory: entry.size === 0 ? 'corrupt' : 'auto',
               isCorrupt: entry.size === 0,
               blurScore: entry.size === 0 ? 0 : 80,
+              relativeSharpness: entry.size === 0 ? 0 : 1,
               brightness: 0,
               frameBrightness: 0,
               earLeft: null,
@@ -493,12 +510,10 @@ export class CullingWorkerPool {
           }
           if (onProgress) onProgress(completed, total, entry.name);
 
-          // Jeda napas 40ms per file saat Mode Hemat Baterai / Thermal Guard aktif
           if (this.lowPowerMode && !this.aborted && nextIndex < total) {
             await new Promise((r) => setTimeout(r, 40));
           }
 
-          // Jadwalkan foto berikutnya untuk worker ini
           step();
         };
 

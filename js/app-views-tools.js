@@ -839,7 +839,7 @@ function renderSettings() {
         </div>
         <div class="srow" style="flex-wrap:wrap;gap:8px">
           <span>${L('Bahasa (ID / EN)','Language (ID / EN)')}</span>
-          <div class="set-lang-seg" role="group" aria-label="${L('Bahasa','Language')}"><button type="button" class="set-lang-btn ${S.lang==='id'?'on':''}" data-a="setLang" data-v="id">Indonesia</button><button type="button" class="set-lang-btn ${S.lang==='en'?'on':''}" data-a="setLang" data-v="en">English</button></div>
+          <div class="set-lang-seg" data-lang="${S.lang==='en'?'en':'id'}" role="group" aria-label="${L('Bahasa','Language')}"><span class="set-lang-pill" aria-hidden="true"></span><button type="button" class="set-lang-btn ${S.lang==='id'?'on':''}" data-a="setLang" data-v="id">Indonesia</button><button type="button" class="set-lang-btn ${S.lang==='en'?'on':''}" data-a="setLang" data-v="en">English</button></div>
         </div>
         <div class="sl-tog-card ${c.timeGuardOn!==false?'is-active':''}">
           <div class="sl-tog-head">
@@ -860,18 +860,21 @@ function renderSettings() {
             </div>
           </div>
         </div>
-        <div class="srow" style="flex-wrap:wrap">
+        <div class="srow set-pin-row" style="flex-wrap:wrap;gap:10px">
           <div>
             <span>${L('PIN Kunci Mode Owner','Owner Lock PIN')}</span> ${hp('ownerPin')}
             <span class="pill ${hasPin?'ok':'mu'}" style="margin-left:6px;padding:2px 8px;font-size:10.5px;pointer-events:none">${hasPin?L('PIN Aktif','PIN Active'):L('Tanpa PIN','No PIN')}</span>
             <div class="mu" style="font-size:11px;margin-top:2px">${L('4–6 digit angka. Kosongkan untuk menonaktifkan kunci PIN.','4–6 numeric digits. Leave empty to disable PIN lock.')}</div>
           </div>
-          <div class="pin-ctrl">
-            <div class="pin-wrap">
-              <input id="ownerPinInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" value="${esc(S.ownerPin)}" placeholder="${(!S.ownerPin && S.ownerPinHash)?L('•••• (Tersinkron Cloud)','•••• (Cloud Synced)'):L('4–6 digit PIN','4–6 digit PIN')}">
-              <button type="button" class="pin-eye" data-a="togglePinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">👁</button>
+          <div class="pin-ctrl-col">
+            <div class="pin-ctrl">
+              <div class="pin-wrap">
+                <input id="ownerPinInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" value="${esc(S.ownerPin)}" placeholder="${(!S.ownerPin && S.ownerPinHash)?L('•••• (Tersinkron Cloud)','•••• (Cloud Synced)'):L('4–6 digit PIN','4–6 digit PIN')}">
+                <button type="button" class="pin-eye" data-a="togglePinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button>
+              </div>
+              ${hasPin ? `<button type="button" class="btn sm ghost pin-clear-btn" data-a="clearOwnerPin">${L('Hapus PIN','Clear PIN')}</button>` : ''}
             </div>
-            ${hasPin ? `<button type="button" class="btn sm ghost" data-a="clearOwnerPin">${L('Hapus PIN','Clear PIN')}</button>` : ''}
+            <div id="pinLenHint" class="pin-len-hint" hidden></div>
           </div>
         </div>
         <div class="set-sync-bar">
@@ -1231,8 +1234,8 @@ function renderSettings() {
     const quotaColor = quotaPct >= 85 ? 'var(--er)' : (quotaPct > 70 ? 'var(--wn)' : 'var(--ac)');
     const dupCount = S.jobs.length - new Set((S.jobs||[]).map(j=>String(j?.title||'').toLowerCase()+String(j?.eventDate||''))).size;
     panel = `<div class="guide-box"><b>${L('Kelola Data, Backup & Diagnostik Cloud:','Data Management, Backup & Cloud Diagnostics:')}</b> ${L('Cadangkan data lokal (JSON/CSV/Excel), hubungkan Google Apps Script untuk sinkronisasi otomatis, dan pantau kesehatan 7 lapisan sistem.','Back up local data (JSON/CSV/Excel), connect Google Apps Script for auto-sync, and monitor 7-layer system health.')}</div>
-      <div class="cols-eq" style="gap:14px">
-        <div class="card" style="margin:0">
+      <div class="cols-eq set-data-grid" style="gap:14px;align-items:stretch">
+        <div class="card set-backup-card" style="margin:0">
           <h3>${L('Penyimpanan & Backup','Storage & Backups')}</h3>
           <div class="pv" style="margin-bottom:6px">${L('Terpakai','Used')}: <b>${usedMb} MB / 5 MB (${quotaPct}%)</b> <span class="mu" style="font-size:11px">(${usedKb} KB)</span> · Job: <b>${S.jobs.length}</b> · Trash: <b>${S.trash.length}</b> · ${L('Duplikat','Duplicates')}: <b>${dupCount}</b>
             <div style="height:6px;border-radius:99px;background:var(--ln);overflow:hidden;margin-top:6px"><div style="height:100%;width:${quotaPct}%;background:${quotaColor};border-radius:99px;transition:width .25s ease"></div></div>
@@ -1261,7 +1264,7 @@ function renderSettings() {
           <label>${L('App Token (Opsional)','App Token (Optional)')} ${hp('appToken')}
             <div class="pin-wrap" style="width:100%;margin-top:5px">
               <input id="appTokenInp" type="password" autocomplete="new-password" data-cfg="appToken" value="${esc(c.appToken||'')}" placeholder="${L('Token rahasia doPost','Secret doPost token')}" style="width:100%;margin:0">
-              <button type="button" class="pin-eye" data-a="toggleTokenVis" aria-label="${L('Lihat/Sembunyikan Token','Show/Hide Token')}">👁</button>
+              <button type="button" class="pin-eye" data-a="toggleTokenVis" aria-label="${L('Lihat/Sembunyikan Token','Show/Hide Token')}">${ic('eye',15)}</button>
             </div>
           </label>
           <label>${L('Webhook URL (Opsional)','Webhook URL (Optional)')}<input type="url" data-cfg="webhookUrl" value="${esc(c.webhookUrl||'')}" placeholder="https://hooks.example.com/..."></label>
@@ -1276,7 +1279,7 @@ function renderSettings() {
           <label>Gemini API Key
             <div class="pin-wrap" style="width:100%;margin-top:4px">
               <input id="cfgGemKeyInp" type="password" data-cfg="geminiKey" value="${esc(c.geminiKey||'')}" placeholder="AIzaSy..." style="width:100%;margin:0">
-              <button type="button" class="pin-eye" data-a="toggleGemKeyVis" aria-label="Toggle Key">👁</button>
+              <button type="button" class="pin-eye" data-a="toggleGemKeyVis" aria-label="Toggle Key">${ic('eye',15)}</button>
             </div>
           </label>
           <div class="g2">
@@ -1463,7 +1466,7 @@ function showPinModal() {
   const S = ctx.S, V = ctx.V, INV = ctx.INV, CALC_TAB = ctx.CALC_TAB, SET_TAB = ctx.SET_TAB, SET_MOB_OPEN = ctx.SET_MOB_OPEN, MASTER_TAB = ctx.MASTER_TAB, MASTER_OPEN = ctx.MASTER_OPEN, MASTER_Q = ctx.MASTER_Q, MASTER_VIEW = ctx.MASTER_VIEW, SCHED_VIEW = ctx.SCHED_VIEW, SCHED_DATE = ctx.SCHED_DATE, SCHED_FILTER = ctx.SCHED_FILTER, TASK_FILTER = ctx.TASK_FILTER, TASK_Q = ctx.TASK_Q, EDIT_BOOKING_ID = ctx.EDIT_BOOKING_ID, EDIT_TASK_ID = ctx.EDIT_TASK_ID, CC_BOOK_ID = ctx.CC_BOOK_ID, SUM_PERIOD = ctx.SUM_PERIOD, SUM_METRIC = ctx.SUM_METRIC, SUM_START = ctx.SUM_START, SUM_END = ctx.SUM_END, AI_DRAWER_OPEN = ctx.AI_DRAWER_OPEN, AI_EXPANDED = ctx.AI_EXPANDED, AI_MSGS = ctx.AI_MSGS, AI_FALLBACK_MODE = ctx.AI_FALLBACK_MODE, DIAG_FILTER = ctx.DIAG_FILTER, DIAG_RUNNING = ctx.DIAG_RUNNING, DIAG_STEP_TXT = ctx.DIAG_STEP_TXT, DIAG_PCT = ctx.DIAG_PCT, DEFERRED_INSTALL_PROMPT = ctx.DEFERRED_INSTALL_PROMPT, ACTIVE_CLIENT_ID = ctx.ACTIVE_CLIENT_ID, ACTIVE_PID = ctx.ACTIVE_PID, ACTIVE_KEY = ctx.ACTIVE_KEY, HELP_Q = ctx.HELP_Q;
 
   const m = $('#pinModal'); m.hidden = false;
-  m.innerHTML = `<div class="modal-card"><h3 style="margin:0 0 8px">${L('Masukkan PIN Owner','Enter Owner PIN')}</h3><input id="pinCheckInp" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (4–6 digit)" autofocus onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-a=verifyPin]')?.click();}"><div id="pinLockMsg" hidden></div><div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end"><button type="button" class="btn sm ghost" data-a="closePin">${L('Batal','Cancel')}</button><button type="button" class="btn sm" data-a="verifyPin">${L('Buka','Unlock')}</button></div></div>`;
+  m.innerHTML = `<div class="modal-card pin-modal-card"><div class="pin-modal-head"><span class="pin-modal-ico" aria-hidden="true">${ic('lock',18)}</span><div><h3>${L('Masukkan PIN Owner','Enter Owner PIN')}</h3><p class="mu">${L('Masukkan 4–6 digit PIN untuk membuka akses penuh Owner.','Enter your 4–6 digit PIN to unlock full Owner access.')}</p></div></div><div class="pin-wrap pin-modal-wrap"><input id="pinCheckInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="${L('PIN (4–6 digit)','PIN (4–6 digits)')}" autofocus onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-a=verifyPin]')?.click();}"><button type="button" class="pin-eye" data-a="toggleCheckPinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button></div><div id="pinLockMsg" hidden></div><div class="pin-modal-actions"><button type="button" class="btn sm ghost" data-a="closePin">${L('Batal','Cancel')}</button><button type="button" class="btn sm" data-a="verifyPin">${L('Buka','Unlock')}</button></div></div>`;
   syncPinLockUi();
   if (Date.now() >= PIN_LOCK_UNTIL) setTimeout(() => $('#pinCheckInp')?.focus(), 30);
 }

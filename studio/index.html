@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="./css/studio.css?v=4.5.13">
+<link rel="stylesheet" href="./css/studio.css?v=4.6.1">
 </head>
 <body>
 <header class="bar">
@@ -622,10 +622,10 @@
 
 <script src="../js/device-profiler.js?v=4.5.13"></script>
 <script src="./js/studio-db.js?v=4.5.13"></script>
-<script src="./js/layout-engine.js?v=4.5.13"></script>
+<script src="./js/layout-engine.js?v=4.5.16"></script>
 <script src="./js/studio-io.js?v=4.5.13"></script>
 <script src="./js/studio-canvas.js?v=4.5.13"></script>
-<script src="./js/studio-ui.js?v=4.5.13"></script>
+<script src="./js/studio-ui.js?v=4.5.17"></script>
 <script>
 (function () {
   'use strict';
@@ -725,7 +725,8 @@
           else if (brTop && brTop.title) out.title = brTop.title;
           if (c.tabTitle) out.tabTitle = c.tabTitle;
           else if (c.brandName) out.tabTitle = c.brandName;
-          const dynBack = (brTop && brTop.title) || c.brandName || c.tabTitle || '';
+          const isDefNm = s => !s || /^smart\s*log(\s*studio)?$/i.test(String(s).trim());
+          const dynBack = !isDefNm(c.brandName) ? c.brandName : (!isDefNm(brTop && brTop.title) ? brTop.title : (!isDefNm(c.tabTitle) ? c.tabTitle : (c.brandName || (brTop && brTop.title) || c.tabTitle || '')));
           if (String(dynBack).trim()) out.backTitle = String(dynBack).trim();
           if (brTop && brTop.subtitle !== undefined) out.sub = brTop.subtitle;
           if (c.acc) out.acc = c.acc;
@@ -4261,6 +4262,7 @@
     if (e.key === 'smartlog.v4.unified' || e.key === 'SL_STUDIO_BRAND') {
       const prevTitle = slBrand.title;
       const prevTabTitle = slBrand.tabTitle;
+      const prevBackTitle = slBrand.backTitle;
       const next = readSmartLogPrefs();
       slBrand = next;
       applySmartLogTheme(next);
@@ -4276,7 +4278,7 @@
         EN = nextEn;
         applyLanguage();
         refreshAll(true);
-      } else if (next.tabTitle !== prevTabTitle || next.title !== prevTitle) {
+      } else if (next.tabTitle !== prevTabTitle || next.title !== prevTitle || next.backTitle !== prevBackTitle) {
         applyLanguage();
       }
     }

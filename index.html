@@ -13,7 +13,7 @@
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart Log &amp; Studio Suite V2</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=4.5.15">
+<link rel="stylesheet" href="./css/app.css?v=4.6.4">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -107,8 +107,8 @@ window.goSortirSmooth = function(e) {
 <script src="./js/ai-assistant.js"></script>
 <script src="./js/app-sync.js?v=4.5.15"></script>
 <script src="./js/app-views-core.js?v=4.5.15"></script>
-<script src="./js/app-views-tools.js?v=4.5.15"></script>
-<script src="./js/app-events.js?v=4.5.15"></script>
+<script src="./js/app-views-tools.js?v=4.6.2"></script>
+<script src="./js/app-events.js?v=4.6.4"></script>
 <script src="./js/app-diag.js?v=4.5.15"></script>
 <script>
 (()=>{
@@ -1044,10 +1044,13 @@ function syncStudioBrandCache() {
       : null;
     const acc = (c.acc || '#7C3AED').trim();
     const tabTitle = (c.tabTitle || c.brandName || b.title || 'Smart Log').trim();
+    const isDefNm = s => !s || /^smart\s*log(\s*studio)?$/i.test(String(s).trim());
+    const backTitle = (!isDefNm(c.brandName) ? c.brandName : (!isDefNm(b.title) ? b.title : (!isDefNm(c.tabTitle) ? c.tabTitle : (c.brandName || b.title || 'Smart Log')))).trim();
     const payload = {
       title: (c.brandName || b.title || 'SMART LOG STUDIO').trim(),
       sub: b.subtitle || '',
       tabTitle,
+      backTitle,
       theme: th,
       lang: lg,
       acc,
@@ -1279,7 +1282,7 @@ function patchCatatPreview(...args) { return viewsCoreApi.patchCatatPreview(...a
 function renderLogView(...args) { return viewsCoreApi.renderLogView(...args); }
 function genAccessKey(...args) { return viewsCoreApi.genAccessKey(...args); }
 viewsCoreApi = window.SmartLogAppViewsCore.init({
-  $, ic, L, t, tStatus, tm, rp, hp, pct, esc, fmtNum, fmtInp, fmtInvDate, parseRp,
+  $, ic, L, t, tStatus, rp, hp, pct, esc, fmtNum, fmtInp, fmtInvDate, parseRp,
   localDateStr, normCat, emptyState, getBrand, renderBrandBadgeHtml, HERO_GRADS,
   STD_CATS, Validate, getDeviceProf, getSystemAlertsAndSOPs, getSetupMetrics,
   computeMandiri, computeFreelance, computeVolume, calcCrewEstimate,

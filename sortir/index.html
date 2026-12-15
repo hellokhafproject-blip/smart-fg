@@ -27,7 +27,8 @@
           if (d && (d.lang === 'en' || d.lang === 'id')) document.documentElement.lang = d.lang;
           var cfg = d && d.cfg ? d.cfg : {};
           var brObj = d && (d.brand || cfg.brand) || null;
-          var brandName = ((brObj && brObj.title) || cfg.brandName || cfg.tabTitle || 'Smart Log').trim() || 'Smart Log';
+          var isDefNm = function(s) { return !s || /^smart\s*log(\s*studio)?$/i.test(String(s).trim()); };
+          var brandName = (!isDefNm(cfg.brandName) ? cfg.brandName : (!isDefNm(brObj && brObj.title) ? brObj.title : (!isDefNm(cfg.tabTitle) ? cfg.tabTitle : (cfg.brandName || (brObj && brObj.title) || cfg.tabTitle || 'Smart Log')))).trim() || 'Smart Log';
           window._slBrandName = brandName;
           var tIcon = cfg.tabIcon || 'none';
           var accCol = (acc && /^#[0-9a-f]{3,8}$/i.test(acc.trim())) ? acc.trim() : '#6a47e0';
@@ -1314,7 +1315,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
         <button type="button" class="btn btn-sm zoom-face-arrow" id="zoomFacePrevBtn" title="Wajah Sebelumnya" aria-label="Wajah Sebelumnya">
           <i data-lucide="chevron-left" width="14" height="14"></i>
         </button>
-        <button type="button" class="btn btn-sm zoom-face-pill" id="zoomFaceCycleBtn" title="Ganti Wajah (Tab)">
+        <button type="button" class="btn btn-sm zoom-face-pill" id="zoomFaceCycleBtn" title="Ganti Target Fokus (Tab)">
           <i data-lucide="scan-face" width="14" height="14"></i>
           <span id="zoomFaceCycleLabel">Wajah 1/1</span>
           <span class="desktop-kbd">(Tab)</span>
@@ -1536,6 +1537,16 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
               if (sp) sp.textContent = map[id];
             }
           });
+          var cfg = (d && d.cfg) || {};
+          var brObj = (d && (d.brand || cfg.brand)) || null;
+          var isDefNm = function(s) { return !s || /^smart\s*log(\s*studio)?$/i.test(String(s).trim()); };
+          var bName = (!isDefNm(cfg.brandName) ? cfg.brandName : (!isDefNm(brObj && brObj.title) ? brObj.title : (!isDefNm(cfg.tabTitle) ? cfg.tabTitle : (cfg.brandName || (brObj && brObj.title) || cfg.tabTitle || 'Smart Log')))).trim() || 'Smart Log';
+          window._slBrandName = bName;
+          var bEl = document.getElementById('sortirBackBtn');
+          var bLbl = document.getElementById('sortirBackLabel');
+          if (bLbl) bLbl.textContent = bName;
+          if (bEl) bEl.setAttribute('title', (isEn ? 'Back to ' : 'Kembali ke ') + bName);
+          if (bName && !/^smart\s*log$/i.test(bName)) document.title = 'Sortir Foto · ' + bName;
         } catch (_) {}
       }
       applySortirLangAndTheme();
@@ -1545,7 +1556,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
-  <script src="../studio/js/studio-db.js?v=3.5.0"></script>
-  <script type="module" src="./js/studio-ui.js?v=10"></script>
+  <script src="../studio/js/studio-db.js?v=4.5.13"></script>
+  <script type="module" src="./js/studio-ui.js?v=4.6.0"></script>
 </body>
 </html>

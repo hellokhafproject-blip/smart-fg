@@ -8,7 +8,7 @@
 
 * **RBAC Model**: 2-Role Architecture (**Owner** & **Client**) — Crew role removed to maximize core stability, bundle efficiency, and cross-device performance.
 
-* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v4.5.15`.
+* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v4.6.4`.
 
 ## 1. File Inventory (Current Production Set)
 
@@ -20,7 +20,7 @@
 | `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 160 lines (\~9.7 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 196 lines (\~11.5 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.5.15` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 233 lines (\~10.2 KB) |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v4.6.4` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 233 lines (\~10.2 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`), `getProfile()`/`getTier()`, `data-device-tier`, `data-input-mode`, `data-viewport`, & `data-low-spec` | 244 lines (\~7.5 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
 | `js/defaults.js` | Kamus `I18N` (ID/EN), `UMK_REGIONS`, `GL_DATA`/`GL_LABELS`, `STD_CATS`, dan `defaultState()` (`SmartLogDefaults`) | 221 lines (\~21.3 KB) |
@@ -45,7 +45,7 @@
 | `studio/js/studio-io.js` | Modul I/O & Ekspor **Studio Layout** (`SmartLogStudioIO.init(ctx)`): ekspor 300 DPI JPG/ZIP/PDF/PSD, `scheduleAutoSave`, `openExportModal`, impor/ekspor `.json`, & re-link foto | 559 lines (\~25.5 KB) |
 | `studio/js/studio-canvas.js` | Modul Interaksi Kanvas **Studio Layout** (`SmartLogStudioCanvas.init(ctx)`): `hitTestPoint`, `#pasteboardOverlay`, *magnetic snap*, *eyedropper*, *multi-select/distribute/scale*, `applyPanoramaSplit()`, `Alt+Drag` kloning, & *drag-and-drop* kanvas | 1,084 lines (\~52.6 KB) |
 | `studio/js/studio-ui.js` | Modul Renderer UI **Studio Layout** (`SmartLogStudioUI.init(ctx)`): `refreshAll`, `drawPreview`, `renderLayerPanel`, `renderCtxQuickBar`, `renderVisualPickers`, `renderThemes`, `renderTemplates`, `renderTray`, `renderStrip`, & `syncAllCustomSelects` | 1,262 lines (\~83.1 KB) |
-| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames, `42` Font Pairings, `53` PNG Stickers, `16` Output Presets (`5` Carousel + `11` Magazine), `50` Carousel Templates, `60` Magazine Spreads, `39` Art-Direction Series Presets, Anti-Monotony `autoArrangePages`, live DPI badge & bleed/spine guides | 3,855 lines (\~224.5 KB) |
+| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames, `42` Font Pairings, `53` PNG Stickers, `16` Output Presets (`5` Carousel + `11` Magazine), `50` Carousel Templates, `60` Magazine Spreads, `39` Art-Direction Series Presets (masing-masing 10 slide unik `carouselSeq` & 10 spread `magazineSeq`), Anti-Monotony `autoArrangePages`, live DPI badge & bleed/spine guides | 8,431 lines (\~392.8 KB) |
 | `studio/js/studio-db.js` | IndexedDB persistence (`SmartLogStudioDB`) for Studio project auto-save, photo/custom-sticker blobs, and `/sortir/` → `/studio/` photo handoff | 595 lines (\~21.6 KB) |
 
 ## 2. State, Storage & Multi-Device Sync Contract
@@ -336,4 +336,4 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 
 ## 12. Riwayat Versi & Pembaruan
 
-Seluruh catatan rilis kronologis (`v2.5.0` – `v4.5.15`) telah dipisahkan ke [`CHANGELOG.md`](./CHANGELOG.md) agar dokumen arsitektur ini tetap ringkas dan optimal dibaca secara utuh.
+Seluruh catatan rilis kronologis (`v2.5.0` – `v4.6.1`) telah dipisahkan ke [`CHANGELOG.md`](./CHANGELOG.md) agar dokumen arsitektur ini tetap ringkas dan optimal dibaca secara utuh.

@@ -489,7 +489,7 @@
         return;
       }
       $('#tplGrid').innerHTML = list.map(t =>
-        `<div role="button" tabindex="0" class="tpl-btn ${pg && pg.tplId === t.id ? 'act' : ''}" data-tpl="${t.id}">
+        `<div role="button" tabindex="0" class="tpl-btn${state.mode === 'magazine' ? ' is-mag' : ''}${pg && pg.tplId === t.id ? ' act' : ''}" data-tpl="${t.id}">
           <div class="tpl-btn-main">${E.renderTemplateSvg(t, isSpread, prAspect)}<span>${escHtml(ctx.EN ? (t.nameEn || t.name) : t.name)}</span></div>
           <div class="preset-acts">
             <button type="button" class="p-act-btn" data-tpl-overwrite="${t.id}" title="${tOver}" aria-label="${tOver}">${PRESET_ICONS.overwrite}</button>

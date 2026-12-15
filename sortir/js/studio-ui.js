@@ -358,11 +358,26 @@ function evaluateAiDecision(item) {
   const bright = Number(item.brightness) || 128;
   const frameB = item.frameBrightness != null ? Number(item.frameBrightness) : bright;
   const clipR = Number(item.faceClipRatio) || 0;
-  const hasFace = (item.facesDetected || 0) > 0 || item.earLeft != null || Boolean(item.faceBox);
-  const eyesClosed = Boolean(
-    item.eyesClosed ||
-      (item.earLeft != null && Math.min(item.earLeft, item.earRight ?? item.earLeft) < 0.18)
-  );
+  const facesCount = Number(item.facesDetected || 0);
+  const hasFace = facesCount > 0 || item.earLeft != null || (Boolean(item.faceBox) && !item.isFallbackHotspot);
+  const sceneType = item.sceneType || (!hasFace ? 'object' : facesCount >= 3 ? 'group' : facesCount === 2 ? 'couple' : 'solo');
+
+  // Aturan mata kontekstual: Group quorum >= 4 orang (lolos jika >= 80% mata terbuka), Object diabaikan
+  let eyesClosed = false;
+  if (sceneType !== 'object' && hasFace) {
+    if (sceneType === 'group' && facesCount >= 4 && Array.isArray(item.faceBoxes) && item.faceBoxes.length >= 4) {
+      const maxH = Math.max(...item.faceBoxes.map((fb) => Number(fb.h) || 0));
+      const core = item.faceBoxes.filter((fb) => (Number(fb.h) || 0) >= maxH * 0.45);
+      const pool = core.length > 0 ? core : item.faceBoxes;
+      const openCount = pool.filter((fb) => !fb.eyesClosed).length;
+      eyesClosed = (openCount / pool.length) < 0.80;
+    } else {
+      eyesClosed = Boolean(
+        item.eyesClosed ||
+          (item.earLeft != null && Math.min(item.earLeft, item.earRight ?? item.earLeft) < 0.18)
+      );
+    }
+  }
 
   // Artistic Exposure Guard: lindungi Low-Key/Strobist & High-Key/Studio saat slider digeser
   const isArtisticLowKey = item.lightingTag === 'Low-Key / Strobist' || (frameB < 38 && bright >= 72 && bright <= 185);
@@ -371,16 +386,24 @@ function evaluateAiDecision(item) {
   if (s.requireEyes && eyesClosed) {
     return { pass: false, reason: 'eyes_closed', label: 'Mata Terpejam', badgeCls: 'badge-warn' };
   }
-  if (sharp < s.minSharp) {
+
+  const effectiveMinSharp = sceneType === 'object' ? Math.round(s.minSharp * 0.85) : s.minSharp;
+  if (sharp < effectiveMinSharp) {
     return { pass: false, reason: 'blurry', label: 'Blur / Kurang Tajam', badgeCls: 'badge-warn' };
   }
+
+  // Relative Burst Scoring: foto dalam burst yang kalah tajam relatif (< 0.68) ikut terdeteksi
+  if (item.clusterId && !item.isBestShot && item.relativeSharpness != null && Number(item.relativeSharpness) < 0.68) {
+    return { pass: false, reason: 'blurry', label: 'Kalah Tajam (Burst)', badgeCls: 'badge-warn' };
+  }
+
   if ((!isArtisticLowKey && bright < s.minBright) || (!isArtisticHighKey && bright > s.maxBright)) {
     return { pass: false, reason: 'exposure', label: 'Cahaya Ekstrem', badgeCls: 'badge-warn' };
   }
   return {
     pass: true,
     reason: 'pass',
-    label: hasFace ? 'Lolos AI' : 'Lolos AI (Objek)',
+    label: sceneType === 'object' ? 'Lolos AI (Objek)' : (sceneType === 'group' ? 'Lolos AI (Grup)' : 'Lolos AI'),
     badgeCls: 'badge-pass'
   };
 }
@@ -858,6 +881,70 @@ function getItemFaces(item) {
   return [];
 }
 
+function getZoomTargets(item) {
+  if (!item) return { sceneType: 'object', targets: [] };
+  const detectedFaceCount = Number(item.facesDetected || 0);
+  const sceneType = item.sceneType || (
+    detectedFaceCount === 0 ? 'object'
+      : detectedFaceCount === 1 ? 'solo'
+        : detectedFaceCount === 2 ? 'couple'
+          : 'group'
+  );
+
+  if (sceneType === 'object' || detectedFaceCount === 0) {
+    const spots = Array.isArray(item.focusHotspots) && item.focusHotspots.length > 0
+      ? item.focusHotspots
+      : getItemFaces(item);
+    return {
+      sceneType: 'object',
+      targets: spots.map((sp, i) => ({
+        ...sp,
+        isHotspot: true,
+        hotspotIdx: i + 1,
+        hotspotTotal: spots.length
+      }))
+    };
+  }
+
+  const faces = getItemFaces(item);
+  if (sceneType === 'group' && faces.length > 0) {
+    let gBox = item.groupBoundingBox;
+    if (!gBox) {
+      let minX = 1, minY = 1, maxX = 0, maxY = 0;
+      for (const f of faces) {
+        if (f.x < minX) minX = f.x;
+        if (f.y < minY) minY = f.y;
+        if (f.x + f.w > maxX) maxX = f.x + f.w;
+        if (f.y + f.h > maxY) maxY = f.y + f.h;
+      }
+      gBox = {
+        x: Math.max(0, minX - 0.03),
+        y: Math.max(0, minY - 0.03),
+        w: Math.min(1, maxX - minX + 0.06),
+        h: Math.min(1, maxY - minY + 0.06)
+      };
+    }
+    const groupTarget = {
+      ...gBox,
+      isGroupFit: true,
+      sharpness: item.blurScore,
+      eyesClosed: Boolean(item.eyesClosed)
+    };
+    return {
+      sceneType: 'group',
+      targets: [
+        groupTarget,
+        ...faces.map((fc, i) => ({ ...fc, faceIdx: i + 1, faceTotal: faces.length }))
+      ]
+    };
+  }
+
+  return {
+    sceneType,
+    targets: faces.map((fc, i) => ({ ...fc, faceIdx: i + 1, faceTotal: faces.length }))
+  };
+}
+
 function syncZoomCanvasSize() {
   const stageW = els.zoomStage.clientWidth || 360;
   const stageH = els.zoomStage.clientHeight || 360;
@@ -886,38 +973,49 @@ function syncZoomCanvasSize() {
 }
 
 function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
-  const faces = getItemFaces(item);
+  const { sceneType, targets } = getZoomTargets(item);
   const detectedFaceCount = Number(item?.facesDetected || 0);
+  const safeIdx = targets.length ? ((faceIdx % targets.length) + targets.length) % targets.length : 0;
+  const box = targets[safeIdx] || null;
 
   if (els.zoomDetectBadge) {
-    if (detectedFaceCount > 0) {
-      els.zoomDetectBadge.textContent = `${detectedFaceCount} Wajah Terdeteksi`;
+    if (sceneType === 'group') {
+      els.zoomDetectBadge.textContent = `Fokus Grup (${detectedFaceCount} Wajah)`;
+      els.zoomDetectBadge.classList.remove('hidden', 'is-hotspot');
+      els.zoomDetectBadge.classList.add('is-faces');
+    } else if (detectedFaceCount > 0) {
+      els.zoomDetectBadge.textContent = detectedFaceCount > 1 ? `Fokus Wajah (${detectedFaceCount} Subjek)` : 'Fokus Wajah';
       els.zoomDetectBadge.classList.remove('hidden', 'is-hotspot');
       els.zoomDetectBadge.classList.add('is-faces');
     } else {
-      els.zoomDetectBadge.textContent = 'Fokus Area Tajam';
+      els.zoomDetectBadge.textContent = 'Fokus Area Tajam (Objek)';
       els.zoomDetectBadge.classList.remove('hidden', 'is-faces');
       els.zoomDetectBadge.classList.add('is-hotspot');
     }
   }
 
   if (els.zoomFaceNav) {
-    const hasMulti = detectedFaceCount > 1 && faces.length > 1;
+    const hasMulti = targets.length > 1;
     els.zoomFaceNav.classList.toggle('hidden', !hasMulti);
-    if (hasMulti && els.zoomFaceCycleLabel) {
-      const safeIdx = ((faceIdx % faces.length) + faces.length) % faces.length;
-      els.zoomFaceCycleLabel.textContent = `Wajah ${safeIdx + 1}/${faces.length}`;
+    if (hasMulti && els.zoomFaceCycleLabel && box) {
+      if (box.isGroupFit) {
+        els.zoomFaceCycleLabel.textContent = 'Semua Grup (Fit Baris Wajah)';
+      } else if (box.isHotspot || sceneType === 'object') {
+        els.zoomFaceCycleLabel.textContent = `Titik Tajam ${safeIdx + 1}/${targets.length}`;
+      } else if (sceneType === 'group') {
+        els.zoomFaceCycleLabel.textContent = `Wajah ${box.faceIdx}/${box.faceTotal}`;
+      } else {
+        els.zoomFaceCycleLabel.textContent = `Wajah ${safeIdx + 1}/${targets.length}`;
+      }
     }
   }
 
   if (!els.zoomFocusBox) return;
-  if (!faces.length) {
+  if (!box) {
     els.zoomFocusBox.classList.add('hidden');
     return;
   }
 
-  const safeIdx = ((faceIdx % faces.length) + faces.length) % faces.length;
-  const box = faces[safeIdx];
   els.zoomFocusBox.style.left = `${(box.x * 100).toFixed(3)}%`;
   els.zoomFocusBox.style.top = `${(box.y * 100).toFixed(3)}%`;
   els.zoomFocusBox.style.width = `${(box.w * 100).toFixed(3)}%`;
@@ -926,8 +1024,8 @@ function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
 
   const faceSharp = box.sharpness != null ? Number(box.sharpness) : Number(item?.blurScore || 0);
   const minSharp = Number(state?.sensitivity?.minSharp || 1500);
-  const isClosed = Boolean(box.eyesClosed);
-  const isBlurry = faceSharp < minSharp;
+  const isClosed = Boolean(box.eyesClosed) && !box.isHotspot && sceneType !== 'object';
+  const isBlurry = faceSharp < (sceneType === 'object' ? Math.round(minSharp * 0.85) : minSharp);
 
   if (isClosed) {
     els.zoomFocusBox.classList.add('is-alert');
@@ -938,11 +1036,12 @@ function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
   }
 
   if (els.zoomFocusTag) {
-    const isHotspot = Boolean(box.isFallbackHotspot || item?.isFallbackHotspot || detectedFaceCount === 0);
-    if (isHotspot) {
-      els.zoomFocusTag.textContent = `Area Tajam (${Math.round(faceSharp)})`;
+    if (box.isGroupFit) {
+      els.zoomFocusTag.textContent = `Baris Wajah Grup (${Math.round(faceSharp)})`;
+    } else if (box.isHotspot || sceneType === 'object') {
+      els.zoomFocusTag.textContent = `Titik Tajam ${safeIdx + 1}/${targets.length} (${Math.round(faceSharp)})`;
     } else {
-      const facePrefix = faces.length > 1 ? `Wajah ${safeIdx + 1}/${faces.length} · ` : '';
+      const facePrefix = box.faceTotal > 1 ? `Wajah ${box.faceIdx}/${box.faceTotal} · ` : '';
       const statusTxt = isClosed ? 'Merem' : (isBlurry ? `Kurang Tajam (${Math.round(faceSharp)})` : `Tajam (${Math.round(faceSharp)})`);
       els.zoomFocusTag.textContent = `${facePrefix}${statusTxt}`;
     }
@@ -966,15 +1065,27 @@ function resetZoomToFit(animate = true) {
 
 function focusZoomOnFace(item, animate = true, faceIdx = zState.faceIndex) {
   const { stageW, stageH, dispW, dispH } = syncZoomCanvasSize();
-  const faces = getItemFaces(item);
+  const { sceneType, targets } = getZoomTargets(item);
 
-  if (faces.length > 0) {
-    const safeIdx = ((faceIdx % faces.length) + faces.length) % faces.length;
+  if (targets.length > 0) {
+    const safeIdx = ((faceIdx % targets.length) + targets.length) % targets.length;
     zState.faceIndex = safeIdx;
-    const box = faces[safeIdx];
-    const facePxH = Math.max(8, (box.h || 0.15) * dispH);
-    const adaptiveScale = (0.40 * stageH) / facePxH;
-    const targetScale = Math.max(1.3, Math.min(8.0, adaptiveScale));
+    const box = targets[safeIdx];
+    let targetScale;
+    if (box.isGroupFit) {
+      const grpPxW = Math.max(16, (box.w || 0.4) * dispW);
+      const grpPxH = Math.max(16, (box.h || 0.25) * dispH);
+      const fitScale = Math.min((0.84 * stageW) / grpPxW, (0.65 * stageH) / grpPxH);
+      targetScale = Math.max(1.15, Math.min(4.5, fitScale));
+    } else if (box.isHotspot || sceneType === 'object') {
+      const spotPxH = Math.max(12, (box.h || 0.125) * dispH);
+      const spotScale = (0.34 * stageH) / spotPxH;
+      targetScale = Math.max(1.8, Math.min(4.8, spotScale));
+    } else {
+      const facePxH = Math.max(8, (box.h || 0.15) * dispH);
+      const adaptiveScale = (0.40 * stageH) / facePxH;
+      targetScale = Math.max(1.3, Math.min(8.0, adaptiveScale));
+    }
 
     const fx = box.x + (box.w || 0) / 2;
     const fy = box.y + (box.h || 0) / 2;
@@ -997,9 +1108,9 @@ function focusZoomOnFace(item, animate = true, faceIdx = zState.faceIndex) {
 
 function cycleZoomFace(delta = 1) {
   const item = state.resultMap.get(state.selectedId);
-  const faces = getItemFaces(item);
-  if (faces.length <= 1) return;
-  zState.faceIndex = (zState.faceIndex + delta + faces.length) % faces.length;
+  const { targets } = getZoomTargets(item);
+  if (targets.length <= 1) return;
+  zState.faceIndex = (zState.faceIndex + delta + targets.length) % targets.length;
   focusZoomOnFace(item, true, zState.faceIndex);
 }
 

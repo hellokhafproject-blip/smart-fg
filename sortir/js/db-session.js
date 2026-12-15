@@ -3,8 +3,8 @@
  * Persistensi progres sesi Sortir Foto Cerdas di IndexedDB lokal browser.
  * Mendukung penyimpanan batch berkecepatan tinggi untuk 1.000–5.000 foto
  * agar progres kurasi tetap aman saat halaman dimuat ulang atau tab tertutup.
- * v2.8.5: Backward-compatible persistence untuk frameBrightness, exposureIssue,
- * lightingTag, sceneTag, isEditedVersion, exifMeta, pairedFiles metadata, isDuplicate, & isCorrupt.
+ * v4.6.0: Backward-compatible persistence untuk sceneType, groupBoundingBox,
+ * focusHotspots, relativeSharpness, serta metadata v2.8.5 lengkap.
  */
 
 const DB_NAME = 'SmartLogSortirDB';
@@ -110,7 +110,7 @@ export async function loadSession(sessionId) {
 
 /**
  * Menyimpan hasil analisis AI atau perubahan status dalam satu transaksi batch IndexedDB.
- * Backward-compatible dengan seluruh sesi lama dan menyimpan metadata v2.8.5 lengkap.
+ * Backward-compatible dengan seluruh sesi lama dan menyimpan metadata v4.6.0 lengkap.
  * @param {string} sessionId
  * @param {Array<Object>} items
  */
@@ -124,6 +124,17 @@ export async function savePhotoResultsBatch(sessionId, items) {
 
     for (const item of items) {
       const photoId = item.photoId || item.id;
+      const facesCount = item.facesDetected != null
+        ? Number(item.facesDetected)
+        : (Array.isArray(item.faceBoxes) ? item.faceBoxes.length : 0);
+      const inferredSceneType = facesCount === 0
+        ? 'object'
+        : facesCount === 1
+          ? 'solo'
+          : facesCount === 2
+            ? 'couple'
+            : 'group';
+
       store.put({
         uid: makeUid(sessionId, photoId),
         sessionId,
@@ -138,29 +149,33 @@ export async function savePhotoResultsBatch(sessionId, items) {
         timestamp: Number(item.timestamp) || 0,
         orientation: Number(item.orientation) || 1,
         aiCategory: item.aiCategory || 'pending',
-        userStatus: item.userStatus || 'auto', // 'auto' | 'picked' | 'rejected'
+        userStatus: item.userStatus || 'auto',
         isBestShot: Boolean(item.isBestShot),
         clusterId: item.clusterId || null,
         blurScore: Number(item.blurScore) || 0,
+        relativeSharpness: item.relativeSharpness != null ? Number(item.relativeSharpness) : 1,
         brightness: Number(item.brightness) || 0,
         frameBrightness: item.frameBrightness ?? null,
         faceClipRatio: item.faceClipRatio ?? 0,
         exposureIssue: item.exposureIssue || null,
         lightingTag: item.lightingTag || '',
         sceneTag: item.sceneTag || '',
+        sceneType: item.sceneType || inferredSceneType,
         isEditedVersion: Boolean(item.isEditedVersion),
         exifMeta: item.exifMeta || {},
         isDuplicate: Boolean(item.isDuplicate),
         duplicateOf: item.duplicateOf || '',
         isCorrupt: Boolean(item.isCorrupt),
         extractError: item.extractError || '',
-        facesDetected: item.facesDetected != null ? Number(item.facesDetected) : (Array.isArray(item.faceBoxes) ? item.faceBoxes.length : 0),
+        facesDetected: facesCount,
         isFallbackHotspot: Boolean(item.isFallbackHotspot),
         earLeft: item.earLeft ?? null,
         earRight: item.earRight ?? null,
         smileScore: item.smileScore ?? null,
         faceBox: item.faceBox || null,
         faceBoxes: Array.isArray(item.faceBoxes) ? item.faceBoxes : [],
+        groupBoundingBox: item.groupBoundingBox || null,
+        focusHotspots: Array.isArray(item.focusHotspots) ? item.focusHotspots : [],
         dHash: item.dHash || '',
         updatedAt: now
       });
