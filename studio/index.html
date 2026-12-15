@@ -9,364 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-<style>
-  @font-face{font-family:"Playfair Display";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Regular.woff2") format("woff2")}
-  @font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Bold.woff2") format("woff2")}
-  @font-face{font-family:"Playfair Display";font-style:normal;font-weight:900;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Black.woff2") format("woff2")}
-  @font-face{font-family:"Playfair Display";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/PlayfairDisplay-Italic.woff2") format("woff2")}
-  @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:300;font-display:swap;src:url("./assets/fonts/CormorantGaramond-Light.woff2") format("woff2")}
-  @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url("./assets/fonts/CormorantGaramond-SemiBold.woff2") format("woff2")}
-  @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/CormorantGaramond-Bold.woff2") format("woff2")}
-  @font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url("./assets/fonts/CormorantGaramond-Italic.woff2") format("woff2")}
-  @font-face{font-family:"Cinzel";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Cinzel-Regular.woff2") format("woff2")}
-  @font-face{font-family:"Cinzel";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/Cinzel-Bold.woff2") format("woff2")}
-  @font-face{font-family:"Dancing Script";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/DancingScript-Bold.woff2") format("woff2")}
-  @font-face{font-family:"Montserrat";font-style:normal;font-weight:300;font-display:swap;src:url("./assets/fonts/Montserrat-Light.woff2") format("woff2")}
-  @font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url("./assets/fonts/Montserrat-Medium.woff2") format("woff2")}
-  @font-face{font-family:"Montserrat";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/Montserrat-Bold.woff2") format("woff2")}
-  @font-face{font-family:"Bebas Neue";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/BebasNeue-Regular.woff2") format("woff2")}
-  @font-face{font-family:"Alex Brush";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AlexBrush-Regular.woff2") format("woff2")}
-  @font-face{font-family:"Brittany Signature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/BrittanySignature.woff2") format("woff2")}
-  @font-face{font-family:"Cerita Senja";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/CeritaSenjaFREE.woff2") format("woff2")}
-  @font-face{font-family:"Thesignature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Thesignature.woff2") format("woff2")}
-  @font-face{font-family:"Authentic Signature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AuthenticSignature.woff2") format("woff2")}
-  @font-face{font-family:"April June";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AprilJune.woff2") format("woff2")}
-  @font-face{font-family:"Aboutheart";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Aboutheart.woff2") format("woff2")}
-  :root{color-scheme:light;--bg:#f4f5f7;--pn:#ffffff;--pn2:#f8fafc;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--pr:#7C3AED;--pr2:#6D28D9;--on:#ffffff;--ok:#10b981;--wn:#f59e0b;--er:#ef4444}
-  html[data-theme="dark"]{color-scheme:dark;--bg:#181A20;--pn:#21242C;--pn2:#2A2E38;--bd:rgba(255,255,255,0.10);--tx:#F4F4F6;--mu:#A1A7B3;--pr:#7C3AED;--pr2:#7C3AED;--on:#ffffff}
-  *{box-sizing:border-box}
-  body{margin:0;font:13.5px/1.45 "Inter",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;display:flex;flex-direction:column}
-  .bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--pn);border-bottom:1px solid var(--bd);flex-wrap:wrap}
-  .bar-l,.bar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .seg{display:inline-flex;background:var(--pn2);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:4px}
-  .seg button{border:0;background:transparent;color:var(--mu);font:600 12px/1 inherit;min-height:30px;padding:6px 11px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
-  .seg button.act{background:var(--pr2);color:var(--on,#fff)}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12px/1 inherit;cursor:pointer;text-decoration:none;transition:opacity .15s,border-color .15s}
-  .btn:hover{border-color:var(--pr)}
-  .btn.pr{background:var(--pr2);border-color:var(--pr2);color:var(--on,#fff)}
-  .btn.pr:hover{background:var(--pr2)}
-  .btn.sm{min-height:36px;padding:0 10px;font-size:11.5px}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  .ws{flex:1;display:grid;grid-template-columns:248px minmax(0,1fr) 348px;min-height:0;transition:grid-template-columns .18s ease}
-  .ws.hide-left{grid-template-columns:0 minmax(0,1fr) 348px}
-  .ws.hide-left .pane.left{padding:0;border-right:0;overflow:hidden}
-  .ws.hide-right{grid-template-columns:248px minmax(0,1fr) 0}
-  .ws.hide-right .pane.right{padding:0;border-left:0;overflow:hidden}
-  .ws.hide-left.hide-right{grid-template-columns:0 minmax(0,1fr) 0}
-  .wf-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;background:var(--pn2);border-bottom:1px solid var(--bd);font-size:11.5px;flex-wrap:wrap}
-  .wf-steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .wf-step{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--pn);color:var(--mu);font-weight:600;cursor:pointer;font-size:11px;touch-action:manipulation}
-  .wf-step.act{border-color:var(--pr);color:var(--pr);background:color-mix(in srgb,var(--pr) 10%,var(--pn))}
-  .wf-step.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--bd));color:var(--ok)}
-  .wf-step.wn{border-color:color-mix(in srgb,var(--wn) 60%,var(--bd));color:var(--wn)}
-  .ctx-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 10px;border-radius:10px;background:var(--pn);border:1px solid var(--bd);box-shadow:0 4px 14px rgba(0,0,0,.08);font-size:11.5px;max-width:860px;width:100%;justify-content:space-between}
-  .ctx-bar .ctx-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-  .pg-thumb.drag-over{border-color:var(--pr);transform:scale(1.04)}
-  .grid-ov{position:fixed;inset:0;z-index:60;background:rgba(15,17,23,.78);backdrop-filter:blur(6px);display:none;flex-direction:column;padding:18px}
-  .grid-ov.open{display:flex}
-  .grid-ov-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;color:#fff}
-  .grid-ov-body{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;align-content:start}
-  .grid-card{background:var(--pn);border:2px solid var(--bd);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
-  .grid-card.act{border-color:var(--pr)}
-  .grid-card canvas{width:100%;height:auto;border-radius:6px;display:block}
-  .grid-card-ft{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11.5px;font-weight:600}
-  .pane{background:var(--pn);border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 52px);overflow-y:auto;padding:12px}
-  .pane.right{border-right:0;border-left:1px solid var(--bd);padding:0}
-  .rtabs{display:grid;grid-template-columns:repeat(5,minmax(56px,1fr));border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--pn) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);position:sticky;top:0;z-index:15;overflow-x:auto;scrollbar-width:none}
-  .rtabs::-webkit-scrollbar{display:none}
-  .rtab{border:0;background:transparent;min-height:40px;padding:10px 6px;font:600 11.5px/1 inherit;color:var(--mu);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;transition:color .15s,background .15s,border-color .15s}
-  .layer-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
-  .layer-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);cursor:pointer;font-size:11.5px}
-  .layer-row.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 14%,var(--pn2))}
-  .layer-row.msel{border-color:#0EA5E9;background:color-mix(in srgb,#0EA5E9 13%,var(--pn2))}
-  .layer-row.locked{opacity:.82}
-  .layer-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-  .layer-acts{display:flex;align-items:center;gap:2px}
-  .lbtn{border:1px solid var(--bd);background:var(--pn);color:var(--tx);border-radius:6px;min-width:26px;height:26px;font-size:11px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
-  .layer-acts{gap:4px}
-  .lbtn:hover{border-color:var(--pr)}
-  .lbtn.off{opacity:.4}
-  .rtab.act{color:var(--pr);border-bottom-color:var(--pr);background:var(--pn)}
-  .rbody{padding:12px;-webkit-overflow-scrolling:touch}
-  .rpanel{display:none}.rpanel.act{display:block}
-  .stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 16px;min-height:0;overflow:auto;background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--tx) 11%,transparent) 1px,transparent 1px);background-size:18px 18px;gap:10px}
-  .stage-top{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:860px;gap:8px;flex-wrap:wrap}
-  .ws.hide-left.hide-right .stage-top{justify-content:center}
-  .stage-tools{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
-  .canvas-box{position:relative;display:flex;align-items:flex-start;justify-content:flex-start;flex:1;width:100%;min-height:260px;overflow:auto;padding:16px}
-  #previewCanvas{margin:auto;flex:0 0 auto;max-width:100%;max-height:calc(100dvh - 218px);border-radius:6px;box-shadow:0 14px 38px rgba(0,0,0,.22);cursor:grab;touch-action:none;background:#18181b}
-  .pal-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
-  .pal-dot{width:24px;height:24px;border-radius:50%;border:1px solid rgba(128,128,128,.45);cursor:pointer;padding:0;flex:none;transition:transform .12s,box-shadow .15s;touch-action:manipulation}
-  .pal-dot:hover{transform:scale(1.1)}
-  .pal-dot.act{box-shadow:0 0 0 2px var(--pn),0 0 0 4px var(--pr)}
-  .pal-custom{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 11px/1 inherit;cursor:pointer;touch-action:manipulation}
-  .pal-custom:hover{border-color:var(--pr)}
-  .pal-hex{font:600 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mu);padding:3px 6px;border-radius:6px;background:var(--pn);border:1px solid var(--bd)}
-  .pal-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-  #previewCanvas:active{cursor:grabbing}
-  .strip{display:flex;align-items:center;gap:8px;overflow-x:auto;max-width:100%;padding:6px 4px}
-  .pg-thumb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:9px;border:2px solid var(--bd);background:var(--pn);cursor:pointer;transition:border-color .15s}
-  .pg-thumb.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 10%,var(--pn))}
-  .pg-thumb canvas{display:block;border-radius:4px;height:56px;width:auto}
-  .pg-thumb span{font:600 10.5px/1 inherit;color:var(--mu)}
-  .tray-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-  .ico{width:14px;height:14px;display:inline-block;vertical-align:-2px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .btn .ico{margin-right:4px}
-  .btn.icon-only .ico,.lbtn .ico,.seg button .ico{margin-right:0}
-  .grid-card.drag-over{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr)}
-  .btn,.seg button,.lbtn,.rtab,.tpl-btn,.sw-btn,.pg-thumb,.ph-item{touch-action:manipulation}
-  .ph-item{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:2px solid transparent;cursor:grab;background:var(--pn2);transition:opacity .15s,border-color .15s}
-  .ph-item:active{cursor:grabbing}
-  .ph-item.used img{opacity:.45}
-  .ph-item.used:hover img{opacity:.85}
-  .ph-item img{width:100%;height:100%;object-fit:cover;display:block}
-  #previewCanvas.drop-over{outline:3px dashed var(--pr);outline-offset:4px}
-  .tray-filter{display:flex;gap:4px;margin-top:8px}
-  .tray-filter .btn{flex:1;min-height:26px;padding:0 6px;font-size:10.5px}
-  .tray-tools{display:flex;gap:4px;margin-top:6px;align-items:center}
-  .tray-tools select{flex:1;min-height:28px;margin-top:0;padding:3px 6px;font-size:11px}
-  .tray-tools .btn{flex:0 0 auto;min-height:28px;padding:0 8px;font-size:11px}
-  .tray-batch{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;padding:6px 8px;border-radius:8px;border:1px solid var(--pr);background:color-mix(in srgb,var(--pr) 10%,var(--pn));font-size:11px;flex-wrap:wrap}
-  .ph-item.sel{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 35%,transparent)}
-  .ph-chk{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:5px;border:1.5px solid #fff;background:rgba(15,23,42,.62);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
-  .ph-item.sel .ph-chk{background:var(--pr);border-color:var(--pr)}
-  .chk-inline{display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:11.5px;font-weight:600;color:var(--tx);cursor:pointer;line-height:1.35}
-  .chk-inline input{margin-top:2px;flex:none;accent-color:var(--pr)}
-  @media(pointer:coarse){
-    .lbtn{min-width:36px;height:36px;font-size:13px}
-    .btn,.btn.sm,select,input[type="text"],input[type="number"],.c-sel-btn,.sw-btn,.tpl-btn,.seg button,.tray-filter .btn,.nudge-pad .btn{min-height:42px}
-    .btn.sm{padding:0 12px}
-    .tray-filter .btn{font-size:11.5px}
-    .seg button{padding:6px 12px}
-    .rtab{padding:12px 4px;font-size:11.5px}
-    .wf-step{min-height:36px;padding:5px 12px}
-    .sw-btn,.tpl-btn{padding:8px 10px}
-    input[type="range"]{height:28px}
-  }
-  .ph-item:hover{border-color:var(--pr)}
-  .ph-badge{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px}
-  h4{margin:0 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
-  .grp{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
-  .grp:last-child{border-bottom:0;margin-bottom:0}
-  label.fld{display:block;font-size:11.5px;font-weight:600;color:var(--mu);margin-bottom:8px}
-  select option{background:var(--pn);color:var(--tx)}
-  select,input[type="text"],input[type="number"],textarea{width:100%;margin-top:4px;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font:inherit}
-  textarea{min-height:66px;resize:vertical}
-  input[type="range"]{width:100%;accent-color:var(--pr)}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .vpick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px;margin-top:4px;margin-bottom:8px}
-  .vpick-card{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;text-align:center;font-size:10px;font-weight:600;min-height:70px;touch-action:manipulation;transition:border-color .15s,background .15s}
-  .vpick-card:hover,.vpick-card.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
-  .vpick-thumb{width:100%;height:42px;border-radius:5px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--pn);border:1px solid var(--bd);position:relative}
-  #stickerGrid .vpick-thumb{height:48px;background:repeating-conic-gradient(color-mix(in srgb,var(--tx) 8%,transparent) 0% 25%,transparent 0% 50%) 50%/10px 10px}
-  .vpick-thumb img{max-width:92%;max-height:92%;object-fit:contain;display:block}
-  .vpick-thumb.cover img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
-  .vpick-lbl{width:100%;font-size:9.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-  .font-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:240px;overflow-y:auto;overflow-x:hidden;padding:2px;margin-top:4px;margin-bottom:8px}
-  .font-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;text-align:left;min-height:58px;touch-action:manipulation}
-  .font-card:hover,.font-card.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
-  .font-card-pair{display:flex;align-items:baseline;gap:6px;width:100%;overflow:hidden}
-  .font-card-sample{font-size:22px;line-height:1.15;color:var(--tx);white-space:nowrap}
-  .font-card{position:relative}
-  .font-del-btn{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;border:1px solid var(--bd);background:var(--pn);color:var(--mu);font:700 11px/1 inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.85}
-  .font-del-btn:hover{color:var(--er);border-color:var(--er);opacity:1}
-  .scope-bar{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--pn2);margin-bottom:10px}
-  .scope-seg{display:flex;gap:4px;flex-wrap:wrap}
-  .scope-pill{border:1px solid var(--bd);background:var(--pn);color:var(--mu);font:600 10.5px/1.1 inherit;padding:5px 8px;border-radius:7px;cursor:pointer;touch-action:manipulation}
-  .scope-pill.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 14%,var(--pn));color:var(--pr)}
-  .scope-pages{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-  .scope-pg-btn{min-width:26px;height:24px;padding:0 6px;border-radius:6px;border:1px solid var(--bd);background:var(--pn);color:var(--mu);font:600 10.5px/1 inherit;cursor:pointer}
-  .scope-pg-btn.act{border-color:var(--pr);background:var(--pr2);color:var(--on,#fff)}
-  .orn-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
-  .orn-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font:600 11px/1.1 inherit;cursor:pointer;touch-action:manipulation}
-  .orn-chip.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 14%,var(--pn));color:var(--pr)}
-  .orn-chip-del{border:0;background:transparent;color:var(--mu);font:700 12px/1 inherit;padding:0 2px;cursor:pointer}
-  .orn-chip-del:hover{color:var(--er)}
-  .font-card-script{font-size:13px;line-height:1.15;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .font-card-name{font-size:9.5px;color:var(--mu);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .layer-grip{display:inline-flex;align-items:center;justify-content:center;color:var(--mu);cursor:grab;touch-action:none;padding:4px 2px;flex:none;opacity:.75}
-  .layer-grip:hover{opacity:1;color:var(--tx)}
-  .layer-row{transition:transform 200ms cubic-bezier(0.2,0,0,1),box-shadow 150ms,background .15s}
-  .layer-row.dragging{transform:scale(1.02);box-shadow:0 8px 22px rgba(0,0,0,.28);z-index:4;opacity:.92;background:color-mix(in srgb,var(--pr) 20%,var(--pn2));border-color:var(--pr)}
-  .layer-drop-line{height:2px;border-radius:2px;background:var(--pr);box-shadow:0 0 6px var(--pr);margin:2px 0;pointer-events:none}
-  .rpanel .grp{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
-  .rpanel .grp:last-child{margin-bottom:0}
-  .rpanel h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
-  .rpanel label.fld{font-size:12px}
-  .rpanel select,.rpanel input[type="text"],.rpanel input[type="number"]{min-height:36px}
-  .val-num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--tx)}
-  .r-acc{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;overflow:hidden}
-  .r-acc>summary{list-style:none;cursor:pointer;padding:11px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);display:flex;align-items:center;justify-content:space-between;user-select:none;touch-action:manipulation}
-  .r-acc>summary::-webkit-details-marker{display:none}
-  .r-acc>summary::after{content:'▾';font-size:12px;transition:transform .18s ease}
-  .r-acc:not([open])>summary::after{transform:rotate(-90deg)}
-  .r-acc-body{padding:0 12px 12px;border-top:1px solid color-mix(in srgb,var(--bd) 55%,transparent);padding-top:10px}
-  .slot-status{display:flex;align-items:center;gap:10px;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);margin-bottom:10px}
-  .slot-status-thumb{width:46px;height:46px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:10px;font-weight:700}
-  .slot-status-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  #layerPropBox{overflow:visible}
-  .mag-clean-note{padding:8px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--pr) 40%,var(--bd));background:color-mix(in srgb,var(--pr) 8%,var(--pn));color:var(--tx);font-size:11px;line-height:1.4;margin-bottom:8px}
-  .c-sel{position:relative;width:100%;min-width:0;margin-top:4px}
-  .tray-tools .c-sel{margin-top:0;flex:1}
-  .c-sel-btn{width:100%;min-height:36px;padding:7px 36px 7px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:600 12px/1.25 inherit;display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left;position:relative;touch-action:manipulation;transition:border-color .15s}
-  .c-sel-btn:hover,.c-sel.open .c-sel-btn{border-color:var(--pr)}
-  .c-sel-lbl{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .c-sel-chev{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mu);transition:transform .15s}
-  .c-sel.open .c-sel-chev{transform:translateY(-50%) rotate(180deg);color:var(--pr)}
-  .c-sel-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:55;background:color-mix(in srgb,var(--pn) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:10px;padding:4px;box-shadow:0 12px 28px rgba(0,0,0,.26);max-height:220px;overflow-y:auto}
-  .c-sel.open .c-sel-menu{display:flex;flex-direction:column;gap:2px}
-  .c-sel-opt{border:0;background:transparent;color:var(--tx);font:500 12px/1.3 inherit;padding:8px 10px;border-radius:7px;text-align:left;cursor:pointer;touch-action:manipulation;min-height:34px}
-  .c-sel-opt:hover{background:var(--pn2)}
-  .c-sel-opt.act{background:color-mix(in srgb,var(--pr) 18%,var(--pn));color:var(--pr);font-weight:700}
-  .modal-card{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:18px;max-width:460px;width:100%;margin:auto;color:var(--tx);box-shadow:0 20px 50px rgba(0,0,0,.38);display:flex;flex-direction:column;gap:12px}
-  @keyframes pgSlideNext{from{opacity:.72;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
-  @keyframes pgSlidePrev{from{opacity:.72;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
-  @keyframes canvasDropSpring{0%{transform:scale(.97)}55%{transform:scale(1.015)}100%{transform:scale(1)}}
-  @keyframes stripRiseIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-  @keyframes modalFadeIn{from{opacity:0}to{opacity:1}}
-  @keyframes modalPopIn{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
-  @keyframes modalSheetUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-  .pg-anim-next{animation:pgSlideNext 240ms cubic-bezier(0.22,1,0.36,1) both}
-  .pg-anim-prev{animation:pgSlidePrev 240ms cubic-bezier(0.22,1,0.36,1) both}
-  .canvas-drop-spring{animation:canvasDropSpring 250ms cubic-bezier(0.22,1,0.36,1) both}
-  .pg-thumb.stagger-in{animation:stripRiseIn 240ms cubic-bezier(0.22,1,0.36,1) backwards;animation-delay:calc(var(--stagger-i,0) * 28ms)}
-  .btn:active,.seg button:active,.lbtn:active,.rtab:active,.tpl-btn:active,.sw-btn:active,.c-sel-btn:active{transform:scale(0.97)}
-  .grid-ov.open{display:flex;animation:modalFadeIn 200ms ease-out both}
-  .grid-ov.open .modal-card,.grid-ov.open .grid-ov-body,.grid-ov.open .draft-list{animation:modalPopIn 240ms cubic-bezier(0.22,1,0.36,1) both}
-  @media(max-width:767px){
-    .grid-ov{padding:12px}
-    #exportSettingsModal.grid-ov.open{justify-content:flex-end;padding:0}
-    #exportSettingsModal.grid-ov.open .modal-card{margin:0;max-width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom));animation:modalSheetUp 250ms cubic-bezier(0.22,1,0.36,1) both}
-  }
-  .pf-jump-wrap{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--wn) 45%,var(--bd));background:color-mix(in srgb,var(--wn) 10%,var(--pn2));max-height:132px;overflow-y:auto}
-  .pf-jump-title{font-size:11px;font-weight:700;color:var(--wn);display:flex;align-items:center;gap:5px}
-  .pf-jump-list{display:flex;flex-wrap:wrap;gap:5px}
-  .pf-jump-chip{border:1px solid color-mix(in srgb,var(--wn) 55%,var(--bd));background:var(--pn);color:var(--tx);border-radius:7px;padding:4px 8px;font:600 11px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;touch-action:manipulation;transition:border-color .15s,background .15s}
-  .pf-jump-chip:hover{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn))}
-  .present-ov{position:fixed;inset:0;width:100vw;height:100dvh;z-index:75;background:#050608;display:none;flex-direction:column;color:#fff;user-select:none;overflow:hidden}
-  .present-ov.open{display:flex;animation:modalFadeIn 220ms ease-out both}
-  .present-ov:fullscreen,.present-ov:-webkit-full-screen{width:100vw;height:100vh;background:#050608}
-  .present-top{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:12px;background:linear-gradient(to bottom,rgba(0,0,0,.78),rgba(0,0,0,.28) 65%,transparent);pointer-events:none;transition:opacity .25s ease}
-  .present-top>*{pointer-events:auto}
-  .present-stage{flex:1;width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0;touch-action:pan-y;overflow:hidden}
-  #presentCanvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block;object-fit:contain;border-radius:0;box-shadow:none;background:#14151a}
-  .present-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:7;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(15,17,23,.68);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px);touch-action:manipulation;transition:background .15s,opacity .15s}
-  .present-nav:hover{background:rgba(255,255,255,.2)}
-  .present-nav.prev{left:14px}.present-nav.next{right:14px}
-  @media(max-width:767px){.present-top{padding:10px 12px}.present-nav{width:36px;height:36px}.present-nav.prev{left:8px}.present-nav.next{right:8px}}
-  [data-anim="none"] .pg-anim-next,[data-anim="none"] .pg-anim-prev,[data-anim="none"] .canvas-drop-spring,[data-anim="none"] .pg-thumb.stagger-in,[data-anim="none"] .grid-ov.open,[data-anim="none"] .grid-ov.open .modal-card,[data-anim="none"] .grid-ov.open .grid-ov-body,[data-anim="none"] .grid-ov.open .draft-list,[data-anim="none"] .present-ov.open{animation:none !important}
-  [data-anim="none"] .btn:active,[data-anim="none"] .seg button:active,[data-anim="none"] .lbtn:active,[data-anim="none"] .rtab:active,[data-anim="none"] .tpl-btn:active,[data-anim="none"] .sw-btn:active,[data-anim="none"] .c-sel-btn:active{transform:none !important}
-  @media(prefers-reduced-motion:reduce){
-    .pg-anim-next,.pg-anim-prev,.canvas-drop-spring,.pg-thumb.stagger-in,.grid-ov.open,.grid-ov.open .modal-card,.grid-ov.open .grid-ov-body,.grid-ov.open .draft-list,.present-ov.open{animation:none !important}
-    .btn:active,.seg button:active,.lbtn:active,.rtab:active,.tpl-btn:active,.sw-btn:active,.c-sel-btn:active{transform:none !important}
-  }
-  .canvas-box.space-pan,#previewCanvas.space-pan{cursor:grab !important}
-  .canvas-box.space-pan:active,#previewCanvas.space-pan:active{cursor:grabbing !important}
-  @media(min-width:1024px){
-    body{height:100dvh;overflow:hidden}
-    .ws{flex:1;min-height:0}
-    .pane{height:100%;max-height:none;align-self:stretch}
-    .pane.right{overflow:hidden;display:flex;flex-direction:column}
-    .pane.right .rtabs{position:relative;top:auto;flex:none}
-    .pane.right .rbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  }
-
-  .draft-list{display:flex;flex-direction:column;gap:8px;max-width:680px;width:100%;margin:0 auto}
-  .draft-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);flex-wrap:wrap}
-  .nudge-pad{display:flex;align-items:center;gap:4px;margin-top:4px;margin-bottom:8px}
-  .nudge-pad .btn{flex:1;min-height:32px;padding:0}
-  @media(pointer:coarse){.vpick-card{min-height:68px}.font-card{min-height:56px}.nudge-pad .btn{min-height:38px}}
-    .swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-  .sw-btn{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11.5px;font-weight:600;cursor:pointer;text-align:left}
-  .sw-btn.act{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 25%,transparent)}
-  .sw-dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.4);flex:none}
-  .tpl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-  .tpl-btn{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);font-size:11px;font-weight:600;cursor:pointer;text-align:left;min-width:0}
-  .tpl-btn-main{display:flex;align-items:center;gap:8px;min-width:0}
-  .tpl-btn-main span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
-  .tpl-btn.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--pn));color:var(--pr)}
-  .preset-bar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
-  .preset-bar .btn{flex:1;min-width:0;font-size:10.5px;min-height:28px;padding:0 8px}
-  .preset-acts{display:flex;align-items:center;gap:3px;flex:none}
-  .tpl-btn .preset-acts{justify-content:flex-end;border-top:1px solid color-mix(in srgb,var(--bd) 55%,transparent);padding-top:4px}
-  .p-act-btn{width:22px;height:22px;border-radius:6px;border:1px solid var(--bd);background:var(--pn);color:var(--mu);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;transition:border-color .15s,color .15s,background .15s}
-  .p-act-btn:hover{color:var(--tx);border-color:var(--pr);background:color-mix(in srgb,var(--pr) 10%,var(--pn))}
-  .p-act-btn.del:hover{color:#ef4444;border-color:#ef4444;background:color-mix(in srgb,#ef4444 10%,var(--pn))}
-  .sp-card{width:100%;padding:8px 10px;margin-bottom:6px;border-radius:9px;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .sp-card:hover,.sp-card.act{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 10%,var(--pn))}
-  .sp-card b{display:block;font-size:12px}.sp-card small{display:block;font-size:11px;color:var(--mu)}
-  .pf-box{padding:9px;border-radius:9px;font-size:11.5px;margin-bottom:8px;border:1px solid var(--bd);background:var(--pn2)}
-  .pf-box.wn{border-color:color-mix(in srgb,var(--wn) 50%,var(--bd));background:color-mix(in srgb,var(--wn) 10%,var(--pn))}
-  .pf-box.ok{border-color:color-mix(in srgb,var(--ok) 50%,var(--bd));background:color-mix(in srgb,var(--ok) 10%,var(--pn))}
-  .mob-tabs{display:none}
-  @media(max-width:1023px){
-    .ws,.ws.hide-left,.ws.hide-right,.ws.hide-left.hide-right{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-    .ws.hide-left .pane.left,.ws.hide-right .pane.right{padding:12px;overflow-y:auto}
-    .pane{max-height:none;border-right:0;border-left:0;border-bottom:1px solid var(--bd);padding-bottom:max(14px,env(safe-area-inset-bottom))}
-    .pane.hide-mob,.pane.center.hide-mob-stage{display:none}
-    #btnToggleLeft,#btnToggleRight{display:none}
-    .mob-tabs{display:flex;gap:6px;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
-    .stage{padding:8px 10px;gap:7px}
-    .canvas-box{min-height:clamp(280px,56dvh,720px);padding:6px}
-    .strip{padding-bottom:max(8px,env(safe-area-inset-bottom))}
-  }
-  @media(min-width:600px) and (max-width:1023px){
-    .tray-grid{grid-template-columns:repeat(4,1fr)}
-    .swatches,.tpl-grid{grid-template-columns:repeat(3,1fr)}
-  }
-  @media(min-width:1024px) and (max-width:1279px){
-    .ws{grid-template-columns:216px minmax(0,1fr) 304px}
-    .ws.hide-left{grid-template-columns:0 minmax(0,1fr) 304px}
-    .ws.hide-right{grid-template-columns:216px minmax(0,1fr) 0}
-  }
-  @media(min-width:1680px){
-    .ws{grid-template-columns:276px minmax(0,1fr) 384px}
-    .ws.hide-left{grid-template-columns:0 minmax(0,1fr) 384px}
-    .ws.hide-right{grid-template-columns:276px minmax(0,1fr) 0}
-    .stage-top,.ctx-bar{max-width:1120px}
-  }
-  @media(max-width:767px){
-    body{overflow-x:hidden}
-    .bar{padding:6px 10px;gap:5px}
-    .wf-bar{padding:5px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-    .wf-steps{flex-wrap:nowrap;white-space:nowrap}
-    .stage-tools{justify-content:flex-start;flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:none;max-width:100%;width:100%;padding:6px 12px;-webkit-overflow-scrolling:touch}
-    .stage-tools::-webkit-scrollbar,.ctx-bar::-webkit-scrollbar{display:none}
-    .ctx-bar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;width:100%;padding:6px 12px;-webkit-overflow-scrolling:touch}
-    .ctx-bar .ctx-grp{flex-wrap:nowrap;white-space:nowrap}
-    .grid-ov{padding:12px}
-    .grid-ov-body{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
-  }
-  @media(max-width:380px){
-    .bar{padding:5px 8px;gap:4px}
-    .bar .btn.sm{padding:0 7px;font-size:11px}
-    .seg button{padding:6px 8px;font-size:11px}
-    .vpick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .font-grid{grid-template-columns:1fr}
-    .row2{grid-template-columns:1fr}
-    .tray-grid{grid-template-columns:repeat(2,1fr)}
-  }
-  html[data-device-tier="1"] .rtabs,
-  html[data-device-tier="1"] .c-sel-menu,
-  html[data-device-tier="1"] .grid-ov,
-  html[data-device-tier="1"] .present-nav,
-  html[data-low-spec="1"] .rtabs,
-  html[data-low-spec="1"] .c-sel-menu,
-  html[data-low-spec="1"] .grid-ov,
-  html[data-low-spec="1"] .present-nav{
-    backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
-  }
-  html[data-device-tier="1"] .rtabs,
-  html[data-device-tier="1"] .c-sel-menu,
-  html[data-low-spec="1"] .rtabs,
-  html[data-low-spec="1"] .c-sel-menu{
-    background:var(--pn) !important;
-  }
-  @font-face{font-family:"Thesignature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Thesignature.woff2") format("woff2")}
-  @font-face{font-family:"Aboutheart";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/Aboutheart.woff2") format("woff2")}
-  @font-face{font-family:"April June";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AprilJune.woff2") format("woff2")}
-  @font-face{font-family:"Authentic Signature";font-style:normal;font-weight:400;font-display:swap;src:url("./assets/fonts/AuthenticSignature.woff2") format("woff2")}
-</style>
+<link rel="stylesheet" href="./css/studio.css?v=4.5.3">
 </head>
 <body>
 <header class="bar">
@@ -453,6 +96,7 @@
       <span id="stageInfo" style="font-size:12px;font-weight:600;color:var(--mu)">Feed 4:5 • 1080×1350</span>
       <div class="stage-tools">
         <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="chkGuides" checked> <span id="lblGuides">Garis Bantu</span></label>
+        <button type="button" class="btn sm" id="btnTrimClip" title="Pratinjau Potong Tepi (W)"></button>
         <div class="seg" style="padding:2px">
           <button type="button" id="btnZoomOut" title="Perkecil" style="padding:4px 7px"></button>
           <button type="button" id="btnZoomFit" title="Pas Layar" style="padding:4px 8px">Fit</button>
@@ -473,6 +117,7 @@
 
     <div class="canvas-box" id="canvasBox">
       <canvas id="previewCanvas" width="720" height="900"></canvas>
+      <svg id="pasteboardOverlay" class="pasteboard-ov" aria-hidden="true"></svg>
     </div>
 
     <div class="strip" id="pageStrip"></div>
@@ -637,15 +282,15 @@
             <div id="stickerPosBox" style="display:none">
               <div class="row2">
                 <label class="fld"><span data-i18n-id="Geser X" data-i18n-en="Offset X">Geser X</span>
-                  <input type="range" id="rngStX" min="-0.55" max="0.55" step="0.01" value="0">
+                  <input type="range" id="rngStX" min="-1.50" max="1.50" step="0.01" value="0">
                 </label>
                 <label class="fld"><span data-i18n-id="Geser Y" data-i18n-en="Offset Y">Geser Y</span>
-                  <input type="range" id="rngStY" min="-0.55" max="0.55" step="0.01" value="0">
+                  <input type="range" id="rngStY" min="-1.50" max="1.50" step="0.01" value="0">
                 </label>
               </div>
               <div class="row2">
                 <label class="fld"><span data-i18n-id="Ukuran" data-i18n-en="Size">Ukuran</span> (<span class="val-num" id="lblStScale">1.00×</span>)
-                  <input type="range" id="rngStScale" min="0.25" max="2.50" step="0.05" value="1">
+                  <input type="range" id="rngStScale" min="0.15" max="5.00" step="0.05" value="1">
                 </label>
                 <label class="fld"><span data-i18n-id="Rotasi" data-i18n-en="Rotate">Rotasi</span> (<span class="val-num" id="lblStRot">0°</span>)
                   <input type="range" id="rngStRot" min="-180" max="180" step="5" value="0">
@@ -708,7 +353,7 @@
             <button type="button" class="btn sm" id="btnResetTextPos" data-i18n-id="Reset Posisi/Gaya" data-i18n-en="Reset Pos/Style">Reset Posisi/Gaya</button>
           </div>
           <label class="fld"><span data-i18n-id="Skala Ukuran" data-i18n-en="Size Scale">Skala Ukuran</span> (<span class="val-num" id="lblTScale">1.00×</span>)
-            <input type="range" id="rngTitleScale" min="0.6" max="1.8" step="0.05" value="1">
+            <input type="range" id="rngTitleScale" min="0.40" max="4.00" step="0.05" value="1">
           </label>
           <div class="row2">
             <label class="fld"><span data-i18n-id="Jarak Baris" data-i18n-en="Line Height">Jarak Baris</span> (<span class="val-num" id="lblLineHeight">1.25</span>)
@@ -720,10 +365,10 @@
           </div>
           <div class="row2">
             <label class="fld"><span data-i18n-id="Geser X" data-i18n-en="Offset X">Geser X</span>
-              <input type="range" id="rngTitleOffX" min="-0.35" max="0.35" step="0.02" value="0">
+              <input type="range" id="rngTitleOffX" min="-1.50" max="1.50" step="0.02" value="0">
             </label>
             <label class="fld"><span data-i18n-id="Geser Y" data-i18n-en="Offset Y">Geser Y</span>
-              <input type="range" id="rngTitleOffY" min="-0.35" max="0.35" step="0.02" value="0">
+              <input type="range" id="rngTitleOffY" min="-1.50" max="1.50" step="0.02" value="0">
             </label>
           </div>
         </div>
@@ -828,6 +473,7 @@
             </label>
             <button type="button" class="btn sm" id="btnDupSlot" data-i18n-id="Duplikat Slot" data-i18n-en="Duplicate Slot">Duplikat Slot</button>
           </div>
+          <button type="button" class="btn sm pr" id="btnSlotPanoramaSplit" style="width:100%;margin-top:8px;display:none" data-i18n-id="Bentangkan ke Slide Berikutnya (Panorama Split)" data-i18n-en="Span to Next Slide (Panorama Split)">Bentangkan ke Slide Berikutnya (Panorama Split)</button>
         </div>
         <div class="grp">
           <h4 data-i18n-id="Pre-Flight Check" data-i18n-en="Pre-Flight Check">Pre-Flight Check</h4>
@@ -973,9 +619,12 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.4.1"></script>
-<script src="./js/studio-db.js?v=4.4.1"></script>
-<script src="./js/layout-engine.js?v=4.4.1"></script>
+<script src="../js/device-profiler.js?v=4.5.3"></script>
+<script src="./js/studio-db.js?v=4.5.3"></script>
+<script src="./js/layout-engine.js?v=4.5.3"></script>
+<script src="./js/studio-io.js?v=4.5.3"></script>
+<script src="./js/studio-canvas.js?v=4.5.3"></script>
+<script src="./js/studio-ui.js?v=4.5.3"></script>
 <script>
 (function () {
   'use strict';
@@ -1016,6 +665,8 @@
     lock: 'M5 11h14v10H5zM7 11V7a5 5 0 0 1 10 0v4',
     unlock: 'M5 11h14v10H5zM7 11V7a5 5 0 0 1 9.9-1',
     palette: 'M12 2a10 10 0 1 0 0 20 2 2 0 0 0 2-2v-.5a1.5 1.5 0 0 1 1.5-1.5H18a4 4 0 0 0 4-4c0-5.52-4.48-10-10-10zM7.5 10.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM12 8.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM16.5 10.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z',
+    pipette: 'M2 22l1-1h3l9-9M3 21v-3l9-9M15 6l3-3 3 3-3 3M12 9l3 3',
+    crop: 'M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2',
     arrowR: 'M5 12h14M12 5l7 7-7 7',
     grip: 'M9 5h2v2H9zm0 6h2v2H9zm0 6h2v2H9zm4-12h2v2h-2zm0 6h2v2h-2zm0 6h2v2h-2z',
     move: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',
@@ -1238,6 +889,8 @@
     location: '',
     brandTitle: slBrand.title || 'SMART LOG STUDIO',
     showGuides: true,
+    trimClip: false,
+    eyedropperTarget: null,
     autoTheme: false,
     photos: [],
     photoMap: {},
@@ -1369,1769 +1022,42 @@
   }
 
   const SKIP_CSEL_IDS = new Set(['selTraySort', 'selTexture', 'selFrame', 'selSticker', 'selFont']);
-  function syncCustomSelectUI(sel) {
-    if (!sel || SKIP_CSEL_IDS.has(sel.id)) return;
-    sel.style.display = 'none';
-    sel.setAttribute('aria-hidden', 'true');
-    sel.tabIndex = -1;
-    let wrap = sel.nextElementSibling;
-    if (!wrap || !wrap.classList.contains('c-sel') || wrap.dataset.forId !== sel.id) {
-      wrap = document.createElement('div');
-      wrap.className = 'c-sel';
-      wrap.dataset.forId = sel.id;
-      wrap.innerHTML = `<button type="button" class="c-sel-btn" aria-expanded="false"><span class="c-sel-lbl"></span><svg class="c-sel-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="c-sel-menu"></div>`;
-      sel.insertAdjacentElement('afterend', wrap);
-      const btn = wrap.querySelector('.c-sel-btn');
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const willOpen = !wrap.classList.contains('open');
-        document.querySelectorAll('.c-sel.open').forEach(w => { w.classList.remove('open'); const b = w.querySelector('.c-sel-btn'); if (b) b.setAttribute('aria-expanded', 'false'); });
-        if (willOpen) {
-          wrap.classList.add('open');
-          btn.setAttribute('aria-expanded', 'true');
-          const menu = wrap.querySelector('.c-sel-menu');
-          if (menu) {
-            const rc = btn.getBoundingClientRect();
-            const spaceBelow = Math.max(0, window.innerHeight - rc.bottom - 12);
-            const spaceAbove = Math.max(0, rc.top - 12);
-            if (spaceBelow < 230 && spaceAbove > spaceBelow) {
-              menu.style.top = 'auto';
-              menu.style.bottom = 'calc(100% + 4px)';
-              menu.style.maxHeight = Math.min(220, Math.max(110, Math.floor(spaceAbove))) + 'px';
-            } else {
-              menu.style.top = 'calc(100% + 4px)';
-              menu.style.bottom = 'auto';
-              menu.style.maxHeight = Math.min(220, Math.max(110, Math.floor(spaceBelow))) + 'px';
-            }
-          }
-        }
-      });
-      wrap.querySelector('.c-sel-menu').addEventListener('click', (e) => {
-        const opt = e.target.closest('.c-sel-opt');
-        if (!opt) return;
-        sel.value = opt.dataset.val;
-        wrap.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-        syncCustomSelectUI(sel);
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-    }
-    const opts = Array.from(sel.options || []);
-    const activeOpt = opts.find(o => o.value === sel.value) || opts[0];
-    const lblEl = wrap.querySelector('.c-sel-lbl');
-    if (lblEl) lblEl.textContent = activeOpt ? activeOpt.textContent : '';
-    const menuEl = wrap.querySelector('.c-sel-menu');
-    if (menuEl) {
-      menuEl.innerHTML = opts.map(o => `<button type="button" class="c-sel-opt ${o.value === sel.value ? 'act' : ''}" data-val="${String(o.value).replace(/"/g, '&quot;')}">${o.textContent}</button>`).join('');
-    }
-  }
-  function syncAllCustomSelects(root = document) {
-    root.querySelectorAll('select').forEach(syncCustomSelectUI);
-  }
-
-  function syncDynamicRightControls() {
-    const pg = state.pages[state.activePageIdx];
-    const slotCount = pg && pg.slots ? pg.slots.length : 0;
-    if (slotCount > 0) state.activeSlotIdx = Math.max(0, Math.min(slotCount - 1, state.activeSlotIdx || 0));
-    else state.activeSlotIdx = 0;
-
-    if ($('#magCleanFrameNote')) $('#magCleanFrameNote').style.display = state.mode === 'magazine' ? 'block' : 'none';
-
-    const curAlign = (pg && pg.titleAlign) || 'center';
-    document.querySelectorAll('#txtAlignSeg [data-talign]').forEach(b => b.classList.toggle('act', b.dataset.talign === curAlign));
-
-    if ($('#lblSlotIdx')) $('#lblSlotIdx').textContent = `${L('Slot', 'Slot')} ${state.activeSlotIdx + 1}/${Math.max(1, slotCount)}`;
-    const thumbEl = $('#slotStatusThumb');
-    const nameEl = $('#lblSlotPhotoName');
-    const dimEl = $('#lblSlotPhotoDim');
-    const activeSlot = pg && pg.slots && pg.slots[state.activeSlotIdx];
-    const activePh = activeSlot && activeSlot.photoId ? state.photoMap[activeSlot.photoId] : null;
-    if (thumbEl && nameEl && dimEl) {
-      if (activePh && activePh.url) {
-        thumbEl.innerHTML = `<img src="${activePh.url}" alt="">`;
-        nameEl.textContent = activePh.name || L('Foto Terpasang', 'Placed Photo');
-        updateSlotDimReadout(pg, state.activeSlotIdx, activeSlot, activePh);
-      } else {
-        thumbEl.textContent = L('Kosong', 'Empty');
-        nameEl.textContent = L('Slot masih kosong', 'Slot is empty');
-        dimEl.textContent = L('Seret foto atau klik Ganti Foto', 'Drop photo or click Replace Photo');
-        dimEl.style.color = 'var(--mu)';
-      }
-    }
-    if ($('#btnTogglePageLock')) {
-      const isLocked = !!(pg && pg.locked);
-      $('#btnTogglePageLock').classList.toggle('pr', isLocked);
-      $('#btnTogglePageLock').innerHTML = `${ic('lock', 12)}${isLocked ? L('Halaman Terkunci', 'Page Locked') : L('Kunci Halaman', 'Lock Page')}`;
-    }
-    if ($('#btnRotatePagePhotos')) {
-      const filledCount = (pg && pg.slots) ? pg.slots.filter(s => s && s.photoId).length : 0;
-      $('#btnRotatePagePhotos').disabled = !(pg && pg.slots && pg.slots.length >= 2 && filledCount >= 1);
-    }
-    if ($('#btnSlotClearPhoto')) $('#btnSlotClearPhoto').disabled = !activePh;
-    if ($('#btnSlotCenterFace')) $('#btnSlotCenterFace').disabled = !activePh;
-    if ($('#selSlotFrameOverride')) $('#selSlotFrameOverride').value = (activeSlot && activeSlot.frameId) || '';
-    if ($('#slSlotShape')) $('#slSlotShape').value = (activeSlot && activeSlot.shape) || 'auto';
-    if ($('#rngSlotRot')) {
-      const rVal = (activeSlot && activeSlot.rot) || 0;
-      $('#rngSlotRot').value = rVal;
-      if ($('#lblSlotRot')) $('#lblSlotRot').textContent = rVal + '°';
-    }
-    if ($('#btnSlotFlipX')) $('#btnSlotFlipX').classList.toggle('pr', !!(activeSlot && activeSlot.flipX));
-    if ($('#selSlotShadow')) $('#selSlotShadow').value = (activeSlot && activeSlot.shadow) || 'none';
-    if ($('#rngSlotBorderW')) {
-      const bwVal = (activeSlot && activeSlot.borderWidth) || 0;
-      $('#rngSlotBorderW').value = bwVal;
-      if ($('#lblSlotBorderW')) $('#lblSlotBorderW').textContent = bwVal + 'px';
-    }
-    if ($('#inpSlotBorderC')) $('#inpSlotBorderC').value = (activeSlot && activeSlot.borderColor) || E.THEMES[state.themeId].accent || '#FFFFFF';
-    if ($('#btnDupSlot')) $('#btnDupSlot').disabled = !activeSlot;
-    if ($('#btnSlotPickPhoto')) $('#btnSlotPickPhoto').disabled = slotCount === 0;
-    if ($('#btnDelPage')) $('#btnDelPage').disabled = state.pages.length <= 1;
-    if ($('#btnMovePrev')) $('#btnMovePrev').disabled = state.activePageIdx <= 0;
-    if ($('#btnMoveNext')) $('#btnMoveNext').disabled = state.activePageIdx >= state.pages.length - 1;
-    if ($('#btnCopyStyleNext')) $('#btnCopyStyleNext').disabled = state.activePageIdx >= state.pages.length - 1;
-    if ($('#selSlotSwap')) {
-      const opts = [`<option value="">${L('Tukar dengan...', 'Swap with...')}</option>`];
-      for (let i = 0; i < slotCount; i++) {
-        if (i !== state.activeSlotIdx) opts.push(`<option value="${i}">${L('Slot', 'Slot')} ${i + 1}</option>`);
-      }
-      $('#selSlotSwap').innerHTML = opts.join('');
-      $('#selSlotSwap').value = '';
-    }
-  }
-
-  function syncSelectOptions() {
-    const pSel = $('#selPreset');
-    const pList = Object.values(E.PRESETS).filter(p => p.mode === state.mode);
-    pSel.innerHTML = pList.map(p => `<option value="${p.id}">${EN ? (p.labelEn || p.label) : p.label}</option>`).join('');
-    if (!pList.some(p => p.id === state.presetId)) state.presetId = pList[0].id;
-    pSel.value = state.presetId;
-
-    $('#selTexture').innerHTML = Object.values(E.TEXTURES).map(t => `<option value="${t.id}">${EN ? t.labelEn : t.labelId}</option>`).join('');
-    $('#selFrame').innerHTML = Object.values(E.FRAMES).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
-    $('#selSticker').innerHTML = Object.values(E.STICKERS).map(s => `<option value="${s.id}">${EN ? s.labelEn : s.labelId}</option>`).join('');
-    $('#selMomentType').innerHTML = Object.entries(E.MOMENT_TYPES).map(([k, v]) => `<option value="${k}">${EN ? (v.nameEn || v.nameId) : v.nameId}</option>`).join('');
-    $('#selFont').innerHTML = Object.values(E.FONT_PAIRINGS).map(f => `<option value="${f.id}">${f.name}</option>`).join('');
-    $('#selSlotFilter').innerHTML = Object.values(E.PHOTO_FILTERS).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
-    $('#selCustomSticker').innerHTML = state.customStickers.length
-      ? state.customStickers.map(s => `<option value="${s.id}">${s.name}</option>`).join('')
-      : `<option value="">${L('(Belum ada PNG diunggah)','(No PNG uploaded yet)')}</option>`;
-    const slShp = $('#slSlotShape');
-    if (slShp) {
-      slShp.innerHTML = Object.values(E.SLOT_SHAPES || {}).map(s => `<option value="${s.id}">${EN ? s.labelEn : s.labelId}</option>`).join('');
-    }
-    const sfOv = $('#selSlotFrameOverride');
-    if (sfOv) {
-      sfOv.innerHTML = `<option value="">${L('Ikuti Halaman', 'Follow Page')}</option>` + Object.values(E.FRAMES).map(f => `<option value="${f.id}">${EN ? f.labelEn : f.labelId}</option>`).join('');
-    }
-    syncDynamicRightControls();
-    syncAllCustomSelects();
-  }
-
-  const PRESET_ICONS = {
-    overwrite: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
-    rename: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-    del: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'
-  };
-
-  function renderSeriesList() {
-    const tOver = L('Timpa dengan gaya kanvas saat ini','Overwrite with current canvas style');
-    const tRen = L('Ubah nama preset','Rename preset');
-    const tDel = L('Hapus preset','Delete preset');
-    if (!E.SERIES_PRESETS.length) {
-      $('#seriesList').innerHTML = `<div style="font-size:11px;color:var(--mu);padding:8px 4px">${L('Belum ada series preset. Klik "+ Simpan Gaya Ini" atau "Pulihkan Preset Bawaan".','No series presets. Click "+ Save Style" or "Restore Default Presets".')}</div>`;
-      return;
-    }
-    const _pr = getActivePreset();
-    const _isSp = state.mode === 'magazine';
-    const _prAr = _pr.w / Math.max(1, _pr.h);
-    $('#seriesList').innerHTML = E.SERIES_PRESETS.map(sp => {
-      const thBg = (E.THEMES[sp.themeId] && E.THEMES[sp.themeId].bg) || '#222';
-      const seq = _isSp ? sp.magazineSeq : sp.carouselSeq;
-      const firstTplId = seq && seq[0] && seq[0].tplId;
-      const firstTpl = firstTplId ? E.getTemplate(state.mode, firstTplId) : null;
-      const spSvg = firstTpl ? E.renderTemplateSvg(firstTpl, _isSp, _prAr) : '';
-      return `<div role="button" tabindex="0" class="sp-card ${sp.id === state.seriesId ? 'act' : ''}" data-series="${sp.id}">
-        ${spSvg ? `<div style="flex:none;opacity:.85;transform:scale(.76);transform-origin:left center;margin-right:-8px">${spSvg}</div>` : ''}
-        <div style="flex:1;min-width:0"><b>${escHtml(EN ? sp.nameEn : sp.nameId)}</b><small>${escHtml(EN ? sp.descEn : sp.descId)}</small></div>
-        <div style="display:flex;align-items:center;gap:5px;flex:none">
-          <span class="sw-dot" style="background:${thBg}"></span>
-          <div class="preset-acts">
-            <button type="button" class="p-act-btn" data-sp-overwrite="${sp.id}" title="${tOver}" aria-label="${tOver}">${PRESET_ICONS.overwrite}</button>
-            <button type="button" class="p-act-btn" data-sp-rename="${sp.id}" title="${tRen}" aria-label="${tRen}">${PRESET_ICONS.rename}</button>
-            <button type="button" class="p-act-btn del" data-sp-delete="${sp.id}" title="${tDel}" aria-label="${tDel}">${PRESET_ICONS.del}</button>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  function renderVisualPickers() {
-    const pg = state.pages[state.activePageIdx];
-    const activeTex = (pg && pg.textureId) || state.textureId;
-    const activeFrm = (pg && pg.frameId) || state.frameId;
-    const ornRef = getActiveOrnamentRef(pg);
-    const activeStk = ornRef ? (ornRef.kind === 'xsticker' ? ornRef.obj.stickerId : (pg.stickerId || 'none')) : 'none';
-    const th = E.THEMES[state.themeId] || E.THEMES.velvet;
-
-    const tg = $('#texGrid');
-    if (tg) {
-      tg.innerHTML = Object.values(E.TEXTURES).map(t => {
-        let thumbHtml = '';
-        if (t.id.startsWith('img:')) {
-          thumbHtml = `<div class="vpick-thumb cover"><img src="./assets/textures/${t.id.slice(4)}.jpg" loading="lazy" alt=""></div>`;
-        } else {
-          let bgCss = `background:${th.bg};`;
-          if (t.id === 'velvet') {
-            bgCss = `background:${th.bg};background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.11) 0 2px,rgba(0,0,0,.24) 2px 5px);`;
-          } else if (t.id === 'grain') {
-            bgCss = `background:${th.bg};background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1px),radial-gradient(rgba(0,0,0,.22) 1px,transparent 1px);background-size:6px 6px;background-position:0 0,3px 3px;`;
-          } else if (t.id === 'linen') {
-            bgCss = `background:color-mix(in srgb,${th.bg} 76%,#EAE4D8);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.09) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 1px,transparent 1px 4px);`;
-          } else if (t.id === 'gradient') {
-            bgCss = `background:linear-gradient(155deg,color-mix(in srgb,${th.accent} 44%,${th.bg}) 0%,${th.bg} 55%,#00000070 100%);`;
-          } else if (t.id === 'duotone_wash') {
-            bgCss = `background:radial-gradient(circle at 50% 45%,color-mix(in srgb,${th.bg} 78%,#ffffff) 10%,${th.bg} 58%,#00000099 100%);`;
-          } else if (t.id === 'split_horizon') {
-            bgCss = `background:linear-gradient(180deg,color-mix(in srgb,${th.accent} 38%,${th.bg}) 0 48%,${th.bg} 52% 100%);`;
-          }
-          thumbHtml = `<div class="vpick-thumb" style="${bgCss}"></div>`;
-        }
-        return `<button type="button" class="vpick-card ${t.id === activeTex ? 'act' : ''}" data-vtex="${t.id}" title="${EN ? t.labelEn : t.labelId}">${thumbHtml}<span class="vpick-lbl">${EN ? t.labelEn : t.labelId}</span></button>`;
-      }).join('');
-    }
-
-    const fg = $('#frameGrid');
-    if (fg) {
-      fg.innerHTML = Object.values(E.FRAMES).map(f => {
-        let thumbHtml = '';
-        if (f.png) {
-          thumbHtml = `<div class="vpick-thumb"><img src="./assets/frames/${f.png}" loading="lazy" alt=""></div>`;
-        } else {
-          let inner = '';
-          if (f.id === 'clean') inner = `<span style="width:26px;height:24px;border:1px dashed var(--mu);opacity:.65;border-radius:2px"></span>`;
-          else if (f.id === 'rounded') inner = `<span style="width:26px;height:24px;border:2px solid var(--tx);border-radius:7px;background:var(--pn2)"></span>`;
-          else if (f.id === 'hairline') inner = `<span style="width:26px;height:24px;border:1px solid ${th.accent};background:var(--pn2)"></span>`;
-          else if (f.id === 'border') inner = `<span style="width:26px;height:24px;border:4px solid #ffffff;box-shadow:0 1px 4px rgba(0,0,0,.3);background:var(--pn2)"></span>`;
-          else if (f.id === 'double_rule') inner = `<span style="width:26px;height:24px;border:1.5px solid #C6A667;padding:2px;display:flex"><span style="flex:1;border:1px solid #C6A667"></span></span>`;
-          else if (f.id === 'corner_brackets') inner = `<svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="#C6A667" stroke-width="2"><path d="M1 7V1h6M19 1h6v6M1 17v6h6M19 23h6v-6"/></svg>`;
-          else if (f.id === 'polaroid' || f.id === 'polaroid_wide') inner = `<span style="width:24px;height:26px;background:#fff;padding:2px 2px ${f.id === 'polaroid_wide' ? '9px' : '6px'};display:flex;box-shadow:0 1px 4px rgba(0,0,0,.35)"><span style="flex:1;background:#334155"></span></span>`;
-          else if (f.id === 'matte' || f.id === 'matte_dark') inner = `<span style="width:28px;height:24px;background:${f.id === 'matte_dark' ? '#141418' : '#f4f1ea'};padding:4px;display:flex;border:1px solid var(--bd)"><span style="flex:1;background:${f.id === 'matte_dark' ? '#475569' : '#94a3b8'}"></span></span>`;
-          else if (f.id === 'stamp') inner = `<svg width="28" height="24" viewBox="0 0 28 24"><path d="M2 2h24v20H2z" fill="#F7F4EC" stroke="#cbd5e1" stroke-dasharray="2 1.5" stroke-width="1.5"/><rect x="5" y="5" width="18" height="14" fill="#475569"/></svg>`;
-          else if (f.id === 'torn') inner = `<svg width="28" height="24" viewBox="0 0 28 24"><polygon points="2,3 8,1 14,4 20,1 26,3 25,21 19,23 13,20 7,23 2,21" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/></svg>`;
-          else if (f.id === 'film35') inner = `<svg width="28" height="22" viewBox="0 0 28 22"><rect width="28" height="22" rx="2" fill="#18181b"/><rect x="5" y="4" width="18" height="14" fill="#475569"/><path d="M2 3v2M2 8v2M2 13v2M2 18v2M26 3v2M26 8v2M26 13v2M26 18v2" stroke="#f8fafc" stroke-width="1.5"/></svg>`;
-          else if (f.id === 'arch') inner = `<span style="width:22px;height:26px;border:2px solid #C6A667;border-radius:12px 12px 2px 2px;background:var(--pn2)"></span>`;
-          else if (f.id === 'oval') inner = `<span style="width:20px;height:26px;border:2px solid #C6A667;border-radius:999px;background:var(--pn2)"></span>`;
-          else inner = `<span style="width:24px;height:24px;border:2px solid #C6A667;border-radius:999px;background:var(--pn2)"></span>`;
-          thumbHtml = `<div class="vpick-thumb">${inner}</div>`;
-        }
-        return `<button type="button" class="vpick-card ${f.id === activeFrm ? 'act' : ''}" data-vfrm="${f.id}" title="${EN ? f.labelEn : f.labelId}">${thumbHtml}<span class="vpick-lbl">${EN ? f.labelEn : f.labelId}</span></button>`;
-      }).join('');
-    }
-
-    const sg = $('#stickerGrid');
-    if (sg) {
-      sg.innerHTML = Object.values(E.STICKERS).map(s => {
-        let thumbHtml = '';
-        if (s.id.startsWith('png:')) {
-          thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/${s.id.slice(4)}.webp" loading="lazy" alt=""></div>`;
-        } else if (s.id === 'none') {
-          thumbHtml = `<div class="vpick-thumb">${ic('close', 16)}</div>`;
-        } else if (s.id === 'wax_seal') {
-          thumbHtml = `<div class="vpick-thumb"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#B8860B"/><circle cx="13" cy="13" r="7" fill="none" stroke="#F6E2A8" stroke-width="1.2"/></svg></div>`;
-        } else if (s.id === 'washi_tape') {
-          thumbHtml = `<div class="vpick-thumb"><svg width="30" height="22" viewBox="0 0 30 22"><rect x="2" y="6" width="26" height="9" rx="1" transform="rotate(-8 15 11)" fill="#EFE6D5" stroke="#C8B99E"/></svg></div>`;
-        } else if (s.id === 'stamp_heart') {
-          thumbHtml = `<div class="vpick-thumb"><svg width="24" height="26" viewBox="0 0 24 26"><rect x="3" y="2" width="18" height="22" fill="#FAF6EE" stroke="#CBD5E1" stroke-dasharray="2 1.5"/><path d="M12 17s-5-3.2-5-6.4A2.8 2.8 0 0 1 12 9a2.8 2.8 0 0 1 5 1.6C17 13.8 12 17 12 17z" fill="#B91C1C"/></svg></div>`;
-        } else if (s.id === 'floral_corner') {
-          thumbHtml = `<div class="vpick-thumb"><svg width="28" height="28" viewBox="0 0 28 28"><g transform="translate(14 16)"><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(-38)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(-14)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(12)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(36)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/></g></svg></div>`;
-        } else if (s.id === 'monogram_crest') {
-          thumbHtml = `<div class="vpick-thumb"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11.5" fill="none" stroke="#C6A667" stroke-width="1.4"/><circle cx="14" cy="14" r="9.4" fill="none" stroke="#C6A667" stroke-width="0.7"/><polygon points="14,2.5 15,3.5 14,4.5 13,3.5" fill="#C6A667"/><polygon points="14,23.5 15,24.5 14,25.5 13,24.5" fill="#C6A667"/><polygon points="2.5,14 3.5,13 4.5,14 3.5,15" fill="#C6A667"/><polygon points="23.5,14 24.5,13 25.5,14 24.5,15" fill="#C6A667"/><text x="14" y="16.8" text-anchor="middle" font-size="8" font-weight="700" font-family="Georgia,serif" fill="#C6A667">S·L</text></svg></div>`;
-        } else if (s.id === 'editorial_rule') {
-          thumbHtml = `<div class="vpick-thumb"><svg width="42" height="20" viewBox="0 0 42 20"><polygon points="3,10 17,8.7 17,11.3" fill="#C6A667"/><polygon points="39,10 25,8.7 25,11.3" fill="#C6A667"/><path d="M21 5 Q22.2 8.8 26 10 Q22.2 11.2 21 15 Q19.8 11.2 16 10 Q19.8 8.8 21 5 Z" fill="#C6A667"/><circle cx="18.2" cy="10" r="0.8" fill="#C6A667"/><circle cx="23.8" cy="10" r="0.8" fill="#C6A667"/></svg></div>`;
-        } else if (s.id === 'date_badge') {
-          thumbHtml = `<div class="vpick-thumb"><svg width="30" height="36" viewBox="0 0 30 36"><rect x="2" y="2" width="26" height="32" fill="#FBF9F5" stroke="#C6A667" stroke-width="1"/><rect x="4" y="4" width="22" height="28" fill="none" stroke="#C6A667" stroke-width="0.6"/><text x="15" y="10" text-anchor="middle" font-size="4.5" font-weight="700" letter-spacing="1" fill="#C6A667">DEC</text><line x1="8" y1="12.5" x2="22" y2="12.5" stroke="#C6A667" stroke-width="0.6"/><text x="15" y="22.5" text-anchor="middle" font-size="11" font-weight="700" font-family="Georgia,serif" fill="#1E293B">15</text><text x="15" y="29.5" text-anchor="middle" font-size="4.2" fill="#64748B">2026</text></svg></div>`;
-        } else if (s.id === 'custom_png') {
-          thumbHtml = `<div class="vpick-thumb">${ic('image', 16)}</div>`;
-        } else {
-          thumbHtml = `<div class="vpick-thumb">${ic('sparkles', 15)}</div>`;
-        }
-        return `<button type="button" class="vpick-card ${s.id === activeStk ? 'act' : ''}" data-vstk="${s.id}" title="${EN ? s.labelEn : s.labelId}">${thumbHtml}<span class="vpick-lbl">${EN ? s.labelEn : s.labelId}</span></button>`;
-      }).join('');
-    }
-
-    const getFontWeightFor = (f) => {
-      const fam = String(f.title || '').split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
-      if (/black/i.test(f.id)) return 900;
-      if (/light|airy/i.test(f.id)) return 300;
-      if (/reg|fine/i.test(f.id)) return 400;
-      if (/brittany|thesignature|authentic|cerita|april|aboutheart|alex brush|bebas|bodoni|baskerville|eb garamond|courier|system-ui/.test(fam)) return 400;
-      return 700;
-    };
-    const safeFontAttr = (v) => String(v || '').replace(/"/g, "'");
-    const fng = $('#fontGrid');
-    if (fng) {
-      const allFonts = Object.values(E.FONT_PAIRINGS).sort((a, b) => (b.isCustom ? 1 : 0) - (a.isCustom ? 1 : 0));
-      fng.innerHTML = allFonts.map(f => {
-        const fw = getFontWeightFor(f);
-        const fst = /italic/i.test(f.id) ? 'italic' : 'normal';
-        const delBtn = f.isCustom ? `<span class="font-del-btn" data-delfont="${f.id}" title="${L('Hapus Font','Delete Font')}">&times;</span>` : '';
-        return `<button type="button" class="font-card ${f.id === state.fontId ? 'act' : ''}" data-vfnt="${f.id}" title="${String(f.name || '').replace(/"/g, '&quot;')}">
-          ${delBtn}
-          <div class="font-card-pair">
-            <span class="font-card-sample" style="font-family:${safeFontAttr(f.title)};font-weight:${fw};font-style:${fst}">Aa Bb</span>
-            <span class="font-card-script" style="font-family:${safeFontAttr(f.script)};font-weight:400">Story</span>
-          </div>
-          <span class="font-card-name" style="font-family:${safeFontAttr(f.sans)}">${f.name}</span>
-        </button>`;
-      }).join('');
-      if (document.fonts && typeof document.fonts.load === 'function' && !fng.dataset.fontsTriggered) {
-        fng.dataset.fontsTriggered = '1';
-        const loads = [];
-        Object.values(E.FONT_PAIRINGS).forEach(f => {
-          const fw = getFontWeightFor(f);
-          const tFam = String(f.title || '').split(',')[0].replace(/['"]/g, '').trim();
-          const sFam = String(f.script || '').split(',')[0].replace(/['"]/g, '').trim();
-          if (tFam && tFam !== 'Georgia' && tFam !== 'system-ui') loads.push(document.fonts.load(`${fw} 18px "${tFam}"`));
-          if (sFam && sFam !== 'Georgia' && sFam !== 'system-ui') loads.push(document.fonts.load(`400 14px "${sFam}"`));
-        });
-        Promise.allSettled(loads).then(() => { drawPreview(); renderStrip(); });
-        if (typeof document.fonts.addEventListener === 'function') {
-          document.fonts.addEventListener('loadingdone', () => { drawPreview(); renderStrip(); });
-        }
-      }
-    }
-  }
-
-  function getStyleTargetPageIndices() {
-    if (state.stylePageScope === 'all') return state.pages.map((_, i) => i);
-    if (state.stylePageScope === 'select') {
-      const arr = Array.from(state.styleSelectedPages || []).filter(i => i >= 0 && i < state.pages.length);
-      return arr.length ? arr : [state.activePageIdx];
-    }
-    return [state.activePageIdx];
-  }
-
-  function renderStyleScopeUI() {
-    const pBar = $('#stylePageScopeBar');
-    if (pBar) pBar.querySelectorAll('[data-spscope]').forEach(b => b.classList.toggle('act', b.dataset.spscope === state.stylePageScope));
-    const pList = $('#styleScopePages');
-    if (pList) {
-      pList.style.display = state.stylePageScope === 'select' ? 'flex' : 'none';
-      if (state.stylePageScope === 'select') {
-        pList.innerHTML = state.pages.map((_, i) => `<button type="button" class="scope-pg-btn ${state.styleSelectedPages.has(i) ? 'act' : ''}" data-spg="${i}">${i + 1}</button>`).join('');
-      }
-    }
-    const fBar = $('#styleFrameScopeBar');
-    if (fBar) fBar.querySelectorAll('[data-sfscope]').forEach(b => b.classList.toggle('act', b.dataset.sfscope === state.styleFrameScope));
-  }
-
-  function getActiveOrnamentRef(pg) {
-    if (!pg) return null;
-    if (state.activeOrnamentUid && state.activeOrnamentUid.startsWith('xsticker:')) {
-      const id = state.activeOrnamentUid.slice(9);
-      const xs = (pg.extraStickers || []).find(s => s.id === id);
-      if (xs) return { kind: 'xsticker', uid: state.activeOrnamentUid, obj: xs };
-    }
-    if (pg.stickerId && pg.stickerId !== 'none') {
-      return { kind: 'sticker', uid: 'sticker', obj: pg };
-    }
-    if (Array.isArray(pg.extraStickers) && pg.extraStickers.length) {
-      const first = pg.extraStickers[0];
-      state.activeOrnamentUid = 'xsticker:' + first.id;
-      return { kind: 'xsticker', uid: state.activeOrnamentUid, obj: first };
-    }
-    state.activeOrnamentUid = 'sticker';
-    return { kind: 'sticker', uid: 'sticker', obj: pg };
-  }
-
-  function renderOrnamentChips() {
-    const el = $('#ornamentChips');
-    const pg = state.pages[state.activePageIdx];
-    if (!el || !pg) return;
-    const chips = [];
-    if (pg.stickerId && pg.stickerId !== 'none') {
-      const st = E.STICKERS[pg.stickerId];
-      const lbl = st ? (EN ? st.labelEn : st.labelId) : pg.stickerId;
-      chips.push({ uid: 'sticker', lbl: `${L('Utama','Main')}: ${lbl}` });
-    }
-    (pg.extraStickers || []).forEach((xs, idx) => {
-      const st = E.STICKERS[xs.stickerId];
-      const lbl = st ? (EN ? st.labelEn : st.labelId) : xs.stickerId;
-      chips.push({ uid: 'xsticker:' + xs.id, lbl: `#${idx + 2}: ${lbl}` });
-    });
-    const ref = getActiveOrnamentRef(pg);
-    if (!chips.length) {
-      el.innerHTML = `<span style="font-size:11px;color:var(--mu)">${L('Belum ada ornamen aktif. Pilih dari galeri di bawah atau klik + Tambah Ornamen.','No active ornament. Pick one below or click + Add Ornament.')}</span>`;
-      return;
-    }
-    el.innerHTML = chips.map(c => `<button type="button" class="orn-chip ${ref && ref.uid === c.uid ? 'act' : ''}" data-ornuid="${c.uid}"><span>${c.lbl}</span><span class="orn-chip-del" data-orndel="${c.uid}" title="${L('Hapus','Delete')}">&times;</span></button>`).join('');
-  }
-
-  function getThemePaletteSwatches() {
-    const t = E.THEMES[state.themeId] || E.THEMES.velvet;
-    const raw = [t.bg, t.card, t.text, t.muted, t.accent, t.border, '#FFFFFF', '#111114'];
-    const out = [];
-    raw.forEach(c => {
-      if (typeof c !== 'string' || !c.startsWith('#')) return;
-      const up = c.toUpperCase();
-      if (!out.includes(up)) out.push(up);
-    });
-    return out.slice(0, 8);
-  }
-
-  function renderColorSwatchBars(activeBgHex, activeTitleHex) {
-    const swatches = getThemePaletteSwatches();
-    const pg = state.pages[state.activePageIdx];
-    const t = E.THEMES[state.themeId] || E.THEMES.velvet;
-    const bgHex = String(activeBgHex || (pg && pg.bgColor) || t.bg || '#FFFFFF').toUpperCase();
-    const titleHex = String(activeTitleHex || (pg && pg.titleColor) || t.text || '#FFFFFF').toUpperCase();
-    const buildBar = (barId, activeHex, dataAttr) => {
-      const bar = $(barId);
-      if (!bar) return;
-      bar.innerHTML = swatches.map(hex =>
-        `<button type="button" class="pal-dot ${hex === activeHex ? 'act' : ''}" ${dataAttr}="${hex}" style="background:${hex}" title="${hex}" aria-label="${hex}"></button>`
-      ).join('') + `<button type="button" class="pal-custom" ${dataAttr}-custom="1">+ ${L('Kustom', 'Custom')}</button>`;
-    };
-    buildBar('#bgSwatchBar', bgHex, 'data-bgsw');
-    buildBar('#titleSwatchBar', titleHex, 'data-ttlsw');
-    if ($('#lblBgHex')) $('#lblBgHex').textContent = bgHex;
-    if ($('#lblTitleHex')) $('#lblTitleHex').textContent = titleHex;
-  }
-
-  function renderThemes() {
-    $('#themeSwatches').innerHTML = Object.values(E.THEMES).map(t =>
-      `<button type="button" class="sw-btn ${t.id === state.themeId ? 'act' : ''}" data-theme="${t.id}"><span class="sw-dot" style="background:${t.bg}"></span>${t.name}</button>`
-    ).join('');
-    renderColorSwatchBars();
-  }
-
-  function renderTemplates() {
-    const pg = state.pages[state.activePageIdx];
-    const activePr = getActivePreset();
-    const isSpread = activePr.isSpread;
-    const prAspect = activePr.w / Math.max(1, activePr.h);
-    const rawList = E.TEMPLATES[state.mode] || [];
-    const cats = state.mode === 'magazine'
-      ? [['all',L('Semua','All')],['1','0–1'],['2','2'],['3-4','3–4'],['5-6','5–6'],['7-12','7–12']]
-      : [['all',L('Semua','All')],['1','1'],['2','2'],['3','3'],['4+','4–6']];
-    $('#tplFilterBar').innerHTML = cats.map(([k, lbl]) =>
-      `<button type="button" class="btn sm ${state.tplCat === k ? 'pr' : ''}" data-tcat="${k}" style="min-height:26px;padding:0 8px;font-size:11px">${lbl}</button>`
-    ).join('');
-    const list = rawList.filter(t => {
-      if (state.tplCat === 'all') return true;
-      if (state.mode === 'magazine') return t.cat === state.tplCat;
-      const n = t.slots.length;
-      if (state.tplCat === '4+') return n >= 4;
-      return String(n) === state.tplCat;
-    });
-    const tOver = L('Timpa dengan layout halaman ini','Overwrite with current page layout');
-    const tRen = L('Ubah nama layout','Rename layout');
-    const tDel = L('Hapus layout','Delete layout');
-    if (!list.length) {
-      $('#tplGrid').innerHTML = `<div style="grid-column:1/-1;font-size:11px;color:var(--mu);padding:8px 4px">${L('Tidak ada layout pada kategori ini.','No layouts in this category.')}</div>`;
-      return;
-    }
-    $('#tplGrid').innerHTML = list.map(t =>
-      `<div role="button" tabindex="0" class="tpl-btn ${pg && pg.tplId === t.id ? 'act' : ''}" data-tpl="${t.id}">
-        <div class="tpl-btn-main">${E.renderTemplateSvg(t, isSpread, prAspect)}<span>${escHtml(EN ? (t.nameEn || t.name) : t.name)}</span></div>
-        <div class="preset-acts">
-          <button type="button" class="p-act-btn" data-tpl-overwrite="${t.id}" title="${tOver}" aria-label="${tOver}">${PRESET_ICONS.overwrite}</button>
-          <button type="button" class="p-act-btn" data-tpl-rename="${t.id}" title="${tRen}" aria-label="${tRen}">${PRESET_ICONS.rename}</button>
-          <button type="button" class="p-act-btn del" data-tpl-delete="${t.id}" title="${tDel}" aria-label="${tDel}">${PRESET_ICONS.del}</button>
-        </div>
-      </div>`
-    ).join('');
-  }
-
-  function getSortedFilteredPhotos() {
-    const usedCounts = new Map();
-    state.pages.forEach(pg => (pg.slots || []).forEach(s => {
-      if (s && s.photoId) usedCounts.set(s.photoId, (usedCounts.get(s.photoId) || 0) + 1);
-    }));
-    const list = state.photos.filter(p => {
-      const cnt = usedCounts.get(p.id) || 0;
-      if (state.trayFilter === 'unused') return cnt === 0;
-      if (state.trayFilter === 'used') return cnt > 0;
-      return true;
-    });
-    if (state.traySort === 'exif') {
-      list.sort((a, b) => {
-        const diff = (Number(a.exifTs) || 0) - (Number(b.exifTs) || 0);
-        if (diff !== 0) return diff;
-        return (a.uploadSeq || 0) - (b.uploadSeq || 0);
-      });
-    } else if (state.traySort === 'name') {
-      list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' }));
-    } else {
-      list.sort((a, b) => (a.uploadSeq || 0) - (b.uploadSeq || 0));
-    }
-    return { list, usedCounts };
-  }
-
-  function renderTray() {
-    $('#mobPhCnt').textContent = state.photos.length;
-    const { list, usedCounts } = getSortedFilteredPhotos();
-    const selCount = state.selectedPhotoIds.size;
-    if ($('#btnTrayMulti')) $('#btnTrayMulti').classList.toggle('pr', state.trayMulti);
-    if ($('#trayBatchBar')) $('#trayBatchBar').style.display = state.trayMulti ? 'flex' : 'none';
-    if ($('#lblBatchCount')) $('#lblBatchCount').textContent = L(`${selCount} dipilih`, `${selCount} selected`);
-    if ($('#btnBatchInsert')) $('#btnBatchInsert').disabled = selCount === 0;
-    $('#photoTray').innerHTML = list.map((p, i) => {
-      const cnt = usedCounts.get(p.id) || 0;
-      const isSel = state.trayMulti && state.selectedPhotoIds.has(p.id);
-      const chk = state.trayMulti ? `<span class="ph-chk">${isSel ? ic('check', 10) : ''}</span>` : '';
-      return `<div class="ph-item ${cnt ? 'used' : ''} ${isSel ? 'sel' : ''}" draggable="${state.trayMulti ? 'false' : 'true'}" data-ph="${p.id}" title="${p.name} (${p.w}×${p.h})"><img src="${p.url}" alt="">${chk}<span class="ph-badge">${cnt ? ic('check', 10) + (cnt > 1 ? ' ' + cnt : '') : (i + 1)}</span></div>`;
-    }).join('');
-  }
-
-  function triggerCanvasAnim(cls) {
-    const box = $('#canvasBox');
-    if (!box || document.documentElement.dataset.anim === 'none') return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    box.classList.remove('pg-anim-next', 'pg-anim-prev', 'canvas-drop-spring');
-    void box.offsetWidth;
-    box.classList.add(cls);
-  }
-
-  function renderStrip(stagger = false) {
-    const strip = $('#pageStrip');
-    const preset = getActivePreset();
-    const thumbH = 56;
-    const thumbW = Math.round(thumbH * (preset.w / preset.h));
-    strip.innerHTML = state.pages.map((pg, i) =>
-      `<button type="button" class="pg-thumb ${i === state.activePageIdx ? 'act' : ''}${stagger ? ' stagger-in' : ''}"${stagger ? ` style="--stagger-i:${i}"` : ''} draggable="true" data-pg="${i}"><canvas width="${thumbW * 2}" height="${thumbH * 2}"></canvas><span>${state.mode === 'carousel' ? L('Slide','Slide') : L('Spread','Spread')} ${i + 1}${pg.locked ? ' · 🔒' : ''}</span></button>`
-    ).join('');
-    strip.querySelectorAll('.pg-thumb canvas').forEach((tc, i) => {
-      E.renderPageToCanvas(tc, state.pages[i], {
-        preset, themeId: state.themeId, textureId: state.textureId,
-        frameId: state.frameId, fontId: state.fontId,
-        photoMap: state.photoMap, customStickerMap: state.customStickerMap,
-        brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
-        pageNum: i + 1, totalPages: state.pages.length
-      });
-    });
-    const actThumb = strip.querySelector('.pg-thumb.act');
-    if (actThumb && actThumb.scrollIntoView) {
-      actThumb.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-    }
-  }
-
-  function syncInputs() {
-    const isMag = state.mode === 'magazine';
-    if ($('#selTraySort')) $('#selTraySort').value = state.traySort || 'upload';
-    if ($('#chkSplitSpread')) $('#chkSplitSpread').checked = !!state.splitSpread;
-    $('#magPrintOpts').style.display = isMag ? 'block' : 'none';
-    if (isMag) {
-      $('#selMagBasis').value = state.magBasis;
-      $('#selBleedMm').value = String(state.bleedMm);
-      const pr = getActivePreset();
-      const sheets = state.pages.length;
-      $('#printSpecBox').innerHTML =
-        `<b>Trim:</b> ${pr.trimCmW}×${pr.trimCmH} cm (${state.magBasis === 'closed' ? L('1 Hal Tertutup ','Closed Page ') + pr.baseW + '×' + pr.baseH : L('Bentang Langsung','Open Spread')})<br>` +
-        `<b>+Bleed:</b> ${pr.cmW.toFixed(1)}×${pr.cmH.toFixed(1)} cm · ${pr.w}×${pr.h} px<br>` +
-        `<b>Total:</b> ${sheets} ${L('Sheet','Sheet(s)')} (${sheets * 2} ${L('Halaman','Pages')}) · ${L('Cek kuota sheet percetakan.','Verify lab sheet limits.')}`;
-    }
-    const pg = state.pages[state.activePageIdx];
-    if (!pg) return;
-    $('#selTexture').value = pg.textureId || state.textureId;
-    $('#selFrame').value = pg.frameId || state.frameId;
-    renderStyleScopeUI();
-    renderOrnamentChips();
-    const ornRef = getActiveOrnamentRef(pg);
-    const isXStk = ornRef && ornRef.kind === 'xsticker';
-    const activeStkId = isXStk ? (ornRef.obj.stickerId || 'none') : (pg.stickerId || 'none');
-    $('#selSticker').value = activeStkId;
-    $('#selCustomSticker').value = pg.customStickerId || (state.customStickers[0] ? state.customStickers[0].id : '');
-    $('#customStickerWrap').style.display = (!isXStk && pg.stickerId === 'custom_png') ? 'block' : 'none';
-    $('#stickerPosBox').style.display = (activeStkId && activeStkId !== 'none') ? 'block' : 'none';
-    if (isXStk) {
-      $('#rngStX').value = ornRef.obj.x || 0;
-      $('#rngStY').value = ornRef.obj.y || 0;
-      $('#rngStScale').value = ornRef.obj.scale || 1;
-      $('#lblStScale').textContent = `${(ornRef.obj.scale || 1).toFixed(2)}×`;
-      if ($('#rngStRot')) { $('#rngStRot').value = ornRef.obj.rot || 0; $('#lblStRot').textContent = `${ornRef.obj.rot || 0}°`; }
-      const opVal = ornRef.obj.opacity != null ? ornRef.obj.opacity : 1;
-      if ($('#rngStOp')) { $('#rngStOp').value = opVal; $('#lblStOp').textContent = `${Math.round(opVal * 100)}%`; }
-    } else {
-      $('#rngStX').value = pg.stickerX || 0;
-      $('#rngStY').value = pg.stickerY || 0;
-      $('#rngStScale').value = pg.stickerScale || 1;
-      $('#lblStScale').textContent = `${(pg.stickerScale || 1).toFixed(2)}×`;
-      if ($('#rngStRot')) { $('#rngStRot').value = pg.stickerRot || 0; $('#lblStRot').textContent = `${pg.stickerRot || 0}°`; }
-      const tplStk = E.getTemplate(state.mode, pg.tplId);
-      const lStk = E.ensurePageLayers(pg, tplStk).find(l => l.uid === 'sticker:main' || l.uid === 'sticker');
-      const opVal = lStk && lStk.opacity != null ? lStk.opacity : 1;
-      if ($('#rngStOp')) { $('#rngStOp').value = opVal; $('#lblStOp').textContent = `${Math.round(opVal * 100)}%`; }
-    }
-
-    $('#selMomentType').value = state.momentType;
-    $('#inpLocation').value = state.location || '';
-    $('#selFont').value = state.fontId;
-    $('#inpTitle').value = pg.title || '';
-    $('#inpSub').value = pg.subtitle || '';
-    $('#inpQuote').value = pg.quote || '';
-    $('#inpEdgeText').value = pg.edgeText || '';
-    $('#inpBrand').value = state.brandTitle || '';
-    $('#rngTitleScale').value = pg.titleScale || 1;
-    if ($('#rngLineHeight')) {
-      const lh = pg.titleLineHeight || 1.25;
-      $('#rngLineHeight').value = lh;
-      if ($('#lblLineHeight')) $('#lblLineHeight').textContent = lh.toFixed(2);
-    }
-    if ($('#rngLetterSpacing')) {
-      const ls = pg.titleLetterSpacing || 0;
-      $('#rngLetterSpacing').value = ls;
-      if ($('#lblLetterSpacing')) $('#lblLetterSpacing').textContent = (ls >= 0 ? '+' : '') + ls.toFixed(2) + 'em';
-    }
-    if ($('#chkAutoTheme')) $('#chkAutoTheme').checked = !!state.autoTheme;
-    $('#lblTScale').textContent = `${(pg.titleScale || 1).toFixed(2)}×`;
-    $('#rngTitleOffX').value = pg.titleOffsetX || 0;
-    $('#rngTitleOffY').value = pg.titleOffsetY || 0;
-    const curTitleHex = (pg.titleColor || E.THEMES[state.themeId].text || '#FFFFFF').toUpperCase();
-    const curBgHex = (pg.bgColor || E.THEMES[state.themeId].bg || '#FFFFFF').toUpperCase();
-    $('#inpTitleColor').value = curTitleHex;
-    $('#inpBgColor').value = curBgHex;
-    renderColorSwatchBars(curBgHex, curTitleHex);
-
-    syncDynamicRightControls();
-    const slot = (pg.slots && pg.slots[state.activeSlotIdx]) || { zoom: 1, panX: 0, panY: 0, filter: 'color' };
-    $('#selSlotFilter').value = slot.filter || 'color';
-    $('#rngZoom').value = slot.zoom || 1;
-    $('#lblZoom').textContent = `${(slot.zoom || 1).toFixed(2)}×`;
-    $('#rngPanX').value = slot.panX || 0;
-    $('#rngPanY').value = slot.panY || 0;
-    syncAllCustomSelects();
-  }
-
-  function renderPreFlight() {
-    const warns = E.runPreFlight(state.pages, getActivePreset(), state.photoMap);
-    const box = $('#preFlightBox');
-    const wf3 = $('#wfStep3');
-    const wfPh = $('#wfPhotoCnt');
-    const wfPg = $('#wfPageCnt');
-    if (wfPh) wfPh.textContent = state.photos.length;
-    if (wfPg) wfPg.textContent = state.pages.length;
-    if (!warns.length) {
-      box.className = 'pf-box ok';
-      box.textContent = L('Semua slot terisi & resolusi siap ekspor.', 'All slots filled & resolution ready.');
-      if (wf3) { wf3.className = 'wf-step ok'; wf3.innerHTML = `${ic('check', 12)} 3. ${L('Siap Ekspor', 'Export Ready')}`; }
-    } else {
-      const totalW = warns.reduce((a, b) => a + b.count, 0);
-      box.className = 'pf-box wn';
-      box.innerHTML = warns.map(w => w.type === 'empty'
-        ? `• ${w.count} ${L('slot foto masih kosong.','photo slot(s) still empty.')}`
-        : `• ${w.count} ${L('foto beresolusi rendah untuk ukuran output ini.','photo(s) may be low-res for this size.')}`
-      ).join('<br>');
-      if (wf3) { wf3.className = 'wf-step wn'; wf3.innerHTML = `${ic('alert', 12)} 3. ${totalW} ${L('Catatan', 'Warning(s)')}`; }
-    }
-  }
-
-  function renderCtxQuickBar() {
-    const bar = $('#ctxQuickBar');
-    const pg = state.pages[state.activePageIdx];
-    if (!bar || !pg) return;
-    if (state.multiSelectUids && state.multiSelectUids.size >= 2) {
-      bar.innerHTML = `
-        <div class="ctx-grp">
-          <b>${state.multiSelectUids.size} ${L('Layer Terpilih','Layers Selected')}</b>
-          <button type="button" class="btn sm pr" data-ctx="openLayer">${ic('sliders', 13)}${L('Align & Grup','Align & Group')}</button>
-          <button type="button" class="btn sm" data-ctx="clearMulti">${ic('close', 13)}${L('Batal Multi-Pilih','Clear Multi-Select')}</button>
-        </div>`;
-      return;
-    }
-    const uid = state.selectedLayerUid || (pg.slots && pg.slots.length ? ('slot:' + state.activeSlotIdx) : '');
-    if (!uid) {
-      bar.innerHTML = `
-        <div class="ctx-grp">
-          <b>${L('Kanvas Kosong','Empty Canvas')}</b>
-          <span style="color:var(--mu)">${L('Gunakan tab Layer untuk menambah + Slot Foto, Teks, atau Stiker','Use Layers tab to add + Photo Slot, Text, or Sticker')}</span>
-        </div>
-        <div class="ctx-grp">
-          <button type="button" class="btn sm" data-ctx="openLayer">${ic('sliders', 13)}${L('Urutan Layer','Layers')}</button>
-        </div>`;
-      return;
-    }
-    if (uid.startsWith('slot:') && pg.slots && pg.slots[parseInt(uid.split(':')[1], 10) || 0]) {
-      const idx = parseInt(uid.split(':')[1], 10) || 0;
-      const sl = pg.slots && pg.slots[idx];
-      const hasPh = !!(sl && sl.photoId);
-      const isBw = sl && sl.filter === 'bw';
-      const isBoxMode = state.slotDragMode === 'box';
-      bar.innerHTML = `
-        <div class="ctx-grp">
-          <b>Slot ${idx + 1}</b>
-          <button type="button" class="btn sm ${isBoxMode ? 'pr' : ''}" data-ctx="toggleSlotMode" title="${L('Ubah mode geser kanvas','Toggle canvas drag mode')}">${ic('move', 13)}${isBoxMode ? L('Geser Bingkai','Move Box') : L('Geser Foto','Pan Photo')}</button>
-          ${hasPh ? `<button type="button" class="btn sm icon-only" data-ctx="zout" title="Zoom Out">${ic('zout', 13)}</button>
-          <button type="button" class="btn sm icon-only" data-ctx="zin" title="Zoom In">${ic('zin', 13)}</button>
-          <button type="button" class="btn sm ${isBw ? 'pr' : ''}" data-ctx="bw">B&amp;W</button>
-          ${idx > 0 ? `<button type="button" class="btn sm" data-ctx="hero">${ic('star', 13)}${L('Utama','Make Hero')}</button>` : ''}
-          <button type="button" class="btn sm" data-ctx="clear">${ic('close', 13)}${L('Kosongkan','Clear')}</button>` : `<span style="color:var(--mu)">${window.innerWidth < 1024 ? L("Ketuk tab 'Foto' di atas untuk mengisi slot ini", "Tap 'Photos' tab above to fill this slot") : L('Seret atau ketuk foto di kiri untuk mengisi slot ini','Drag or tap a photo on the left to fill this slot')}</span>`}
-        </div>
-        <div class="ctx-grp">
-          <button type="button" class="btn sm" data-ctx="openSlot">${ic('sliders', 13)}${L('Detail Slot','Slot Detail')}</button>
-          <button type="button" class="btn sm" id="btnCtxDelSlot" data-ctx="delSlot" title="${L('Hapus Slot','Delete Slot')}" style="color:var(--er);border-color:color-mix(in srgb,var(--er) 45%,var(--bd))">${ic('trash', 13)}${L('Hapus Slot','Delete Slot')}</button>
-        </div>`;
-    } else {
-      const isExtra = uid.startsWith('xtext:') || uid.startsWith('xsticker:');
-      const lbl = uid.startsWith('quote') ? L('Kutipan Terpilih','Selected Quote')
-        : uid.startsWith('footer') ? L('Footer & Tepi','Footer & Edge')
-        : (uid.startsWith('text') || uid.startsWith('xtext')) ? L('Teks Terpilih','Selected Text')
-        : L('Ornamen Terpilih','Selected Ornament');
-      bar.innerHTML = `
-        <div class="ctx-grp">
-          <b style="display:inline-flex;align-items:center;gap:4px">${(uid.startsWith('sticker') || uid.startsWith('xsticker')) ? ic('sparkles', 13) : ic('type', 13)}${lbl}</b>
-          <button type="button" class="btn sm" data-ctx="editLayer">${ic('edit', 13)}${L('Edit Properti','Edit Props')}</button>
-          ${isExtra ? `<button type="button" class="btn sm" data-ctx="delLayer">${ic('trash', 13)}${L('Hapus','Delete')}</button>` : ''}
-        </div>
-        <div class="ctx-grp">
-          <button type="button" class="btn sm" data-ctx="openLayer">${ic('sliders', 13)}${L('Urutan Layer','Layers')}</button>
-        </div>`;
-    }
-  }
-
-  function drawPreview() {
-    const preset = getActivePreset();
-    const pg = state.pages[state.activePageIdx];
-    if (!pg) return;
-    const dp = (window.SmartLogDeviceProfiler && window.SmartLogDeviceProfiler.getDeviceProfile)
-      ? window.SmartLogDeviceProfiler.getDeviceProfile()
-      : { tier: 3, maxPreviewPx: 1920 };
-    const dpr = Math.min(dp.tier === 1 ? 1.25 : 2, window.devicePixelRatio || 1);
-    const zoomMul = Math.max(1, state.viewZoom || 1);
-    const tierCap = dp.tier === 1 ? 1080 : (dp.tier === 2 ? 1440 : (dp.tier >= 4 ? 2560 : 1920));
-    const maxPreview = window.innerWidth < 768
-      ? Math.round(Math.min(dp.tier === 1 ? 960 : 1280, 920 * Math.min(1.5, dpr)))
-      : Math.round(Math.min(tierCap, 960 * dpr * Math.min(1.6, zoomMul)));
-    const scale = Math.min(1, maxPreview / Math.max(preset.w, preset.h));
-    canvas.width = Math.round(preset.w * scale);
-    canvas.height = Math.round(preset.h * scale);
-    applyCanvasZoom();
-    $('#stageInfo').textContent = `${preset.mode === 'magazine' ? preset.trimCmW + '×' + preset.trimCmH + ' cm (Trim) · ' + preset.w + '×' + preset.h + ' px' : (EN ? (preset.labelEn || preset.label) : preset.label)} • ${state.pages.length} ${state.mode === 'carousel' ? 'Slide' : (L('Sheet', 'Sheet') + ' (' + (state.pages.length * 2) + ' ' + L('Hal', 'Pages') + ')')}`;
-
-    E.renderPageToCanvas(canvas, pg, {
-      preset, themeId: state.themeId, textureId: state.textureId,
-      frameId: state.frameId, fontId: state.fontId,
-      photoMap: state.photoMap, customStickerMap: state.customStickerMap,
-      brandTitle: state.brandTitle, showGuides: state.showGuides,
-      selectedSlotIdx: state.activeSlotIdx,
-      selectedLayerUid: state.selectedLayerUid,
-      multiSelectUids: Array.from(state.multiSelectUids || []),
-      swapTargetIdx: (drag && drag.mode === 'swap') ? drag.targetIdx : -1,
-      snapGuides: activeSnapGuides,
-      pageNum: state.activePageIdx + 1, totalPages: state.pages.length
-    });
-  }
-
-  function refreshAll(skipHistory = false) {
-    renderSeriesList();
-    renderThemes();
-    renderVisualPickers();
-    renderTemplates();
-    renderTray();
-    syncInputs();
-    renderLayerPanel();
-    renderPreFlight();
-    renderCtxQuickBar();
-    drawPreview();
-    renderStrip();
-    if (!skipHistory) pushHistory();
-    scheduleAutoSave();
-  }
-
-  if (E.onAssetsReady) E.onAssetsReady(() => { drawPreview(); renderStrip(); });
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => { drawPreview(); renderStrip(); });
-  }
-
-  // ==================== Layer Panel & Direct Canvas Manipulation ====================
-  function openRightTab(tabName) {
-    if (window.innerWidth < 1024) {
-      const mr = document.querySelector('[data-mpane="right"]');
-      const prEl = $('#paneRight');
-      if (mr && prEl && prEl.classList.contains('hide-mob')) mr.click();
-    } else {
-      const ws = document.querySelector('.ws');
-      if (ws && ws.classList.contains('hide-right')) ws.classList.remove('hide-right');
-    }
-    document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('act', b.dataset.rtab === tabName));
-    document.querySelectorAll('.rpanel').forEach(pn => pn.classList.toggle('act', pn.id === 'rp_' + tabName));
-    const rb = document.querySelector('#paneRight .rbody');
-    if (rb) rb.scrollTop = 0;
-    const pr = $('#paneRight');
-    if (pr) pr.scrollTop = 0;
-  }
-
-  function getLayerLabel(pg, layer) {
-    if (layer.kind === 'slot') {
-      const sl = pg.slots && pg.slots[layer.idx];
-      const ph = sl && sl.photoId ? state.photoMap[sl.photoId] : null;
-      return `${ic('image', 13)} Slot ${layer.idx + 1}${ph ? ' · ' + (ph.name || '').slice(0, 14) : ''}`;
-    }
-    if (layer.kind === 'text') return `${ic('type', 13)} ${L('Judul & Subjudul', 'Title & Subtitle')}`;
-    if (layer.kind === 'quote') return `${ic('type', 13)} ${L('Kutipan / Cerita', 'Quote / Story')}`;
-    if (layer.kind === 'footer') return `${ic('type', 13)} ${L('Footer & Teks Tepi', 'Footer & Edge')}`;
-    if (layer.kind === 'sticker') {
-      const st = E.STICKERS[pg.stickerId];
-      return `${ic('sparkles', 13)} ${st ? (EN ? st.labelEn : st.labelId) : L('Ornamen', 'Ornament')}`;
-    }
-    if (layer.kind === 'xtext') {
-      const xt = (pg.extraTexts || []).find(t => t.id === layer.refId);
-      return `${ic('type', 13)} ${(xt && xt.text ? xt.text : L('Teks Bebas', 'Free Text')).slice(0, 18)}`;
-    }
-    if (layer.kind === 'xsticker') {
-      const xs = (pg.extraStickers || []).find(s => s.id === layer.refId);
-      const st = xs && E.STICKERS[xs.stickerId];
-      return `${ic('sparkles', 13)} ${st ? (EN ? st.labelEn : st.labelId) : L('Stiker', 'Sticker')}`;
-    }
-    return layer.uid;
-  }
-
-  function renderLayerPanel() {
-    const pg = state.pages[state.activePageIdx];
-    const listEl = $('#layerList');
-    const propEl = $('#layerPropBox');
-    if (!pg || !listEl || !propEl) return;
-    const tpl = E.getTemplate(state.mode, pg.tplId);
-    const layers = E.ensurePageLayers(pg, tpl);
-    const disp = [...layers].reverse();
-
-    const validUids = new Set(layers.map(l => l.uid));
-    if (state.multiSelectUids && state.multiSelectUids.size) {
-      Array.from(state.multiSelectUids).forEach(u => { if (!validUids.has(u)) state.multiSelectUids.delete(u); });
-    }
-    const multiBtn = $('#btnToggleMultiLayer');
-    if (multiBtn) {
-      const mCnt = state.multiSelectUids ? state.multiSelectUids.size : 0;
-      multiBtn.classList.toggle('pr', !!state.multiSelectMode);
-      multiBtn.textContent = mCnt >= 2
-        ? L(`Mode Multi-Pilih (${mCnt} dipilih)`, `Multi-Select (${mCnt} selected)`)
-        : L('Mode Multi-Pilih Layer (Ctrl/Cmd+Klik)', 'Multi-Select Layers (Ctrl/Cmd+Click)');
-    }
-    listEl.innerHTML = disp.map((l, revIdx) => {
-      const isAct = state.selectedLayerUid === l.uid;
-      const isMsel = state.multiSelectUids && state.multiSelectUids.has(l.uid);
-      return `<div class="layer-row ${isAct ? 'act' : ''} ${isMsel ? 'msel' : ''} ${l.locked ? 'locked' : ''}" data-luid="${l.uid}">
-        <span class="layer-grip" data-lgrip="${l.uid}" title="${L('Tahan & geser untuk urutkan','Hold & drag to reorder')}">${ic('grip', 12)}</span>
-        <span class="layer-name">${getLayerLabel(pg, l)}</span>
-        <div class="layer-acts">
-          <button type="button" class="lbtn" data-lact="up" data-luid="${l.uid}" title="${L('Maju','Bring Forward')}" ${revIdx === 0 ? 'disabled' : ''}>${ic('up', 12)}</button>
-          <button type="button" class="lbtn" data-lact="dn" data-luid="${l.uid}" title="${L('Mundur','Send Backward')}" ${revIdx === disp.length - 1 ? 'disabled' : ''}>${ic('down', 12)}</button>
-          <button type="button" class="lbtn ${l.visible === false ? 'off' : ''}" data-lact="vis" data-luid="${l.uid}" title="${L('Tampil/Sembunyi','Show/Hide')}">${l.visible === false ? ic('eyeOff', 12) : ic('eye', 12)}</button>
-          <button type="button" class="lbtn ${l.locked ? 'act' : ''}" data-lact="lock" data-luid="${l.uid}" title="${L('Kunci','Lock')}">${l.locked ? ic('lock', 12) : ic('unlock', 12)}</button>
-          <button type="button" class="lbtn" data-lact="del" data-luid="${l.uid}" title="${L('Hapus Layer','Delete Layer')}">${ic('trash', 12)}</button>
-        </div>
-      </div>`;
-    }).join('');
-
-    const multiLayers = (state.multiSelectUids && state.multiSelectUids.size >= 2)
-      ? layers.filter(l => state.multiSelectUids.has(l.uid))
-      : [];
-    if (multiLayers.length >= 2) {
-      const lockedCnt = multiLayers.filter(l => l.locked).length;
-      const unlockedCnt = multiLayers.length - lockedCnt;
-      propEl.innerHTML = `
-        <h4 style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-          <span>${L('Multi-Pilih & Sejajarkan','Multi-Select & Align')}</span>
-          <span style="font-size:10.5px;color:var(--pr);font-weight:700">${multiLayers.length} ${L('Layer','Layers')}</span>
-        </h4>
-        ${lockedCnt > 0 ? `<div style="font-size:11px;color:var(--wn);margin-bottom:8px">${lockedCnt} ${L('layer terkunci dilewati otomatis','locked layer(s) skipped automatically')}</div>` : ''}
-        <label class="fld">${L('Sejajarkan Horizontal','Align Horizontal')}
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px">
-            <button type="button" class="btn sm" data-malign="left" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Kiri','Left')}</button>
-            <button type="button" class="btn sm" data-malign="centerH" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Tengah-H','Center-H')}</button>
-            <button type="button" class="btn sm" data-malign="right" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Kanan','Right')}</button>
-          </div>
-        </label>
-        <label class="fld">${L('Sejajarkan Vertikal','Align Vertical')}
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px">
-            <button type="button" class="btn sm" data-malign="top" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Atas','Top')}</button>
-            <button type="button" class="btn sm" data-malign="centerV" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Tengah-V','Center-V')}</button>
-            <button type="button" class="btn sm" data-malign="bottom" ${unlockedCnt < 1 ? 'disabled' : ''}>${L('Bawah','Bottom')}</button>
-          </div>
-        </label>
-        <label class="fld">${L('Geser Grup Presisi','Group Precision Nudge')}
-          <div class="nudge-pad">
-            <button type="button" class="btn sm" data-mnudge="l" title="${L('Kiri','Left')}" ${unlockedCnt < 1 ? 'disabled' : ''}>${ic('chevL', 13)}</button>
-            <button type="button" class="btn sm" data-mnudge="u" title="${L('Atas','Up')}" ${unlockedCnt < 1 ? 'disabled' : ''}>${ic('up', 13)}</button>
-            <button type="button" class="btn sm" data-mnudge="d" title="${L('Bawah','Down')}" ${unlockedCnt < 1 ? 'disabled' : ''}>${ic('down', 13)}</button>
-            <button type="button" class="btn sm" data-mnudge="r" title="${L('Kanan','Right')}" ${unlockedCnt < 1 ? 'disabled' : ''}>${ic('chevR', 13)}</button>
-          </div>
-        </label>
-        <div style="font-size:11px;color:var(--mu);margin-bottom:8px">${L('Tips: Seret salah satu layer terpilih di kanvas untuk memindahkan grup bersama-sama.','Tip: Drag any selected layer on canvas to move the group together.')}</div>
-        <button type="button" class="btn sm" data-mact="clearMulti" style="width:100%">${ic('close', 13)}${L('Batal Multi-Pilih','Clear Multi-Select')}</button>`;
-      return;
-    }
-
-    const sel = layers.find(l => l.uid === state.selectedLayerUid) || layers[0];
-    if (!sel) { propEl.innerHTML = ''; return; }
-    const opPct = Math.round((sel.opacity != null ? sel.opacity : 1) * 100);
-    const nudgeHtml = `
-      <label class="fld">${L('Geser Presisi','Precision Nudge')}
-        <div class="nudge-pad">
-          <button type="button" class="btn sm" data-nudge="l" title="${L('Kiri','Left')}">${ic('chevL', 13)}</button>
-          <button type="button" class="btn sm" data-nudge="u" title="${L('Atas','Up')}">${ic('up', 13)}</button>
-          <button type="button" class="btn sm" data-nudge="d" title="${L('Bawah','Down')}">${ic('down', 13)}</button>
-          <button type="button" class="btn sm" data-nudge="r" title="${L('Kanan','Right')}">${ic('chevR', 13)}</button>
-        </div>
-      </label>`;
-    let extraHtml = '';
-    if (sel.kind === 'slot') {
-      const sl = pg.slots && pg.slots[sel.idx];
-      if (sl) {
-        const fOpts = Object.values(E.PHOTO_FILTERS).map(f => `<option value="${f.id}" ${f.id === (sl.filter || 'color') ? 'selected' : ''}>${EN ? f.labelEn : f.labelId}</option>`).join('');
-        const frmOpts = `<option value="">${L('Ikuti Halaman','Follow Page')}</option>` + Object.values(E.FRAMES).map(f => `<option value="${f.id}" ${f.id === (sl.frameId || '') ? 'selected' : ''}>${EN ? f.labelEn : f.labelId}</option>`).join('');
-        const shpOpts = Object.values(E.SLOT_SHAPES || {}).map(s => `<option value="${s.id}" ${s.id === (sl.shape || 'auto') ? 'selected' : ''}>${EN ? s.labelEn : s.labelId}</option>`).join('');
-        const shdCur = sl.shadow || 'none';
-        const hasCustomBox = !!(pg.slotBoxes && pg.slotBoxes[sel.idx]);
-        extraHtml = `
-          <div class="row2" style="margin-bottom:6px">
-            <button type="button" class="btn sm ${state.slotDragMode === 'photo' ? 'pr' : ''}" data-lpact="modePhoto">${L('Geser Foto','Pan Photo')}</button>
-            <button type="button" class="btn sm ${state.slotDragMode === 'box' ? 'pr' : ''}" data-lpact="modeBox">${L('Geser Bingkai','Move Box')}</button>
-          </div>
-          <label class="fld">${L('Bentuk Slot / Crop Mask','Slot Shape / Crop Mask')}
-            <select id="lpSlotShape">${shpOpts}</select>
-          </label>
-          <label class="fld">${L('Bingkai Khusus Slot','Slot Frame Override')}
-            <select id="lpSlotFrame">${frmOpts}</select>
-          </label>
-          <label class="fld">${L('Filter Foto','Photo Filter')}
-            <select id="lpSlotFilter">${fOpts}</select>
-          </label>
-          <div class="row2">
-            <label class="fld">${L('Rotasi Slot','Rotate Slot')} (<span id="lpSlotRotLbl">${sl.rot || 0}°</span>)
-              <input type="range" id="lpSlotRot" min="-180" max="180" step="1" value="${sl.rot || 0}">
-            </label>
-            <label class="fld">${L('Zoom Foto','Photo Zoom')} (<span id="lpSlotZoomLbl">${(sl.zoom || 1).toFixed(2)}×</span>)
-              <input type="range" id="lpSlotZoom" min="1" max="2.8" step="0.05" value="${sl.zoom || 1}">
-            </label>
-          </div>
-          <button type="button" class="btn sm" data-lpact="resetSlotRot" style="width:100%;margin-bottom:8px">${L('Reset Rotasi 0°','Reset 0°')}</button>
-          <label class="fld">${L('Bayangan Slot','Slot Shadow')}
-            <select id="lpSlotShadow">
-              <option value="none" ${shdCur === 'none' ? 'selected' : ''}>${L('Tanpa Bayangan','None')}</option>
-              <option value="soft" ${shdCur === 'soft' ? 'selected' : ''}>${L('Halus (Soft)','Soft')}</option>
-              <option value="editorial" ${shdCur === 'editorial' ? 'selected' : ''}>${L('Editorial Dalam','Editorial Deep')}</option>
-            </select>
-          </label>
-          <div class="row2">
-            <label class="fld">${L('Garis Tepi','Border')} (<span id="lpSlotBorderWLbl">${sl.borderWidth || 0}px</span>)
-              <input type="range" id="lpSlotBorderW" min="0" max="16" step="1" value="${sl.borderWidth || 0}">
-            </label>
-            <label class="fld">${L('Warna Tepi','Border Color')}
-              <input type="color" id="lpSlotBorderC" value="${sl.borderColor || E.THEMES[state.themeId].accent || '#FFFFFF'}" style="height:34px;width:100%;padding:2px;margin-top:4px">
-            </label>
-          </div>
-          ${nudgeHtml}
-          <label class="fld">${L('Rasio Cepat Kotak Slot','Quick Slot Box Ratio')}
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px">
-              <button type="button" class="btn sm" data-sratio="1:1">1:1</button>
-              <button type="button" class="btn sm" data-sratio="4:5">4:5</button>
-              <button type="button" class="btn sm" data-sratio="3:2">3:2</button>
-              <button type="button" class="btn sm" data-sratio="16:9">16:9</button>
-            </div>
-          </label>
-          <div class="row2" style="margin-bottom:6px">
-            <button type="button" class="btn sm" data-lpact="pickPhoto">${ic('image', 13)}${L('Pilih Foto','Pick Photo')}</button>
-            <button type="button" class="btn sm" data-lpact="clearSlot">${ic('close', 13)}${L('Kosongkan','Clear')}</button>
-          </div>
-          <button type="button" class="btn sm" data-lpact="dupSlot" style="width:100%">${ic('copy', 13)}${L('Duplikat Slot','Duplicate Slot')}</button>
-          ${hasCustomBox ? `<button type="button" class="btn sm" data-lpact="resetSlotBox" style="width:100%;margin-top:6px">${ic('refresh', 13)}${L('Reset Posisi & Ukuran Slot','Reset Slot Box')}</button>` : ''}`;
-      }
-    } else if (sel.kind === 'text') {
-      const fntOpts = `<option value="">${L('Ikuti Proyek','Follow Project')}</option>` + Object.values(E.FONT_PAIRINGS).map(f => `<option value="${f.id}" ${f.id === (pg.titleFont || '') ? 'selected' : ''}>${f.name}</option>`).join('');
-      extraHtml = `
-        <label class="fld">${L('Judul Utama','Main Title')}
-          <input type="text" id="lpTitle" value="${(pg.title || '').replace(/"/g, '&quot;')}">
-        </label>
-        <label class="fld">${L('Subjudul / Tanggal','Subtitle / Date')}
-          <input type="text" id="lpSub" value="${(pg.subtitle || '').replace(/"/g, '&quot;')}">
-        </label>
-        <label class="fld">${L('Font Judul Khusus','Custom Title Font')}
-          <select id="lpTitleFont">${fntOpts}</select>
-        </label>
-        <div class="row2">
-          <label class="fld">${L('Perataan','Align')}
-            <select id="lpTitleAlign">
-              <option value="" ${!pg.titleAlign ? 'selected' : ''}>Auto</option>
-              <option value="left" ${pg.titleAlign === 'left' ? 'selected' : ''}>${L('Kiri','Left')}</option>
-              <option value="center" ${pg.titleAlign === 'center' ? 'selected' : ''}>${L('Tengah','Center')}</option>
-              <option value="right" ${pg.titleAlign === 'right' ? 'selected' : ''}>${L('Kanan','Right')}</option>
-            </select>
-          </label>
-          <label class="fld">${L('Warna Judul','Title Color')}
-            <input type="color" id="lpTitleColor" value="${pg.titleColor || E.THEMES[state.themeId].text}" style="height:34px;width:100%;padding:2px;margin-top:4px">
-          </label>
-        </div>
-        <label class="fld">${L('Skala Teks','Text Scale')}
-          <input type="range" id="lpTitleScale" min="0.6" max="2.0" step="0.05" value="${pg.titleScale || 1}">
-        </label>
-        ${nudgeHtml}`;
-    } else if (sel.kind === 'quote') {
-      extraHtml = `
-        <label class="fld">${L('Kutipan / Narasi','Quote / Story')}
-          <textarea id="lpQuote" rows="3">${escHtml(pg.quote || '')}</textarea>
-        </label>
-        <div class="row2">
-          <label class="fld">${L('Perataan','Align')}
-            <select id="lpQuoteAlign">
-              <option value="center" ${(pg.quoteAlign || 'center') === 'center' ? 'selected' : ''}>${L('Tengah','Center')}</option>
-              <option value="left" ${pg.quoteAlign === 'left' ? 'selected' : ''}>${L('Kiri','Left')}</option>
-              <option value="right" ${pg.quoteAlign === 'right' ? 'selected' : ''}>${L('Kanan','Right')}</option>
-            </select>
-          </label>
-          <label class="fld">${L('Warna Kutipan','Quote Color')}
-            <input type="color" id="lpQuoteColor" value="${pg.quoteColor || E.THEMES[state.themeId].muted}" style="height:34px;width:100%;padding:2px;margin-top:4px">
-          </label>
-        </div>
-        <label class="fld">${L('Skala Kutipan','Quote Scale')}
-          <input type="range" id="lpQuoteScale" min="0.6" max="2.0" step="0.05" value="${pg.quoteScale || 1}">
-        </label>
-        ${nudgeHtml}`;
-    } else if (sel.kind === 'footer') {
-      extraHtml = `
-        <label class="fld">${L('Teks Kiri Footer','Footer Left')}
-          <input type="text" id="lpFooterL" value="${(pg.footerLeft != null ? pg.footerLeft : '').replace(/"/g, '&quot;')}" placeholder="${L('Otomatis sesuai template','Auto from template')}">
-        </label>
-        <label class="fld">${L('Teks Tengah Footer','Footer Center')}
-          <input type="text" id="lpFooterC" value="${(pg.footerCenter != null ? pg.footerCenter : '').replace(/"/g, '&quot;')}" placeholder="${L('Otomatis sesuai template','Auto from template')}">
-        </label>
-        <label class="fld">${L('Teks Kanan Footer','Footer Right')}
-          <input type="text" id="lpFooterR" value="${(pg.footerRight != null ? pg.footerRight : '').replace(/"/g, '&quot;')}" placeholder="${L('Otomatis sesuai template','Auto from template')}">
-        </label>
-        <label class="fld">${L('Teks Tepi Vertikal','Vertical Edge Text')}
-          <input type="text" id="lpEdge" value="${(pg.edgeText || '').replace(/"/g, '&quot;')}">
-        </label>
-        <div class="row2">
-          <label class="fld">${L('Skala','Scale')}
-            <input type="range" id="lpFooterScale" min="0.6" max="2.0" step="0.05" value="${pg.footerScale || 1}">
-          </label>
-          <label class="fld">${L('Warna','Color')}
-            <input type="color" id="lpFooterColor" value="${pg.footerColor || E.THEMES[state.themeId].muted}" style="height:34px;width:100%;padding:2px;margin-top:4px">
-          </label>
-        </div>
-        ${nudgeHtml}`;
-    } else if (sel.kind === 'sticker') {
-      extraHtml = `
-        <div class="row2">
-          <label class="fld">${L('Ukuran Ornamen','Ornament Scale')} (${(pg.stickerScale || 1).toFixed(2)}×)
-            <input type="range" id="lpStScale" min="0.5" max="2.4" step="0.05" value="${pg.stickerScale || 1}">
-          </label>
-          <label class="fld">${L('Rotasi','Rotate')} (${pg.stickerRot || 0}°)
-            <input type="range" id="lpStRot" min="-180" max="180" step="5" value="${pg.stickerRot || 0}">
-          </label>
-        </div>
-        ${nudgeHtml}
-        <button type="button" class="btn sm" data-lpact="openStyle" style="width:100%">${ic('sparkles', 13)}${L('Ganti Ornamen di Tab Gaya','Change Ornament in Style')}</button>`;
-    } else if (sel.kind === 'xtext') {
-      const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
-      if (xt) {
-        extraHtml = `
-          <label class="fld">${L('Isi Teks','Text Content')}
-            <textarea id="xtText" rows="2">${escHtml(xt.text || '')}</textarea>
-          </label>
-          <div class="row2">
-            <label class="fld">${L('Gaya Font','Font Style')}
-              <select id="xtStyle">
-                <option value="title" ${xt.fontStyle === 'title' ? 'selected' : ''}>Serif</option>
-                <option value="script" ${xt.fontStyle === 'script' ? 'selected' : ''}>Script</option>
-                <option value="sans" ${xt.fontStyle === 'sans' ? 'selected' : ''}>Sans</option>
-              </select>
-            </label>
-            <label class="fld">${L('Warna','Color')}
-              <input type="color" id="xtColor" value="${xt.color || E.THEMES[state.themeId].text}" style="height:34px;width:100%;padding:2px;margin-top:4px">
-            </label>
-          </div>
-          <label class="fld">${L('Ukuran Teks','Font Size')}
-            <input type="range" id="xtSize" min="0.016" max="0.11" step="0.002" value="${xt.fontSize || 0.036}">
-          </label>
-          <div class="row2">
-            <label class="fld">${L('Rotasi','Rotate')} (<span id="lblXtRot">${xt.rot || 0}°</span>)
-              <div style="display:flex;gap:4px;align-items:center">
-                <input type="range" id="xtRot" min="-180" max="180" step="5" value="${xt.rot || 0}" style="flex:1">
-                <button type="button" class="btn sm" data-lpact="resetXtRot" style="padding:0 6px;min-height:24px;font-size:10px">0°</button>
-              </div>
-            </label>
-            <label class="fld">${L('Bayangan','Shadow')}
-              <select id="xtShadow">
-                <option value="none" ${(!xt.shadow || xt.shadow === 'none') ? 'selected' : ''}>${L('Tanpa','None')}</option>
-                <option value="soft" ${xt.shadow === 'soft' ? 'selected' : ''}>${L('Lembut','Soft')}</option>
-                <option value="editorial" ${xt.shadow === 'editorial' ? 'selected' : ''}>${L('Editorial','Editorial')}</option>
-              </select>
-            </label>
-          </div>
-          ${nudgeHtml}
-          <button type="button" class="btn sm" data-lpact="dupLayer" style="width:100%">${ic('copy', 13)}${L('Duplikat Teks','Duplicate Text')}</button>`;
-      }
-    } else if (sel.kind === 'xsticker') {
-      const xs = (pg.extraStickers || []).find(s => s.id === sel.refId);
-      if (xs) {
-        const optsHtml = Object.values(E.STICKERS)
-          .filter(s => s.id !== 'none' && (s.id !== 'custom_png' || state.customStickers.length > 0 || xs.stickerId === 'custom_png'))
-          .map(s => `<option value="${s.id}" ${s.id === xs.stickerId ? 'selected' : ''}>${EN ? s.labelEn : s.labelId}</option>`).join('');
-        const customSelHtml = (xs.stickerId === 'custom_png' && state.customStickers.length)
-          ? `<label class="fld">${L('PNG Kustom','Custom PNG')}<select id="xsCustomSticker">${state.customStickers.map(cs => `<option value="${cs.id}" ${cs.id === xs.customStickerId ? 'selected' : ''}>${escHtml(cs.name || 'PNG')}</option>`).join('')}</select></label>`
-          : '';
-        extraHtml = `
-          <label class="fld">${L('Pilih Stiker','Sticker')}
-            <select id="xsSticker">${optsHtml}</select>
-          </label>${customSelHtml}
-          <div class="row2">
-            <label class="fld">${L('Skala','Scale')}
-              <input type="range" id="xsScale" min="0.25" max="2.5" step="0.05" value="${xs.scale || 1}">
-            </label>
-            <label class="fld">${L('Rotasi','Rotate')} (${xs.rot || 0}°)
-              <input type="range" id="xsRot" min="-180" max="180" step="5" value="${xs.rot || 0}">
-            </label>
-          </div>
-          ${nudgeHtml}
-          <button type="button" class="btn sm" data-lpact="dupLayer" style="width:100%">${ic('copy', 13)}${L('Duplikat Stiker','Duplicate Sticker')}</button>`;
-      }
-    }
-
-    const curPreset = getActivePreset();
-    const aSlots = E.getAdaptedSlots(tpl, curPreset.w, curPreset.h);
-    let posX = 0, posY = 0, boxW = 0, boxH = 0, flipXOn = false, flipYOn = false, canFlip = true;
-    if (sel.kind === 'slot') {
-      const b = (pg.slotBoxes && pg.slotBoxes[sel.idx]) || aSlots[sel.idx] || [0, 0, 0.5, 0.5];
-      posX = Math.round(b[0] * 100); posY = Math.round(b[1] * 100);
-      boxW = Math.round(b[2] * 100); boxH = Math.round(b[3] * 100);
-      const slObj = pg.slots && pg.slots[sel.idx];
-      flipXOn = !!(slObj && slObj.flipX); flipYOn = !!(slObj && slObj.flipY);
-    } else if (sel.kind === 'text') {
-      posX = Math.round((pg.titleOffsetX || 0) * 100); posY = Math.round((pg.titleOffsetY || 0) * 100);
-      flipXOn = !!pg.titleFlipX; flipYOn = !!pg.titleFlipY;
-    } else if (sel.kind === 'quote') {
-      posX = Math.round(((pg.quoteOffsetX != null ? pg.quoteOffsetX : pg.titleOffsetX) || 0) * 100);
-      posY = Math.round(((pg.quoteOffsetY != null ? pg.quoteOffsetY : pg.titleOffsetY) || 0) * 100);
-      flipXOn = !!pg.quoteFlipX; flipYOn = !!pg.quoteFlipY;
-    } else if (sel.kind === 'footer') {
-      posX = Math.round((pg.footerOffsetX || 0) * 100); posY = Math.round((pg.footerOffsetY || 0) * 100);
-      canFlip = false;
-    } else if (sel.kind === 'sticker') {
-      posX = Math.round((pg.stickerX || 0) * 100); posY = Math.round((pg.stickerY || 0) * 100);
-      flipXOn = !!pg.stickerFlipX; flipYOn = !!pg.stickerFlipY;
-    } else if (sel.kind === 'xtext') {
-      const xtObj = (pg.extraTexts || []).find(t => t.id === sel.refId);
-      posX = Math.round(((xtObj && xtObj.x) || 0) * 100); posY = Math.round(((xtObj && xtObj.y) || 0) * 100);
-      flipXOn = !!(xtObj && xtObj.flipX); flipYOn = !!(xtObj && xtObj.flipY);
-    } else if (sel.kind === 'xsticker') {
-      const xsObj = (pg.extraStickers || []).find(s => s.id === sel.refId);
-      posX = Math.round(((xsObj && xsObj.x) || 0) * 100); posY = Math.round(((xsObj && xsObj.y) || 0) * 100);
-      flipXOn = !!(xsObj && xsObj.flipX); flipYOn = !!(xsObj && xsObj.flipY);
-    }
-    const dimRowHtml = sel.kind === 'slot' ? `
-      <div class="row2" style="margin-top:4px">
-        <label class="fld">${L('Lebar (%)','Width (%)')}<input type="number" id="lpDimW" min="8" max="100" step="1" value="${boxW}"></label>
-        <label class="fld">${L('Tinggi (%)','Height (%)')}<input type="number" id="lpDimH" min="8" max="100" step="1" value="${boxH}"></label>
-      </div>` : '';
-    const transformCardHtml = `
-      <div style="padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);margin-bottom:10px">
-        <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin-bottom:6px">${L('Transformasi & Perataan','Transform & Align')}</div>
-        <div class="row2">
-          <label class="fld">${L('Posisi X (%)','Pos X (%)')}<input type="number" id="lpPosX" min="-55" max="100" step="1" value="${posX}"></label>
-          <label class="fld">${L('Posisi Y (%)','Pos Y (%)')}<input type="number" id="lpPosY" min="-55" max="100" step="1" value="${posY}"></label>
-        </div>
-        ${dimRowHtml}
-        ${canFlip ? `<div class="row2" style="margin-top:6px;margin-bottom:8px">
-          <button type="button" class="btn sm ${flipXOn ? 'pr' : ''}" data-lpact="flipObjX" title="${L('Balik Horizontal','Flip Horizontal')}">${ic('flipH', 13)}${L('Flip Horizontal','Flip Horizontal')}</button>
-          <button type="button" class="btn sm ${flipYOn ? 'pr' : ''}" data-lpact="flipObjY" title="${L('Balik Vertikal','Flip Vertical')}">${ic('flipV', 13)}${L('Flip Vertical','Flip Vertical')}</button>
-        </div>` : ''}
-        <label class="fld" style="margin-bottom:6px">${L('Ratakan Horizontal','Align Horizontally')}
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px">
-            <button type="button" class="btn sm" data-calign="h:left" title="${L('Rata Kiri','Align Left')}">${ic('alignL', 13)}${L('Kiri','Left')}</button>
-            <button type="button" class="btn sm" data-calign="h:center" title="${L('Rata Tengah','Align Center')}">${ic('alignC', 13)}${L('Tengah','Center')}</button>
-            <button type="button" class="btn sm" data-calign="h:right" title="${L('Rata Kanan','Align Right')}">${ic('alignR', 13)}${L('Kanan','Right')}</button>
-          </div>
-        </label>
-        <label class="fld" style="margin-bottom:0">${L('Ratakan Vertikal','Align Vertically')}
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px">
-            <button type="button" class="btn sm" data-calign="v:top" title="${L('Rata Atas','Align Top')}">${ic('alignT', 13)}${L('Atas','Top')}</button>
-            <button type="button" class="btn sm" data-calign="v:middle" title="${L('Rata Tengah-V','Align Middle')}">${ic('alignM', 13)}${L('Tengah','Middle')}</button>
-            <button type="button" class="btn sm" data-calign="v:bottom" title="${L('Rata Bawah','Align Bottom')}">${ic('alignB', 13)}${L('Bawah','Bottom')}</button>
-          </div>
-        </label>
-      </div>`;
-
-    propEl.innerHTML = `
-      <h4>${L('Properti Layer Terpilih','Selected Layer')}</h4>
-      <div style="font-size:11.5px;font-weight:600;margin-bottom:8px">${getLayerLabel(pg, sel)}</div>
-      ${transformCardHtml}
-      <label class="fld">${L('Opasitas','Opacity')} (<span id="lblLayerOp">${opPct}%</span>)
-        <input type="range" id="rngLayerOp" min="0.1" max="1" step="0.05" value="${sel.opacity != null ? sel.opacity : 1}">
-      </label>
-      ${extraHtml}`;
-    syncAllCustomSelects(propEl);
-  }
-
-  let drag = null;
-  let activeSnapGuides = null;
-  const SNAP_THR = 0.015;
-  function snapVal(val, targets = [0.5]) {
-    for (const t of targets) {
-      if (Math.abs(val - t) <= SNAP_THR) return { val: t, snapped: t };
-    }
-    return { val, snapped: null };
-  }
-  function hitTestSingleBox(nx, ny, b) {
-    if (!b || !b.rect) return false;
-    const ar = (canvas.width && canvas.height) ? (canvas.width / canvas.height) : 1;
-    const [rx, ry, rw, rh2] = b.rect;
-    let tx = nx, ty = ny;
-    if (b.rotDeg) {
-      const cx = rx + rw / 2, cy = ry + rh2 / 2;
-      const dx = (nx - cx) * ar, dy = ny - cy;
-      const rad = -(b.rotDeg * Math.PI) / 180;
-      tx = (dx * Math.cos(rad) - dy * Math.sin(rad)) / ar + cx;
-      ty = dx * Math.sin(rad) + dy * Math.cos(rad) + cy;
-    }
-    return tx >= rx && tx <= rx + rw && ty >= ry && ty <= ry + rh2;
-  }
-
-  function hitTestPoint(nx, ny, isTouch = false) {
-    const rh = canvas._resizeHandle;
-    if (rh && rh.rect) {
-      const [hx, hy, hw, hh] = rh.rect;
-      const pad = isTouch ? 0.045 : 0.015;
-      if (nx >= hx - pad && nx <= hx + hw + pad && ny >= hy - pad && ny <= hy + hh + pad) {
-        return { mode: 'resize', ...rh };
-      }
-    }
-    const boxes = canvas._hitBoxes || [];
-    for (let i = boxes.length - 1; i >= 0; i--) {
-      const b = boxes[i];
-      if (hitTestSingleBox(nx, ny, b)) {
-        return { mode: 'move', ...b };
-      }
-    }
-    return null;
-  }
-
-  function toggleMultiSelectUid(uid) {
-    if (!uid) return;
-    if (!state.multiSelectUids) state.multiSelectUids = new Set();
-    if (state.multiSelectUids.size === 0 && state.selectedLayerUid && state.selectedLayerUid !== uid) {
-      state.multiSelectUids.add(state.selectedLayerUid);
-    }
-    if (state.multiSelectUids.has(uid)) {
-      state.multiSelectUids.delete(uid);
-      if (state.selectedLayerUid === uid) {
-        const rem = Array.from(state.multiSelectUids);
-        state.selectedLayerUid = rem.length ? rem[rem.length - 1] : uid;
-      }
-    } else {
-      state.multiSelectUids.add(uid);
-      state.selectedLayerUid = uid;
-    }
-    if (state.selectedLayerUid && state.selectedLayerUid.startsWith('slot:')) {
-      state.activeSlotIdx = parseInt(state.selectedLayerUid.split(':')[1], 10) || 0;
-    }
-  }
-
-  function buildGroupMoveItems(pg, tpl, layers) {
-    const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
-    const items = [];
-    layers.forEach(l => {
-      if (!l || l.locked || !state.multiSelectUids || !state.multiSelectUids.has(l.uid)) return;
-      if (l.kind === 'slot') {
-        const cur = (pg.slotBoxes && pg.slotBoxes[l.idx]) || aSlots[l.idx];
-        if (!cur) return;
-        const origBox = [...cur];
-        items.push({
-          uid: l.uid, kind: 'slot', idx: l.idx, origBox,
-          minDx: -origBox[0], maxDx: 1 - origBox[2] - origBox[0],
-          minDy: -origBox[1], maxDy: 1 - origBox[3] - origBox[1]
-        });
-      } else if (l.kind === 'text' || l.kind === 'quote' || l.kind === 'footer' || l.kind === 'sticker') {
-        const lim = l.kind === 'sticker' ? 0.55 : 0.48;
-        const ox = l.kind === 'text' ? (pg.titleOffsetX || 0)
-          : l.kind === 'quote' ? (pg.quoteOffsetX != null ? pg.quoteOffsetX : (pg.titleOffsetX || 0))
-          : l.kind === 'footer' ? (pg.footerOffsetX || 0)
-          : (pg.stickerX || 0);
-        const oy = l.kind === 'text' ? (pg.titleOffsetY || 0)
-          : l.kind === 'quote' ? (pg.quoteOffsetY != null ? pg.quoteOffsetY : (pg.titleOffsetY || 0))
-          : l.kind === 'footer' ? (pg.footerOffsetY || 0)
-          : (pg.stickerY || 0);
-        items.push({
-          uid: l.uid, kind: l.kind, ox, oy,
-          minDx: -lim - ox, maxDx: lim - ox,
-          minDy: -lim - oy, maxDy: lim - oy
-        });
-      } else if (l.kind === 'xtext') {
-        const xt = (pg.extraTexts || []).find(t => t.id === l.refId);
-        if (!xt) return;
-        const ox = xt.x || 0, oy = xt.y || 0, lim = 0.48;
-        items.push({
-          uid: l.uid, kind: 'xtext', refId: l.refId, ox, oy,
-          minDx: -lim - ox, maxDx: lim - ox,
-          minDy: -lim - oy, maxDy: lim - oy
-        });
-      } else if (l.kind === 'xsticker') {
-        const xs = (pg.extraStickers || []).find(s => s.id === l.refId);
-        if (!xs) return;
-        const ox = xs.x || 0, oy = xs.y || 0, lim = 0.55;
-        items.push({
-          uid: l.uid, kind: 'xsticker', refId: l.refId, ox, oy,
-          minDx: -lim - ox, maxDx: lim - ox,
-          minDy: -lim - oy, maxDy: lim - oy
-        });
-      }
-    });
-    return items;
-  }
-
-  function applyGroupDelta(pg, items, rawDx, rawDy) {
-    if (!items || !items.length) return;
-    let minDx = -Infinity, maxDx = Infinity, minDy = -Infinity, maxDy = Infinity;
-    items.forEach(it => {
-      minDx = Math.max(minDx, it.minDx);
-      maxDx = Math.min(maxDx, it.maxDx);
-      minDy = Math.max(minDy, it.minDy);
-      maxDy = Math.min(maxDy, it.maxDy);
-    });
-    const dx = minDx <= maxDx ? Math.max(minDx, Math.min(maxDx, rawDx)) : 0;
-    const dy = minDy <= maxDy ? Math.max(minDy, Math.min(maxDy, rawDy)) : 0;
-    items.forEach(it => {
-      if (it.kind === 'slot') {
-        pg.slotBoxes = pg.slotBoxes || {};
-        pg.slotBoxes[it.idx] = [it.origBox[0] + dx, it.origBox[1] + dy, it.origBox[2], it.origBox[3]];
-      } else if (it.kind === 'text') {
-        pg.titleOffsetX = it.ox + dx; pg.titleOffsetY = it.oy + dy;
-      } else if (it.kind === 'quote') {
-        pg.quoteOffsetX = it.ox + dx; pg.quoteOffsetY = it.oy + dy;
-      } else if (it.kind === 'footer') {
-        pg.footerOffsetX = it.ox + dx; pg.footerOffsetY = it.oy + dy;
-      } else if (it.kind === 'sticker') {
-        pg.stickerX = it.ox + dx; pg.stickerY = it.oy + dy;
-      } else if (it.kind === 'xtext') {
-        const xt = (pg.extraTexts || []).find(t => t.id === it.refId);
-        if (xt) { xt.x = it.ox + dx; xt.y = it.oy + dy; }
-      } else if (it.kind === 'xsticker') {
-        const xs = (pg.extraStickers || []).find(s => s.id === it.refId);
-        if (xs) { xs.x = it.ox + dx; xs.y = it.oy + dy; }
-      }
-    });
-  }
-
-  function alignSelectedLayers(alignType) {
-    const pg = state.pages[state.activePageIdx];
-    if (!pg || !state.multiSelectUids || state.multiSelectUids.size < 2) return;
-    const tpl = E.getTemplate(state.mode, pg.tplId);
-    const layers = E.ensurePageLayers(pg, tpl);
-    const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
-    const hitMap = new Map((canvas._hitBoxes || []).map(b => [b.uid, b.rect]));
-    const entries = [];
-    layers.forEach(l => {
-      if (!l || l.locked || !state.multiSelectUids.has(l.uid)) return;
-      let rect = hitMap.get(l.uid);
-      if (!rect && l.kind === 'slot') rect = (pg.slotBoxes && pg.slotBoxes[l.idx]) || aSlots[l.idx];
-      if (!rect) return;
-      entries.push({ layer: l, rect: [...rect] });
-    });
-    if (entries.length < 2) return;
-    const minX = Math.min(...entries.map(e => e.rect[0]));
-    const maxX = Math.max(...entries.map(e => e.rect[0] + e.rect[2]));
-    const minY = Math.min(...entries.map(e => e.rect[1]));
-    const maxY = Math.max(...entries.map(e => e.rect[1] + e.rect[3]));
-    const gCx = (minX + maxX) / 2;
-    const gCy = (minY + maxY) / 2;
-
-    entries.forEach(({ layer: l, rect }) => {
-      let dx = 0, dy = 0;
-      if (alignType === 'left') dx = minX - rect[0];
-      else if (alignType === 'centerH') dx = (gCx - rect[2] / 2) - rect[0];
-      else if (alignType === 'right') dx = (maxX - rect[2]) - rect[0];
-      else if (alignType === 'top') dy = minY - rect[1];
-      else if (alignType === 'centerV') dy = (gCy - rect[3] / 2) - rect[1];
-      else if (alignType === 'bottom') dy = (maxY - rect[3]) - rect[1];
-
-      if (l.kind === 'slot') {
-        const cur = (pg.slotBoxes && pg.slotBoxes[l.idx]) || aSlots[l.idx];
-        if (!cur) return;
-        pg.slotBoxes = pg.slotBoxes || {};
-        pg.slotBoxes[l.idx] = [
-          Math.max(0, Math.min(1 - cur[2], cur[0] + dx)),
-          Math.max(0, Math.min(1 - cur[3], cur[1] + dy)),
-          cur[2], cur[3]
-        ];
-      } else if (l.kind === 'text') {
-        pg.titleOffsetX = Math.max(-0.48, Math.min(0.48, (pg.titleOffsetX || 0) + dx));
-        pg.titleOffsetY = Math.max(-0.48, Math.min(0.48, (pg.titleOffsetY || 0) + dy));
-      } else if (l.kind === 'quote') {
-        const qx = pg.quoteOffsetX != null ? pg.quoteOffsetX : (pg.titleOffsetX || 0);
-        const qy = pg.quoteOffsetY != null ? pg.quoteOffsetY : (pg.titleOffsetY || 0);
-        pg.quoteOffsetX = Math.max(-0.48, Math.min(0.48, qx + dx));
-        pg.quoteOffsetY = Math.max(-0.48, Math.min(0.48, qy + dy));
-      } else if (l.kind === 'footer') {
-        pg.footerOffsetX = Math.max(-0.48, Math.min(0.48, (pg.footerOffsetX || 0) + dx));
-        pg.footerOffsetY = Math.max(-0.48, Math.min(0.48, (pg.footerOffsetY || 0) + dy));
-      } else if (l.kind === 'sticker') {
-        pg.stickerX = Math.max(-0.55, Math.min(0.55, (pg.stickerX || 0) + dx));
-        pg.stickerY = Math.max(-0.55, Math.min(0.55, (pg.stickerY || 0) + dy));
-      } else if (l.kind === 'xtext') {
-        const xt = (pg.extraTexts || []).find(t => t.id === l.refId);
-        if (xt) {
-          xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx));
-          xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy));
-        }
-      } else if (l.kind === 'xsticker') {
-        const xs = (pg.extraStickers || []).find(s => s.id === l.refId);
-        if (xs) {
-          xs.x = Math.max(-0.55, Math.min(0.55, (xs.x || 0) + dx));
-          xs.y = Math.max(-0.55, Math.min(0.55, (xs.y || 0) + dy));
-        }
-      }
-    });
-    refreshAll();
-  }
-
-  canvas.addEventListener('pointermove', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-
-    if (!drag) {
-      const hit = hitTestPoint(nx, ny, e.pointerType === 'touch');
-      if (!hit) canvas.style.cursor = 'default';
-      else if (hit.locked) canvas.style.cursor = 'not-allowed';
-      else if (hit.mode === 'resize') canvas.style.cursor = 'nwse-resize';
-      else if (hit.kind === 'slot' && state.slotDragMode !== 'box') canvas.style.cursor = 'grab';
-      else canvas.style.cursor = 'move';
-      return;
-    }
-
-    const dx = (e.clientX - drag.x) / rect.width;
-    const dy = (e.clientY - drag.y) / rect.height;
-    if (Math.abs(e.clientX - drag.x) > 3 || Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
-    const pg = state.pages[state.activePageIdx];
-    if (!pg) return;
-
-    if (drag.mode === 'groupMove') {
-      applyGroupDelta(pg, drag.items, dx, dy);
-      syncInputs();
-      drawPreview();
-      return;
-    }
-
-    if (drag.mode === 'resize') {
-      const delta = (dx + dy) * 1.4;
-      if (drag.kind === 'slot' && drag.origBox) {
-        pg.slotBoxes = pg.slotBoxes || {};
-        let rdx = dx, rdy = dy;
-        if (drag.rotDeg) {
-          const ar = (canvas.width && canvas.height) ? (canvas.width / canvas.height) : 1;
-          const rad = -(drag.rotDeg * Math.PI) / 180;
-          const px = dx * ar, py = dy;
-          rdx = (px * Math.cos(rad) - py * Math.sin(rad)) / ar;
-          rdy = px * Math.sin(rad) + py * Math.cos(rad);
-        }
-        pg.slotBoxes[drag.idx] = [
-          drag.origBox[0],
-          drag.origBox[1],
-          Math.max(0.08, Math.min(0.98 - drag.origBox[0], drag.origBox[2] + rdx)),
-          Math.max(0.08, Math.min(0.98 - drag.origBox[1], drag.origBox[3] + rdy))
-        ];
-      } else if (drag.kind === 'text') pg.titleScale = Math.max(0.6, Math.min(2.0, drag.origScale + delta));
-      else if (drag.kind === 'quote') pg.quoteScale = Math.max(0.6, Math.min(2.0, drag.origScale + delta));
-      else if (drag.kind === 'footer') pg.footerScale = Math.max(0.6, Math.min(2.0, drag.origScale + delta));
-      else if (drag.kind === 'sticker') pg.stickerScale = Math.max(0.25, Math.min(2.5, drag.origScale + delta));
-      else if (drag.kind === 'xtext') {
-        const xt = (pg.extraTexts || []).find(t => t.id === drag.refId);
-        if (xt) xt.fontSize = Math.max(0.016, Math.min(0.11, drag.origScale + delta * 0.06));
-      } else if (drag.kind === 'xsticker') {
-        const xs = (pg.extraStickers || []).find(s => s.id === drag.refId);
-        if (xs) xs.scale = Math.max(0.25, Math.min(2.5, drag.origScale + delta));
-      }
-      syncInputs();
-      drawPreview();
-      return;
-    }
-
-    if (drag.mode === 'swap' && drag.kind === 'slot') {
-      const over = hitTestPoint(nx, ny, e.pointerType === 'touch');
-      const nextTarget = (over && over.kind === 'slot' && over.idx !== drag.idx) ? over.idx : -1;
-      if (drag.targetIdx !== nextTarget) {
-        drag.targetIdx = nextTarget;
-        drawPreview();
-      }
-      return;
-    }
-
-    if (drag.kind === 'slot') {
-      if (drag.boxMode && drag.origBox) {
-        pg.slotBoxes = pg.slotBoxes || {};
-        let nx = Math.max(0, Math.min(1 - drag.origBox[2], drag.origBox[0] + dx));
-        let ny = Math.max(0, Math.min(1 - drag.origBox[3], drag.origBox[1] + dy));
-        const bw = drag.origBox[2], bh = drag.origBox[3];
-        const sgX = [], sgY = [];
-        const cxSnap = snapVal(nx + bw / 2, [0.5]);
-        if (cxSnap.snapped !== null) { nx = cxSnap.snapped - bw / 2; sgX.push(cxSnap.snapped); }
-        else {
-          const lxSnap = snapVal(nx, [0.5]);
-          const rxSnap = snapVal(nx + bw, [0.5]);
-          if (lxSnap.snapped !== null) { nx = lxSnap.snapped; sgX.push(lxSnap.snapped); }
-          else if (rxSnap.snapped !== null) { nx = rxSnap.snapped - bw; sgX.push(rxSnap.snapped); }
-        }
-        const cySnap = snapVal(ny + bh / 2, [0.5]);
-        if (cySnap.snapped !== null) { ny = cySnap.snapped - bh / 2; sgY.push(cySnap.snapped); }
-        activeSnapGuides = (sgX.length || sgY.length) ? { x: sgX, y: sgY } : null;
-        pg.slotBoxes[drag.idx] = [nx, ny, bw, bh];
-        drawPreview();
-        return;
-      }
-      const sl = pg.slots[drag.idx];
-      if (!sl) return;
-      sl.panX = Math.max(-1, Math.min(1, drag.ox + (e.clientX - drag.x) / 120));
-      sl.panY = Math.max(-1, Math.min(1, drag.oy + (e.clientY - drag.y) / 120));
-      syncInputs();
-      drawPreview();
-    } else if (drag.kind === 'text' || drag.kind === 'quote' || drag.kind === 'footer' || drag.kind === 'sticker' || drag.kind === 'xtext' || drag.kind === 'xsticker') {
-      const sgX = [], sgY = [];
-      const posLim = (drag.kind === 'sticker' || drag.kind === 'xsticker') ? 0.55 : 0.48;
-      let vx = Math.max(-posLim, Math.min(posLim, drag.ox + dx));
-      let vy = Math.max(-posLim, Math.min(posLim, drag.oy + dy));
-      const sx = snapVal(vx, [0]);
-      const sy = snapVal(vy, [0]);
-      if (sx.snapped !== null) { vx = 0; sgX.push(0.5); }
-      if (sy.snapped !== null) { vy = 0; sgY.push(0.5); }
-      activeSnapGuides = (sgX.length || sgY.length) ? { x: sgX, y: sgY } : null;
-      if (drag.kind === 'text') { pg.titleOffsetX = vx; pg.titleOffsetY = vy; syncInputs(); }
-      else if (drag.kind === 'quote') { pg.quoteOffsetX = vx; pg.quoteOffsetY = vy; }
-      else if (drag.kind === 'footer') { pg.footerOffsetX = vx; pg.footerOffsetY = vy; }
-      else if (drag.kind === 'sticker') { pg.stickerX = vx; pg.stickerY = vy; syncInputs(); }
-      else if (drag.kind === 'xtext') {
-        const xt = (pg.extraTexts || []).find(t => t.id === drag.refId);
-        if (xt) { xt.x = vx; xt.y = vy; }
-      } else if (drag.kind === 'xsticker') {
-        const xs = (pg.extraStickers || []).find(s => s.id === drag.refId);
-        if (xs) { xs.x = vx; xs.y = vy; }
-      }
-      drawPreview();
-    }
-  });
-
-  canvas.addEventListener('pointerdown', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    const pg = state.pages[state.activePageIdx];
-    if (!pg) return;
-
-    const hit = hitTestPoint(nx, ny, e.pointerType === 'touch');
-    if (!hit) {
-      if (state.viewZoom > 1.01 && $('#canvasBox')) {
-        const box = $('#canvasBox');
-        spacePanDrag = { x: e.clientX, y: e.clientY, sl: box.scrollLeft, st: box.scrollTop };
-      }
-      return;
-    }
-
-    if (hit.kind === 'slot' && e.shiftKey) {
-      drag = { mode: 'swap', kind: 'slot', idx: hit.idx, targetIdx: -1, x: e.clientX, y: e.clientY, moved: false };
-      state.activeSlotIdx = hit.idx;
-      state.selectedLayerUid = 'slot:' + hit.idx;
-      canvas.setPointerCapture(e.pointerId);
-      drawPreview();
-      return;
-    }
-    if (hit.kind === 'slot' && state.swapSource && state.swapSource.pageIdx === state.activePageIdx) {
-      const a = state.swapSource.slotIdx, b = hit.idx;
-      const tmp = pg.slots[a]; pg.slots[a] = pg.slots[b]; pg.slots[b] = tmp;
-      state.swapSource = null;
-      $('#btnSwapMode').classList.remove('pr');
-      state.activeSlotIdx = b;
-      state.selectedLayerUid = 'slot:' + b;
-      refreshAll();
-      triggerCanvasAnim('canvas-drop-spring');
-      return;
-    }
-
-    if (e.ctrlKey || e.metaKey || state.multiSelectMode) {
-      toggleMultiSelectUid(hit.uid);
-      if (hit.uid === 'sticker:main' || hit.uid === 'sticker' || hit.uid.startsWith('xsticker:')) state.activeOrnamentUid = hit.uid === 'sticker:main' ? 'sticker' : hit.uid;
-      syncInputs();
-      renderLayerPanel();
-      renderCtxQuickBar();
-      drawPreview();
-      return;
-    }
-
-    if (state.multiSelectUids && state.multiSelectUids.size >= 2 && state.multiSelectUids.has(hit.uid)) {
-      const tpl = E.getTemplate(state.mode, pg.tplId);
-      const layers = E.ensurePageLayers(pg, tpl);
-      const items = buildGroupMoveItems(pg, tpl, layers);
-      state.selectedLayerUid = hit.uid;
-      if (hit.kind === 'slot') state.activeSlotIdx = hit.idx;
-      syncInputs();
-      renderLayerPanel();
-      renderCtxQuickBar();
-      drawPreview();
-      if (items.length) {
-        drag = { mode: 'groupMove', x: e.clientX, y: e.clientY, items, moved: false };
-        canvas.setPointerCapture(e.pointerId);
-      }
-      return;
-    }
-
-    if (state.multiSelectUids) state.multiSelectUids.clear();
-    state.selectedLayerUid = hit.uid;
-    if (hit.uid === 'sticker:main' || hit.uid === 'sticker' || hit.uid.startsWith('xsticker:')) state.activeOrnamentUid = hit.uid === 'sticker:main' ? 'sticker' : hit.uid;
-    if (hit.kind === 'slot') state.activeSlotIdx = hit.idx;
-    syncInputs();
-    renderLayerPanel();
-    renderCtxQuickBar();
-    drawPreview();
-
-    if (hit.locked) return;
-
-    if (hit.mode === 'resize') {
-      let origScale = 1, origBox = null;
-      if (hit.kind === 'slot') {
-        const hb = (canvas._hitBoxes || []).find(b => b.uid === hit.uid);
-        origBox = hb && hb.rect ? [...hb.rect] : [0.1, 0.1, 0.5, 0.5];
-      }
-      else if (hit.kind === 'text') origScale = pg.titleScale || 1;
-      else if (hit.kind === 'quote') origScale = pg.quoteScale || 1;
-      else if (hit.kind === 'footer') origScale = pg.footerScale || 1;
-      else if (hit.kind === 'sticker') origScale = pg.stickerScale || 1;
-      else if (hit.kind === 'xtext') origScale = ((pg.extraTexts || []).find(t => t.id === hit.refId) || {}).fontSize || 0.036;
-      else if (hit.kind === 'xsticker') origScale = ((pg.extraStickers || []).find(s => s.id === hit.refId) || {}).scale || 1;
-      drag = { mode: 'resize', kind: hit.kind, idx: hit.idx, refId: hit.refId, rotDeg: hit.rotDeg || 0, x: e.clientX, y: e.clientY, origScale, origBox, moved: false };
-      canvas.setPointerCapture(e.pointerId);
-      return;
-    }
-
-    if (hit.kind === 'slot') {
-      if (state.slotDragMode === 'box') {
-        const hb = (canvas._hitBoxes || []).find(b => b.uid === hit.uid);
-        const origBox = hb && hb.rect ? [...hb.rect] : [0.1, 0.1, 0.5, 0.5];
-        drag = { mode: 'move', kind: 'slot', boxMode: true, idx: hit.idx, x: e.clientX, y: e.clientY, origBox, moved: false };
-        canvas.setPointerCapture(e.pointerId);
-      } else {
-        const sl = pg.slots[hit.idx];
-        if (sl && sl.photoId) {
-          drag = { mode: 'move', kind: 'slot', idx: hit.idx, x: e.clientX, y: e.clientY, ox: sl.panX || 0, oy: sl.panY || 0, moved: false };
-          canvas.setPointerCapture(e.pointerId);
-        }
-      }
-    } else if (hit.kind === 'text') {
-      drag = { mode: 'move', kind: 'text', x: e.clientX, y: e.clientY, ox: pg.titleOffsetX || 0, oy: pg.titleOffsetY || 0, moved: false };
-      canvas.setPointerCapture(e.pointerId);
-    } else if (hit.kind === 'quote') {
-      drag = { mode: 'move', kind: 'quote', x: e.clientX, y: e.clientY, ox: pg.quoteOffsetX != null ? pg.quoteOffsetX : (pg.titleOffsetX || 0), oy: pg.quoteOffsetY != null ? pg.quoteOffsetY : (pg.titleOffsetY || 0), moved: false };
-      canvas.setPointerCapture(e.pointerId);
-    } else if (hit.kind === 'footer') {
-      drag = { mode: 'move', kind: 'footer', x: e.clientX, y: e.clientY, ox: pg.footerOffsetX || 0, oy: pg.footerOffsetY || 0, moved: false };
-      canvas.setPointerCapture(e.pointerId);
-    } else if (hit.kind === 'sticker') {
-      drag = { mode: 'move', kind: 'sticker', x: e.clientX, y: e.clientY, ox: pg.stickerX || 0, oy: pg.stickerY || 0, moved: false };
-      canvas.setPointerCapture(e.pointerId);
-    } else if (hit.kind === 'xtext') {
-      const xt = (pg.extraTexts || []).find(t => t.id === hit.refId);
-      if (xt) {
-        drag = { mode: 'move', kind: 'xtext', refId: hit.refId, x: e.clientX, y: e.clientY, ox: xt.x || 0, oy: xt.y || 0, moved: false };
-        canvas.setPointerCapture(e.pointerId);
-      }
-    } else if (hit.kind === 'xsticker') {
-      const xs = (pg.extraStickers || []).find(s => s.id === hit.refId);
-      if (xs) {
-        drag = { mode: 'move', kind: 'xsticker', refId: hit.refId, x: e.clientX, y: e.clientY, ox: xs.x || 0, oy: xs.y || 0, moved: false };
-        canvas.setPointerCapture(e.pointerId);
-      }
-    }
-  });
-
-  canvas.addEventListener('pointerup', () => {
-    const hadSnap = !!activeSnapGuides;
-    activeSnapGuides = null;
-    if (drag && drag.mode === 'swap' && drag.moved && drag.targetIdx >= 0) {
-      const pg = state.pages[state.activePageIdx];
-      if (pg && pg.slots && pg.slots[drag.idx] && pg.slots[drag.targetIdx]) {
-        const tmp = pg.slots[drag.idx];
-        pg.slots[drag.idx] = pg.slots[drag.targetIdx];
-        pg.slots[drag.targetIdx] = tmp;
-        state.activeSlotIdx = drag.targetIdx;
-        state.selectedLayerUid = 'slot:' + drag.targetIdx;
-        state.swapSource = null;
-        if ($('#btnSwapMode')) $('#btnSwapMode').classList.remove('pr');
-        drag = null;
-        refreshAll();
-        triggerCanvasAnim('canvas-drop-spring');
-        return;
-      }
-    }
-    const wasSwap = drag && drag.mode === 'swap';
-    if (drag && drag.moved && !wasSwap) { renderLayerPanel(); renderStrip(); drawPreview(); pushHistory(); scheduleAutoSave(); }
-    else if (hadSnap || wasSwap) drawPreview();
-    drag = null;
-  });
-  canvas.addEventListener('pointercancel', () => { activeSnapGuides = null; drag = null; drawPreview(); });
-
-  $('#trayFilterBar').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-trf]');
-    if (!btn) return;
-    state.trayFilter = btn.dataset.trf;
-    document.querySelectorAll('#trayFilterBar [data-trf]').forEach(b => b.classList.toggle('pr', b === btn));
-    renderTray();
-  });
-
-  $('#photoTray').addEventListener('dragstart', (e) => {
-    const item = e.target.closest('.ph-item');
-    if (!item || !e.dataTransfer) return;
-    e.dataTransfer.setData('text/plain', item.dataset.ph);
-    e.dataTransfer.effectAllowed = 'copy';
-  });
-
-  $('#paneLeft').addEventListener('dragover', (e) => {
-    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault();
-  });
-  $('#paneLeft').addEventListener('drop', (e) => {
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-      e.preventDefault();
-      addPhotoFiles(e.dataTransfer.files);
-    }
-  });
-
-  canvas.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    canvas.classList.add('drop-over');
-  });
-  canvas.addEventListener('dragleave', () => canvas.classList.remove('drop-over'));
-  canvas.addEventListener('drop', async (e) => {
-    e.preventDefault();
-    canvas.classList.remove('drop-over');
-    const rect = canvas.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    const boxes = (canvas._hitBoxes || []).filter(b => b && b.kind === 'slot' && b.rect);
-    const hitSlot = [...boxes].reverse().find(b => hitTestSingleBox(nx, ny, b));
-    const pg = state.pages[state.activePageIdx];
-    if (!pg) return;
-    const targetIdx = hitSlot ? hitSlot.idx : state.activeSlotIdx;
-
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-      const beforeLen = state.photos.length;
-      await addPhotoFiles(e.dataTransfer.files);
-      const added = state.photos[beforeLen];
-      if (added && pg.slots && pg.slots[targetIdx]) {
-        assignPhotoToSlotWithFraming(pg, targetIdx, added.id);
-        state.activeSlotIdx = targetIdx;
-        state.selectedLayerUid = 'slot:' + targetIdx;
-        refreshAll();
-        triggerCanvasAnim('canvas-drop-spring');
-      }
-      return;
-    }
-
-    const phId = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
-    if (phId && state.photoMap[phId] && pg.slots && pg.slots[targetIdx]) {
-      assignPhotoToSlotWithFraming(pg, targetIdx, phId);
-      state.activeSlotIdx = targetIdx;
-      state.selectedLayerUid = 'slot:' + targetIdx;
-      refreshAll();
-      triggerCanvasAnim('canvas-drop-spring');
-    }
-  });
+  let uiApi = null;
+  function syncAllCustomSelects(root) { if (uiApi) uiApi.syncAllCustomSelects(root); }
+  function syncSelectOptions() { if (uiApi) uiApi.syncSelectOptions(); }
+  function renderSeriesList() { if (uiApi) uiApi.renderSeriesList(); }
+  function renderVisualPickers() { if (uiApi) uiApi.renderVisualPickers(); }
+  function getStyleTargetPageIndices() { return uiApi ? uiApi.getStyleTargetPageIndices() : [state.activePageIdx]; }
+  function renderStyleScopeUI() { if (uiApi) uiApi.renderStyleScopeUI(); }
+  function getActiveOrnamentRef(pg) { return uiApi ? uiApi.getActiveOrnamentRef(pg) : null; }
+  function renderColorSwatchBars(a, b) { if (uiApi) uiApi.renderColorSwatchBars(a, b); }
+  function renderThemes() { if (uiApi) uiApi.renderThemes(); }
+  function renderTemplates() { if (uiApi) uiApi.renderTemplates(); }
+  function getSortedFilteredPhotos() { return uiApi ? uiApi.getSortedFilteredPhotos() : state.photos; }
+  function renderTray() { if (uiApi) uiApi.renderTray(); }
+  function triggerCanvasAnim(cls) { if (uiApi) uiApi.triggerCanvasAnim(cls); }
+  function renderStrip(stagger) { if (uiApi) uiApi.renderStrip(stagger); }
+  function syncInputs() { if (uiApi) uiApi.syncInputs(); }
+  function renderCtxQuickBar() { if (uiApi) uiApi.renderCtxQuickBar(); }
+  function drawPreview() { if (uiApi) uiApi.drawPreview(); }
+  function refreshAll(skipHistory) { if (uiApi) uiApi.refreshAll(skipHistory); }
+  function openRightTab(tabName) { if (uiApi) uiApi.openRightTab(tabName); }
+  function getLayerLabel(pg, layer) { return uiApi ? uiApi.getLayerLabel(pg, layer) : ''; }
+  function renderLayerPanel() { if (uiApi) uiApi.renderLayerPanel(); }
+
+  let canvasApi = null;
+  function hitTestPoint(nx, ny, isTouch) { return canvasApi ? canvasApi.hitTestPoint(nx, ny, isTouch) : null; }
+  function toggleMultiSelectUid(uid) { if (canvasApi) canvasApi.toggleMultiSelectUid(uid); }
+  function buildGroupMoveItems(pg, tpl, layers) { return canvasApi ? canvasApi.buildGroupMoveItems(pg, tpl, layers) : []; }
+  function applyGroupDelta(pg, items, dx, dy) { if (canvasApi) canvasApi.applyGroupDelta(pg, items, dx, dy); }
+  function alignSelectedLayers(t) { if (canvasApi) canvasApi.alignSelectedLayers(t); }
+  function distributeSelectedLayers(a) { if (canvasApi) canvasApi.distributeSelectedLayers(a); }
+  function scaleSelectedLayers(f) { if (canvasApi) canvasApi.scaleSelectedLayers(f); }
+  function applyPanoramaSplit() { if (canvasApi) canvasApi.applyPanoramaSplit(); }
+  function toggleEyedropper(t) { if (canvasApi) canvasApi.toggleEyedropper(t); }
+  function toggleTrimClip() { if (canvasApi) canvasApi.toggleTrimClip(); }
+  function cloneLayerAt(pg, uid, ox, oy) { return canvasApi ? canvasApi.cloneLayerAt(pg, uid, ox, oy) : null; }
+  function syncPasteboardOverlay() { if (canvasApi) canvasApi.syncPasteboardOverlay(); }
 
   $('#btnNextTpl').addEventListener('click', () => {
     const pg = state.pages[state.activePageIdx];
@@ -3201,15 +1127,15 @@
         if (Array.isArray(pg.extraTexts)) {
           pg.extraTexts.forEach(xt => {
             if (!xt) return;
-            xt.x = Math.max(-0.48, Math.min(0.48, Number(xt.x) || 0));
-            xt.y = Math.max(-0.48, Math.min(0.48, Number(xt.y) || 0));
+            xt.x = Math.max(-1.5, Math.min(1.5, Number(xt.x) || 0));
+            xt.y = Math.max(-1.5, Math.min(1.5, Number(xt.y) || 0));
           });
         }
         if (Array.isArray(pg.extraStickers)) {
           pg.extraStickers.forEach(xs => {
             if (!xs) return;
-            xs.x = Math.max(-0.55, Math.min(0.55, Number(xs.x) || 0));
-            xs.y = Math.max(-0.55, Math.min(0.55, Number(xs.y) || 0));
+            xs.x = Math.max(-1.5, Math.min(1.5, Number(xs.x) || 0));
+            xs.y = Math.max(-1.5, Math.min(1.5, Number(xs.y) || 0));
           });
         }
       });
@@ -3301,6 +1227,7 @@
       return;
     }
     if (e.key === 'Escape') {
+      if (state.eyedropperTarget) { toggleEyedropper(state.eyedropperTarget); return; }
       if ($('#gridModal').classList.contains('open')) { toggleGridModal(false); return; }
       if ($('#exportSettingsModal').classList.contains('open')) { $('#exportSettingsModal').classList.remove('open'); return; }
       if ($('#draftModal').classList.contains('open')) { $('#draftModal').classList.remove('open'); return; }
@@ -3347,6 +1274,7 @@
     if (!e.ctrlKey && !e.metaKey) {
       const k = e.key.toLowerCase();
       if (k === 'g') { e.preventDefault(); toggleGridModal(); return; }
+      if (k === 'w') { e.preventDefault(); toggleTrimClip(); return; }
       if (k === 'p') { e.preventDefault(); if (typeof openPresentationMode === 'function') openPresentationMode(state.activePageIdx); return; }
       if (e.key === '=' || e.key === '+') { e.preventDefault(); state.viewZoom = Math.min(3, Number((state.viewZoom + 0.15).toFixed(2))); applyCanvasZoom(); return; }
       if (e.key === '-') { e.preventDefault(); state.viewZoom = Math.max(0.25, Number((state.viewZoom - 0.15).toFixed(2))); applyCanvasZoom(); return; }
@@ -3409,17 +1337,17 @@
       else if (e.key === 'ArrowDown') dy = step;
       const nudgeOne = (l) => {
         if (!l || l.locked) return false;
-        if (l.kind === 'text') { pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetX || 0) + dx)); pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetY || 0) + dy)); return true; }
-        if (l.kind === 'quote') { pg.quoteOffsetX = Math.max(-0.45, Math.min(0.45, (pg.quoteOffsetX || 0) + dx)); pg.quoteOffsetY = Math.max(-0.45, Math.min(0.45, (pg.quoteOffsetY || 0) + dy)); return true; }
-        if (l.kind === 'footer') { pg.footerOffsetX = Math.max(-0.45, Math.min(0.45, (pg.footerOffsetX || 0) + dx)); pg.footerOffsetY = Math.max(-0.45, Math.min(0.45, (pg.footerOffsetY || 0) + dy)); return true; }
-        if (l.kind === 'sticker') { pg.stickerX = Math.max(-0.55, Math.min(0.55, (pg.stickerX || 0) + dx)); pg.stickerY = Math.max(-0.55, Math.min(0.55, (pg.stickerY || 0) + dy)); return true; }
-        if (l.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === l.refId); if (xt) { xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx)); xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy)); return true; } }
-        if (l.kind === 'xsticker') { const xs = (pg.extraStickers || []).find(s => s.id === l.refId); if (xs) { xs.x = Math.max(-0.55, Math.min(0.55, (xs.x || 0) + dx)); xs.y = Math.max(-0.55, Math.min(0.55, (xs.y || 0) + dy)); return true; } }
+        if (l.kind === 'text') { pg.titleOffsetX = Math.max(-1.5, Math.min(1.5, (pg.titleOffsetX || 0) + dx)); pg.titleOffsetY = Math.max(-1.5, Math.min(1.5, (pg.titleOffsetY || 0) + dy)); return true; }
+        if (l.kind === 'quote') { pg.quoteOffsetX = Math.max(-1.5, Math.min(1.5, (pg.quoteOffsetX || 0) + dx)); pg.quoteOffsetY = Math.max(-1.5, Math.min(1.5, (pg.quoteOffsetY || 0) + dy)); return true; }
+        if (l.kind === 'footer') { pg.footerOffsetX = Math.max(-1.5, Math.min(1.5, (pg.footerOffsetX || 0) + dx)); pg.footerOffsetY = Math.max(-1.5, Math.min(1.5, (pg.footerOffsetY || 0) + dy)); return true; }
+        if (l.kind === 'sticker') { pg.stickerX = Math.max(-1.5, Math.min(1.5, (pg.stickerX || 0) + dx)); pg.stickerY = Math.max(-1.5, Math.min(1.5, (pg.stickerY || 0) + dy)); return true; }
+        if (l.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === l.refId); if (xt) { xt.x = Math.max(-1.5, Math.min(1.5, (xt.x || 0) + dx)); xt.y = Math.max(-1.5, Math.min(1.5, (xt.y || 0) + dy)); return true; } }
+        if (l.kind === 'xsticker') { const xs = (pg.extraStickers || []).find(s => s.id === l.refId); if (xs) { xs.x = Math.max(-1.5, Math.min(1.5, (xs.x || 0) + dx)); xs.y = Math.max(-1.5, Math.min(1.5, (xs.y || 0) + dy)); return true; } }
         if (l.kind === 'slot' && state.slotDragMode === 'box' && !e.altKey) {
           const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
           if (!pg.slotBoxes) pg.slotBoxes = {};
           const b = pg.slotBoxes[l.idx] ? [...pg.slotBoxes[l.idx]] : (aSlots[l.idx] ? [...aSlots[l.idx]] : null);
-          if (b) { b[0] = Math.max(0, Math.min(1 - b[2], b[0] + dx)); b[1] = Math.max(0, Math.min(1 - b[3], b[1] + dy)); pg.slotBoxes[l.idx] = b; return true; }
+          if (b) { b[0] = Math.max(-1.5, Math.min(2.5, b[0] + dx)); b[1] = Math.max(-1.5, Math.min(2.5, b[1] + dy)); pg.slotBoxes[l.idx] = b; return true; }
         }
         return false;
       };
@@ -3638,6 +1566,15 @@
       const dIdx = uid.startsWith('slot:') ? (parseInt(uid.split(':')[1], 10) || 0) : state.activeSlotIdx;
       if (deleteSlotAt(dIdx)) refreshAll();
     }
+    else if (act === 'cloneLayer') {
+      const uid = state.selectedLayerUid || (pg.slots && pg.slots.length ? ('slot:' + state.activeSlotIdx) : '');
+      if (uid && cloneLayerAt(pg, uid, 0.04, 0.04)) { pushHistory(); refreshAll(); }
+    }
+    else if (act === 'bringCenter') {
+      const uid = state.selectedLayerUid || (pg.slots && pg.slots.length ? ('slot:' + state.activeSlotIdx) : '');
+      if (uid && E.centerCanvasElement(pg, uid, getActivePreset(), canvas._hitBoxes)) { pushHistory(); refreshAll(); }
+    }
+    else if (act === 'panoramaSplit') { applyPanoramaSplit(); }
     else if (act === 'openSlot') { document.querySelector('.ws').classList.remove('hide-right'); openRightTab('slot'); }
     else if (act === 'clearMulti') {
       if (state.multiSelectUids) state.multiSelectUids.clear();
@@ -4204,6 +2141,7 @@
     cv.style.width = Math.round(fitW * z) + 'px';
     cv.style.height = Math.round(fitH * z) + 'px';
     $('#btnZoomFit').textContent = Math.abs(z - 1) < 0.01 ? 'Fit' : Math.round(z * 100) + '%';
+    if (typeof syncPasteboardOverlay === 'function') syncPasteboardOverlay();
   }
 
   function setCanvasZoom(nextZoom, redraw = false) {
@@ -4235,8 +2173,7 @@
       if (e.pointerType === 'touch') {
         pinchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (pinchPts.size >= 2) {
-          drag = null;
-          activeSnapGuides = null;
+          if (canvasApi) canvasApi.resetInteraction();
           const pts = Array.from(pinchPts.values());
           pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
           pinchStartZoom = state.viewZoom;
@@ -4383,6 +2320,10 @@
   $('#selMagBasis').addEventListener('change', e => { state.magBasis = e.target.value; refreshAll(); });
   $('#selBleedMm').addEventListener('change', e => { state.bleedMm = Number(e.target.value) || 0; refreshAll(); });
   $('#chkGuides').addEventListener('change', e => { state.showGuides = e.target.checked; drawPreview(); });
+  if ($('#btnTrimClip')) {
+    $('#btnTrimClip').innerHTML = ic('crop', 13) + L('Potong Tepi', 'Trim View');
+    $('#btnTrimClip').addEventListener('click', () => toggleTrimClip());
+  }
   $('#themeSwatches').addEventListener('click', e => {
     const b = e.target.closest('[data-theme]');
     if (!b) return;
@@ -4394,6 +2335,7 @@
     $('#bgSwatchBar').addEventListener('click', e => {
       const btn = e.target.closest('button');
       if (!btn) return;
+      if (btn.dataset.bgswEye) { toggleEyedropper('bg'); return; }
       if (btn.dataset.bgswCustom) { $('#inpBgColor').click(); return; }
       const hex = btn.dataset.bgsw;
       if (!hex) return;
@@ -4919,6 +2861,7 @@
     $('#titleSwatchBar').addEventListener('click', e => {
       const btn = e.target.closest('button');
       if (!btn) return;
+      if (btn.dataset.ttlswEye) { toggleEyedropper('title'); return; }
       if (btn.dataset.ttlswCustom) { $('#inpTitleColor').click(); return; }
       const hex = btn.dataset.ttlsw;
       if (!hex) return;
@@ -5132,7 +3075,7 @@
     }
     const row = e.target.closest('[data-luid]');
     if (!row) return;
-    if (e.ctrlKey || e.metaKey || state.multiSelectMode) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || state.multiSelectMode) {
       toggleMultiSelectUid(row.dataset.luid);
     } else {
       if (state.multiSelectUids) state.multiSelectUids.clear();
@@ -5168,29 +3111,29 @@
         const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
         pg.slotBoxes = pg.slotBoxes || {};
         const cur = pg.slotBoxes[sel.idx] ? [...pg.slotBoxes[sel.idx]] : [...(aSlots[sel.idx] || [0.1, 0.1, 0.5, 0.5])];
-        if (e.target.id === 'lpPosX') cur[0] = Math.max(0, Math.min(1 - cur[2], val));
-        else if (e.target.id === 'lpPosY') cur[1] = Math.max(0, Math.min(1 - cur[3], val));
-        else if (e.target.id === 'lpDimW') cur[2] = Math.max(0.08, Math.min(1 - cur[0], val));
-        else if (e.target.id === 'lpDimH') cur[3] = Math.max(0.08, Math.min(1 - cur[1], val));
+        if (e.target.id === 'lpPosX') cur[0] = Math.max(-1.5, Math.min(2.5, val));
+        else if (e.target.id === 'lpPosY') cur[1] = Math.max(-1.5, Math.min(2.5, val));
+        else if (e.target.id === 'lpDimW') cur[2] = Math.max(0.04, Math.min(3.0, val));
+        else if (e.target.id === 'lpDimH') cur[3] = Math.max(0.04, Math.min(3.0, val));
         pg.slotBoxes[sel.idx] = cur;
       } else if (sel.kind === 'text') {
-        if (e.target.id === 'lpPosX') pg.titleOffsetX = Math.max(-0.48, Math.min(0.48, val));
-        else if (e.target.id === 'lpPosY') pg.titleOffsetY = Math.max(-0.48, Math.min(0.48, val));
+        if (e.target.id === 'lpPosX') pg.titleOffsetX = Math.max(-1.5, Math.min(1.5, val));
+        else if (e.target.id === 'lpPosY') pg.titleOffsetY = Math.max(-1.5, Math.min(1.5, val));
       } else if (sel.kind === 'quote') {
-        if (e.target.id === 'lpPosX') pg.quoteOffsetX = Math.max(-0.48, Math.min(0.48, val));
-        else if (e.target.id === 'lpPosY') pg.quoteOffsetY = Math.max(-0.48, Math.min(0.48, val));
+        if (e.target.id === 'lpPosX') pg.quoteOffsetX = Math.max(-1.5, Math.min(1.5, val));
+        else if (e.target.id === 'lpPosY') pg.quoteOffsetY = Math.max(-1.5, Math.min(1.5, val));
       } else if (sel.kind === 'footer') {
-        if (e.target.id === 'lpPosX') pg.footerOffsetX = Math.max(-0.48, Math.min(0.48, val));
-        else if (e.target.id === 'lpPosY') pg.footerOffsetY = Math.max(-0.48, Math.min(0.48, val));
+        if (e.target.id === 'lpPosX') pg.footerOffsetX = Math.max(-1.5, Math.min(1.5, val));
+        else if (e.target.id === 'lpPosY') pg.footerOffsetY = Math.max(-1.5, Math.min(1.5, val));
       } else if (sel.kind === 'sticker') {
-        if (e.target.id === 'lpPosX') pg.stickerX = Math.max(-0.55, Math.min(0.55, val));
-        else if (e.target.id === 'lpPosY') pg.stickerY = Math.max(-0.55, Math.min(0.55, val));
+        if (e.target.id === 'lpPosX') pg.stickerX = Math.max(-1.5, Math.min(1.5, val));
+        else if (e.target.id === 'lpPosY') pg.stickerY = Math.max(-1.5, Math.min(1.5, val));
       } else if (sel.kind === 'xtext') {
         const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
-        if (xt) { if (e.target.id === 'lpPosX') xt.x = Math.max(-0.48, Math.min(0.48, val)); else if (e.target.id === 'lpPosY') xt.y = Math.max(-0.48, Math.min(0.48, val)); }
+        if (xt) { if (e.target.id === 'lpPosX') xt.x = Math.max(-1.5, Math.min(1.5, val)); else if (e.target.id === 'lpPosY') xt.y = Math.max(-1.5, Math.min(1.5, val)); }
       } else if (sel.kind === 'xsticker') {
         const xs = (pg.extraStickers || []).find(s => s.id === sel.refId);
-        if (xs) { if (e.target.id === 'lpPosX') xs.x = Math.max(-0.55, Math.min(0.55, val)); else if (e.target.id === 'lpPosY') xs.y = Math.max(-0.55, Math.min(0.55, val)); }
+        if (xs) { if (e.target.id === 'lpPosX') xs.x = Math.max(-1.5, Math.min(1.5, val)); else if (e.target.id === 'lpPosY') xs.y = Math.max(-1.5, Math.min(1.5, val)); }
       }
       drawPreview(); renderStrip(); if (isCommit) pushHistory(); scheduleAutoSave();
       return;
@@ -5306,6 +3249,16 @@
       alignSelectedLayers(maBtn.dataset.malign);
       return;
     }
+    const mdBtn = e.target.closest('[data-mdist]');
+    if (mdBtn) {
+      distributeSelectedLayers(mdBtn.dataset.mdist);
+      return;
+    }
+    const msBtn = e.target.closest('[data-mscale]');
+    if (msBtn) {
+      scaleSelectedLayers(parseFloat(msBtn.dataset.mscale) || 1);
+      return;
+    }
     const mnBtn = e.target.closest('[data-mnudge]');
     if (mnBtn) {
       const dir = mnBtn.dataset.mnudge;
@@ -5335,9 +3288,10 @@
     const cAlignBtn = e.target.closest('[data-calign]');
     if (cAlignBtn && !sel.locked) {
       const [axis, mode] = String(cAlignBtn.dataset.calign || '').split(':');
-      if (axis && mode && E.alignCanvasElement(pg, sel.uid, axis, mode, getActivePreset(), canvas._hitBoxes)) {
-        refreshAll();
-      }
+      const ok = axis === 'both'
+        ? E.centerCanvasElement(pg, sel.uid, getActivePreset(), canvas._hitBoxes)
+        : (axis && mode && E.alignCanvasElement(pg, sel.uid, axis, mode, getActivePreset(), canvas._hitBoxes));
+      if (ok) { pushHistory(); refreshAll(); }
       return;
     }
 
@@ -5352,29 +3306,29 @@
           const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
           pg.slotBoxes = pg.slotBoxes || {};
           const cur = pg.slotBoxes[sel.idx] || [...(aSlots[sel.idx] || [0.1, 0.1, 0.5, 0.5])];
-          pg.slotBoxes[sel.idx] = [Math.max(0, Math.min(1 - cur[2], cur[0] + dx)), Math.max(0, Math.min(1 - cur[3], cur[1] + dy)), cur[2], cur[3]];
+          pg.slotBoxes[sel.idx] = [Math.max(-1.5, Math.min(2.5, cur[0] + dx)), Math.max(-1.5, Math.min(2.5, cur[1] + dy)), cur[2], cur[3]];
         } else {
           pg.slots[sel.idx].panX = Math.max(-1, Math.min(1, (pg.slots[sel.idx].panX || 0) + dx));
           pg.slots[sel.idx].panY = Math.max(-1, Math.min(1, (pg.slots[sel.idx].panY || 0) + dy));
         }
       } else if (sel.kind === 'text') {
-        pg.titleOffsetX = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetX || 0) + dx));
-        pg.titleOffsetY = Math.max(-0.45, Math.min(0.45, (pg.titleOffsetY || 0) + dy));
+        pg.titleOffsetX = Math.max(-1.5, Math.min(1.5, (pg.titleOffsetX || 0) + dx));
+        pg.titleOffsetY = Math.max(-1.5, Math.min(1.5, (pg.titleOffsetY || 0) + dy));
       } else if (sel.kind === 'quote') {
-        pg.quoteOffsetX = Math.max(-0.45, Math.min(0.45, (pg.quoteOffsetX != null ? pg.quoteOffsetX : (pg.titleOffsetX || 0)) + dx));
-        pg.quoteOffsetY = Math.max(-0.45, Math.min(0.45, (pg.quoteOffsetY != null ? pg.quoteOffsetY : (pg.titleOffsetY || 0)) + dy));
+        pg.quoteOffsetX = Math.max(-1.5, Math.min(1.5, (pg.quoteOffsetX != null ? pg.quoteOffsetX : (pg.titleOffsetX || 0)) + dx));
+        pg.quoteOffsetY = Math.max(-1.5, Math.min(1.5, (pg.quoteOffsetY != null ? pg.quoteOffsetY : (pg.titleOffsetY || 0)) + dy));
       } else if (sel.kind === 'footer') {
-        pg.footerOffsetX = Math.max(-0.45, Math.min(0.45, (pg.footerOffsetX || 0) + dx));
-        pg.footerOffsetY = Math.max(-0.45, Math.min(0.45, (pg.footerOffsetY || 0) + dy));
+        pg.footerOffsetX = Math.max(-1.5, Math.min(1.5, (pg.footerOffsetX || 0) + dx));
+        pg.footerOffsetY = Math.max(-1.5, Math.min(1.5, (pg.footerOffsetY || 0) + dy));
       } else if (sel.kind === 'sticker') {
-        pg.stickerX = Math.max(-0.48, Math.min(0.48, (pg.stickerX || 0) + dx));
-        pg.stickerY = Math.max(-0.48, Math.min(0.48, (pg.stickerY || 0) + dy));
+        pg.stickerX = Math.max(-1.5, Math.min(1.5, (pg.stickerX || 0) + dx));
+        pg.stickerY = Math.max(-1.5, Math.min(1.5, (pg.stickerY || 0) + dy));
       } else if (sel.kind === 'xtext') {
         const xt = (pg.extraTexts || []).find(t => t.id === sel.refId);
-        if (xt) { xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx)); xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy)); }
+        if (xt) { xt.x = Math.max(-1.5, Math.min(1.5, (xt.x || 0) + dx)); xt.y = Math.max(-1.5, Math.min(1.5, (xt.y || 0) + dy)); }
       } else if (sel.kind === 'xsticker') {
         const xs = (pg.extraStickers || []).find(s => s.id === sel.refId);
-        if (xs) { xs.x = Math.max(-0.48, Math.min(0.48, (xs.x || 0) + dx)); xs.y = Math.max(-0.48, Math.min(0.48, (xs.y || 0) + dy)); }
+        if (xs) { xs.x = Math.max(-1.5, Math.min(1.5, (xs.x || 0) + dx)); xs.y = Math.max(-1.5, Math.min(1.5, (xs.y || 0) + dy)); }
       }
       refreshAll();
       return;
@@ -5573,6 +3527,7 @@
     });
     $('#inpSlotBorderC').addEventListener('change', () => { pushHistory(); scheduleAutoSave(); });
   }
+  if ($('#btnSlotPanoramaSplit')) $('#btnSlotPanoramaSplit').addEventListener('click', applyPanoramaSplit);
   if ($('#btnDupSlot')) {
     $('#btnDupSlot').addEventListener('click', () => duplicateSlotAt(state.activeSlotIdx));
   }
@@ -5626,193 +3581,11 @@
     if (sl) { sl.zoom = 1; sl.panX = 0; sl.panY = 0; sl.filter = 'color'; refreshAll(); }
   });
 
-  // ==================== Sequential High-Res Export Engine ====================
-  async function renderPageToJpegBytes(pgIndex, scaleFactor = 1) {
-    const preset = getActivePreset();
-    const off = document.createElement('canvas');
-    off.width = Math.round(preset.w * scaleFactor);
-    off.height = Math.round(preset.h * scaleFactor);
-    E.renderPageToCanvas(off, state.pages[pgIndex], {
-      preset, themeId: state.themeId, textureId: state.textureId,
-      frameId: state.frameId, fontId: state.fontId,
-      photoMap: state.photoMap, customStickerMap: state.customStickerMap,
-      brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
-      pageNum: pgIndex + 1, totalPages: state.pages.length
-    });
-    const blob = await new Promise(res => off.toBlob(res, 'image/jpeg', 0.93));
-    const buf = await blob.arrayBuffer();
-    const w = off.width, h = off.height;
-    off.width = 0; off.height = 0;
-    return { bytes: new Uint8Array(buf), w, h, blob };
-  }
-
-  function renderPageToPsdBlob(pgIndex, scaleFactor = 1) {
-    const preset = getActivePreset();
-    const tier = (window.SmartLogDeviceProfiler && window.SmartLogDeviceProfiler.getTier) ? window.SmartLogDeviceProfiler.getTier() : 4;
-    const maxPx = tier <= 2 ? 12000000 : 28000000;
-    let w = Math.round(preset.w * scaleFactor);
-    let h = Math.round(preset.h * scaleFactor);
-    if (w * h > maxPx) {
-      const k = Math.sqrt(maxPx / (w * h));
-      w = Math.max(200, Math.round(w * k));
-      h = Math.max(200, Math.round(h * k));
-    }
-    const off = document.createElement('canvas');
-    off.width = w;
-    off.height = h;
-    const layers = [];
-    E.renderPageToCanvas(off, state.pages[pgIndex], {
-      preset, themeId: state.themeId, textureId: state.textureId,
-      frameId: state.frameId, fontId: state.fontId,
-      photoMap: state.photoMap, customStickerMap: state.customStickerMap,
-      brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
-      pageNum: pgIndex + 1, totalPages: state.pages.length,
-      captureLayers: layers
-    });
-    const blob = E.buildPsdBlob(layers, off);
-    off.width = 0; off.height = 0;
-    return blob;
-  }
-
-  function downloadBlob(blob, filename) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = filename;
-    document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  }
-
-  let isExporting = false;
-  window.addEventListener('beforeunload', (e) => {
-    if (isExporting) {
-      e.preventDefault();
-      e.returnValue = '';
-    }
-  });
-
-  function setBusy(busy, msg = '') {
-    isExporting = busy;
-    if ($('#btnRunUnifiedExport')) $('#btnRunUnifiedExport').disabled = busy;
-    if ($('#btnOpenExportModal')) $('#btnOpenExportModal').disabled = busy;
-    if ($('#btnExportPsdQuick')) $('#btnExportPsdQuick').disabled = busy;
-    const prog = $('#exportProgress');
-    if (prog) {
-      prog.style.display = busy ? 'block' : 'none';
-      prog.textContent = msg;
-    }
-  }
-
-  async function ensureFontsAndBreath(ms = 35) {
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    await new Promise(r => requestAnimationFrame(() => setTimeout(r, ms)));
-  }
-
-  function getExportScale() {
-    const dpi = Math.max(72, Math.min(600, Number(state.exportDpi) || 300));
-    return dpi / 300;
-  }
-
-  async function renderPageToSplitJpegBytes(pgIndex, scaleFactor = 1) {
-    const preset = getActivePreset();
-    const off = document.createElement('canvas');
-    off.width = Math.round(preset.w * scaleFactor);
-    off.height = Math.round(preset.h * scaleFactor);
-    E.renderPageToCanvas(off, state.pages[pgIndex], {
-      preset, themeId: state.themeId, textureId: state.textureId,
-      frameId: state.frameId, fontId: state.fontId,
-      photoMap: state.photoMap, customStickerMap: state.customStickerMap,
-      brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
-      pageNum: pgIndex + 1, totalPages: state.pages.length
-    });
-    const halfW = Math.floor(off.width / 2);
-    const fullH = off.height;
-    const captureHalf = async (sx, sw) => {
-      const half = document.createElement('canvas');
-      half.width = sw;
-      half.height = fullH;
-      const hctx = half.getContext('2d');
-      hctx.drawImage(off, sx, 0, sw, fullH, 0, 0, sw, fullH);
-      const blob = await new Promise(res => half.toBlob(res, 'image/jpeg', 0.93));
-      const buf = await blob.arrayBuffer();
-      half.width = 0; half.height = 0;
-      return { bytes: new Uint8Array(buf), w: sw, h: fullH, blob };
-    };
-    const left = await captureHalf(0, halfW);
-    await ensureFontsAndBreath(40);
-    const right = await captureHalf(halfW, off.width - halfW);
-    off.width = 0; off.height = 0;
-    return [left, right];
-  }
-
-  if ($('#chkSplitSpread')) {
-    $('#chkSplitSpread').addEventListener('change', (e) => {
-      state.splitSpread = !!e.target.checked;
-      if ($('#chkModalSplitSpread')) $('#chkModalSplitSpread').checked = state.splitSpread;
-      scheduleAutoSave();
-    });
-  }
-
-  function openExportModal() {
-    const m = $('#exportSettingsModal');
-    if (!m) return;
-    const isStd = state.exportDpi === 150 || state.exportDpi === 300;
-    if ($('#expModalDpi')) $('#expModalDpi').value = isStd ? String(state.exportDpi) : 'custom';
-    if ($('#inpCustomDpi')) $('#inpCustomDpi').value = String(state.exportDpi || 300);
-    if ($('#expCustomDpiWrap')) $('#expCustomDpiWrap').style.display = isStd ? 'none' : 'block';
-    if ($('#expModalSplitWrap')) $('#expModalSplitWrap').style.display = state.mode === 'magazine' ? 'flex' : 'none';
-    if ($('#chkModalSplitSpread')) $('#chkModalSplitSpread').checked = !!state.splitSpread;
-    if ($('#chkModalGuides')) $('#chkModalGuides').checked = !!state.showGuides;
-    const pfBox = $('#exportPreFlightBox');
-    if (pfBox) {
-      const warns = E.runPreFlight(state.pages, getActivePreset(), state.photoMap);
-      const flat = [];
-      warns.forEach(w => {
-        if (Array.isArray(w.items)) w.items.forEach(it => flat.push(it));
-      });
-      if (flat.length) {
-        pfBox.className = 'pf-jump-wrap';
-        pfBox.style.display = 'flex';
-        const pgLbl = state.mode === 'carousel' ? 'Slide' : 'Spread';
-        pfBox.innerHTML =
-          `<div class="pf-jump-title">${ic('alert', 13)} ${L('Klik item untuk langsung perbaiki:', 'Click an item to jump & fix:')}</div>` +
-          `<div class="pf-jump-list">` +
-          flat.map(it => {
-            const tag = it.type === 'empty'
-              ? L('Kosong', 'Empty')
-              : `${it.dpi || '?'} DPI`;
-            return `<button type="button" class="pf-jump-chip" data-pfpage="${it.pageIdx}" data-pfslot="${it.slotIdx}">${pgLbl} ${it.pageIdx + 1} · Slot ${it.slotIdx + 1} (${tag})</button>`;
-          }).join('') +
-          `</div>`;
-      } else {
-        pfBox.style.display = 'none';
-        pfBox.innerHTML = '';
-      }
-    }
-    syncAllCustomSelects(m);
-    m.classList.add('open');
-  }
-
-  if ($('#exportPreFlightBox')) {
-    $('#exportPreFlightBox').addEventListener('click', (e) => {
-      const chip = e.target.closest('.pf-jump-chip');
-      if (!chip) return;
-      const pIdx = parseInt(chip.dataset.pfpage, 10);
-      const sIdx = parseInt(chip.dataset.pfslot, 10);
-      if (Number.isNaN(pIdx) || Number.isNaN(sIdx)) return;
-      const prevPg = state.activePageIdx;
-    if (state.multiSelectUids) state.multiSelectUids.clear();
-      state.activePageIdx = Math.max(0, Math.min(state.pages.length - 1, pIdx));
-      state.activeSlotIdx = Math.max(0, sIdx);
-      state.selectedLayerUid = 'slot:' + state.activeSlotIdx;
-      $('#exportSettingsModal').classList.remove('open');
-      refreshAll(true);
-      if (state.activePageIdx !== prevPg) triggerCanvasAnim(state.activePageIdx > prevPg ? 'pg-anim-next' : 'pg-anim-prev');
-      document.querySelector('.ws').classList.remove('hide-right');
-      openRightTab('slot');
-      if (window.innerWidth < 1024 && document.querySelector('[data-mpane="right"]')) {
-        document.querySelector('[data-mpane="right"]').click();
-      }
-    });
-  }
+  let ioApi = null;
+  function scheduleAutoSave() { if (ioApi) ioApi.scheduleAutoSave(); }
+  function openExportModal() { if (ioApi) ioApi.openExportModal(); }
+  function updateRelinkBanner() { if (ioApi) ioApi.updateRelinkBanner(); }
+  function revokePhotoUrls(keepUrls) { if (ioApi) ioApi.revokePhotoUrls(keepUrls); }
 
   let presentIdx = 0;
   let exitingPresentToWindow = false;
@@ -5953,118 +3726,6 @@
     });
   }
 
-  if ($('#btnOpenExportModal')) $('#btnOpenExportModal').addEventListener('click', openExportModal);
-  if ($('#btnCloseExportModal')) $('#btnCloseExportModal').addEventListener('click', () => $('#exportSettingsModal').classList.remove('open'));
-  if ($('#btnCancelExportModal')) $('#btnCancelExportModal').addEventListener('click', () => $('#exportSettingsModal').classList.remove('open'));
-  if ($('#expModalDpi')) {
-    $('#expModalDpi').addEventListener('change', (e) => {
-      const v = e.target.value;
-      if (v === 'custom') {
-        $('#expCustomDpiWrap').style.display = 'block';
-        state.exportDpi = Math.max(72, Math.min(600, Number($('#inpCustomDpi').value) || 300));
-      } else {
-        $('#expCustomDpiWrap').style.display = 'none';
-        state.exportDpi = Number(v) === 150 ? 150 : 300;
-      }
-      scheduleAutoSave();
-    });
-  }
-  if ($('#inpCustomDpi')) {
-    $('#inpCustomDpi').addEventListener('input', (e) => {
-      state.exportDpi = Math.max(72, Math.min(600, Number(e.target.value) || 300));
-      scheduleAutoSave();
-    });
-  }
-  if ($('#chkModalSplitSpread')) {
-    $('#chkModalSplitSpread').addEventListener('change', (e) => {
-      state.splitSpread = !!e.target.checked;
-      if ($('#chkSplitSpread')) $('#chkSplitSpread').checked = state.splitSpread;
-      scheduleAutoSave();
-    });
-  }
-  if ($('#chkModalGuides')) {
-    $('#chkModalGuides').addEventListener('change', (e) => {
-      state.showGuides = !!e.target.checked;
-      if ($('#chkGuides')) $('#chkGuides').checked = state.showGuides;
-      drawPreview();
-    });
-  }
-
-  if ($('#btnRunUnifiedExport')) {
-    $('#btnRunUnifiedExport').addEventListener('click', async () => {
-      if (isExporting) return;
-      const fmt = ($('#expModalFormat') && $('#expModalFormat').value) || 'jpg';
-      const scale = getExportScale();
-      const dpiTag = `${Math.round(state.exportDpi || 300)}dpi`;
-      const doSplit = state.mode === 'magazine' && state.splitSpread;
-      setBusy(true, L('Mempersiapkan ekspor...', 'Preparing export...'));
-      try {
-        if (document.fonts && document.fonts.ready) await document.fonts.ready;
-        if (typeof E.ensureAssetsForPages === 'function') {
-          const targetPages = (fmt === 'jpg' || fmt === 'psd') ? [state.pages[state.activePageIdx]] : state.pages;
-          await E.ensureAssetsForPages(targetPages, { textureId: state.textureId, frameId: state.frameId });
-        }
-        if (fmt === 'jpg') {
-          const pNum = state.activePageIdx + 1;
-          if (doSplit) {
-            const [left, right] = await renderPageToSplitJpegBytes(state.activePageIdx, scale);
-            downloadBlob(left.blob, `smartlog-magazine-page-${pNum}L-${dpiTag}.jpg`);
-            await ensureFontsAndBreath(240);
-            downloadBlob(right.blob, `smartlog-magazine-page-${pNum}R-${dpiTag}.jpg`);
-          } else {
-            const { blob } = await renderPageToJpegBytes(state.activePageIdx, scale);
-            downloadBlob(blob, `smartlog-${state.mode}-page-${pNum}-${dpiTag}.jpg`);
-          }
-        } else if (fmt === 'zip') {
-          const entries = [];
-          for (let i = 0; i < state.pages.length; i++) {
-            $('#exportProgress').textContent = `${L('Merender','Rendering')} ${i + 1}/${state.pages.length} (${state.exportDpi} DPI)...`;
-            if (doSplit) {
-              const [left, right] = await renderPageToSplitJpegBytes(i, scale);
-              const pTag = String(i + 1).padStart(2, '0');
-              entries.push({ name: `page-${pTag}-L.jpg`, data: left.bytes });
-              entries.push({ name: `page-${pTag}-R.jpg`, data: right.bytes });
-            } else {
-              const { bytes } = await renderPageToJpegBytes(i, scale);
-              entries.push({ name: `page-${String(i + 1).padStart(2, '0')}.jpg`, data: bytes });
-            }
-            await ensureFontsAndBreath(40);
-          }
-          downloadBlob(E.buildZipBlob(entries), `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}${doSplit ? '-split' : ''}.zip`);
-        } else if (fmt === 'psd') {
-          const pNum = state.activePageIdx + 1;
-          $('#exportProgress').textContent = `${L('Menyusun layer PSD','Building PSD layers')} (${state.exportDpi} DPI)...`;
-          await ensureFontsAndBreath(30);
-          const psdBlob = renderPageToPsdBlob(state.activePageIdx, scale);
-          downloadBlob(psdBlob, `smartlog-${state.mode}-page-${pNum}-${dpiTag}.psd`);
-        } else {
-          const preset = getActivePreset();
-          const jpegPages = [];
-          for (let i = 0; i < state.pages.length; i++) {
-            $('#exportProgress').textContent = `${L('Menyusun halaman PDF','Building PDF page')} ${i + 1}/${state.pages.length} (${state.exportDpi} DPI)...`;
-            if (doSplit) {
-              const [left, right] = await renderPageToSplitJpegBytes(i, scale);
-              jpegPages.push(left, right);
-            } else {
-              jpegPages.push(await renderPageToJpegBytes(i, scale));
-            }
-            await ensureFontsAndBreath(40);
-          }
-          const pdfW = (doSplit ? preset.cmW / 2 : preset.cmW) * 72 / 2.54;
-          const pdf = E.buildPdfBlob(jpegPages, pdfW, preset.cmH * 72 / 2.54);
-          downloadBlob(pdf, `smartlog-${state.mode}-${state.pages.length}pages-${dpiTag}${doSplit ? '-split' : ''}.pdf`);
-        }
-        $('#exportSettingsModal').classList.remove('open');
-      } finally { setBusy(false); }
-    });
-  }
-  if ($('#btnExportPsdQuick')) {
-    $('#btnExportPsdQuick').addEventListener('click', () => {
-      if ($('#expModalFormat')) $('#expModalFormat').value = 'psd';
-      if ($('#btnRunUnifiedExport')) $('#btnRunUnifiedExport').click();
-    });
-  }
-
   $('#selMomentType').addEventListener('change', (e) => {
     state.momentType = e.target.value;
     scheduleAutoSave();
@@ -6074,36 +3735,7 @@
     scheduleAutoSave();
   });
 
-  let autoSaveTimer = null;
   let isHydrating = true;
-  function scheduleAutoSave() {
-    if (isHydrating || !DB) return;
-    clearTimeout(autoSaveTimer);
-    autoSaveTimer = setTimeout(async () => {
-      try {
-        await DB.saveProjectState({
-          mode: state.mode,
-          presetId: state.presetId,
-          magBasis: state.magBasis,
-          bleedMm: state.bleedMm,
-          themeId: state.themeId,
-          textureId: state.textureId,
-          frameId: state.frameId,
-          fontId: state.fontId,
-          seriesId: state.seriesId,
-          momentType: state.momentType,
-          location: state.location,
-          brandTitle: state.brandTitle,
-          exportDpi: state.exportDpi,
-          splitSpread: state.splitSpread,
-          pages: state.pages,
-          activePageIdx: state.activePageIdx
-        });
-        const lbl = $('#saveStatus');
-        if (lbl) lbl.textContent = L('Tersimpan otomatis', 'Auto-saved');
-      } catch (err) {}
-    }, 450);
-  }
 
   // Custom Tray Sort Dropdown
   if ($('#btnTraySort')) {
@@ -6242,186 +3874,6 @@
       } finally {
         btn.disabled = false;
       }
-    });
-  }
-  if ($('#btnExportProjectJson')) {
-    $('#btnExportProjectJson').addEventListener('click', () => {
-      const payload = {
-        version: '4.3.2',
-        exportedAt: new Date().toISOString(),
-        mode: state.mode,
-        presetId: state.presetId,
-        magBasis: state.magBasis,
-        bleedMm: state.bleedMm,
-        themeId: state.themeId,
-        textureId: state.textureId,
-        frameId: state.frameId,
-        fontId: state.fontId,
-        seriesId: state.seriesId,
-        momentType: state.momentType,
-        location: state.location,
-        brandTitle: state.brandTitle,
-        exportDpi: state.exportDpi,
-        splitSpread: state.splitSpread,
-        autoTheme: state.autoTheme,
-        pages: state.pages,
-        photoManifest: state.photos.map(ph => ({
-          id: ph.id, name: ph.name, w: ph.w, h: ph.h, exifTs: ph.exifTs, uploadSeq: ph.uploadSeq,
-          faceBoxes: ph.faceBoxes || [], primaryFaceBox: ph.primaryFaceBox || null
-        }))
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const slug = ($('#inpTitle').value || 'smartlog-project').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) || 'smartlog-project';
-      downloadBlob(blob, `${slug}-studio.json`);
-    });
-  }
-  function updateRelinkBanner() {
-    const b = $('#relinkBanner');
-    if (!b) return;
-    const missing = state.photos.filter(ph => ph.missing);
-    if (!missing.length) { b.style.display = 'none'; b.textContent = ''; return; }
-    b.style.display = 'block';
-    b.textContent = L(
-      `${missing.length} foto belum terhubung di perangkat ini. Klik "Hubungkan Ulang Foto" dan pilih folder foto aslinya.`,
-      `${missing.length} photo(s) unlinked on this device. Click "Re-Link Photos" and select the original photo folder.`
-    );
-  }
-  function revokePhotoUrls(keepUrls) {
-    state.photos.forEach(p => {
-      if (p && p.url && (!keepUrls || !keepUrls.has(p.url))) {
-        try { URL.revokeObjectURL(p.url); } catch (_) {}
-      }
-    });
-  }
-
-  if ($('#btnImportProjectJson') && $('#importJsonInput')) {
-    $('#btnImportProjectJson').addEventListener('click', () => $('#importJsonInput').click());
-    $('#importJsonInput').addEventListener('change', async (e) => {
-      const f = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (!f) return;
-      try {
-        const data = JSON.parse(await f.text());
-        if (!data || !Array.isArray(data.pages) || !data.pages.length) throw new Error('Invalid project JSON');
-        state.mode = data.mode === 'magazine' ? 'magazine' : 'carousel';
-        const modePresets = E.PRESETS[state.mode] || [];
-        const hasPreset = modePresets.some(pr => pr.id === data.presetId);
-        state.presetId = hasPreset ? data.presetId : (modePresets[0] ? modePresets[0].id : state.presetId);
-        state.magBasis = data.magBasis || state.magBasis;
-        state.bleedMm = Number(data.bleedMm) || 0;
-        state.themeId = (data.themeId && E.THEMES[data.themeId]) ? data.themeId : state.themeId;
-        state.textureId = data.textureId || state.textureId;
-        state.frameId = data.frameId || state.frameId;
-        state.fontId = (data.fontId && E.FONT_PAIRINGS[data.fontId]) ? data.fontId : state.fontId;
-        state.seriesId = data.seriesId || state.seriesId;
-        state.momentType = data.momentType || 'general';
-        state.location = data.location || '';
-        state.brandTitle = data.brandTitle || state.brandTitle;
-        state.exportDpi = Math.max(72, Math.min(600, Number(data.exportDpi) || 300));
-        state.splitSpread = !!data.splitSpread;
-        state.autoTheme = !!data.autoTheme;
-        state.pages = data.pages.filter(pg => pg && typeof pg === 'object').map(pg => {
-          const validTpl = E.getTemplate(state.mode, pg.tplId);
-          pg.tplId = validTpl.id;
-          if (!Array.isArray(pg.slots)) pg.slots = [];
-          if (!Array.isArray(pg.extraTexts)) pg.extraTexts = [];
-          if (!Array.isArray(pg.extraStickers)) pg.extraStickers = [];
-          if (pg.slotBoxes && typeof pg.slotBoxes === 'object') {
-            const cleanBoxes = {};
-            Object.entries(pg.slotBoxes).forEach(([k, v]) => {
-              if (Array.isArray(v) && v.length >= 4) {
-                const bx = Number(v[0]), by = Number(v[1]), bw = Number(v[2]), bh = Number(v[3]), br = Number(v[4]) || 0;
-                if ([bx, by, bw, bh].every(Number.isFinite)) {
-                  cleanBoxes[k] = [Math.max(0, Math.min(0.92, bx)), Math.max(0, Math.min(0.92, by)), Math.max(0.05, Math.min(1, bw)), Math.max(0.05, Math.min(1, bh)), Number.isFinite(br) ? br : 0];
-                }
-              }
-            });
-            pg.slotBoxes = cleanBoxes;
-          }
-          return pg;
-        });
-        if (!state.pages.length) throw new Error('Empty pages');
-        state.activePageIdx = 0;
-        state.activeSlotIdx = 0;
-        const manifest = Array.isArray(data.photoManifest) ? data.photoManifest : [];
-        const existingByName = new Map(state.photos.map(ph => [String(ph.name || '').toLowerCase(), ph]));
-        const keptUrls = new Set();
-        const nextPhotos = [];
-        const nextMap = {};
-        for (const m of manifest) {
-          if (!m || !m.id) continue;
-          const match = existingByName.get(String(m.name || '').toLowerCase());
-          if (match && !match.missing) {
-            if (match.url) keptUrls.add(match.url);
-            const linked = { ...match, id: m.id, faceBoxes: m.faceBoxes || match.faceBoxes || [], primaryFaceBox: m.primaryFaceBox || match.primaryFaceBox || null };
-            nextPhotos.push(linked);
-            nextMap[linked.id] = linked;
-          } else {
-            const ph = { id: m.id, name: m.name || m.id, url: '', img: null, w: m.w || 1000, h: m.h || 1000, exifTs: m.exifTs || 0, uploadSeq: m.uploadSeq || 0, faceBoxes: m.faceBoxes || [], primaryFaceBox: m.primaryFaceBox || null, missing: true };
-            nextPhotos.push(ph);
-            nextMap[ph.id] = ph;
-          }
-        }
-        revokePhotoUrls(keptUrls);
-        state.photos = nextPhotos;
-        state.photoMap = nextMap;
-        $('#modeCarousel').classList.toggle('act', state.mode === 'carousel');
-        $('#modeMagazine').classList.toggle('act', state.mode === 'magazine');
-        syncSelectOptions();
-        renderThemes();
-        updateRelinkBanner();
-        refreshAll();
-      } catch (err) {
-        alert(L('Gagal membaca file proyek .json.', 'Failed to parse project .json file.'));
-      }
-    });
-  }
-  if ($('#btnRelinkPhotos') && $('#relinkFolderInput')) {
-    $('#btnRelinkPhotos').addEventListener('click', () => $('#relinkFolderInput').click());
-    $('#relinkFolderInput').addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
-      e.target.value = '';
-      if (!files.length) return;
-      const byName = new Map(files.map(f => [f.name.toLowerCase(), f]));
-      let relinked = 0;
-      for (const ph of state.photos) {
-        if (!ph.missing && ph.img) continue;
-        const file = byName.get(String(ph.name || '').toLowerCase());
-        if (!file) continue;
-        if (ph.url) { try { URL.revokeObjectURL(ph.url); } catch (_) {} }
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        await new Promise(res => { img.onload = res; img.onerror = res; img.src = url; });
-        ph.url = url;
-        ph.img = img;
-        ph.w = img.naturalWidth || ph.w || 1000;
-        ph.h = img.naturalHeight || ph.h || 1000;
-        ph.missing = false;
-        state.photoMap[ph.id] = ph;
-        if (DB) DB.saveMediaItem({ id: ph.id, kind: 'photo', name: ph.name, w: ph.w, h: ph.h, exifTs: ph.exifTs || 0, uploadSeq: ph.uploadSeq || 0, faceBoxes: ph.faceBoxes || [], primaryFaceBox: ph.primaryFaceBox || null, blob: file }).catch(() => {});
-        relinked++;
-      }
-      updateRelinkBanner();
-      if (relinked > 0) {
-        refreshAll();
-        triggerCanvasAnim('canvas-drop-spring');
-      }
-    });
-  }
-  if ($('#btnSaveDraftNow')) {
-    $('#btnSaveDraftNow').addEventListener('click', async () => {
-      if (!DB) return;
-      const defName = ($('#inpTitle').value || state.brandTitle || 'Draft Studio').trim();
-      const name = prompt(L('Nama draf proyek:', 'Project draft name:'), defName);
-      if (name === null) return;
-      await DB.saveDraftSnapshot(name.trim() || defName, {
-        mode: state.mode, presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm,
-        themeId: state.themeId, textureId: state.textureId, frameId: state.frameId, fontId: state.fontId,
-        seriesId: state.seriesId, momentType: state.momentType, location: state.location,
-        brandTitle: state.brandTitle, exportDpi: state.exportDpi, splitSpread: state.splitSpread,
-        pages: state.pages, activePageIdx: state.activePageIdx
-      });
-      await renderDraftModal();
     });
   }
   if ($('#draftListBody')) {
@@ -6812,6 +4264,38 @@
   });
 
   applyLanguage();
+
+  if (window.SmartLogStudioIO && typeof window.SmartLogStudioIO.init === 'function') {
+    ioApi = window.SmartLogStudioIO.init({
+      E, DB, $, L, ic, state,
+      get isHydrating() { return isHydrating; },
+      getActivePreset, drawPreview, renderStrip, refreshAll,
+      triggerCanvasAnim, openRightTab, syncAllCustomSelects,
+      syncSelectOptions, renderThemes, renderDraftModal
+    });
+  }
+
+  if (window.SmartLogStudioCanvas && typeof window.SmartLogStudioCanvas.init === 'function') {
+    canvasApi = window.SmartLogStudioCanvas.init({
+      E, $, L, state, canvas,
+      getActivePreset, getStyleTargetPageIndices, drawPreview, renderLayerPanel,
+      renderCtxQuickBar, renderColorSwatchBars, renderStrip, syncInputs,
+      refreshAll, pushHistory, scheduleAutoSave, triggerCanvasAnim,
+      addPhotoFiles, assignPhotoToSlotWithFraming, showToast, openRightTab,
+      get spacePanDrag() { return spacePanDrag; },
+      set spacePanDrag(v) { spacePanDrag = v; }
+    });
+  }
+
+  if (window.SmartLogStudioUI && typeof window.SmartLogStudioUI.init === 'function') {
+    uiApi = window.SmartLogStudioUI.init({
+      E, $, L, ic, escHtml, state, canvas,
+      get EN() { return EN; },
+      get canvasApi() { return canvasApi; },
+      getActivePreset, pushHistory, scheduleAutoSave,
+      syncPasteboardOverlay, updateSlotDimReadout, applyCanvasZoom
+    });
+  }
 
   bootStudio();
 })();

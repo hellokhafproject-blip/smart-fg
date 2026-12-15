@@ -1686,7 +1686,7 @@
   function getStickerBoundsNorm(stickerId, primaryRect, offX = 0, offY = 0, scale = 1) {
     if (!stickerId || stickerId === 'none') return [];
     const r = primaryRect || [0.15, 0.15, 0.70, 0.70];
-    const sc = Math.max(0.45, Math.min(2.4, scale || 1));
+    const sc = Math.max(0.15, Math.min(5.0, scale || 1));
     if (stickerId.startsWith('png:')) {
       const meta = STICKERS[stickerId] || {};
       const dw = (meta.scale || 0.20) * sc;
@@ -2357,7 +2357,7 @@
   function drawStickerBySpec(ctx, spec, W, H, primaryRect, theme, fonts, customStickerMap, page) {
     const stickerId = spec && spec.stickerId;
     if (!stickerId || stickerId === 'none') return null;
-    const sc = Math.max(0.25, Math.min(2.5, spec.scale || 1));
+    const sc = Math.max(0.15, Math.min(5.0, spec.scale || 1));
     const offX = (spec.x || 0) * W;
     const offY = (spec.y || 0) * H;
     const rotDeg = Number(spec.rot) || 0;
@@ -3139,7 +3139,7 @@
       const title = (page.title || '').trim();
       const sub = (page.subtitle || '').trim();
       const quote = (page.quote || '').trim();
-      const tScale = Math.max(0.6, Math.min(2.0, page.titleScale || 1));
+      const tScale = Math.max(0.40, Math.min(4.0, page.titleScale || 1));
       const tOffX = (page.titleOffsetX || 0) * W;
       const tOffY = (page.titleOffsetY || 0) * H;
       const tLineH = Math.max(1.0, Math.min(2.0, page.titleLineHeight || 1.25));
@@ -3223,7 +3223,7 @@
     function drawQuoteLayer() {
       const quote = (page.quote || '').trim();
       if (!quote) return null;
-      const qScale = Math.max(0.6, Math.min(2.0, page.quoteScale || 1));
+      const qScale = Math.max(0.40, Math.min(4.0, page.quoteScale || 1));
       const qOffX = (page.quoteOffsetX != null ? page.quoteOffsetX : (page.titleOffsetX || 0)) * W;
       const qOffY = (page.quoteOffsetY != null ? page.quoteOffsetY : (page.titleOffsetY || 0)) * H;
       const qColor = (page.quoteColor || '').trim() || theme.muted;
@@ -3260,7 +3260,7 @@
       const sub = (page.subtitle || '').trim();
       const tColor = (page.titleColor || '').trim() || (tpl.bottomScrim ? '#FFFFFF' : theme.text);
       const fColor = (page.footerColor || '').trim() || theme.muted;
-      const fScale = Math.max(0.6, Math.min(2.0, page.footerScale || 1));
+      const fScale = Math.max(0.40, Math.min(4.0, page.footerScale || 1));
       const fOffX = (page.footerOffsetX || 0) * W;
       const fOffY = (page.footerOffsetY || 0) * H;
       const edge = (page.edgeText || '').trim();
@@ -3795,55 +3795,61 @@
       if (!cur) return false;
       page.slotBoxes = page.slotBoxes || {};
       page.slotBoxes[idx] = [
-        Math.max(0, Math.min(1 - cur[2], cur[0] + dx)),
-        Math.max(0, Math.min(1 - cur[3], cur[1] + dy)),
+        Math.max(-1.5, Math.min(2.5, cur[0] + dx)),
+        Math.max(-1.5, Math.min(2.5, cur[1] + dy)),
         cur[2], cur[3]
       ];
       return true;
     }
     if (uid === 'text:main' || uid === 'text') {
-      page.titleOffsetX = Math.max(-0.48, Math.min(0.48, (page.titleOffsetX || 0) + dx));
-      page.titleOffsetY = Math.max(-0.48, Math.min(0.48, (page.titleOffsetY || 0) + dy));
+      page.titleOffsetX = Math.max(-1.5, Math.min(1.5, (page.titleOffsetX || 0) + dx));
+      page.titleOffsetY = Math.max(-1.5, Math.min(1.5, (page.titleOffsetY || 0) + dy));
       return true;
     }
     if (uid === 'quote:main' || uid === 'quote') {
       const qx = page.quoteOffsetX != null ? page.quoteOffsetX : (page.titleOffsetX || 0);
       const qy = page.quoteOffsetY != null ? page.quoteOffsetY : (page.titleOffsetY || 0);
-      page.quoteOffsetX = Math.max(-0.48, Math.min(0.48, qx + dx));
-      page.quoteOffsetY = Math.max(-0.48, Math.min(0.48, qy + dy));
+      page.quoteOffsetX = Math.max(-1.5, Math.min(1.5, qx + dx));
+      page.quoteOffsetY = Math.max(-1.5, Math.min(1.5, qy + dy));
       return true;
     }
     if (uid === 'footer:main' || uid === 'footer') {
-      page.footerOffsetX = Math.max(-0.48, Math.min(0.48, (page.footerOffsetX || 0) + dx));
-      page.footerOffsetY = Math.max(-0.48, Math.min(0.48, (page.footerOffsetY || 0) + dy));
+      page.footerOffsetX = Math.max(-1.5, Math.min(1.5, (page.footerOffsetX || 0) + dx));
+      page.footerOffsetY = Math.max(-1.5, Math.min(1.5, (page.footerOffsetY || 0) + dy));
       return true;
     }
     if (uid === 'sticker:main' || uid === 'sticker') {
-      page.stickerX = Math.max(-0.55, Math.min(0.55, (page.stickerX || 0) + dx));
-      page.stickerY = Math.max(-0.55, Math.min(0.55, (page.stickerY || 0) + dy));
+      page.stickerX = Math.max(-1.5, Math.min(1.5, (page.stickerX || 0) + dx));
+      page.stickerY = Math.max(-1.5, Math.min(1.5, (page.stickerY || 0) + dy));
       return true;
     }
     if (uid.startsWith('xtext:')) {
       const xt = (page.extraTexts || []).find(t => ('xtext:' + t.id) === uid);
       if (!xt) return false;
-      xt.x = Math.max(-0.48, Math.min(0.48, (xt.x || 0) + dx));
-      xt.y = Math.max(-0.48, Math.min(0.48, (xt.y || 0) + dy));
+      xt.x = Math.max(-1.5, Math.min(1.5, (xt.x || 0) + dx));
+      xt.y = Math.max(-1.5, Math.min(1.5, (xt.y || 0) + dy));
       return true;
     }
     if (uid.startsWith('xsticker:')) {
       const xs = (page.extraStickers || []).find(s => ('xsticker:' + s.id) === uid);
       if (!xs) return false;
-      xs.x = Math.max(-0.55, Math.min(0.55, (xs.x || 0) + dx));
-      xs.y = Math.max(-0.55, Math.min(0.55, (xs.y || 0) + dy));
+      xs.x = Math.max(-1.5, Math.min(1.5, (xs.x || 0) + dx));
+      xs.y = Math.max(-1.5, Math.min(1.5, (xs.y || 0) + dy));
       return true;
     }
     return false;
+  }
+
+  function centerCanvasElement(page, uid, preset, hitBoxes) {
+    const hOk = alignCanvasElement(page, uid, 'h', 'center', preset, hitBoxes);
+    const vOk = alignCanvasElement(page, uid, 'v', 'middle', preset, hitBoxes);
+    return hOk || vOk;
   }
 
   global.SmartLogStudioEngine = {
     THEMES, TEXTURES, FRAMES, SLOT_SHAPES, FONT_PAIRINGS, STICKERS, PHOTO_FILTERS, MOMENT_TYPES, PRESETS, TEMPLATES, SERIES_PRESETS,
     getDefaultTemplates, getDefaultSeriesPresets, applyPresetLibrary, restoreDefaultPresets, extractTemplateFromPage, extractSeriesPresetFromState,
     getTemplate, getAdaptedSlots, resolvePreset, createEmptySlot, createPage, changePageTemplate, analyzePhotoPalette, computeFaceAutoPan, autoArrangePages, renderTemplateSvg,
-    ensurePageLayers, alignCanvasElement, renderPageToCanvas, ensureAssetsForPages, runPreFlight, buildZipBlob, buildPdfBlob, buildPsdBlob, onAssetsReady
+    ensurePageLayers, alignCanvasElement, centerCanvasElement, renderPageToCanvas, ensureAssetsForPages, runPreFlight, buildZipBlob, buildPdfBlob, buildPsdBlob, onAssetsReady
   };
 })(window);

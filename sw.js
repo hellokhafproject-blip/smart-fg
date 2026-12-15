@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v4.4.1';
+const OFFLINE_CACHE = 'smartlog-offline-v4.5.9';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
 const SORTIR_SHELL_URL = './sortir/index.html';
@@ -14,7 +14,11 @@ const CORE_ASSETS = [
   './sortir/js/studio-ui.js',
   './sortir/js/worker-pool.js',
   './studio/index.html',
+  './studio/css/studio.css',
   './studio/js/studio-db.js',
+  './studio/js/studio-io.js',
+  './studio/js/studio-canvas.js',
+  './studio/js/studio-ui.js',
   './studio/js/layout-engine.js',
   './studio/assets/velvet-texture.jpg',
   './studio/assets/textures/paper-plaster.jpg',
@@ -116,7 +120,12 @@ const CORE_ASSETS = [
   './js/defaults.js',
   './js/calc-engine.js',
   './js/canvas-export.js',
-  './js/ai-assistant.js'
+  './js/ai-assistant.js',
+  './js/app-sync.js',
+  './js/app-views-core.js',
+  './js/app-views-tools.js',
+  './js/app-events.js',
+  './js/app-diag.js'
 ];
 const FALLBACK_HTML = '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline — Smart Log</title><body style="margin:0;min-height:100dvh;display:grid;place-items:center;font-family:system-ui,sans-serif;text-align:center;padding:32px;background:#121218;color:#f4f4f8"><div><h1 style="margin:0 0 8px">Ooops! Koneksi Terputus</h1><p style="color:#9898ad;margin:0 0 20px">Periksa Wi-Fi atau data seluler Anda, lalu coba muat ulang.</p><button onclick="location.reload()" style="padding:12px 28px;border-radius:99px;border:0;background:#6a47e0;color:#fff;font-weight:700;cursor:pointer">Coba Lagi</button></div><script>window.addEventListener("online",()=>location.reload());</script></body></html>';
 
