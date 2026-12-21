@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v4.7.1';
+const OFFLINE_CACHE = 'smartlog-offline-v5.0.1';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
 const SORTIR_SHELL_URL = './sortir/index.html';
@@ -6,6 +6,8 @@ const CORE_ASSETS = [
   OFFLINE_URL,
   APP_SHELL_URL,
   SORTIR_SHELL_URL,
+  './vendor/chart.umd.min.js',
+  './vendor/fflate.browser.js',
   './sortir/js/culling-worker.js',
   './sortir/js/db-session.js',
   './sortir/js/file-adapter.js',
@@ -22,6 +24,10 @@ const CORE_ASSETS = [
   './studio/js/layout-engine.js',
   './studio/assets/velvet-texture.jpg',
   './studio/assets/textures/paper-plaster.jpg',
+  './studio/assets/textures/cream-drape.jpg',
+  './studio/assets/textures/charcoal-silk.jpg',
+  './studio/assets/textures/peach-gauze.jpg',
+  './studio/assets/textures/white-drape.jpg',
   './studio/assets/textures/paper-cream.jpg',
   './studio/assets/textures/paper-cotton.jpg',
   './studio/assets/textures/linen-beige.jpg',

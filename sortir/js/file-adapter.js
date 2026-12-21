@@ -12,7 +12,7 @@
 let fflateModPromise = null;
 async function ensureFflate() {
   if (!fflateModPromise) {
-    fflateModPromise = import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js').catch((err) => {
+    fflateModPromise = import('../../vendor/fflate.browser.js').catch((err) => {
       fflateModPromise = null;
       throw new Error('Modul arsip ZIP tidak tersedia saat offline. Hubungkan internet atau gunakan folder lokal.');
     });

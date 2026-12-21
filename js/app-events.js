@@ -840,6 +840,59 @@ ${tag}` : tag;
   }
   else if (a === 'clearSamples') { showConfirm(L('Kosongkan Job, Log & Jadwal?','Clear Jobs, Logs & Schedule?'), L('Pengaturan, Katalog, Alat, dan URL Cloud tetap aman tersimpan.','Settings, Catalogs, Gear, and Cloud URL will stay intact.'), ()=>{ ctx.S.seeded=true; ctx.S._clearedAt=Date.now(); ctx.S.jobs=[]; ctx.S.logs=[]; ctx.S.bookings=[]; ctx.S.tasks=[]; ctx.S.trash=[]; ctx.S.notifs=[]; ctx.INV=defaultInv(); save('clear_samples'); render(); pushStack(L('Siap Mulai dari Nol','Cleared for Fresh Start'),'','ok'); }); }
   else if (a === 'resetAll') { showConfirm(L('Reset Semua Data ke Bawaan?','Reset All Data to Default?'), L('Seluruh Job, Katalog, Alat, dan Pengaturan lokal akan dikembalikan ke data awal.','All local Jobs, Catalogs, Gear, and Settings will be reset to factory defaults.'), ()=>{ const _g=ctx.S.cfg.gasUrl,_t=ctx.S.cfg.appToken,_p=ctx.S.ownerPin,_ph=ctx.S.ownerPinHash; ctx.S=defaultState(); if(_g)ctx.S.cfg.gasUrl=_g; if(_t)ctx.S.cfg.appToken=_t; if(_p)ctx.S.ownerPin=_p; if(_ph)ctx.S.ownerPinHash=_ph; ctx.S._clearedAt=Date.now(); seedInitialData(); save('reset_all'); render(); pushStack(L('Data Direset ke Awal','Data Reset to Defaults'),'','ok'); }); }
+  else if (a === 'refreshIdbQuota') {
+    if (window.SmartLogStorageMeter && typeof window.SmartLogStorageMeter.renderIntoDom === 'function') {
+      const b = document.getElementById('idbQuotaBody');
+      if (b) b.textContent = L('Memeriksa kapasitas penyimpanan IndexedDB...','Checking IndexedDB storage capacity...');
+      window.SmartLogStorageMeter.renderIntoDom().then(() => {
+        pushStack(L('Kuota Penyimpanan Diperbarui','Storage Quota Refreshed'), '', 'ok');
+      });
+    }
+  }
+  else if (a === 'pruneSortirDb') {
+    showConfirm(
+      L('Bersihkan Sesi Sortir Lama?','Prune Old Sortir Sessions?'),
+      L('Menyimpan 3 sesi terbaru di SmartLogSortirDB dan menghapus sesi yang lebih lama beserta hasil fotonya.','Keeps the 3 newest sessions in SmartLogSortirDB and deletes older sessions and their photo results.'),
+      async () => {
+        if (!window.SmartLogStorageMeter) return;
+        try {
+          const res = await window.SmartLogStorageMeter.pruneSortirSessions(3);
+          await window.SmartLogStorageMeter.renderIntoDom();
+          if (res.missing) {
+            pushStack(L('Tidak Ada Data Sortir','No Sortir Data'), L('Database SmartLogSortirDB belum dibuat.','SmartLogSortirDB has not been created yet.'), 'wn');
+          } else if (res.removedSessions === 0) {
+            pushStack(L('Sudah Ringkas','Already Clean'), L('Sesi yang tersimpan ≤ 3 sehingga tidak ada yang dihapus.','3 or fewer sessions are stored, nothing was deleted.'), 'ok');
+          } else {
+            pushStack(L('Sesi Sortir Dibersihkan','Sortir Sessions Pruned'), `${res.removedSessions} ${L('sesi','session(s)')} · ${res.removedResults} ${L('hasil foto dihapus','photo result(s) removed')}`, 'ok');
+          }
+        } catch (err) {
+          pushStack(L('Gagal Membersihkan Sortir','Failed to Prune Sortir'), err.message || '', 'er');
+        }
+      },
+      L('Bersihkan','Prune')
+    );
+  }
+  else if (a === 'pruneStudioDb') {
+    showConfirm(
+      L('Bersihkan Draf Studio & Handoff?','Prune Studio Drafts & Handoff?'),
+      L('Menyimpan draf aktif + 2 draf terbaru, mengosongkan antrean handoff sementara, dan menghapus media yatim di SmartLogStudioDB.','Keeps the active draft + 2 newest drafts, clears temporary handoff cache, and removes orphaned media in SmartLogStudioDB.'),
+      async () => {
+        if (!window.SmartLogStorageMeter) return;
+        try {
+          const res = await window.SmartLogStorageMeter.pruneStudioDrafts(2);
+          await window.SmartLogStorageMeter.renderIntoDom();
+          if (res.missing) {
+            pushStack(L('Tidak Ada Data Studio','No Studio Data'), L('Database SmartLogStudioDB belum dibuat.','SmartLogStudioDB has not been created yet.'), 'wn');
+          } else {
+            pushStack(L('Penyimpanan Studio Dirapikan','Studio Storage Cleaned'), `${res.removedDrafts} ${L('draf','draft(s)')} · ${res.clearedHandoff} handoff · ${res.removedMedia} ${L('aset media dihapus','media item(s) removed')}`, 'ok');
+          }
+        } catch (err) {
+          pushStack(L('Gagal Membersihkan Studio','Failed to Prune Studio'), err.message || '', 'er');
+        }
+      },
+      L('Bersihkan','Prune')
+    );
+  }
   else if (a === 'emptyTrash') {
     showConfirm(L('Kosongkan Semua Trash?','Empty All Trash?'), L(`${ctx.S.trash.length} item di Trash akan dihapus permanen dan dibersihkan dari sinkronisasi.`,`${ctx.S.trash.length} item(s) in Trash will be permanently deleted.`), ()=>{
       ctx.S.trash.forEach(rm => { if (rm) { markDeletedId(rm.id); ctx.S.logs = ctx.S.logs.filter(l => l.jobId !== rm.id); ctx.S.jobs = ctx.S.jobs.filter(j => j.id !== rm.id); } });

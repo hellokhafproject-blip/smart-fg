@@ -1257,6 +1257,17 @@ function renderSettings() {
             <button type="button" class="btn sm danger" style="justify-content:center" data-a="resetAll">${L('Reset Data','Reset')}</button>
           </div>
           ${c.gasUrl ? `<button type="button" class="btn sm ghost" style="width:100%;margin-top:8px;justify-content:center" data-a="runArchiveOldRecords">${L('Arsipkan Data Selesai > 1 Tahun ke Sheets','Archive Completed Data > 1 Year to Sheets')}</button>` : ''}
+          <div id="idbQuotaBox" style="margin-top:12px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--sf2);font-size:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+              <b>${L('Kuota Browser & IndexedDB','Browser Quota & IndexedDB')}</b>
+              <button type="button" class="btn sm ghost" style="padding:3px 9px;font-size:11px" data-a="refreshIdbQuota">${L('Hitung Ulang','Recalculate')}</button>
+            </div>
+            <div id="idbQuotaBody" class="mu">${L('Memeriksa kapasitas penyimpanan IndexedDB...','Checking IndexedDB storage capacity...')}</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px">
+              <button type="button" class="btn sm ghost" style="justify-content:center;font-size:11px" data-a="pruneSortirDb">${L('Bersihkan Sesi Sortir Lama','Prune Old Sortir Sessions')}</button>
+              <button type="button" class="btn sm ghost" style="justify-content:center;font-size:11px" data-a="pruneStudioDb">${L('Bersihkan Draf Studio & Handoff','Prune Studio Drafts & Handoff')}</button>
+            </div>
+          </div>
         </div>
         <div class="card" style="margin:0">
           <h3>${L('Konektor Cloud (Apps Script & Webhook)','Cloud Connectors (Apps Script & Webhook)')} ${hp('syncConflict')}</h3>
@@ -1345,6 +1356,9 @@ function renderSettings() {
       <div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px"><h3 style="margin:0">Trash (${S.trash.length})</h3>${S.trash.length>1?`<button type="button" class="btn sm danger" data-a="emptyTrash">${L('Kosongkan Trash','Empty Trash')}</button>`:''}</div><ul>${S.trash.map((tj,i)=>`<li class="srow" style="flex-wrap:wrap;gap:8px"><div style="flex:1;min-width:160px"><b>${esc(tj.title)}</b></div><div style="display:flex;gap:6px;flex:none"><button type="button" class="btn sm ghost" data-a="restoreTrash" data-v="${i}">${L('Pulihkan','Restore')}</button><button type="button" class="btn sm danger" data-a="purgeTrash" data-v="${i}">${L('Hapus','Delete')}</button></div></li>`).join('')||`<li class="mu">${L('Kosong.','Empty.')}</li>`}</ul></div>`;
   }
   const titlesMap = { profile:L('Profil Bisnis & Target','Profile & Goals'), client:L('Portal Client & Galeri','Client Portal & Gallery'), pricing:L('Pengaturan Harga (V2)','Pricing (V2)'), master:'Master Data & Templates', gear:L('Alat & Overhead','Gear & Overhead'), theme:L('Tampilan & Tema','Appearance'), data:L('Kelola Data & Cloud','Data & Cloud') };
+  if (SET_TAB === 'data' && typeof window.SmartLogStorageMeter?.scheduleRender === 'function') {
+    window.SmartLogStorageMeter.scheduleRender();
+  }
   return `<div class="set-shell ${SET_MOB_OPEN?'mob-detail':''}"><div class="set-nav">${navBtn('profile',titlesMap.profile)}${navBtn('client',titlesMap.client)}${navBtn('pricing',titlesMap.pricing)}${navBtn('master',titlesMap.master)}${navBtn('gear',titlesMap.gear)}${navBtn('theme',titlesMap.theme)}${navBtn('data',titlesMap.data)}</div><div class="set-panel"><button type="button" class="btn sm ghost set-back" data-a="setBack">&lsaquo; ${L('Menu Pengaturan','Settings Menu')} · ${esc(titlesMap[SET_TAB]||'')}</button>${panel}</div></div>`;
 }
 

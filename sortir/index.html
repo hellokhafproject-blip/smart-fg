@@ -67,7 +67,10 @@
                     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(fim, Math.round((64 - dw) / 2), Math.round((64 - dh) / 2), dw, dh);
                     ctx.restore();
-                    favEl.setAttribute('href', cv.toDataURL('image/png'));
+                    var favPng = cv.toDataURL('image/png');
+                    window._favIconKey = logoSrc;
+                    window._favIconPng = favPng;
+                    favEl.setAttribute('href', favPng);
                   } catch (e2) {}
                 };
                 fim.src = logoSrc;
@@ -1021,6 +1024,66 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
     .hp-toast{position:fixed;right:16px;bottom:16px;z-index:9999;max-width:340px;padding:12px 14px;border-radius:12px;border:1px solid var(--bd,rgba(255,255,255,.14));background:var(--pn,#21242C);color:var(--tx,#F4F4F6);box-shadow:0 12px 32px rgba(0,0,0,.38);font-size:12.5px;line-height:1.45;display:flex;align-items:flex-start;gap:10px}
     .hp-toast b{display:block;margin-bottom:2px;font-size:13px}
     .hp-toast button{border:0;background:none;color:var(--mu,#A1A7B3);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+
+@keyframes sortirModalIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes cardStatusPop {
+  0% { transform: scale(.985); }
+  60% { transform: scale(1.012); }
+  100% { transform: scale(1); }
+}
+.modal-backdrop:not(.hidden) > .modal-card,
+.modal-backdrop:not(.hidden) > .zoom-modal-inner,
+.modal-backdrop:not(.hidden) > .compare-modal-inner {
+  animation: sortirModalIn .2s cubic-bezier(.22, 1, .36, 1) both;
+}
+.zoom-focus-box {
+  transition: left .18s cubic-bezier(.22, 1, .36, 1), top .18s cubic-bezier(.22, 1, .36, 1), width .18s cubic-bezier(.22, 1, .36, 1), height .18s cubic-bezier(.22, 1, .36, 1), opacity .18s ease, border-color .18s ease;
+}
+.photo-card.is-picked, .photo-card.is-rejected {
+  animation: cardStatusPop .22s cubic-bezier(.22, 1, .36, 1);
+}
+.tab-btn {
+  transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.tab-btn:active { transform: scale(.96); }
+[data-anim="none"] *, [data-anim="none"] *::before, [data-anim="none"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop:not(.hidden) > .modal-card,
+  .modal-backdrop:not(.hidden) > .zoom-modal-inner,
+  .modal-backdrop:not(.hidden) > .compare-modal-inner,
+  .photo-card.is-picked, .photo-card.is-rejected, .zoom-focus-box, .tab-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.badge-engine {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(148,163,184,0.14);
+  color: #cbd5e1;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.badge-engine.eng-mp { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+.badge-engine.eng-mt { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.4); color: #7dd3fc; }
+.badge-engine.eng-off { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+.badge-engine.eng-nat { background: rgba(167,139,250,0.18); border-color: rgba(167,139,250,0.4); color: #c4b5fd; }
+.badge-engine.eng-br { box-shadow: inset 0 0 0 1px rgba(244,114,182,0.45); }
+
 </style>
 </head>
 <body>
@@ -1132,6 +1195,10 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
         <button type="button" class="btn btn-sm" id="btnLogSheets" disabled>
           <i data-lucide="cloud-upload" width="14" height="14"></i>
           <span>Catat Sheets</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="btnExportDiag" disabled title="Unduh Laporan Kalibrasi Akurasi JSON (tanpa file foto)">
+          <i data-lucide="activity" width="14" height="14"></i>
+          <span>Kalibrasi</span>
         </button>
       </div>
     </section>
@@ -1603,7 +1670,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
-  <script src="../studio/js/studio-db.js?v=4.5.13"></script>
-  <script type="module" src="./js/studio-ui.js?v=4.7.1"></script>
+  <script src="../studio/js/studio-db.js?v=4.8.0"></script>
+  <script type="module" src="./js/studio-ui.js?v=4.10.0"></script>
 </body>
 </html>

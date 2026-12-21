@@ -1,8 +1,91 @@
 # Smart Log & Studio Suite V2 — Changelog
 
+## v5.0.1 (2026-12-21) — Poles Animasi Baris Dinamis, Chip & Accordion Dua Arah
+- **Core SPA (`css/app.css`)**: Menambahkan class animasi GPU ringan `.sl-row-in`, `.sl-row-out`, dan `.sl-chip-in` untuk nuansa nyaman tambah/hapus baris & morph chip pill ala referensi video, serta animasi masuk otomatis untuk konten di dalam `.sl-collapse.is-open`.
+- **Studio Layout (`studio/css/studio.css`)**: Menambahkan transisi buka/tutup dua arah mulus pada `details.r-acc::details-content` (`interpolate-size: allow-keywords`), animasi buka `#historyPopover` & `#stripPreviewModal`, serta transisi halus hover pada `.hist-item`, `.sp-card`, dan `.l-row`.
+- **Aksesibilitas & Performa**: Seluruh aturan dilengkapi guard `[data-anim="none"]` dan `@media (prefers-reduced-motion: reduce)`.
+- **Sinkronisasi**: Cache `sw.js` diperbarui ke `smartlog-offline-v5.0.1`, `app.css?v=5.0.1`, dan `studio.css?v=5.0.1`.
+
+## v5.0.0 (2026-12-21) — Normalisasi Skema Versi X.Y.Z & Sinkronisasi Audit Menyeluruh
+- **Normalisasi Penomoran Versi**: Mulai rilis ini berlaku skema versi kustom `X.Y.Z` (`Z`: `0–20` untuk perubahan minor; `Y`: `0–9` naik saat `Z > 20` atau fitur mayor; `X`: naik saat `Y` mencapai `10`).
+- **Sinkronisasi `ARCHITECTURE.md` & `sw.js`**: Header `App Version` pada `ARCHITECTURE.md` diselaraskan dari `4.5.12` ke `5.0.0`, statistik ukuran/baris file inventaris diperbarui, dan cache `sw.js` dinaikkan ke `smartlog-offline-v5.0.0`.
+- **Hasil Audit Menyeluruh (Tanpa Regresi)**: Seluruh 23 file JS (`sw.js`, `js/*`, `studio/js/*`, `sortir/js/*` ES module) lulus `node --check`, 131 entri `CORE_ASSETS` di `sw.js` valid tanpa file hilang, 8 kontrak `ctx` antar-modul lengkap, dan `Code.gs.txt` tidak memerlukan deploy ulang.
+
+## v4.17.0 (2026-12-21) — Tahap 3 Ritme Tipografi Editorial & Pratinjau Strip Seri
+- **Ritme Tipografi & Folio Otomatis**: `autoArrangePages()` di `layout-engine.js` kini mengatur penomoran folio (`01`, `02`, …), judul chapter lembut pada halaman breather/jeda, serta teks penutup bergaya edisi majalah pada halaman akhir (`isFinalWithPhotos`).
+- **Indikator Tekstur & Monokrom pada Strip 10 Slide**: `renderSeriesList()` di `studio-ui.js` menambahkan titik penanda tekstur (`sp-dot-tex`) dan gaya monokrom (`.sp-mini.is-bw`) beserta tooltip ringkas pada setiap kartu `.sp-mini`.
+- **Sinkronisasi**: Cache `sw.js` dinaikkan ke `smartlog-offline-v4.17.0` bersama `?v=4.17.0` untuk `studio.css`, `layout-engine.js`, dan `studio-ui.js`.
+
+## v4.16.0 (2026-12-21) — Tahap 2 Koreografi Preset & Susun Otomatis
+- **Kepatuhan Koreografi Series Preset (`strictSeries`)**: Bonus `seqOv.tplId` di `autoArrangePages()` dinaikkan dari `+0.55` menjadi `+4.6` (mode preset aktif) sehingga seluruh 39 Series Preset menampilkan urutan unik 10-slide Carousel & 10-spread Magazine alih-alih jatuh ke template pemenang generik.
+- **Anti-Duplikasi Diperluas**: Jendela `recentTplIds` diperlebar dari **2 → 4 halaman** dengan penalti bertahap (`-3.8` / `-2.6` / `-1.9`).
+- **Perbaikan Bug Cover Ganda**: Menambahkan opsi `hasLockedCover` sehingga saat halaman pertama terkunci sebagai cover, halaman bebas berikutnya tidak lagi diberi judul/skor cover kedua.
+- **Variasi `seed` pada Susun Otomatis**: Klik ulang `Susun Otomatis` kini menaikkan `state.arrangeSeed` untuk memilih alternatif komposisi dari kandidat teratas secara deterministik, disertai label riwayat (`Susun Otomatis #N`) dan toast notifikasi.
+- **Sinkronisasi**: Cache `sw.js` dinaikkan ke `smartlog-offline-v4.16.0` dan `layout-engine.js?v=4.16.0`.
+
+## v4.15.0 (2026-12-21) — Tahap 1 Perbaikan Series Preset & 4 Aset Tekstur Baru
+- **4 Aset Tekstur Baru**: Menambahkan `cream-drape.jpg`, `charcoal-silk.jpg`, `peach-gauze.jpg`, dan `white-drape.jpg` ke `studio/assets/textures/`, mendaftarkan `img:cream-drape`, `img:charcoal-silk`, `img:peach-gauze`, dan `img:white-drape` di `TEXTURES` (`layout-engine.js`), serta menambahkannya ke `CORE_ASSETS` di `sw.js`.
+- **Proteksi Halaman Terkunci & Jumlah Halaman**: Klik kartu Series Preset kini mempertahankan halaman `p.locked` beserta fotonya (`lockedPhotoIds`) dan menghormati jumlah halaman proyek yang sedang aktif.
+- **Penyimpanan Preset 10 Slide & Filter**: `extractSeriesPresetFromState()` kini menyimpan hingga **10 slide** (sebelumnya 8) serta menyertakan properti `filter` per halaman.
+- **Sinkronisasi `frameId`, Filter Magazine & Aksesibilitas Keyboard**: `state.frameId` disinkronkan dari slide pertama preset untuk Carousel maupun Magazine; filter `magazineSeq` pada `noir_high_contrast` dan `kodachrome_cinema` diselaraskan; kartu `.sp-card` kini dapat diaktifkan dengan `Enter`/`Space`.
+- **Sinkronisasi**: Cache `sw.js` dinaikkan ke `smartlog-offline-v4.15.0` dan `layout-engine.js?v=4.15.0`.
+
+## v4.14.0 (2026-12-21) — Tahap C Studio Layout
+- **Pratinjau Strip Panoramik (Carousel & Multi-Page)**: Ditambahkan tombol `Strip` dan modal `#stripPreviewModal` untuk meninjau semua slide tersambung tanpa celah secara horizontal dengan toggle garis batas slide serta klik langsung untuk melompat ke halaman target.
+- **Bayangan Lipatan Tengah & Pre-Flight Gutter (Magazine)**: `layout-engine.js` kini merender gradien bayangan jilid dan pita peringatan tipis di sekitar lipatan tengah saat `showGuides && preset.isSpread` (hanya pratinjau, tidak ikut diekspor). `renderPreFlight()` di `studio-ui.js` mendeteksi slot foto non-penuh maupun teks tambahan yang melintasi zona gutter (`0.485–0.515`).
+- **Daftar Riwayat Berlabel**: `hist` di `studio/index.html` kini menyimpan label deskriptif (`hist.labels`) hingga 25 langkah, dilengkapi tombol `Riwayat` dan popover `#historyPopover` untuk melompat langsung ke langkah mana pun.
+- **Sinkronisasi**: Cache `sw.js` diperbarui ke `smartlog-offline-v4.14.0` bersama `?v=4.14.0` untuk `studio.css`, `layout-engine.js`, dan `studio-ui.js`.
+
 Riwayat lengkap pembaruan, perbaikan bug, audit keamanan, dan pemekaran modular untuk Core SPA (`index.html`), `/sortir/`, `/studio/`, dan `Code.gs.txt`. Untuk spesifikasi arsitektur aktif saat ini, lihat [ARCHITECTURE.md](https://www.google.com/search?q=.%2FARCHITECTURE.md).
 
-## Rilis Terbaru (`v2.9.31` – `v4.7.1`)
+## Rilis Terbaru (`v2.9.31` – `v4.13.0`)
+
+### Update Log `v4.13.0` (Tahap B Studio Layout: Smart Guides Antar-Objek, Distribute Rata & Match Size — `studio/js/studio-canvas.js`, `studio/js/studio-ui.js`, `studio/index.html`)
+* **Smart Guides Antar-Objek (`buildSmartSnapTargets`, nearest-target `snapVal`)**: Meng-upgrade seluruh snap geser & resize tepi/sudut slot agar mengunci ke tepi kiri/tengah/kanan dan atas/tengah/bawah **semua slot foto lain** di halaman yang sama (selain tepi/tengah kanvas `0 / 0.5 / 1`) dengan pemilihan target terdekat.
+* **Distribute Rata & Match Size (`distH`, `distV`, `matchSize`)**: Menambahkan tombol **Rata H**, **Rata V**, dan **Samakan** langsung pada bar aksi multi-select saat memilih `>=2` slot foto (lengkap dengan undo history & notifikasi toast).
+* **Sinkronisasi (`sw.js`, `studio/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.13.0` dan query versi `studio-canvas.js?v=4.13.0` serta `studio-ui.js?v=4.13.0`.
+
+### Update Log `v4.12.0` (Tahap A Studio Layout: Ergonomi Sentuh, Lantai Tipografi & Artikulasi ID — `studio/css/studio.css`, `studio/index.html`)
+* **Target Sentuh Lintas Device (`>= 36px–42px`)**: Menaikkan ukuran tekan tombol utama pada HP (`<=767px`), Tablet (`768–1023px`), dan `@media(pointer:coarse)` untuk `.bar .btn.sm`, `.wf-bar .wf-step`, `.stage-tools .btn.sm`, `.stage-tools .seg button`, `.ctx-bar .btn.sm`, `.lbtn`, dan `.r-acc>summary`, lengkap dengan indikator fokus `:focus-visible`.
+* **Lantai Keterbacaan Font (`>= 11.5px`) & Laptop Pendek (`<=820px` tinggi)**: Menaikkan label mikro `10px–11px` menjadi `11.5px` serta memadatkan padding vertikal header pada layar laptop pendek agar area kanvas lebih lega.
+* **Artikulasi Bahasa Indonesia Konsisten**: Menyeragamkan istilah ambigu/singkatan di `studio/index.html` (`Area Aman Potong (Bleed)`, `Pisahkan Halaman Kiri & Kanan saat Ekspor`, `Tema Otomatis saat Susun`, `Preset Seri`, `Semua Halaman`, `Salin Gaya ke Halaman Berikutnya`).
+* **Sinkronisasi (`sw.js`, `studio/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.12.0` dan query versi `studio.css?v=4.12.0`.
+
+### Update Log `v4.11.0` (Bundel Offline Lokal `Chart.js` & `fflate` — `vendor/`, `index.html`, `sortir/js/file-adapter.js`, `sw.js`)
+* **Vendor Lokal (`./vendor/`)**: Menambahkan `vendor/chart.umd.min.js` (`Chart.js v4.4.1`) dan `vendor/fflate.browser.js` (`fflate v0.8.2` ESM) sehingga grafik dasbor dan ekspor ZIP/XMP di Sortir tetap berfungsi 100% offline sejak kunjungan pertama tanpa bergantung pada CDN.
+* **Sinkronisasi (`sw.js`, `index.html`, `sortir/js/file-adapter.js`, `ARCHITECTURE.md`)**: Mendaftarkan kedua file vendor ke `CORE_ASSETS`, menaikkan cache `sw.js` ke `smartlog-offline-v4.11.0`, dan mengarahkan referensi grafik/ZIP ke path relatif lokal.
+
+### Update Log `v4.10.0` (Harness Kalibrasi Akurasi Sortir: Engine Badge & Laporan JSON — `sortir/index.html`, `sortir/js/studio-ui.js`)
+* **Engine Source Badge (`MP` / `MT` / `NAT` / `OFF` / `+BR`)**: Menampilkan lencana ringkas sumber deteksi wajah pada setiap kartu foto di virtual grid (`mediapipe` → `MP`, `mediapipe-main` → `MT`, `native` → `NAT`, `ycbcr` → `OFF`, serta sufiks `+BR` untuk propagasi lintas-burst).
+* **Laporan Kalibrasi Akurasi JSON (`#btnExportDiag`, `handleExportDiagJson`)**: Menambahkan tombol ekspor 1-klik yang mengunduh file JSON tanpa blob gambar berisi distribusi engine deteksi, ringkasan *False Positive* / *False Negative* (perbedaan keputusan AI vs kurasi manual), rata-rata ketajaman, dan saran penyesuaian ambang batas otomatis (*adaptive suggestions*).
+* **Sinkronisasi (`sw.js`, `sortir/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.10.0` dan query versi `studio-ui.js?v=4.10.0`.
+
+### Update Log `v4.9.0` (Meter Kuota Browser/IndexedDB & Pembersihan Draf Lama — `js/app-views-tools.js`, `js/app-events.js`, `index.html`)
+* **Meter Kuota Browser & IndexedDB (`window.SmartLogStorageMeter`)**: Menambahkan panel `#idbQuotaBox` di menu **Pengaturan → Data & Backup** untuk memantau kuota total browser via `navigator.storage.estimate()` beserta jumlah data aktual di `SmartLogSortirDB` (sesi & hasil foto) dan `SmartLogStudioDB` (draf, aset media, handoff, font).
+* **Inspeksi Non-Destructive**: Menggunakan guard `tx.abort()` pada `onupgradeneeded` agar pembacaan database yang belum dibuat tidak membentuk DB kosong v1 yang menghambat modul Sortir/Studio.
+* **Pembersihan Draf Lama Aman (`pruneSortirDb`, `pruneStudioDb`)**: Menambahkan tombol konfirmasi untuk memangkas sesi Sortir lama (menyisakan 3 terbaru beserta pembersihan hasil yatim) serta merapikan draf Studio lama (menyisakan draf aktif + 2 terbaru, mengosongkan antrean handoff sementara, dan membersihkan blob media yatim).
+* **Sinkronisasi (`sw.js`, `index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.9.0` dan query versi `app-views-tools.js?v=4.9.0` serta `app-events.js?v=4.9.0`.
+
+### Update Log `v4.8.0` (Sistem Proofing Klien Non-Destructive di Studio Layout — `studio/index.html`, `studio/js/studio-io.js`, `studio/css/studio.css`)
+* **Mode Tab Ekspor (`Cetak Final (Master)` | `Proofing Klien (WA)`)**: Menambahkan panel khusus Proofing Klien dengan input Nama Klien, Teks Watermark, Nomor Revisi (`Rev N`), dan estimasi ukuran file (`MB`).
+* **Non-Destructive PDF Proofing (`renderPageToProofJpegBytes`, `drawProofOverlays`)**: Merender PDF ringan (`max 1280px`, JPEG `0.74`, `~96 DPI`) dengan watermark diagonal berlapis (anti-crop) dan footer nomor halaman + revisi + tanggal tanpa mengubah master cetak `300 DPI`.
+* **Pesan Review WhatsApp Siap Salin (`#btnCopyProofWa`)**: Otomatis menyiapkan template pesan review terstruktur dengan nama proyek, revisi, jumlah halaman, ukuran file, dan contoh format balasan revisi klien.
+* **Sinkronisasi (`sw.js`, `studio/index.html`, `sortir/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.8.0` dan query versi `studio.css`/`studio-io.js`/`studio-db.js`/`studio-ui.js`.
+
+### Update Log `v4.7.4` (Global Motion & Micro-Interaction Audit: Dead-Code Cleanup & GPU-60FPS Transitions)
+* **Core SPA (`css/app.css`, `index.html`)**: Menghapus `@keyframes drawerSlide` yatim, memperbaiki selector ganda `[data-anim="on"] [data-anim="on"] .st`, serta menambahkan transisi halus *Privacy Mode* (`180ms`), *Modal/Sheet dismissal* (`.modal.is-closing`), dan umpan balik tekan sub-tab/pill.
+* **Sortir Foto Cerdas (`sortir/index.html`)**: Menambahkan dukungan penuh `[data-anim="none"]`, animasi buka modal Fokus Wajah/Bandingkan (`sortirModalIn`), transisi halus *face reticle* saat tekan `Tab` (`180ms`), serta *tactile pulse* kartu `is-picked`/`is-rejected` (`cardStatusPop`).
+* **Studio Layout (`studio/css/studio.css`, `studio/index.html`)**: Menambahkan animasi reveal tab panel kanan (`rPanelIn`), reveal isi accordion `<details class="r-acc">` (`rAccIn`), dan *pulse* lompatan Pre-Flight (`slotJumpPulse`) dengan kepatuhan penuh `[data-anim="none"]` & `prefers-reduced-motion`.
+* **Sinkronisasi (`sw.js`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.7.4` dan query versi `app.css`/`studio.css`.
+
+### Update Log `v4.7.3` (Audit Studio Layout: Escaping XSS `innerHTML`, `QuotaExceededError` Guard & Kesiapan GitHub Pages)
+* **Sanitasi `innerHTML` (`studio/js/studio-ui.js`)**: Membungkus nama stiker kustom (`s.name`), nama file foto (`p.name`), ID (`p.id`, `f.id`, `s.id`), dan nama font (`f.name`) dengan `escHtml()` agar simbol kutip/`&`/`<` tidak merusak DOM maupun memicu injeksi HTML lokal.
+* **Penanganan `QuotaExceededError` (`studio/js/studio-db.js`)**: Menambahkan `normalizeDbError()` pada `saveProjectState()` dan `saveMediaItem()` untuk memberi pesan jelas saat penyimpanan browser penuh.
+* **Sinkronisasi (`sw.js`, `studio/index.html`, `sortir/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.7.3` dan menyinkronkan query `studio-db.js?v=4.7.3` serta `studio-ui.js?v=4.7.3`.
+
+### Update Log `v4.7.2` (Perbaikan Favicon Logo Kustom di Sortir Foto Cerdas — `sortir/js/studio-ui.js`, `sortir/index.html`)
+* **Favicon Canvas 64×64 Anti-Pecah (`sortir/js/studio-ui.js`, `sortir/index.html`)**: Menyelaraskan `applySortirTabBranding()` dengan Core SPA & Studio Layout agar tidak menimpa ikon tab dengan gambar mentah (`logoSrc`), melainkan memakai badge kanvas `64×64` sudut membulat, latar kontras otomatis, padding proporsional, dan cache `window._favIconKey`/`window._favIconPng`.
+* **Sinkronisasi (`sw.js`, `sortir/index.html`, `ARCHITECTURE.md`)**: Menaikkan cache `sw.js` ke `smartlog-offline-v4.7.2` dan query `./js/studio-ui.js?v=4.7.2`.
 
 ### Update Log `v4.7.1` (Audit Mendalam Sortir Foto Cerdas: RAW Handoff, Offline fflate, Quota Guard & Dead-Code Cleanup)
 * **Perbaikan RAW Handoff ke Studio Layout (`sortir/js/studio-ui.js`)**: `handleSendToStudio()` kini mengekstrak `previewBlob` JPEG via `extractPhotoPreviewAndMeta()` untuk file RAW agar tidak mengirim biner `.ARW/.CR2/.NEF` mentah ke `SmartLogStudioDB`.

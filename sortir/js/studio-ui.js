@@ -170,6 +170,7 @@ const els = {
   styleFilterBtn: $('#styleFilterBtn'),
   exportStageSelect: $('#exportStageSelect'),
   btnExportXmp: $('#btnExportXmp'),
+  btnExportDiag: $('#btnExportDiag'),
   btnLogSheets: $('#btnLogSheets'),
   filterTabs: $('#filterTabs'),
   sessionMetaText: $('#sessionMetaText'),
@@ -290,21 +291,58 @@ function applySortirTabBranding() {
     const brand = (cfg.tabTitle || cfg.brandName || 'Smart Log').trim();
     document.title = `Sortir Foto · ${brand}`;
 
-    const acc = cfg.acc || '#7c3aed';
-    const ini = (cfg.brandName || 'SL').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'SL';
+    const acc = (cfg.acc && /^#[0-9a-f]{3,8}$/i.test(cfg.acc.trim())) ? cfg.acc.trim() : '#6a47e0';
+    const ini = (cfg.brandName || 'SL').trim().split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase() || 'SL';
     const svgCam = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${acc}"/><path d="M18 23h7l3-4h8l3 4h7a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V27a4 4 0 0 1 4-4z" fill="none" stroke="#fff" stroke-width="3.5"/><circle cx="32" cy="36" r="7" fill="none" stroke="#fff" stroke-width="3.5"/></svg>`)}`;
-    const svgIni = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${acc}"/><text x="32" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="800" fill="#fff">${ini}</text></svg>`)}`;
+    const svgIni = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${acc}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#fff">${ini}</text></svg>`)}`;
     const blankGif = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-    const logoSrc = cfg.brandLogo || vendor.logoImg || '';
-    const tIcon = cfg.tabIcon || 'cam';
-    let favHref = svgCam;
-    if (tIcon === 'none') favHref = blankGif;
-    else if (tIcon === 'initials') favHref = svgIni;
-    else if (tIcon === 'logo' && logoSrc) favHref = logoSrc;
-
+    const br = unified?.brand || cfg.brand || {};
+    const logoSrc = (br.mode === 'upload' && br.customDataUrl) ? br.customDataUrl : (cfg.brandLogo || vendor.logoImg || '');
+    const tIcon = cfg.tabIcon || 'none';
     const favEl = document.getElementById('appFavicon');
-    if (favEl) favEl.setAttribute('href', favHref);
+    if (!favEl) return;
+
+    if (tIcon === 'none') { favEl.setAttribute('href', blankGif); return; }
+    if (tIcon === 'cam') { favEl.setAttribute('href', svgCam); return; }
+    if (tIcon === 'initials') { favEl.setAttribute('href', svgIni); return; }
+    if (tIcon === 'logo') {
+      if (!logoSrc) { favEl.setAttribute('href', svgCam); return; }
+      if (window._favIconKey === logoSrc && window._favIconPng) {
+        if (favEl.getAttribute('href') !== window._favIconPng) favEl.setAttribute('href', window._favIconPng);
+        return;
+      }
+      window._favIconKey = logoSrc;
+      const fim = new Image();
+      fim.onload = () => {
+        try {
+          const smp = document.createElement('canvas'); smp.width = 16; smp.height = 16;
+          const sctx = smp.getContext('2d'); sctx.drawImage(fim, 0, 0, 16, 16);
+          const px = sctx.getImageData(0, 0, 16, 16).data;
+          let lumSum = 0, opq = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            if (px[i + 3] > 32) { lumSum += (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]); opq++; }
+          }
+          const avgLum = opq ? (lumSum / opq) : 200;
+          const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+          const ctx = cv.getContext('2d');
+          ctx.save();
+          if (typeof ctx.roundRect === 'function') { ctx.beginPath(); ctx.roundRect(2, 2, 60, 60, 14); ctx.clip(); }
+          ctx.fillStyle = avgLum < 105 ? '#f8fafc' : '#18181f';
+          ctx.fillRect(0, 0, 64, 64);
+          const pad = 7, box = 64 - pad * 2;
+          const sc = Math.min(box / Math.max(1, fim.width), box / Math.max(1, fim.height));
+          const dw = Math.max(1, Math.round(fim.width * sc)), dh = Math.max(1, Math.round(fim.height * sc));
+          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(fim, Math.round((64 - dw) / 2), Math.round((64 - dh) / 2), dw, dh);
+          ctx.restore();
+          const pngUrl = cv.toDataURL('image/png');
+          window._favIconPng = pngUrl;
+          favEl.setAttribute('href', pngUrl);
+        } catch (_) {}
+      };
+      fim.src = logoSrc;
+    }
   } catch (_) {}
 }
 
@@ -499,6 +537,7 @@ function updateCountsAndTabs() {
   if (els.btnSendToStudio) els.btnSendToStudio.disabled = pickedCount === 0 || exportBlocked;
   els.btnExportXmp.disabled = pickedCount === 0 || exportBlocked;
   els.btnLogSheets.disabled = !hasPhotos;
+  if (els.btnExportDiag) els.btnExportDiag.disabled = !hasPhotos;
 
   if (els.relinkBanner) {
     els.relinkBanner.classList.toggle('hidden', !(hasPhotos && state.needsRelink));
@@ -711,6 +750,42 @@ function getGridMetrics() {
   return { cols, rowHeight, gap };
 }
 
+function engineBadgeMeta(source) {
+  const raw = String(source || '').toLowerCase();
+  const hasBurst = raw.includes('+burst');
+  const base = raw.replace('+burst', '').trim();
+  let code = '';
+  let cls = '';
+  let tip = 'Tidak ada deteksi wajah';
+  if (base === 'mediapipe') {
+    code = 'MP';
+    cls = 'eng-mp';
+    tip = 'MediaPipe Worker';
+  } else if (base === 'mediapipe-main') {
+    code = 'MT';
+    cls = 'eng-mt';
+    tip = 'MediaPipe Main-Thread Fallback';
+  } else if (base === 'native') {
+    code = 'NAT';
+    cls = 'eng-nat';
+    tip = 'Browser FaceDetector Native';
+  } else if (base === 'ycbcr') {
+    code = 'OFF';
+    cls = 'eng-off';
+    tip = 'Offline Integral Image Fallback';
+  }
+  if (!code && hasBurst) {
+    code = 'BR';
+    cls = 'eng-br';
+    tip = 'Cross-Burst Propagation';
+  } else if (code && hasBurst) {
+    code += '+BR';
+    cls += ' eng-br';
+    tip += ' + Cross-Burst Propagation';
+  }
+  return { code, cls, tip, base: base || 'none', propagated: hasBurst };
+}
+
 function badgeMetaFor(item) {
   if (item.userStatus === 'picked') return { cls: 'badge-picked', text: 'Terpilih' };
   if (item.userStatus === 'rejected') return { cls: 'badge-rej', text: 'Ditolak' };
@@ -792,6 +867,7 @@ function renderVirtualGrid() {
           <div class="photo-metrics">
             <span>Tajam: ${Math.round(item.blurScore || 0)}</span>
             <span>Cahaya: ${Math.round(item.brightness || 0)}</span>
+            ${(() => { const em = engineBadgeMeta(item.detectionSource); return em.code ? `<span class="badge-engine ${em.cls}" title="Engine Deteksi: ${escapeHtml(em.tip)}">${escapeHtml(em.code)}</span>` : ''; })()}
           </div>
           ${(item.lightingTag && item.lightingTag !== '-') || (item.sceneTag && item.sceneTag !== '-') ? `<div class="photo-style-row">${item.lightingTag && item.lightingTag !== '-' ? `<span class="style-pill accent"><i data-lucide="${item.lightingTag==='Direct Flash'?'zap':'sun'}" width="10" height="10"></i>${escapeHtml(item.lightingTag)}</span>` : ''}${item.sceneTag && item.sceneTag !== '-' ? `<span class="style-pill">${escapeHtml(item.sceneTag)}</span>` : ''}</div>` : ''}
           <div class="photo-actions">
@@ -2489,7 +2565,125 @@ async function handleSendToStudio() {
 
 els.btnExportMain.addEventListener('click', handleMainExport);
 if (els.btnSendToStudio) els.btnSendToStudio.addEventListener('click', handleSendToStudio);
+
+function handleExportDiagJson() {
+  if (!state.results.length) return;
+  const engineCounts = { mediapipe: 0, 'mediapipe-main': 0, native: 0, ycbcr: 0, none: 0, burstPropagated: 0 };
+  const falsePositives = [];
+  const falseNegatives = [];
+  const pickedBlur = [];
+  const rejectedBlur = [];
+  const passedBlur = [];
+  let userPicked = 0;
+  let userRejected = 0;
+
+  for (const r of state.results) {
+    if (r.isCorrupt || r.aiCategory === 'corrupt' || r.isDuplicate || r.aiCategory === 'duplicate') continue;
+    const em = engineBadgeMeta(r.detectionSource);
+    if (engineCounts[em.base] !== undefined) engineCounts[em.base]++;
+    else engineCounts.none++;
+    if (em.propagated) engineCounts.burstPropagated++;
+
+    const ai = evaluateAiDecision(r);
+    const blur = Math.round(Number(r.blurScore) || 0);
+    if (ai.pass) passedBlur.push(blur);
+
+    if (r.userStatus === 'picked') {
+      userPicked++;
+      pickedBlur.push(blur);
+      if (!ai.pass) {
+        falseNegatives.push({
+          name: r.name,
+          aiCategory: r.aiCategory,
+          reason: ai.label,
+          blurScore: blur,
+          brightness: Math.round(Number(r.brightness) || 0),
+          minEar: (r.earLeft != null && r.earRight != null) ? Number(Math.min(r.earLeft, r.earRight).toFixed(3)) : null,
+          detectionSource: r.detectionSource || 'none',
+          sceneType: r.sceneType || 'auto'
+        });
+      }
+    } else if (r.userStatus === 'rejected') {
+      userRejected++;
+      rejectedBlur.push(blur);
+      if (ai.pass) {
+        falsePositives.push({
+          name: r.name,
+          aiCategory: r.aiCategory,
+          reason: ai.label,
+          blurScore: blur,
+          brightness: Math.round(Number(r.brightness) || 0),
+          minEar: (r.earLeft != null && r.earRight != null) ? Number(Math.min(r.earLeft, r.earRight).toFixed(3)) : null,
+          detectionSource: r.detectionSource || 'none',
+          sceneType: r.sceneType || 'auto'
+        });
+      }
+    }
+  }
+
+  const avg = (arr) => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+  const minVal = (arr) => arr.length ? Math.min(...arr) : null;
+  const curBlurThresh = Number(els.rngBlur?.value || state.settings?.blurThreshold || 0);
+  const suggestions = [];
+
+  const fnBlur = falseNegatives.filter((x) => x.aiCategory === 'blurry').map((x) => x.blurScore);
+  if (fnBlur.length >= 2 && curBlurThresh > 0) {
+    const rec = Math.max(10, Math.round(avg(fnBlur) * 0.92));
+    suggestions.push(`Anda memilih ${fnBlur.length} foto yang ditandai buram oleh AI (rata-rata ketajaman ${avg(fnBlur)}). Pertimbangkan menurunkan ambang batas tajam ke sekitar ${rec}.`);
+  }
+  const fpBlur = falsePositives.map((x) => x.blurScore);
+  if (fpBlur.length >= 2 && avg(fpBlur) !== null && curBlurThresh > 0 && avg(fpBlur) <= curBlurThresh * 1.25) {
+    const rec = Math.round(avg(fpBlur) * 1.15);
+    suggestions.push(`Anda menolak ${fpBlur.length} foto yang lolos AI (rata-rata ketajaman ${avg(fpBlur)}). Pertimbangkan menaikkan ambang batas tajam ke sekitar ${rec}.`);
+  }
+  if (engineCounts.ycbcr > 0) {
+    suggestions.push(`${engineCounts.ycbcr} foto menggunakan fallback offline Integral Image (OFF). Jalankan ulang saat online untuk akurasi MediaPipe penuh jika diperlukan.`);
+  }
+  if (!suggestions.length) {
+    suggestions.push('Belum ada pola deviasi signifikan antara keputusan AI dan kurasi manual Anda pada sesi ini.');
+  }
+
+  const report = {
+    schema: 'smartlog-sortir-calibration-v1',
+    generatedAt: new Date().toISOString(),
+    projectName: state.projectName || 'Sesi Sortir',
+    totalEvaluated: state.results.length,
+    summary: {
+      userPicked,
+      userRejected,
+      falsePositivesCount: falsePositives.length,
+      falseNegativesCount: falseNegatives.length,
+      avgBlurPassed: avg(passedBlur),
+      avgBlurPicked: avg(pickedBlur),
+      minBlurPicked: minVal(pickedBlur),
+      avgBlurRejected: avg(rejectedBlur)
+    },
+    currentThresholds: {
+      blurThreshold: curBlurThresh || null
+    },
+    engineCounts,
+    adaptiveSuggestions: suggestions,
+    overrides: {
+      falsePositives: falsePositives.slice(0, 100),
+      falseNegatives: falseNegatives.slice(0, 100)
+    }
+  };
+
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const safeName = String(state.projectName || 'Sortir').replace(/[^a-zA-Z0-9_-]+/g, '_');
+  a.href = url;
+  a.download = `${safeName}_Kalibrasi_Sortir.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (typeof showToast === 'function') showToast('Laporan kalibrasi JSON berhasil diunduh.', 'ok');
+}
+
 els.btnExportXmp.addEventListener('click', handleExportXmp);
+if (els.btnExportDiag) els.btnExportDiag.addEventListener('click', handleExportDiagJson);
 els.btnLogSheets.addEventListener('click', () => syncSessionLogToSheets(true));
 
 els.fbCloseBtn.addEventListener('click', () => els.fallbackExportModal.classList.add('hidden'));

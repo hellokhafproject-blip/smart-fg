@@ -357,7 +357,6 @@ h3 .hp,th .hp,.srow .hp{vertical-align:middle}
 @keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes cardRise{from{opacity:0;transform:translateY(8px) scale(.992)}to{opacity:1;transform:none}}
 @keyframes popIn{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
-@keyframes drawerSlide{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 @keyframes toastIn{from{opacity:0;transform:translateX(22px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes popDown{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
 [data-anim="on"] #view.anim-enter{animation:viewIn .2s cubic-bezier(.22,1,.36,1)}
@@ -368,7 +367,7 @@ h3 .hp,th .hp,.srow .hp{vertical-align:middle}
 [data-anim="on"] .modal-card{animation:popIn .22s cubic-bezier(.22,1,.36,1)}
 [data-anim="on"] .n-item{animation:toastIn .24s cubic-bezier(.22,1,.36,1)}
 [data-anim="on"] .srch-pop:not([hidden]){animation:popDown .18s cubic-bezier(.22,1,.36,1)}
-[data-anim="on"] [data-anim="on"] .st,[data-anim="on"] .pkg-card,[data-anim="on"] .card{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,border-color .2s ease}
+[data-anim="on"] .st,[data-anim="on"] .pkg-card,[data-anim="on"] .card{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,border-color .2s ease}
 [data-anim="on"] .pkg-card:hover,[data-anim="on"] .st:hover{transform:translateY(-2px)}
 [data-anim="on"] .btn,[data-anim="on"] .pill,[data-anim="on"] .ib{transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .18s ease,border-color .18s ease,filter .18s ease}
 [data-anim="on"] .btn:active,[data-anim="on"] .pill:active,[data-anim="on"] .ib:active{transform:scale(.96)}
@@ -1932,4 +1931,64 @@ html[data-low-spec="1"] #mobile-nav-scrim {
 }
 @media (max-width: 767px) {
   .set-backup-card #dataBox { min-height: 110px; }
+}
+
+/* v4.7.4 Global Motion UX: Privacy fade, Modal dismiss, & Sub-tab tactile press */
+[data-anim="on"] .modal.is-closing{opacity:0!important;transition:opacity .18s cubic-bezier(.22,1,.36,1)!important;pointer-events:none}
+[data-anim="on"] .modal.is-closing .modal-card{transform:translate3d(0,8px,0) scale(.97)!important;opacity:0!important;transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .18s cubic-bezier(.22,1,.36,1)!important}
+[data-anim="on"] [data-privacy-mask],[data-anim="on"] .priv-blur{transition:filter .18s cubic-bezier(.22,1,.36,1),opacity .18s ease}
+[data-anim="on"] .set-nav button,[data-anim="on"] .seg button,[data-anim="on"] .tab-pill{transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .18s ease,color .18s ease,border-color .18s ease}
+[data-anim="on"] .set-nav button:active,[data-anim="on"] .seg button:active,[data-anim="on"] .tab-pill:active{transform:scale(.96)}
+[data-anim="none"] [data-privacy-mask],[data-anim="none"] .priv-blur,[data-anim="none"] .modal.is-closing,[data-anim="none"] .modal.is-closing .modal-card{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){.modal.is-closing,.modal.is-closing .modal-card,[data-privacy-mask],.priv-blur{transition:none!important;animation:none!important}}
+
+/* ==================== Dynamic Row & Chip Micro-Interactions (v5.0.1) ==================== */
+@keyframes slRowIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes slChipIn {
+  0% { opacity: 0; transform: scale(0.84) translateY(2px); }
+  65% { opacity: 1; transform: scale(1.04) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.sl-row-in {
+  animation: slRowIn .24s cubic-bezier(.22,1,.36,1) both;
+}
+.sl-row-out {
+  opacity: 0 !important;
+  transform: translateY(-4px) scale(0.98) !important;
+  max-height: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  transition: opacity .18s ease, transform .2s cubic-bezier(.4,0,1,1), max-height .24s cubic-bezier(.4,0,.2,1), margin .24s ease, padding .24s ease !important;
+}
+.sl-chip-in {
+  animation: slChipIn .26s cubic-bezier(.22,1,.36,1) both;
+}
+.sl-collapse.is-open > .sl-collapse-inner > .g2,
+.sl-collapse.is-open > .sl-collapse-inner > .mst-row-body > .mst-card {
+  animation: slRowIn .24s cubic-bezier(.22,1,.36,1) both;
+}
+[data-anim="none"] .sl-row-in,
+[data-anim="none"] .sl-row-out,
+[data-anim="none"] .sl-chip-in,
+[data-anim="none"] .sl-collapse.is-open > .sl-collapse-inner > .g2,
+[data-anim="none"] .sl-collapse.is-open > .sl-collapse-inner > .mst-row-body > .mst-card {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-row-in,
+  .sl-row-out,
+  .sl-chip-in,
+  .sl-collapse.is-open > .sl-collapse-inner > .g2,
+  .sl-collapse.is-open > .sl-collapse-inner > .mst-row-body > .mst-card {
+    animation: none !important;
+    transition: none !important;
+  }
 }
