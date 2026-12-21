@@ -62,8 +62,8 @@
     const c = S.cfg || {};
     const kat = Array.isArray(S.katalogLayanan) ? S.katalogLayanan : [];
     const cliList = Array.isArray(c.clientTypes) ? c.clientTypes : [];
-    const svc = kat.find((x) => x.name === inp.svc) || kat[0] || { adm:0.5, surv:0, trip:1, shoot:3, deliv:0.5, raw:0, fin:0, editMin:1, revPct:0, dc:0, diff:'Standar' };
-    const cli = cliList.find((x) => x.name === inp.client) || cliList[0] || { revFactor:1, addKont:0, piutang:0 };
+    const svc = inp.svc ? (kat.find((x) => x.name === inp.svc) || { adm:0, surv:0, trip:0, shoot:0, deliv:0, raw:0, fin:0, editMin:0, revPct:0, dc:0, diff:'Standar' }) : { adm:0, surv:0, trip:0, shoot:0, deliv:0, raw:0, fin:0, editMin:0, revPct:0, dc:0, diff:'Standar' };
+    const cli = inp.client ? (cliList.find((x) => x.name === inp.client) || { revFactor:1, addKont:0, piutang:0 }) : { revFactor:1, addKont:0, piutang:0 };
     const diffFactor = c.kesulitan[inp.diffOverride || svc.diff || 'Standar'] || 1.15;
     const val = (k, def) => (inp.ov && inp.ov[k] !== '' && inp.ov[k] !== undefined ? +inp.ov[k] : def);
     const cullingHr = (val('raw', svc.raw) * c.detikCulling) / 3600;
@@ -171,7 +171,7 @@
   function computeFreelance(S, inp, m) {
     const c = S.cfg || {};
     const fl = Array.isArray(S.katalogFreelance) ? S.katalogFreelance : [];
-    const role = fl.find((x) => x.name === inp.role) || fl[0] || { attend:0, trip:0, wait:0, edit:0, km:0, gearOwn:'' };
+    const role = inp.role ? (fl.find((x) => x.name === inp.role) || { attend:0, trip:0, wait:0, edit:0, km:0, gearOwn:'' }) : { attend:0, trip:0, wait:0, edit:0, km:0, gearOwn:'' };
     const ov = inp.ov || {};
     const attend = ov.attend !== '' && ov.attend !== undefined ? +ov.attend : (Number(role.attend) || 0);
     const trip = ov.trip !== '' && ov.trip !== undefined ? +ov.trip : (Number(role.trip) || 0);
@@ -239,8 +239,8 @@
     const c = S.cfg || {};
     const kv = Array.isArray(S.katalogVolume) ? S.katalogVolume : [];
     const cliList = Array.isArray(c.clientTypes) ? c.clientTypes : [];
-    const svc = kv.find((x) => x.name === inp.svc) || kv[0] || { speed:20, fixHr:1, delivHr:0.5, rawPer:3, editMinPer:1, revPct:0.1, dcFix:0, printCost:0, packCost:0 };
-    const cli = cliList.find((x) => x.name === inp.client) || cliList[4] || cliList[0] || { revFactor:1, addKont:0, piutang:0 };
+    const svc = inp.svc ? (kv.find((x) => x.name === inp.svc) || { speed:20, fixHr:0, delivHr:0, rawPer:0, editMinPer:0, revPct:0, dcFix:0, printCost:0, packCost:0 }) : { speed:20, fixHr:0, delivHr:0, rawPer:0, editMinPer:0, revPct:0, dcFix:0, printCost:0, packCost:0 };
+    const cli = inp.client ? (cliList.find((x) => x.name === inp.client) || { revFactor:1, addKont:0, piutang:0 }) : { revFactor:1, addKont:0, piutang:0 };
     const hasN = +inp.n > 0;
     const n = hasN ? +inp.n : 50;
     const avail = +inp.availHours > 0 ? +inp.availHours : 4;

@@ -537,9 +537,30 @@ document.addEventListener('click', e => {
   else if (a === 'toggleQuickAdjust') {
     const pnl = $('#md_quick_adjust_panel');
     if (pnl) {
-      pnl.hidden = !pnl.hidden;
-      if (!pnl.hidden) { const inp = $('#qa_amount'); if (inp) setTimeout(() => inp.focus(), 40); }
+      const opening = !pnl.classList.contains('is-open');
+      pnl.classList.toggle('is-open', opening);
+      if (opening) { const inp = $('#qa_amount'); if (inp) setTimeout(() => inp.focus(), 80); }
     }
+  }
+  else if (a === 'logResetFilter') {
+    ctx.LOG_FILTER.q = '';
+    ctx.LOG_FILTER.type = '';
+    ctx.LOG_FILTER.status = '';
+    ctx.LOG_FILTER.page = 1;
+    ctx.LOG_FILTER.limit = 0;
+    render();
+  }
+  else if (a === 'logQuickStatus') {
+    ctx.LOG_FILTER.status = v || '';
+    ctx.LOG_FILTER.page = 1;
+    ctx.LOG_FILTER.limit = 0;
+    render();
+  }
+  else if (a === 'logClearType') {
+    ctx.LOG_FILTER.type = '';
+    ctx.LOG_FILTER.page = 1;
+    ctx.LOG_FILTER.limit = 0;
+    render();
   }
   else if (a === 'applyQuickAdjust') {
     const qaType = $('#qa_type')?.value || 'expense';

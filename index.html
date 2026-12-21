@@ -13,7 +13,7 @@
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart Log &amp; Studio Suite V2</title>
 <script src="./vendor/chart.umd.min.js?v=4.4.1"></script>
-<link rel="stylesheet" href="./css/app.css?v=5.0.1">
+<link rel="stylesheet" href="./css/app.css?v=5.0.2">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -106,9 +106,9 @@ window.goSortirSmooth = function(e) {
 <script src="./js/canvas-export.js"></script>
 <script src="./js/ai-assistant.js"></script>
 <script src="./js/app-sync.js?v=4.5.15"></script>
-<script src="./js/app-views-core.js?v=4.6.6"></script>
+<script src="./js/app-views-core.js?v=5.0.3"></script>
 <script src="./js/app-views-tools.js?v=4.9.0"></script>
-<script src="./js/app-events.js?v=4.9.0"></script>
+<script src="./js/app-events.js?v=5.0.2"></script>
 <script src="./js/app-diag.js?v=4.5.15"></script>
 <script>
 (()=>{
@@ -506,17 +506,17 @@ function defaultInv() {
 let INV = defaultInv();
 
 let C_JOB = {
-  title:'', svc:'Foto Lamaran (3 jam)', client:'Personal', diffOverride:'', rentId:'', rentDays:'', planPrice:'',
+  title:'', svc:'', client:'', diffOverride:'', rentId:'', rentDays:'', planPrice:'',
   mods:[{id:'',qty:1},{id:'',qty:1},{id:'',qty:1},{id:'',qty:1},{id:'',qty:1}],
   ov:{adm:'',surv:'',trip:'',shoot:'',raw:'',fin:'',editMin:'',revPct:'',deliv:''},
   dc:{useStd:false,km:'',tol:'',meal:'',assistHr:'',studio:'',prop:'',print:'',printPt:false,vendor:'',vendorPt:false}
 };
 let C_FREE = {
-  title:'', role:'Second Shooter', offer:'', meal:'Ya', jobsPerMonth:'', rentId:'', rentDays:'', strategic:'Tidak', gearOwn:'',
+  title:'', role:'', offer:'', meal:'', jobsPerMonth:'', rentId:'', rentDays:'', strategic:'', gearOwn:'',
   ov:{attend:'',trip:'',wait:'',edit:'',km:''}, tol:''
 };
 let C_VOL = {
-  title:'', svc:'Foto Raport TK/SD (per anak)', client:'Massal (Sekolah/Kampus)', n:'', availHours:'', extraAssist:'', planPerPerson:'', rentId:'', rentDays:''
+  title:'', svc:'', client:'', n:'', availHours:'', extraAssist:'', planPerPerson:'', rentId:'', rentDays:''
 };
 
 function safeStorageGet(key, fallback) { return syncApi ? syncApi.safeStorageGet(key, fallback) : fallback; }

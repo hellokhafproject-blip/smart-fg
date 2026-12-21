@@ -1992,3 +1992,73 @@ html[data-low-spec="1"] #mobile-nav-scrim {
     transition: none !important;
   }
 }
+
+/* ==================== Activity Log 1-Row Filter Bar & Chips (v5.0.2) ==================== */
+.log-filter-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-items: center;
+}
+.log-filter-bar input,
+.log-filter-bar select {
+  margin: 0 !important;
+  min-width: 0;
+}
+@media (min-width: 520px) and (max-width: 767px) {
+  .log-filter-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .log-filter-bar #logQ {
+    grid-column: 1 / -1;
+  }
+  .log-filter-bar .log-flt-reset {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+@media (min-width: 768px) {
+  .log-filter-bar {
+    grid-template-columns: minmax(200px, 1.8fr) minmax(135px, 0.85fr) minmax(135px, 0.85fr) auto;
+  }
+}
+.log-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.log-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--bd);
+  background: var(--bg-soft, var(--pn2));
+  color: var(--fg, var(--tx));
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.log-chip:hover {
+  border-color: color-mix(in srgb, var(--pr) 42%, var(--bd));
+}
+.log-chip.act {
+  background: var(--pr);
+  border-color: var(--pr);
+  color: #fff;
+}
+.log-chip-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.78;
+  font-size: 13px;
+  line-height: 1;
+}
+.log-active-row {
+  animation: slRowIn .22s cubic-bezier(.22,1,.36,1) both;
+}

@@ -1,4 +1,115 @@
+## v5.2.7 — Presisi Geometri & Bentuk Photo Frame
+- **Arch (`applyArchPath`)**: Memperbaiki bug kubah meluber keluar batas slot pada rasio landscape/lebar (`w/2 > h*0.50`) dengan mengganti `ctx.arc()` berjari-jari kaku `w/2` ke `ctx.ellipse()` yang selalu presisi di dalam `[x, y, w, h]`.
+- **11 Bingkai PNG Baroque/Oval (`FRAMES`)**: Menambahkan rasio aspek eksak (`asp`) dari ukuran piksel `.webp` asli pada seluruh 11 bingkai (`oval_floral_blue`, `oval_floral_cream`, `oval_champagne`, `oval_gold_2`, `oval_ivory`, `oval_bronze`, `oval_gold`, `oval_silver`, `oval_crest`, `oval_rosegold`, `round_scrapbook`) sehingga *fallback* sebelum gambar selesai dimuat tidak lagi meleset 23–64%.
+- **Stempel (`stamp`) & Kertas Sobek (`torn`)**: Mengubah gerigi `stamp` menjadi simetris penuh per sisi dan diskalakan ke `Math.min(w, h)` slot (bukan lebar kanvas `W`); memperbaiki `applyTornPaperPath()` ke segmen integer mulus tanpa lompatan sudut.
+- **Kontur Bentuk Konsisten**: `hairline`, `double_rule`, `matte` (inner stroke), dan latar `overlapInset` (kini ikut berputar bersama `rotRad` dan tidak muncul kaku di belakang bingkai PNG) seluruhnya menggunakan `applySlotShapePath()` agar selalu presisi mengikuti `circle`, `oval`, `arch`, `pill`, `rounded`, `diamond`, `hexagon`, dan `torn`.
+- **Cache**: `smartlog-offline-v5.2.7`. `Code.gs.txt` tidak berubah (tanpa redeploy Apps Script).
+
+## v5.2.6 — Sync Hardening & CSS Cleanup
+- **Dokumentasi (`ARCHITECTURE.md`)**: Memperbaiki `App Version` pada baris `3` yang tertinggal di `5.2.3` menjadi `5.2.6` agar sinkron dengan `CHANGELOG.md` dan `sw.js`.
+- **Pembersihan CSS (`studio/css/studio.css`)**: Menghapus selector mati `.sw-dot` serta deklarasi duplikat lama yang sudah ditimpa pada blok `v5.2.5` (`.pal-bar`, `.pal-dot`, `.scope-seg`, `.scope-pill`, `.sw-btn`), dengan tetap mempertahankan `.pal-dot:hover`.
+- **Verifikasi `sw.js`**: Mengonfirmasi `'./studio/index.html'` hanya 1 kali di array precache utama (`202` entri unik, `0` hilang); 2 kemunculan lainnya adalah `cache.put()` dan `cache.match()` untuk fallback navigasi runtime.
+- **Cache**: `smartlog-offline-v5.2.6`. `Code.gs.txt` tidak berubah (tanpa redeploy Apps Script).
+
+## v5.2.5 — UI/UX Upgrade: Style Target Scope & Theme Palette
+- **Style Target Scope (`studio/index.html`, `studio/css/studio.css`)**: Mengubah `.scope-seg` menjadi *segmented control* 3 kolom sama lebar (`repeat(3, minmax(0, 1fr))`) agar tidak ada lagi tombol yatim yang turun baris pada `Photo Frame Scope`, lengkap dengan label ringkas 1 baris dan tooltip ID/EN.
+- **Theme Palette (`studio/index.html`, `studio/css/studio.css`, `studio/js/studio-ui.js`)**:
+  - Mengubah daftar 22 tema menjadi grid 2 kolom kompak yang dapat di-*scroll* (`max-height: 228px`) dengan nama 1 baris rapi (tanpa *wrap* 2 baris).
+  - Mengganti titik warna tunggal dengan *trio color chip* (`bg` + `text` + `accent`) agar kontras teks & aksen terlihat sebelum diklik.
+  - Merapikan bar `Custom Background Color` menjadi 1 baris utuh (swatch dots + tombol `+` & ikon pipet di kanan, tidak ada lagi tombol `Pick` turun baris sendiri) dan meringkas 4 tombol aksi bawah (`Ikuti Tema`, `BG ke Semua`, `Salin → Berikut`, `Salin → Semua`) dengan tooltip lengkap.
+- **Cache**: `smartlog-offline-v5.2.5`. `Code.gs.txt` tidak berubah (tanpa redeploy Apps Script).
+
+## v5.2.4 — Audit Hardening, Print Sync & Legacy Cleanup
+- **Toolbar Icon-Only Fix (`studio/index.html`)**: Memperbaiki `applyLang()` agar tidak lagi menimpa `#btnPresentation`, `#btnAddPage`, dan `#btnDelPage` kembali ke teks label; tooltip (`title`/`aria-label`) tetap tersinkronisasi ID/EN.
+- **Lokalisasi Menu Mobile (`studio/index.html`)**: Menambahkan terjemahan ID/EN untuk `#btnStageMore` dan keenam tombol di dalam popover `#stageMorePop`.
+- **Sinkronisasi `bleedMm` & `getSpreadMetrics()` (`studio/js/layout-engine.js`, `studio/js/studio-ui.js`)**:
+  - `resolvePreset()` kini mengembalikan `bleedMm` secara eksplisit.
+  - Meneruskan `bleedMm` ke seluruh 6 titik pemanggilan `getAdaptedSlots()` (otomatis mengaktifkan bleed-aware inset).
+  - Menghubungkan `getSpreadMetrics()` langsung ke rendering *guides* kanvas (`showGuides`) dan `renderPreFlight()` sebagai satu sumber kebenaran.
+- **Tag `isPanoramic: true` (`studio/js/layout-engine.js`)**: Menambahkan `isPanoramic: true` pada 11 template Magazine yang melintasi `x = 0.50` (`m_flank_3`, `m_center_flank6`, `m_center_square_1`, `m_2_top_bottom_wide`, `m_3_top1_bot2`, `m_4_hero_bot3`, `m_5_center_flank4`, `m_7_top1_bot6`, `m_overlap_inset_2`, `m_overlap_gallery_3`, `m_breather_float_1`).
+- **Lockup & Cleanup (`studio/js/layout-engine.js`, `studio/index.html`, `sw.js`)**:
+  - Mengalihkan `quoteBottom` ke `drawLockupText()` agar mendukung mode `Top Accent` / `Overlap`.
+  - Melakukan *shallow clone* `state.fontMix` saat diteruskan ke opsi render.
+  - Menghapus 6 file stiker legacy yang tidak terdaftar dari disk dan `sw.js` (`heart-stamp`, `heart-var-4`, `heart-var-5`, `pack-vintage-4`, `pack-vintage-6`, `wax-seal`).
+- **Cache**: `smartlog-offline-v5.2.4`. `Code.gs.txt` tidak berubah (tanpa redeploy Apps Script).
+
 # Smart Log & Studio Suite V2 — Changelog
+
+## v5.2.3 — Tahap 4 Sinkronisasi Print/Bleed, Wide Spread & Final Deep Audit
+- Memperluas `getAdaptedSlots(tpl, W, H, bleedMm)` untuk **spread lebar ekstrem (`ar > 2.1`, mis. `20×60`)** dan **inset aman otomatis proporsional `bleedMm`** pada template Magazine non-bleed/non-panoramic.
+- Menambahkan label tooltip **`Aman Lipatan` (`Gutter-Safe`)** vs **`Panoramic (Lintas Lipatan)`** pada template Magazine di sidebar.
+- Audit menyeluruh: sintaks seluruh JS & inline HTML script, precache `sw.js` (`210` aset, `0` hilang), integritas 73 `@font-face`, 75 `STICKERS`, 39 `SERIES_PRESETS`, dan CRC ZIP.
+- Tidak ada perubahan pada `Code.gs.txt` (tidak perlu redeploy Apps Script).
+
+## v5.2.2 — Tahap 3 Optimasi Responsif Tablet & Mobile
+- **Tablet (`768–1023px`)**: `.stage-top` & `.ctx-bar` menjadi 1 baris *horizontal scroll rail* halus (`scroll-snap`, tanpa scrollbar tebal) dengan ukuran tombol ramah sentuh (`34×34px`).
+- **Mobile (`<768px`)**: Aksi sekunder (*Geser Kiri/Kanan, Tukar Slot, Pratinjau Strip, Presentasi, Duplikat*) otomatis diringkas ke menu popover **`⋯` (`#btnStageMore`)**, tombol naik ke **`36×36px`**, dan teks `#stageInfo`/label Guides diringkas otomatis pada layar `<480px`.
+- Tidak ada perubahan pada `Code.gs.txt` (tidak perlu redeploy Apps Script).
+
+## v5.2.1 — Tahap 2 Toolbar Canvas Minimalis (Ikon + Tooltip)
+- Merombak `.stage-top` menjadi **1 baris konsisten** pada **Magazine & Carousel** dengan badge info `#stageInfo` (`stage-info-pill`), pemisah kelompok visual (`.tb-sep`), dan tombol ikon seragam (`30×30px`) ber-tooltip.
+- **Menyembunyikan `#btnTrimClip` (Trim View)** otomatis saat mode **Carousel**.
+- Merampingkan baris konteks slot (`#ctxQuickBar`) menjadi tombol ikon ringkas ber-tooltip (`Pan`, `Center`, `Clone`, `Detail`, `Delete`) + hint singkat adaptif.
+- Tidak ada perubahan pada `Code.gs.txt` (tidak perlu redeploy Apps Script).
+
+## v5.2.0 — Tahap 1 Arsitektur Cetak Magazine & Fix Gutter/Overlap
+- Menambahkan `getSpreadMetrics(preset, bleedMm, safeMm)` sebagai satu sumber kebenaran untuk `trimBox`, `safeBox`, dan `gutter` dinamis.
+- Memperbaiki template Magazine yang tidak sengaja memotong lipatan `x = 0.50` (`m_asym_2_wv`, `m_wide_2stack_3`, `m_4_left1_stack3`, `m_2_vert_horiz`, `m_3_left2_right1` → **Gutter-Safe**) serta menandai template lintas lipatan (`isPanoramic: true`).
+- Memperbaiki tabrakan judul pada `m_panoramic_quote` (tinggi slot `0.64 → 0.56`) dan memindahkan judul + kutipan `quoteBottom` pada mode Spread ke kolom aman kiri (`x = 0.06..0.46`).
+- Memindahkan footer brand (`Khaf Project`) di mode Spread ke sudut kanan bawah (`W * 0.945`) dan menggeser folio vertikal ke `W * 0.022` agar tidak menempel handle seleksi slot.
+- Tidak ada perubahan pada `Code.gs.txt` (tidak perlu redeploy Apps Script).
+
+## v5.1.2 — Live Canvas Lockup (`Stack` / `Top Accent` / `Overlap`)
+- Menambahkan `drawLockupText()` di `studio/js/layout-engine.js` sehingga mode **Stack**, **Top Accent** (aksen script/italic kecil rapat di atas headline), dan **Overlap** (aksen miring `-5°` menyentuh sudut headline khusus Cover/Hero/Masthead) langsung ter-render identik pada preview, strip thumbnail, PDF, PSD, dan ekspor ZIP.
+- Sinkronisasi cache `sw.js` (`smartlog-offline-v5.1.2`), query string `studio/index.html` (`?v=5.1.2`), dan `ARCHITECTURE.md`.
+- Tidak ada perubahan pada `Code.gs.txt` (tidak perlu redeploy Apps Script).
+
+## v5.1.1 — Perbaikan Sinkronisasi Audit `v5.1.0`
+- Memperbarui query string `studio.css?v=5.0.6` → `?v=5.1.1` (beserta `layout-engine.js?v=5.1.1` dan `studio-ui.js?v=5.1.1`) agar styling **Racik 3 Slot** selalu sinkron tanpa cache lama.
+- Melengkapi pemulihan `state.fontMix` pada `saved.fontId` (restore proyek tersimpan di `studio/index.html`) dan menambahkan reset `state.fontMix.enabled = false` pada upload font baru, pilihan font PC/Mac lokal, dan `#selFont`.
+- Menambahkan entri riwayat `## v5.1.0` & `## v5.1.1` di `CHANGELOG.md` serta menaikkan cache `sw.js` ke `smartlog-offline-v5.1.1`.
+- Tidak ada perubahan pada `Code.gs.txt` (tidak perlu redeploy Apps Script).
+
+## v5.1.0 — Sistem Font Mixing Modular (3 Slot) & Refresh Series Preset
+- Tab baru `Preset 1-Klik` / `Racik 3 Slot` di panel Tipografi Studio Layout dengan Live Preview 3 Slot, 3 Lockup Mode (`Stack`, `Top Accent`, `Overlap`), 4 Quick Safe Pairings, dan Guardrail Anti-Norak (`validateFontMix`).
+- `FONT_MIX_CATALOG` (33 cut lokal terkelompok berdasarkan psikologi *Serif / Sans / Display / Script*), `resolveFontPair()` terhubung ke preview, strip, dan ekspor.
+- Penyegaran 14 `SERIES_PRESETS` dengan font & 11 stiker cover baru.
+- Tidak ada perubahan pada `Code.gs.txt` (tidak perlu redeploy Apps Script).
+
+## v5.0.7 — Kurasi 28 Ornamen & Stiker Editorial Baru (`.webp`)
+- Kurasi, crop tepi transparan otomatis, dan konversi 28 aset terbaik dari `asset new.zip` ke `.webp` tajam (`max 720px`, `quality=88`, total `2,36 MB`) di `studio/assets/stickers/`: 8 Wax Seal (Hitam Matte, Zamrud, Navy Bulan, Burgundy, Ivory, Krem Emas, Blush), 6 Tape/Mounting Minimalis (Crimson, Frosted Clear, Krem, Bening Kerut, Abu Matte, Beige), 8 Sudut Baroque & Emas, 2 Amplop Gelap, 2 Aksen Film 35mm, dan 2 Line-Art Minimal.
+- Registrasi ke `STICKERS` (`layout-engine.js`) dan precache `sw.js` (`smartlog-offline-v5.0.7`).
+- Tidak ada perubahan pada `Code.gs.txt` (tidak perlu redeploy Apps Script).
+
+## v5.0.6 — Aset Font Lokal Tahap UP 2: 17 Keluarga Editorial (46 Cut `.woff2`)
+- Kurasi & konversi 46 file `.woff2` (~1.25 MB total) dari `font extra.zip`: **Boska, Melodrama, Zodiak, Gambarino, PP Editorial New, Migra, Redaction, Redaction 35, Basteleur, Le Murmure, Satoshi, Switzer, General Sans, Cabinet Grotesk, Clash Display, Telma, Aston Script, Photograph Signature**.
+- Registrasi 46 `@font-face` di `studio/css/studio.css`, precache offline di `sw.js` (`smartlog-offline-v5.0.6`), dan penambahan 17 preset kombinasi editorial di `FONT_PAIRINGS`.
+- Tidak ada perubahan pada `Code.gs.txt` (tidak perlu redeploy Apps Script).
+
+## v5.0.5 — Aset Font Lokal Tahap UP 1: Apfel Grotezk (5 Cut)
+- Konversi 5 file `.otf` **Apfel Grotezk** (`Regular`, `Mittel`, `Fett`, `Satt`, `Brukt`) menjadi `.woff2` ringan di `studio/assets/fonts/`.
+- Registrasi `@font-face` di `studio/css/studio.css`, precache offline di `sw.js` (`smartlog-offline-v5.0.5`), serta penambahan 6 preset kombinasi di `FONT_PAIRINGS` (`apfel_clean`, `apfel_brukt`, `apfel_sig`, `playfair_apfel`, `corm_apfel`, `cinzel_apfel`).
+- Tidak ada perubahan pada `Code.gs.txt` (tidak perlu redeploy Apps Script).
+
+## v5.0.4 (2026-12-22) — Fix 404 Font Lokal, Scroll Rail Preset Bersih & 1 Font 1 Preview
+- **Perbaikan Path `@font-face` (`studio/css/studio.css`)**: Mengubah seluruh path `./assets/fonts/` menjadi `../assets/fonts/` (memperbaiki 404 font lokal sehingga 22 file `.woff2` tampil akurat) serta menghapus 4 deklarasi `@font-face` duplikat.
+- **Sinkronisasi Preset Bawaan (`studio/js/layout-engine.js`)**: `applyPresetLibrary()` kini selalu memuat definisi terbaru `DEFAULT_SERIES_PRESETS` sambil mempertahankan preset kustom (`isCustom: true`) milik pengguna agar cache lama `localStorage` tidak lagi menimpa urutan 10 slide terbaru.
+- **Scroll Rail Preset Horizontal Bersih & Berwarna Asli (`studio/css/studio.css` & `studio/js/studio-ui.js`)**: Menyembunyikan scrollbar horizontal tebal pada `.sp-strip`, menambah `scroll-snap-type: x proximity`, memperbesar `.sp-mini` (`height: 40px`), dan mewarnai setiap kartu mini sesuai `theme.bg` & `theme.text` asli preset.
+- **1 Font = 1 Preview Murni (`studio/js/studio-ui.js`)**: Menghapus teks campuran `"Story"` di kartu sidebar font sehingga setiap kartu menampilkan satu sampel `Aa Bb` murni dengan wujud asli font tersebut (siap menunggu referensi mixing Pinterest untuk `v5.1.0`).
+- **Sinkronisasi**: Cache `sw.js` diperbarui ke `smartlog-offline-v5.0.4` bersama `?v=5.0.4` untuk `studio.css`, `layout-engine.js`, dan `studio-ui.js`.
+
+## v5.0.3 (2026-12-22) — Default Kosong/Netral Form Kalkulator & Log Job (Opsi A)
+- **Reset Pilihan Default Awal (`index.html`)**: Mengosongkan pilihan bawaan `C_JOB` (`svc`, `client`), `C_FREE` (`role`, `meal`, `strategic`), dan `C_VOL` (`svc`, `client`) serta `S.draft.svc` pada `renderCatat()` menjadi `''` sementara daftar referensi katalog bawaan tetap tersedia.
+- **Placeholder Dropdown Netral (`js/app-views-core.js`)**: Menambahkan `<option value="">— Pilih —</option>` pada `#cj_svc`, `#cj_cli`, `#cf_role`, `#cf_meal`, `#cf_strat`, `#cv_svc`, `#cv_cli`, dan `#jf_svc`, serta melepas fallback `S.katalogLayanan[0]` pada `curSvc`.
+- **Hapus Fallback Diam-Diam `[0]` (`js/calc-engine.js`)**: `computeMandiri`, `computeFreelance`, dan `computeVolume` kini menggunakan nilai nol/netral saat pilihan layanan/peran masih kosong `''`, mencegah angka phantom sebelum pengguna memilih.
+- **Sinkronisasi**: Cache `sw.js` diperbarui ke `smartlog-offline-v5.0.3` bersama `?v=5.0.3` untuk `calc-engine.js` dan `app-views-core.js`.
+
+## v5.0.2 (2026-12-22) — Penyempurnaan Filter 1-Baris & UX Activity Log
+- **Filter Bar 1 Baris Proporsional (`.log-filter-bar`)**: Desktop `>= 768px` kini sejajar 1 baris penuh (`Search`, `All Types`, `All Statuses`, dan tombol `Reset` otomatis saat filter aktif). Tablet/Mobile Landscape membagi baris kedua rapi 50/50.
+- **Quick Status Chips & Clear Chip**: Ditambahkan pill status satu klik (`Semua`, `Draft`, `Selesai`, `Dibayar`) dan chip aktif tipe dengan animasi `.sl-chip-in`.
+- **Panel `+ Tambah Biaya / Overtime` Halus (`.sl-collapse`)**: `#md_quick_adjust_panel` tidak lagi memakai `hidden` mentah, melainkan membuka/menutup dua arah mulus.
+- **Empty State Panel Inspeksi Netral**: Mengganti teks *"Pilih log di sebelah kiri"* menjadi empty state berikon yang akurat untuk desktop maupun mobile.
+- **Sinkronisasi**: Cache `sw.js` diperbarui ke `smartlog-offline-v5.0.2` bersama `?v=5.0.2` untuk `app.css`, `app-views-core.js`, dan `app-events.js`.
 
 ## v5.0.1 (2026-12-21) — Poles Animasi Baris Dinamis, Chip & Accordion Dua Arah
 - **Core SPA (`css/app.css`)**: Menambahkan class animasi GPU ringan `.sl-row-in`, `.sl-row-out`, dan `.sl-chip-in` untuk nuansa nyaman tambah/hapus baris & morph chip pill ala referensi video, serta animasi masuk otomatis untuk konten di dalam `.sl-collapse.is-open`.
