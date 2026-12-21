@@ -650,7 +650,7 @@
       strip.querySelectorAll('.pg-thumb canvas').forEach((tc, i) => {
         E.renderPageToCanvas(tc, state.pages[i], {
           preset, themeId: state.themeId, textureId: state.textureId,
-          frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix,
+          frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
           photoMap: state.photoMap, customStickerMap: state.customStickerMap,
           brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
           pageNum: i + 1, totalPages: state.pages.length
@@ -893,7 +893,7 @@
 
       E.renderPageToCanvas(canvas, pg, {
         preset, themeId: state.themeId, textureId: state.textureId,
-        frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix,
+        frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
         photoMap: state.photoMap, customStickerMap: state.customStickerMap,
         brandTitle: state.brandTitle, showGuides: state.showGuides && !state.trimClip,
         selectedSlotIdx: state.activeSlotIdx,
@@ -1285,7 +1285,7 @@
       }
 
       const curPreset = getActivePreset();
-      const aSlots = E.getAdaptedSlots(tpl, curPreset.w, curPreset.h);
+      const aSlots = E.getAdaptedSlots(tpl, curPreset.w, curPreset.h, (curPreset && curPreset.bleedMm) || state.bleedMm || 0);
       let posX = 0, posY = 0, boxW = 0, boxH = 0, flipXOn = false, flipYOn = false, canFlip = true;
       if (sel.kind === 'slot') {
         const b = (pg.slotBoxes && pg.slotBoxes[sel.idx]) || aSlots[sel.idx] || [0, 0, 0.5, 0.5];

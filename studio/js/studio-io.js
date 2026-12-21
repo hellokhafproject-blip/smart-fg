@@ -126,7 +126,7 @@
       try {
         E.renderPageToCanvas(off, state.pages[pgIndex], {
           preset, themeId: state.themeId, textureId: state.textureId,
-          frameId: state.frameId, fontId: state.fontId,
+          frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
           photoMap: state.photoMap, customStickerMap: state.customStickerMap,
           brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
           pageNum: pgIndex + 1, totalPages: state.pages.length
@@ -147,7 +147,7 @@
       try {
         E.renderPageToCanvas(off, state.pages[pgIndex], {
           preset, themeId: state.themeId, textureId: state.textureId,
-          frameId: state.frameId, fontId: state.fontId,
+          frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
           photoMap: state.photoMap, customStickerMap: state.customStickerMap,
           brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
           pageNum: pgIndex + 1, totalPages: state.pages.length
@@ -176,7 +176,7 @@
       const layers = [];
       E.renderPageToCanvas(off, state.pages[pgIndex], {
         preset, themeId: state.themeId, textureId: state.textureId,
-        frameId: state.frameId, fontId: state.fontId,
+        frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
         photoMap: state.photoMap, customStickerMap: state.customStickerMap,
         brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
         pageNum: pgIndex + 1, totalPages: state.pages.length,
@@ -231,7 +231,7 @@
       off.height = Math.round(preset.h * scaleFactor);
       E.renderPageToCanvas(off, state.pages[pgIndex], {
         preset, themeId: state.themeId, textureId: state.textureId,
-        frameId: state.frameId, fontId: state.fontId,
+        frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
         photoMap: state.photoMap, customStickerMap: state.customStickerMap,
         brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
         pageNum: pgIndex + 1, totalPages: state.pages.length
@@ -544,6 +544,7 @@
             textureId: state.textureId,
             frameId: state.frameId,
             fontId: state.fontId,
+            fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
             seriesId: state.seriesId,
             momentType: state.momentType,
             location: state.location,
@@ -573,6 +574,7 @@
           textureId: state.textureId,
           frameId: state.frameId,
           fontId: state.fontId,
+          fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
           seriesId: state.seriesId,
           momentType: state.momentType,
           location: state.location,
@@ -629,6 +631,7 @@
           state.textureId = data.textureId || state.textureId;
           state.frameId = data.frameId || state.frameId;
           state.fontId = (data.fontId && E.FONT_PAIRINGS[data.fontId]) ? data.fontId : state.fontId;
+          if (data.fontMix && typeof data.fontMix === 'object') state.fontMix = Object.assign({ enabled: false, title: 'boska', accent: 'telma', sans: 'switzer', lockup: 'stack' }, data.fontMix);
           state.seriesId = data.seriesId || state.seriesId;
           state.momentType = data.momentType || 'general';
           state.location = data.location || '';
@@ -733,6 +736,7 @@
         await DB.saveDraftSnapshot(name.trim() || defName, {
           mode: state.mode, presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm,
           themeId: state.themeId, textureId: state.textureId, frameId: state.frameId, fontId: state.fontId,
+          fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
           seriesId: state.seriesId, momentType: state.momentType, location: state.location,
           brandTitle: state.brandTitle, exportDpi: state.exportDpi, splitSpread: state.splitSpread,
           pages: state.pages, activePageIdx: state.activePageIdx

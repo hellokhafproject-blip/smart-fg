@@ -822,11 +822,11 @@ html[data-theme="dark"] .fm-badge.warn{color:#fcd34d}
 .fm-quick button:hover{border-color:var(--pr);color:var(--pr)}
 .fm-lbl{font-size:10.5px;color:var(--mu);display:block;margin-bottom:2px;font-weight:600}
 
-/* v5.2.1 Minimalist Single-Row Stage Toolbar */
-.stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+/* v5.2.9 Minimalist Responsive Stage Toolbar (Desktop / Tablet / Mobile) */
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
 .stage-top::-webkit-scrollbar{display:none}
 .stage-info-pill{font-size:11.5px;font-weight:600;color:var(--mu);white-space:nowrap;flex-shrink:0;padding:4px 9px;border-radius:999px;background:var(--pn);border:1px solid var(--bd)}
-.stage-tools{display:flex;align-items:center;gap:4px;flex-wrap:nowrap!important;flex-shrink:0}
+.stage-tools{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;flex-shrink:0}
 .stage-tools .btn.icon-only{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .guides-pill{font-size:11.5px;font-weight:500;color:var(--mu);display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;padding:0 6px;height:30px;border-radius:7px;border:1px solid transparent}
 .guides-pill:hover{background:var(--pn);color:var(--tx);border-color:var(--bd)}
@@ -836,29 +836,29 @@ html[data-theme="dark"] .fm-badge.warn{color:#fcd34d}
 .ctx-hint{color:var(--mu);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 @media (max-width:640px){.ctx-hint{display:none}}
 
-/* v5.2.2 Tablet & Mobile Responsive Toolbar + More Menu */
-.tb-more-btn{display:none!important}
-.tb-more-pop{position:absolute;top:44px;right:10px;z-index:45;display:none;flex-direction:column;min-width:170px;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:5px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
-.tb-more-pop.open{display:flex}
-.tb-more-pop button{border:0;background:transparent;color:var(--tx);font:500 12.5px/1.2 "Inter",system-ui,sans-serif;text-align:left;padding:9px 10px;border-radius:7px;cursor:pointer}
+/* v5.2.9 Tablet & Mobile Responsive Toolbar + Animated More Menu */
+.tb-more-btn{display:none}
+.tb-more-pop{position:absolute;top:46px;right:10px;z-index:50;display:none;flex-direction:column;min-width:176px;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:5px;box-shadow:0 12px 28px rgba(0,0,0,.32)}
+.tb-more-pop.open{display:flex;animation:histPopIn .18s cubic-bezier(.22,1,.36,1) both}
+.tb-more-pop button{border:0;background:transparent;color:var(--tx);font:500 12.5px/1.2 "Inter",system-ui,sans-serif;text-align:left;padding:9px 10px;border-radius:7px;cursor:pointer;touch-action:manipulation;transition:background-color .14s ease}
 .tb-more-pop button:hover{background:var(--pn2)}
 .stage{position:relative}
 @media (max-width:1023px){
-  .stage-top{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:6px 8px}
+  .stage-top{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:6px 8px;flex-wrap:nowrap;justify-content:space-between}
+  .stage-tools .tb-sec,.stage-tools .tb-sep{display:none}
+  .tb-more-btn{display:inline-flex}
   .stage-tools .btn.icon-only{width:34px;height:34px}
   .guides-pill{height:34px;padding:0 7px}
-  .ctx-bar{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;gap:6px;padding:6px 8px}
-  .ctx-bar::-webkit-scrollbar{display:none}
-  .ctx-grp{flex-wrap:nowrap!important;flex-shrink:0}
+  .ctx-bar{display:flex;flex-wrap:wrap;justify-content:center;overflow:visible;gap:6px;padding:6px 8px;max-width:100%}
+  .ctx-grp{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
   .ctx-bar .btn.icon-only{width:34px;height:34px;padding:0}
 }
 @media (max-width:767px){
-  .stage-tools .tb-sec,.stage-tools .tb-sep{display:none!important}
-  .tb-more-btn{display:inline-flex!important}
+  .stage-top{padding:5px 6px;gap:6px}
   .stage-tools .btn.icon-only,.ctx-bar .btn.icon-only{width:36px;height:36px}
   .guides-pill{height:36px}
   .stage-info-pill{font-size:10.5px;padding:4px 7px;max-width:130px;overflow:hidden;text-overflow:ellipsis}
-  .ctx-bar{border-radius:10px;margin:0 6px 4px}
+  .ctx-bar{border-radius:10px;margin:0 4px 4px;width:calc(100% - 8px)}
 }
 @media (max-width:480px){
   .stage-info-pill{display:none}

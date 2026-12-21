@@ -31,9 +31,9 @@
       const ys = [0, 0.5, 1];
       if (pg && Array.isArray(pg.slots)) {
         const sp = getActivePreset();
-        const tpl = (typeof E.getTemplateById === 'function' ? E.getTemplateById(pg.templateId) : null) || { slots: [] };
+        const tpl = (typeof E.getTemplate === 'function' ? E.getTemplate(state.mode, pg.tplId) : null) || { slots: [] };
         const aSlots = (typeof E.getAdaptedSlots === 'function')
-          ? E.getAdaptedSlots(tpl, canvas.width || (sp && sp.w) || 1000, canvas.height || (sp && sp.h) || 1000)
+          ? E.getAdaptedSlots(tpl, canvas.width || (sp && sp.w) || 1000, canvas.height || (sp && sp.h) || 1000, (sp && sp.bleedMm) || state.bleedMm || 0)
           : [];
         pg.slots.forEach((sl, idx) => {
           if (idx === excludeIdx) return;
@@ -102,7 +102,7 @@
     }
 
     function buildGroupMoveItems(pg, tpl, layers) {
-      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
+      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
       const items = [];
       layers.forEach(l => {
         if (!l || l.locked || !state.multiSelectUids || !state.multiSelectUids.has(l.uid)) return;
@@ -191,7 +191,7 @@
       if (!pg || !state.multiSelectUids || state.multiSelectUids.size < 2) return;
       const tpl = E.getTemplate(state.mode, pg.tplId);
       const layers = E.ensurePageLayers(pg, tpl);
-      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
+      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
       const hitMap = new Map((canvas._hitBoxes || []).map(b => [b.uid, b.rect]));
       const entries = [];
       layers.forEach(l => {
@@ -294,7 +294,7 @@
       if (!pg || !state.multiSelectUids || state.multiSelectUids.size < 2) return;
       const tpl = E.getTemplate(state.mode, pg.tplId);
       const layers = E.ensurePageLayers(pg, tpl);
-      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
+      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
       const hitMap = new Map((canvas._hitBoxes || []).map(b => [b.uid, b.rect]));
       const entries = [];
       layers.forEach(l => {
@@ -335,7 +335,7 @@
       if (!pg || !state.multiSelectUids || state.multiSelectUids.size < 2) return;
       const tpl = E.getTemplate(state.mode, pg.tplId);
       const layers = E.ensurePageLayers(pg, tpl);
-      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
+      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
       const hitMap = new Map((canvas._hitBoxes || []).map(b => [b.uid, b.rect]));
       const entries = [];
       layers.forEach(l => {
@@ -400,7 +400,7 @@
         return;
       }
       const tpl = E.getTemplate(state.mode, pg.tplId);
-      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
+      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
       const curBox = (pg.slotBoxes && pg.slotBoxes[state.activeSlotIdx]) || aSlots[state.activeSlotIdx] || [0.08, 0.14, 0.84, 0.62];
       const bandY = Math.max(0, Math.min(0.85, curBox[1]));
       const bandH = Math.max(0.15, Math.min(1 - bandY, curBox[3]));
@@ -473,7 +473,7 @@
         const sIdx = parseInt(uid.split(':')[1], 10) || 0;
         if (!pg.slots || !pg.slots[sIdx]) return null;
         const curCount = typeof pg.slotCount === 'number' ? pg.slotCount : Math.max(tpl && tpl.slots ? tpl.slots.length : 0, pg.slots.length);
-        const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+        const aSlots = E.getAdaptedSlots(tpl, 1000, 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
         pg.slotBoxes = pg.slotBoxes || {};
         for (let i = 0; i < curCount; i++) {
           if (!pg.slotBoxes[i] && aSlots[i]) pg.slotBoxes[i] = [...aSlots[i]];

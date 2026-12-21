@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="./css/studio.css?v=5.2.7">
+<link rel="stylesheet" href="./css/studio.css?v=5.2.9">
 </head>
 <body>
 <header class="bar">
@@ -734,12 +734,12 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=4.5.13"></script>
-<script src="./js/studio-db.js?v=4.8.0"></script>
-<script src="./js/layout-engine.js?v=5.2.7"></script>
-<script src="./js/studio-io.js?v=4.8.0"></script>
-<script src="./js/studio-canvas.js?v=4.13.0"></script>
-<script src="./js/studio-ui.js?v=5.2.7"></script>
+<script src="../js/device-profiler.js?v=5.2.9"></script>
+<script src="./js/studio-db.js?v=5.2.9"></script>
+<script src="./js/layout-engine.js?v=5.2.9"></script>
+<script src="./js/studio-io.js?v=5.2.9"></script>
+<script src="./js/studio-canvas.js?v=5.2.9"></script>
+<script src="./js/studio-ui.js?v=5.2.9"></script>
 <script>
 (function () {
   'use strict';
@@ -1378,7 +1378,7 @@
       const ph = state.photoMap[sl.photoId];
       const preset = getActivePreset();
       const tpl = E.getTemplate(state.mode, pg.tplId);
-      const aSlots = E.getAdaptedSlots(tpl, preset.w, preset.h);
+      const aSlots = E.getAdaptedSlots(tpl, preset.w, preset.h, (preset && preset.bleedMm) || state.bleedMm || 0);
       const slotBox = (pg.slotBoxes && pg.slotBoxes[state.activeSlotIdx]) || aSlots[state.activeSlotIdx] || [0.1, 0.1, 0.8, 0.8];
       const autoPan = E.computeFaceAutoPan(ph, slotBox, preset.w, preset.h);
       sl.panX = autoPan.panX;
@@ -1542,7 +1542,7 @@
         if (l.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === l.refId); if (xt) { xt.x = Math.max(-1.5, Math.min(1.5, (xt.x || 0) + dx)); xt.y = Math.max(-1.5, Math.min(1.5, (xt.y || 0) + dy)); return true; } }
         if (l.kind === 'xsticker') { const xs = (pg.extraStickers || []).find(s => s.id === l.refId); if (xs) { xs.x = Math.max(-1.5, Math.min(1.5, (xs.x || 0) + dx)); xs.y = Math.max(-1.5, Math.min(1.5, (xs.y || 0) + dy)); return true; } }
         if (l.kind === 'slot' && state.slotDragMode === 'box' && !e.altKey) {
-          const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+          const aSlots = E.getAdaptedSlots(tpl, 1000, 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
           if (!pg.slotBoxes) pg.slotBoxes = {};
           const b = pg.slotBoxes[l.idx] ? [...pg.slotBoxes[l.idx]] : (aSlots[l.idx] ? [...aSlots[l.idx]] : null);
           if (b) { b[0] = Math.max(-1.5, Math.min(2.5, b[0] + dx)); b[1] = Math.max(-1.5, Math.min(2.5, b[1] + dy)); pg.slotBoxes[l.idx] = b; return true; }
@@ -1787,8 +1787,8 @@
         return;
       }
       pg.slotBoxes = pg.slotBoxes || {};
-      const tpl = (typeof E.getTemplateById === 'function' ? E.getTemplateById(pg.templateId) : null) || { slots: [] };
-      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
+      const tpl = (typeof E.getTemplate === 'function' ? E.getTemplate(state.mode, pg.tplId) : null) || { slots: [] };
+      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
       const getBox = (i) => [...((pg.slotBoxes && pg.slotBoxes[i]) || aSlots[i] || [0.1, 0.1, 0.3, 0.3])];
       if (act === 'matchSize') {
         const refIdx = selSlotIdxs.includes(state.activeSlotIdx) ? state.activeSlotIdx : selSlotIdxs[0];
@@ -2007,7 +2007,7 @@
     if (ph && typeof E.computeFaceAutoPan === 'function') {
       const preset = getActivePreset();
       const tpl = E.getTemplate(state.mode, pg.tplId);
-      const adapted = E.getAdaptedSlots(tpl, preset.w, preset.h);
+      const adapted = E.getAdaptedSlots(tpl, preset.w, preset.h, (preset && preset.bleedMm) || state.bleedMm || 0);
       const rect = adapted[slotIdx];
       if (rect) {
         const autoPan = E.computeFaceAutoPan(ph, rect, preset.w, preset.h);
@@ -2138,7 +2138,7 @@
       state.pages.forEach(pg => {
         if (!pg || pg.locked) return;
         const tpl = E.getTemplate(state.mode, pg.tplId);
-        const aSlots = E.getAdaptedSlots(tpl, preset.w, preset.h);
+        const aSlots = E.getAdaptedSlots(tpl, preset.w, preset.h, (preset && preset.bleedMm) || state.bleedMm || 0);
         (pg.slots || []).forEach((sl, sIdx) => {
           if (uIdx >= unused.length) return;
           if (!sl.photoId || !state.photoMap[sl.photoId]) {
@@ -2376,7 +2376,7 @@
     const tpl = E.getTemplate(state.mode, pg.tplId);
     const layers = E.ensurePageLayers(pg, tpl);
     const uid = 'slot:' + delIdx;
-    const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+    const aSlots = E.getAdaptedSlots(tpl, 1000, 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
     const curCount = typeof pg.slotCount === 'number' ? pg.slotCount : Math.max(tpl && tpl.slots ? tpl.slots.length : 0, pg.slots.length);
     const oldBoxes = pg.slotBoxes || {};
     const nextBoxes = {};
@@ -3189,7 +3189,7 @@
     if (!Array.isArray(pg.slots)) pg.slots = [];
     const tpl = E.getTemplate(state.mode, pg.tplId);
     const curCount = typeof pg.slotCount === 'number' ? pg.slotCount : Math.max(tpl && tpl.slots ? tpl.slots.length : 0, pg.slots.length);
-    const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+    const aSlots = E.getAdaptedSlots(tpl, 1000, 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
     pg.slotBoxes = pg.slotBoxes || {};
     for (let i = 0; i < curCount; i++) {
       if (!pg.slotBoxes[i] && aSlots[i]) pg.slotBoxes[i] = [...aSlots[i]];
@@ -3409,7 +3409,7 @@
     if (e.target.id === 'lpPosX' || e.target.id === 'lpPosY' || e.target.id === 'lpDimW' || e.target.id === 'lpDimH') {
       const val = (parseFloat(e.target.value) || 0) / 100;
       if (sel.kind === 'slot') {
-        const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+        const aSlots = E.getAdaptedSlots(tpl, 1000, 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
         pg.slotBoxes = pg.slotBoxes || {};
         const cur = pg.slotBoxes[sel.idx] ? [...pg.slotBoxes[sel.idx]] : [...(aSlots[sel.idx] || [0.1, 0.1, 0.5, 0.5])];
         if (e.target.id === 'lpPosX') cur[0] = Math.max(-1.5, Math.min(2.5, val));
@@ -3604,7 +3604,7 @@
       const dy = dir === 'u' ? -step : (dir === 'd' ? step : 0);
       if (sel.kind === 'slot' && pg.slots[sel.idx]) {
         if (state.slotDragMode === 'box') {
-          const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+          const aSlots = E.getAdaptedSlots(tpl, 1000, 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
           pg.slotBoxes = pg.slotBoxes || {};
           const cur = pg.slotBoxes[sel.idx] || [...(aSlots[sel.idx] || [0.1, 0.1, 0.5, 0.5])];
           pg.slotBoxes[sel.idx] = [Math.max(-1.5, Math.min(2.5, cur[0] + dx)), Math.max(-1.5, Math.min(2.5, cur[1] + dy)), cur[2], cur[3]];
@@ -3703,7 +3703,7 @@
     const W = pr.w || 1080, H = pr.h || 1350;
     const targetNormRatio = (parts[0] / parts[1]) * (H / W);
     const tpl = E.getTemplate(state.mode, pg.tplId);
-    const aSlots = E.getAdaptedSlots(tpl, W, H);
+    const aSlots = E.getAdaptedSlots(tpl, W, H, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
     pg.slotBoxes = pg.slotBoxes || {};
     const cur = pg.slotBoxes[slotIdx] || aSlots[slotIdx] || [0.15, 0.15, 0.5, 0.5];
     const cx = cur[0] + cur[2] / 2, cy = cur[1] + cur[3] / 2;
@@ -3727,7 +3727,7 @@
     if (!pg || !Array.isArray(pg.slots) || !pg.slots[slotIdx]) return;
     const tpl = E.getTemplate(state.mode, pg.tplId);
     const curCount = typeof pg.slotCount === 'number' ? pg.slotCount : Math.max(tpl && tpl.slots ? tpl.slots.length : 0, pg.slots.length);
-    const aSlots = E.getAdaptedSlots(tpl, 1000, 1000);
+    const aSlots = E.getAdaptedSlots(tpl, 1000, 1000, (getActivePreset() && getActivePreset().bleedMm) || state.bleedMm || 0);
     pg.slotBoxes = pg.slotBoxes || {};
     for (let i = 0; i < curCount; i++) {
       if (!pg.slotBoxes[i] && aSlots[i]) pg.slotBoxes[i] = [...aSlots[i]];
@@ -3843,7 +3843,7 @@
     if (!dimEl || !pg || !sl || !ph) return;
     const pr = getActivePreset();
     const tpl = E.getTemplate(state.mode, pg.tplId);
-    const aSlots = E.getAdaptedSlots(tpl, pr.w, pr.h);
+    const aSlots = E.getAdaptedSlots(tpl, pr.w, pr.h, (pr && pr.bleedMm) || state.bleedMm || 0);
     const rect = (pg.slotBoxes && pg.slotBoxes[sIdx]) || aSlots[sIdx] || [0, 0, 1, 1];
     const z = Math.max(1, Number(sl.zoom) || 1);
     if (pr.mode === 'magazine' && pr.cmW) {
@@ -4093,7 +4093,7 @@
       if (target) target.click();
     });
     document.addEventListener('click', e => {
-      if (mp.classList.contains('open') && !mp.contains(e.target) && e.target !== $('#btnStageMore')) {
+      if (mp.classList.contains('open') && !mp.contains(e.target) && !$('#btnStageMore').contains(e.target)) {
         mp.classList.remove('open');
         mp.setAttribute('aria-hidden', 'true');
       }
@@ -4540,10 +4540,10 @@
     setBtnIco('#btnCloseGrid', 'close', L('Tutup (Esc)', 'Close (Esc)'));
     if ($('#gridModalTitle')) $('#gridModalTitle').textContent = L('Semua Halaman', 'All Pages');
     if ($('#gridModalHint')) $('#gridModalHint').textContent = L('Klik untuk lompat · Seret untuk urutkan', 'Click to jump · Drag to reorder');
-    $('#modeCarousel').textContent = 'Carousel';
-    $('#modeMagazine').textContent = 'Magazine';
+    if ($('#modeCarousel')) $('#modeCarousel').textContent = 'Carousel';
+    if ($('#modeMagazine')) $('#modeMagazine').textContent = 'Magazine';
     requestAnimationFrame(syncModePill);
-    $('#btnResetProject').textContent = L('Reset', 'Reset');
+    if ($('#btnResetProject')) $('#btnResetProject').textContent = L('Reset', 'Reset');
     setBtnIco('#btnAutoArrange', 'sparkles', L('Susun Otomatis', 'Auto Arrange'));
     if ($('#btnOpenExportModal')) $('#btnOpenExportModal').title = L('Pengaturan & Ekspor Proyek', 'Project Settings & Export');
     if ($('#btnUndo')) $('#btnUndo').title = L('Urungkan (Ctrl+Z)', 'Undo (Ctrl+Z)');
@@ -4592,8 +4592,8 @@
     setBtnIco('#btnPresPrev', 'chevL', '');
     setBtnIco('#btnPresNext', 'chevR', '');
     if ($('#trayHint')) $('#trayHint').textContent = L('Seret foto langsung ke slot kanvas, atau ketuk slot lalu pilih foto.', 'Drag photos directly onto canvas slots, or tap slot then photo.');
-    $('#btnApplyTexAll').textContent = L('Terapkan Tekstur ke Semua Halaman', 'Apply Texture to All Pages');
-    $('#btnApplyFrameAll').textContent = L('Terapkan Bingkai ke Semua Halaman', 'Apply Frame to All Pages');
+    if ($('#btnApplyTexAll')) $('#btnApplyTexAll').textContent = L('Terapkan Tekstur ke Semua Halaman', 'Apply Texture to All Pages');
+    if ($('#btnApplyFrameAll')) $('#btnApplyFrameAll').textContent = L('Terapkan Bingkai ke Semua Halaman', 'Apply Frame to All Pages');
     document.querySelectorAll('[data-i18n-id]').forEach(el => {
       el.textContent = EN ? el.getAttribute('data-i18n-en') : el.getAttribute('data-i18n-id');
     });
@@ -4612,7 +4612,7 @@
     };
     Object.entries(scopeTitles).forEach(([sel, t]) => { const el = $(sel); if (el) el.title = t; });
     setBtnIco('#btnAddSticker', 'plus', L('Unggah Stiker / Logo PNG', 'Upload PNG Sticker / Logo'));
-    $('#btnResetCrop').textContent = L('Reset Posisi & Filter', 'Reset Crop & Filter');
+    if ($('#btnResetCrop')) $('#btnResetCrop').textContent = L('Reset Posisi & Filter', 'Reset Crop & Filter');
     const rtabs = { layout: L('Layout', 'Layout'), style: L('Gaya', 'Style'), text: L('Teks', 'Text'), slot: L('Slot', 'Slot'), layer: L('Layer', 'Layers') };
     setBtnIco('#btnAddExtraSlot', 'plus', L('Slot Foto', 'Photo Slot'));
     setBtnIco('#btnAddExtraText', 'plus', L('Teks Bebas', 'Free Text'));

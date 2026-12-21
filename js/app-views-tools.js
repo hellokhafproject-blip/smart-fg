@@ -487,7 +487,8 @@ function answerAssistantRichLocal(qText, opts = {}) {
   const S = ctx.S, V = ctx.V, INV = ctx.INV, CALC_TAB = ctx.CALC_TAB, SET_TAB = ctx.SET_TAB, SET_MOB_OPEN = ctx.SET_MOB_OPEN, MASTER_TAB = ctx.MASTER_TAB, MASTER_OPEN = ctx.MASTER_OPEN, MASTER_Q = ctx.MASTER_Q, MASTER_VIEW = ctx.MASTER_VIEW, SCHED_VIEW = ctx.SCHED_VIEW, SCHED_DATE = ctx.SCHED_DATE, SCHED_FILTER = ctx.SCHED_FILTER, TASK_FILTER = ctx.TASK_FILTER, TASK_Q = ctx.TASK_Q, EDIT_BOOKING_ID = ctx.EDIT_BOOKING_ID, EDIT_TASK_ID = ctx.EDIT_TASK_ID, CC_BOOK_ID = ctx.CC_BOOK_ID, SUM_PERIOD = ctx.SUM_PERIOD, SUM_METRIC = ctx.SUM_METRIC, SUM_START = ctx.SUM_START, SUM_END = ctx.SUM_END, AI_DRAWER_OPEN = ctx.AI_DRAWER_OPEN, AI_EXPANDED = ctx.AI_EXPANDED, AI_MSGS = ctx.AI_MSGS, AI_FALLBACK_MODE = ctx.AI_FALLBACK_MODE, DIAG_FILTER = ctx.DIAG_FILTER, DIAG_RUNNING = ctx.DIAG_RUNNING, DIAG_STEP_TXT = ctx.DIAG_STEP_TXT, DIAG_PCT = ctx.DIAG_PCT, DEFERRED_INSTALL_PROMPT = ctx.DEFERRED_INSTALL_PROMPT, ACTIVE_CLIENT_ID = ctx.ACTIVE_CLIENT_ID, ACTIVE_PID = ctx.ACTIVE_PID, ACTIVE_KEY = ctx.ACTIVE_KEY, HELP_Q = ctx.HELP_Q;
 
   return window.SmartLogAI.answerAssistantRichLocal({
-    S, AI_LAST_OPENERS, AI_LAST_TONE, rp, localDateStr, getSetupMetrics
+    S, APP_VERSION, ACTIVE_CLIENT_ID, isClient, computeSopState,
+    AI_LAST_OPENERS, AI_LAST_TONE, rp, localDateStr, getSetupMetrics
   }, qText, opts);
 }
 
@@ -574,7 +575,7 @@ async function sendAiQuery(qText, opts = {}) {
     AI_MSGS.pop();
   }
 
-  const locReply = answerAssistantRichLocal(qText, opts);
+  const locReply = answerAssistantRichLocal(qText, Object.assign({}, opts, { history: histSnap }));
   const errPrefix = gasErrMsg ? `⚠️ ${L('Gemini API Gagal','Gemini API Failed')}: ${gasErrMsg}\n\n` : '';
   trackAiOpener(locReply);
   AI_ACTIVE_MODEL = 'Local Smart Engine';
@@ -588,19 +589,26 @@ function renderAssistant() {
   const S = ctx.S, V = ctx.V, INV = ctx.INV, CALC_TAB = ctx.CALC_TAB, SET_TAB = ctx.SET_TAB, SET_MOB_OPEN = ctx.SET_MOB_OPEN, MASTER_TAB = ctx.MASTER_TAB, MASTER_OPEN = ctx.MASTER_OPEN, MASTER_Q = ctx.MASTER_Q, MASTER_VIEW = ctx.MASTER_VIEW, SCHED_VIEW = ctx.SCHED_VIEW, SCHED_DATE = ctx.SCHED_DATE, SCHED_FILTER = ctx.SCHED_FILTER, TASK_FILTER = ctx.TASK_FILTER, TASK_Q = ctx.TASK_Q, EDIT_BOOKING_ID = ctx.EDIT_BOOKING_ID, EDIT_TASK_ID = ctx.EDIT_TASK_ID, CC_BOOK_ID = ctx.CC_BOOK_ID, SUM_PERIOD = ctx.SUM_PERIOD, SUM_METRIC = ctx.SUM_METRIC, SUM_START = ctx.SUM_START, SUM_END = ctx.SUM_END, AI_DRAWER_OPEN = ctx.AI_DRAWER_OPEN, AI_EXPANDED = ctx.AI_EXPANDED, AI_MSGS = ctx.AI_MSGS, AI_FALLBACK_MODE = ctx.AI_FALLBACK_MODE, DIAG_FILTER = ctx.DIAG_FILTER, DIAG_RUNNING = ctx.DIAG_RUNNING, DIAG_STEP_TXT = ctx.DIAG_STEP_TXT, DIAG_PCT = ctx.DIAG_PCT, DEFERRED_INSTALL_PROMPT = ctx.DEFERRED_INSTALL_PROMPT, ACTIVE_CLIENT_ID = ctx.ACTIVE_CLIENT_ID, ACTIVE_PID = ctx.ACTIVE_PID, ACTIVE_KEY = ctx.ACTIVE_KEY, HELP_Q = ctx.HELP_Q;
 
   if (isGuest()) return `<div class="card"><div class="pv wn">${t('maskedNotice')}</div></div>`;
-  const activeJobs = (S.jobs||[]).filter(j => !j.isDeleted);
-  const now = new Date(), revMo = activeJobs.filter(j => new Date(j.ts).getMonth()===now.getMonth() && new Date(j.ts).getFullYear()===now.getFullYear()).reduce((a,b)=>a+(+b.income||0),0);
-  const unpaidCnt = activeJobs.filter(j => j.status==='Draft').length;
+  const clientMode = isClient();
+  const activeJobs = clientMode ? [] : (S.jobs||[]).filter(j => !j.isDeleted);
+  const now = new Date(), revMo = clientMode ? 0 : activeJobs.filter(j => new Date(j.ts).getMonth()===now.getMonth() && new Date(j.ts).getFullYear()===now.getFullYear()).reduce((a,b)=>a+(+b.income||0),0);
+  const unpaidCnt = clientMode ? 0 : activeJobs.filter(j => j.status==='Draft').length;
+  const pubPkgCnt = (S.katalogLayanan||[]).filter(k => k.showPublic !== false).length;
   const aiOnline = !AI_FALLBACK_MODE && navigator.onLine && (!!(S.cfg.geminiKey||'').trim() || !!S.cfg.hasBackendAiKey || !!Validate.url(S.cfg.gasUrl));
   const mdlName = AI_ACTIVE_MODEL || getActiveAiModel();
   const isLocalFallback = mdlName === 'Local Smart Engine';
-  const shortcuts = [
-    [L('Cek Target & Profit','Target & Profit'), L('Sisa target & butuh berapa job','Remaining target & jobs needed'), L('Cek target dan laba bersih bulan ini, sisa target hidup, serta butuh berapa job lagi','Check this month net profit, remaining living target, and estimated jobs needed')],
+  const shortcuts = clientMode ? [
+    [L('Paket & Harga Publik','Public Packages'), L('Lihat daftar layanan resmi','View official services'), L('Apa saja paket dan harga layanan publik yang tersedia?','What public service packages and prices are available?')],
+    [L('Cek Status Pesanan','Order Status'), L('Progres SOP & kuota foto','SOP progress & photo quota'), L('Cek status pesanan dan progres SOP saya saat ini','Check my current order status and SOP progress')],
+    [L('Panduan Pilih Foto','Photo Selection'), L('Cara memilih foto favorit','How to pick favorite photos'), L('Bagaimana cara memilih foto favorit dari galeri proofing?','How do I select favorite photos from the proofing gallery?')],
+    [L('Revisi & Proofing','Revision & Proofing'), L('Alur revisi & pengiriman final','Revision & final delivery flow'), L('Bagaimana alur revisi dan pengiriman file final tanpa watermark?','How do revisions and watermark-free final delivery work?')]
+  ] : [
+    [L('Diagnosa Profit & Target','Profit & Target Diag'), L('Tren bulanan & sisa target','MoM trend & remaining target'), L('Kenapa profit bulan ini turun dan cek sisa target hidup serta butuh berapa job lagi','Diagnose this month profit trend, remaining living target, and jobs needed')],
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Ide Promo Bulan Sepi','Low-Season Promo'), L('Paket bundling & promo cepat','Quick bundling & promo ideas'), L('Berikan ide promo bundling bulan sepi berdasarkan katalog layanan dan alat yang tersedia','Suggest low-season bundling promo ideas from my service catalog and gear')],
-    [L('Audit Waktu & Biaya','Time & Cost Audit'), L('Evaluasi rasio bayaran/jam','Evaluate net rate per hour'), L('Audit waktu dan biaya dari riwayat Activity Log agar bayaran per jam tetap sehat','Audit time and cost from Activity Log to keep hourly net rate healthy')]
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v5.2.7 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v5.2.7 features and watermarked proofing PDF export to WA')],
+    [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   return `<div class="ai-workspace">
     <div class="ai-shell ${AI_EXPANDED?'expanded':''}">
@@ -617,10 +625,9 @@ function renderAssistant() {
           </div>
         </div>
         <div class="ai-live-strip">
-          <span><b>${activeJobs.length}</b> ${L('Job','Jobs')}</span><span>·</span>
-          <span>${L('Omzet Bln','Monthly Rev')}: <b>${rp(revMo)}</b></span><span>·</span>
-          <span>Draft: <b>${unpaidCnt}</b></span><span>·</span>
-          <span>${L('Paket','Packages')}: <b>${S.katalogLayanan.length}</b></span>
+          ${clientMode
+            ? `<span><b>${esc(S.vendor.name)}</b></span><span>·</span><span>${L('Paket Publik','Public Pkg')}: <b>${pubPkgCnt}</b></span><span>·</span><span>${navigator.onLine ? L('Online','Online') : L('Offline','Offline')}</span>`
+            : `<span><b>${activeJobs.length}</b> ${L('Job','Jobs')}</span><span>·</span><span>${L('Omzet Bln','Monthly Rev')}: <b>${rp(revMo)}</b></span><span>·</span><span>Draft: <b>${unpaidCnt}</b></span><span>·</span><span>${L('Paket','Packages')}: <b>${S.katalogLayanan.length}</b></span>`}
         </div>
         <div class="ai-box">${AI_MSGS.map((m,i)=>{ const isDraft = m.role==='bot' && !m.typing && isDraftOrClientMsg(m.text); const isInv = m.role==='bot' && !m.typing && isInvoiceRelevant(m.text); return `<div class="ai-msg ${m.role}">${m.typing?`<div class="ai-typing"><span></span><span></span><span></span></div>`:`<div>${esc(m.text)}</div>`}${m.role==='bot' && !m.typing?`${(isDraft || isInv) ? `<div class="ai-acts-bar">${isDraft?`<button type="button" class="ai-act-btn" data-a="copyAiIdx" data-v="${i}">${ic('copy',12)} ${L('Salin Draf','Copy Draft')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:compact1p">${ic('list',12)} ${L('Padatkan 1 Paragraf','Compact 1-Para')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:tone_toggle">${ic('sliders',12)} ${L('Ubah Nada (Lembut / Tegas)','Tone (Soft / Firm)')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:variation">${ic('sparkles',12)} ${L('Variasi Baru','New Variation')}</button>`:''}${isInv?`<button type="button" class="ai-act-btn" data-a="aiToInv" data-v="${i}">${ic('file',12)} ${L('Ke Invoice','To Invoice')}</button>`:''}</div>` : ''}`:''}</div>`; }).join('')}</div>
         <div class="ai-quick-chips">${shortcuts.map(sc=>`<button type="button" class="ai-chip" data-a="askAi" data-v="${esc(sc[2])}">${esc(sc[0])}</button>`).join('')}</div>
@@ -631,8 +638,10 @@ function renderAssistant() {
       </div>
       <div class="ai-rail ${AI_DRAWER_OPEN?'open':''}">
         ${AI_DRAWER_OPEN?`<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn sm ghost" data-a="toggleAiDrawer">✕ ${L('Tutup','Close')}</button></div>`:''}
-        <div class="card" style="margin:0"><h3 style="font-size:14px">${L('Sumber Pengetahuan Langsung','Live Knowledge Context')}</h3><div class="mini-3" style="margin-top:6px"><div class="mini-box"><small>Jobs</small><b>${activeJobs.length}</b></div><div class="mini-box"><small>${L('Paket','Pkg')}</small><b>${S.katalogLayanan.length}</b></div><div class="mini-box"><small>${L('Alat','Gear')}</small><b>${S.gearOwned.length}</b></div></div><div class="mini-3" style="margin-top:6px"><div class="mini-box"><small>Draft</small><b>${unpaidCnt}</b></div><div class="mini-box"><small>Booking</small><b>${S.bookings.length}</b></div><div class="mini-box"><small>Tasks</small><b>${S.tasks.filter(t=>!t.done).length}</b></div></div></div>
-        <div class="card" style="margin:0"><h3 style="font-size:14px">${L('6 Pintasan Analisa Studio','6 Analysis Shortcuts')}</h3><div style="display:flex;flex-direction:column;gap:8px">${shortcuts.map(sc=>`<button type="button" class="ai-sc" data-a="askAi" data-v="${esc(sc[2])}"><div><b>${esc(sc[0])}</b><small class="mu">${esc(sc[1])}</small></div><span>&rsaquo;</span></button>`).join('')}</div></div>
+        <div class="card" style="margin:0"><h3 style="font-size:14px">${L('Sumber Pengetahuan Langsung','Live Knowledge Context')}</h3>${clientMode
+      ? `<div class="mini-3" style="margin-top:6px"><div class="mini-box"><small>${L('Paket','Pkg')}</small><b>${pubPkgCnt}</b></div><div class="mini-box"><small>Role</small><b>Client</b></div><div class="mini-box"><small>Status</small><b>${navigator.onLine?'OK':'Local'}</b></div></div>`
+      : `<div class="mini-3" style="margin-top:6px"><div class="mini-box"><small>Jobs</small><b>${activeJobs.length}</b></div><div class="mini-box"><small>${L('Paket','Pkg')}</small><b>${S.katalogLayanan.length}</b></div><div class="mini-box"><small>${L('Alat','Gear')}</small><b>${S.gearOwned.length}</b></div></div><div class="mini-3" style="margin-top:6px"><div class="mini-box"><small>Draft</small><b>${unpaidCnt}</b></div><div class="mini-box"><small>Booking</small><b>${S.bookings.length}</b></div><div class="mini-box"><small>Tasks</small><b>${S.tasks.filter(t=>!t.done).length}</b></div></div>`}</div>
+        <div class="card" style="margin:0"><h3 style="font-size:14px">${clientMode ? L('4 Pintasan Bantuan Klien','4 Client Help Shortcuts') : L('6 Pintasan Analisa Studio','6 Analysis Shortcuts')}</h3><div style="display:flex;flex-direction:column;gap:8px">${shortcuts.map(sc=>`<button type="button" class="ai-sc" data-a="askAi" data-v="${esc(sc[2])}"><div><b>${esc(sc[0])}</b><small class="mu">${esc(sc[1])}</small></div><span>&rsaquo;</span></button>`).join('')}</div></div>
       </div>
     </div>
   </div>`;
