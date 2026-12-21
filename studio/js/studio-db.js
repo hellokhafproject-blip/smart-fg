@@ -57,14 +57,24 @@
     return `${name}|${size}|${lm}|${dims}`;
   }
 
+  function normalizeDbError(err, fallbackMsg) {
+    const isQuota = err && (err.name === 'QuotaExceededError' || /quota/i.test(String(err.message || '')));
+    if (isQuota) {
+      const qErr = new Error('Penyimpanan lokal browser penuh (QuotaExceededError). Hapus draf lama atau kurangi foto beresolusi besar.');
+      qErr.name = 'QuotaExceededError';
+      return qErr;
+    }
+    return err || new Error(fallbackMsg);
+  }
+
   async function saveProjectState(data, projectId = 'active') {
     const db = await openDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_PROJECT, 'readwrite');
       tx.objectStore(STORE_PROJECT).put({ ...data, id: projectId, updatedAt: Date.now() });
       tx.oncomplete = () => resolve(true);
-      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
-      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(normalizeDbError(tx.error, 'Transaksi dibatalkan'));
+      tx.onerror = () => reject(normalizeDbError(tx.error, 'Gagal menyimpan proyek'));
     });
   }
 
@@ -116,8 +126,8 @@
         store.put({ draftId, ...item, fingerprint: fp || undefined });
       }
       tx.oncomplete = () => resolve(true);
-      tx.onabort = () => reject(tx.error || new Error('Transaksi dibatalkan'));
-      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(normalizeDbError(tx.error, 'Transaksi dibatalkan'));
+      tx.onerror = () => reject(normalizeDbError(tx.error, 'Gagal menyimpan media'));
     });
   }
 

@@ -29,6 +29,116 @@
       return { blob: new Blob([bytes], { type: 'image/jpeg' }), bytes };
     }
 
+    function slugifySafe(s) {
+      return String(s || 'album').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'album';
+    }
+
+    function updateProofEstimate() {
+      const box = $('#proofEstimateBox');
+      if (!box) return;
+      const pages = state.pages.length || 1;
+      const estLow = Math.max(0.4, pages * 0.14).toFixed(1);
+      const estHigh = Math.max(0.8, pages * 0.28).toFixed(1);
+      box.innerHTML = L(
+        `Estimasi ukuran PDF: <b>~${estLow}–${estHigh} MB</b> (${pages} ${state.mode === 'carousel' ? 'slide' : 'spread'} · 96 DPI · max 1280px). Master cetak 300 DPI proyek tetap aman.`,
+        `Estimated PDF size: <b>~${estLow}–${estHigh} MB</b> (${pages} ${state.mode === 'carousel' ? 'slide(s)' : 'spread(s)'} · 96 DPI · max 1280px). Your 300 DPI master stays untouched.`
+      );
+    }
+
+    function setExportModalMode(mode) {
+      const isProof = mode === 'proof';
+      if ($('#tabExpMaster')) {
+        $('#tabExpMaster').classList.toggle('act', !isProof);
+        $('#tabExpMaster').setAttribute('aria-selected', String(!isProof));
+      }
+      if ($('#tabExpProof')) {
+        $('#tabExpProof').classList.toggle('act', isProof);
+        $('#tabExpProof').setAttribute('aria-selected', String(isProof));
+      }
+      if ($('#expMasterPanel')) $('#expMasterPanel').style.display = isProof ? 'none' : 'block';
+      if ($('#expProofPanel')) $('#expProofPanel').style.display = isProof ? 'flex' : 'none';
+      if ($('#btnExportPsdQuick')) $('#btnExportPsdQuick').style.display = isProof ? 'none' : 'inline-flex';
+      if ($('#btnRunUnifiedExport')) $('#btnRunUnifiedExport').style.display = isProof ? 'none' : 'inline-flex';
+      if ($('#btnRunProofExport')) $('#btnRunProofExport').style.display = isProof ? 'inline-flex' : 'none';
+      if (isProof) updateProofEstimate();
+    }
+
+    function drawProofOverlays(cv, { wmText, diagonal, showTag, pageNum, totalPages, revNum, dateStr }) {
+      const ctx = cv.getContext('2d');
+      if (!ctx) return;
+      const w = cv.width;
+      const h = cv.height;
+
+      if (diagonal && wmText) {
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(-28 * Math.PI / 180);
+        const fontSize = Math.max(15, Math.round(Math.min(w, h) * 0.042));
+        ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const stepX = Math.max(fontSize * 11, 220);
+        const stepY = Math.max(fontSize * 4.8, 120);
+        const diag = Math.hypot(w, h);
+        for (let y = -diag; y <= diag; y += stepY) {
+          for (let x = -diag; x <= diag; x += stepX) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+            ctx.fillText(wmText, x + 1, y + 1);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+            ctx.fillText(wmText, x, y);
+          }
+        }
+        ctx.restore();
+      }
+
+      if (showTag) {
+        const label = `Hal. ${String(pageNum).padStart(2, '0')}/${String(totalPages).padStart(2, '0')} · Rev ${revNum} · ${dateStr} · DRAFT REVIEW`;
+        const fs = Math.max(11, Math.round(Math.min(w, h) * 0.022));
+        ctx.save();
+        ctx.font = `700 ${fs}px Inter, system-ui, sans-serif`;
+        const tw = ctx.measureText(label).width;
+        const padX = Math.round(fs * 0.8);
+        const bh = Math.round(fs * 1.9);
+        const bw = tw + padX * 2;
+        const bx = Math.round((w - bw) / 2);
+        const by = h - bh - Math.round(fs * 0.7);
+        ctx.fillStyle = 'rgba(15, 17, 23, 0.72)';
+        if (typeof ctx.roundRect === 'function') {
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, Math.round(bh / 2)); ctx.fill();
+        } else {
+          ctx.fillRect(bx, by, bw, bh);
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, w / 2, by + bh / 2 + 0.5);
+        ctx.restore();
+      }
+    }
+
+    async function renderPageToProofJpegBytes(pgIndex, proofOpts) {
+      const preset = getActivePreset();
+      const maxDim = 1280;
+      const scaleFactor = Math.min(1, maxDim / Math.max(preset.w, preset.h, 1));
+      const off = document.createElement('canvas');
+      off.width = Math.max(320, Math.round(preset.w * scaleFactor));
+      off.height = Math.max(240, Math.round(preset.h * scaleFactor));
+      try {
+        E.renderPageToCanvas(off, state.pages[pgIndex], {
+          preset, themeId: state.themeId, textureId: state.textureId,
+          frameId: state.frameId, fontId: state.fontId,
+          photoMap: state.photoMap, customStickerMap: state.customStickerMap,
+          brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
+          pageNum: pgIndex + 1, totalPages: state.pages.length
+        });
+        drawProofOverlays(off, { ...proofOpts, pageNum: pgIndex + 1, totalPages: state.pages.length });
+        const { blob, bytes } = await canvasToJpegBlobSafe(off, 0.74);
+        return { bytes, w: off.width, h: off.height, blob };
+      } finally {
+        off.width = 0; off.height = 0;
+      }
+    }
+
     async function renderPageToJpegBytes(pgIndex, scaleFactor = 1) {
       const preset = getActivePreset();
       const off = document.createElement('canvas');
@@ -195,6 +305,13 @@
           pfBox.innerHTML = '';
         }
       }
+      if ($('#inpProofWatermark') && !$('#inpProofWatermark').value.trim()) {
+        const b = String(state.brandTitle || 'Smart Log').trim();
+        $('#inpProofWatermark').value = `DRAFT REVIEW · ${b}`;
+      }
+      if ($('#inpProofRev')) $('#inpProofRev').value = String(Number(state.proofRev) || 1);
+      if ($('#proofDoneBox')) $('#proofDoneBox').classList.remove('show');
+      setExportModalMode('master');
       syncAllCustomSelects(m);
       m.classList.add('open');
     }
@@ -332,6 +449,82 @@
       $('#btnExportPsdQuick').addEventListener('click', () => {
         if ($('#expModalFormat')) $('#expModalFormat').value = 'psd';
         if ($('#btnRunUnifiedExport')) $('#btnRunUnifiedExport').click();
+      });
+    }
+    if ($('#tabExpMaster')) $('#tabExpMaster').addEventListener('click', () => setExportModalMode('master'));
+    if ($('#tabExpProof')) $('#tabExpProof').addEventListener('click', () => setExportModalMode('proof'));
+    if ($('#btnRunProofExport')) {
+      $('#btnRunProofExport').addEventListener('click', async () => {
+        const clientName = ($('#inpProofClient')?.value || '').trim();
+        const wmText = ($('#inpProofWatermark')?.value || `DRAFT REVIEW · ${state.brandTitle || 'Smart Log'}`).trim();
+        const revNum = Math.max(1, parseInt($('#inpProofRev')?.value || '1', 10) || 1);
+        const diagonal = $('#chkProofDiagonal') ? !!$('#chkProofDiagonal').checked : true;
+        const showTag = $('#chkProofPageTag') ? !!$('#chkProofPageTag').checked : true;
+        const now = new Date();
+        const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        const preset = getActivePreset();
+
+        setBusy(true, L('Menyiapkan PDF Proofing Klien...', 'Preparing Client Proof PDF...'));
+        try {
+          await ensureFontsAndBreath(50);
+          const jpegPages = [];
+          for (let i = 0; i < state.pages.length; i++) {
+            if ($('#exportProgress')) {
+              $('#exportProgress').textContent = `${L('Merender Proofing', 'Rendering Proof')} ${i + 1}/${state.pages.length} (Rev ${revNum})...`;
+            }
+            jpegPages.push(await renderPageToProofJpegBytes(i, { wmText, diagonal, showTag, revNum, dateStr }));
+            await ensureFontsAndBreath(35);
+          }
+          const pdfW = preset.cmW * 72 / 2.54;
+          const pdf = E.buildPdfBlob(jpegPages, pdfW, preset.cmH * 72 / 2.54);
+          const fileSlug = slugifySafe(clientName || state.brandTitle || 'album');
+          const fileName = `smartlog-proof-${fileSlug}-rev${revNum}-${state.pages.length}hal.pdf`;
+          downloadBlob(pdf, fileName);
+
+          const mbSize = (pdf.size / (1024 * 1024)).toFixed(2);
+          state.proofRev = revNum + 1;
+          scheduleAutoSave();
+
+          const greeting = clientName ? `Halo ${clientName},` : 'Halo Kak,';
+          const unitLbl = state.mode === 'carousel' ? 'slide' : 'spread/halaman';
+          const waMsg = [
+            greeting,
+            `Berikut *draft layout album Rev ${revNum}* (${state.pages.length} ${unitLbl}, ${mbSize} MB) untuk dicek dulu sebelum masuk cetak final.`,
+            ``,
+            `File: ${fileName}`,
+            `Catatan: File ini ber-watermark khusus review (bukan versi cetak).`,
+            ``,
+            `Jika ada revisi, cukup balas dengan nomor halaman ya, contoh:`,
+            `- Hal. 02 foto kanan diganti`,
+            `- Semua sudah OK, lanjut cetak`,
+            ``,
+            `Terima kasih — ${state.brandTitle || 'Smart Log'}`
+          ].join('\n');
+
+          if ($('#txtProofWaMsg')) $('#txtProofWaMsg').value = waMsg;
+          if ($('#proofDoneBox')) $('#proofDoneBox').classList.add('show');
+          if ($('#inpProofRev')) $('#inpProofRev').value = String(revNum);
+        } finally {
+          setBusy(false);
+        }
+      });
+    }
+    if ($('#btnCopyProofWa')) {
+      $('#btnCopyProofWa').addEventListener('click', async () => {
+        const txt = $('#txtProofWaMsg')?.value || '';
+        if (!txt) return;
+        try {
+          await navigator.clipboard.writeText(txt);
+        } catch (_) {
+          const el = $('#txtProofWaMsg');
+          if (el) { el.focus(); el.select(); document.execCommand('copy'); }
+        }
+        const btn = $('#btnCopyProofWa');
+        if (btn) {
+          const prev = btn.textContent;
+          btn.textContent = L('Tersalin ke Clipboard!', 'Copied to Clipboard!');
+          setTimeout(() => { btn.textContent = prev; }, 1600);
+        }
       });
     }
 

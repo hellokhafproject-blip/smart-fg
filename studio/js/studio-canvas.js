@@ -15,10 +15,36 @@
     let activeSnapGuides = null;
     const SNAP_THR = 0.015;
     function snapVal(val, targets = [0.5]) {
+      let best = null;
+      let bestDist = SNAP_THR + 1e-9;
       for (const t of targets) {
-        if (Math.abs(val - t) <= SNAP_THR) return { val: t, snapped: t };
+        const d = Math.abs(val - t);
+        if (d <= SNAP_THR && d < bestDist) {
+          best = t;
+          bestDist = d;
+        }
       }
-      return { val, snapped: null };
+      return best !== null ? { val: best, snapped: best } : { val, snapped: null };
+    }
+    function buildSmartSnapTargets(pg, excludeIdx) {
+      const xs = [0, 0.5, 1];
+      const ys = [0, 0.5, 1];
+      if (pg && Array.isArray(pg.slots)) {
+        const sp = getActivePreset();
+        const tpl = (typeof E.getTemplateById === 'function' ? E.getTemplateById(pg.templateId) : null) || { slots: [] };
+        const aSlots = (typeof E.getAdaptedSlots === 'function')
+          ? E.getAdaptedSlots(tpl, canvas.width || (sp && sp.w) || 1000, canvas.height || (sp && sp.h) || 1000)
+          : [];
+        pg.slots.forEach((sl, idx) => {
+          if (idx === excludeIdx) return;
+          const b = (pg.slotBoxes && pg.slotBoxes[idx]) || aSlots[idx];
+          if (!b || b.length < 4) return;
+          const [bx, by, bw, bh] = b;
+          xs.push(bx, bx + bw / 2, bx + bw);
+          ys.push(by, by + bh / 2, by + bh);
+        });
+      }
+      return { x: xs, y: ys };
     }
     function hitTestSingleBox(nx, ny, b) {
       if (!b || !b.rect) return false;
@@ -610,23 +636,24 @@
         }
         let [bx, by, bw, bh] = drag.origBox;
         const sgX = [], sgY = [];
+        const smartT = !drag.rotDeg ? buildSmartSnapTargets(pg, drag.idx) : { x: [0, 0.5, 1], y: [0, 0.5, 1] };
         if (drag.edge === 'e') {
           bw = Math.max(0.04, Math.min(3.00, bw + rdx));
           if (!drag.rotDeg) {
-            const rSnap = snapVal(bx + bw, [0, 0.5, 1]);
+            const rSnap = snapVal(bx + bw, smartT.x);
             if (rSnap.snapped !== null && (rSnap.snapped - bx) >= 0.04) { bw = rSnap.snapped - bx; sgX.push(rSnap.snapped); }
           }
         } else if (drag.edge === 's') {
           bh = Math.max(0.04, Math.min(3.00, bh + rdy));
           if (!drag.rotDeg) {
-            const bSnap = snapVal(by + bh, [0, 0.5, 1]);
+            const bSnap = snapVal(by + bh, smartT.y);
             if (bSnap.snapped !== null && (bSnap.snapped - by) >= 0.04) { bh = bSnap.snapped - by; sgY.push(bSnap.snapped); }
           }
         } else if (drag.edge === 'w') {
           const right = bx + bw;
           let nxPos = Math.max(-1.50, Math.min(right - 0.04, bx + rdx));
           if (!drag.rotDeg) {
-            const lSnap = snapVal(nxPos, [0, 0.5, 1]);
+            const lSnap = snapVal(nxPos, smartT.x);
             if (lSnap.snapped !== null && (right - lSnap.snapped) >= 0.04) { nxPos = lSnap.snapped; sgX.push(lSnap.snapped); }
           }
           bw = Math.max(0.04, Math.min(3.00, right - nxPos));
@@ -635,7 +662,7 @@
           const bottom = by + bh;
           let nyPos = Math.max(-1.50, Math.min(bottom - 0.04, by + rdy));
           if (!drag.rotDeg) {
-            const tSnap = snapVal(nyPos, [0, 0.5, 1]);
+            const tSnap = snapVal(nyPos, smartT.y);
             if (tSnap.snapped !== null && (bottom - tSnap.snapped) >= 0.04) { nyPos = tSnap.snapped; sgY.push(tSnap.snapped); }
           }
           bh = Math.max(0.04, Math.min(3.00, bottom - nyPos));
@@ -671,12 +698,13 @@
           let nh = Math.max(0.04, Math.min(3.00, drag.origBox[3] + rdy));
           const sgX = [], sgY = [];
           if (!drag.rotDeg) {
-            const rEdge = snapVal(drag.origBox[0] + nw, [0, 0.5, 1]);
+            const smartC = buildSmartSnapTargets(pg, drag.idx);
+            const rEdge = snapVal(drag.origBox[0] + nw, smartC.x);
             if (rEdge.snapped !== null && (rEdge.snapped - drag.origBox[0]) >= 0.04) {
               nw = rEdge.snapped - drag.origBox[0];
               sgX.push(rEdge.snapped);
             }
-            const bEdge = snapVal(drag.origBox[1] + nh, [0, 0.5, 1]);
+            const bEdge = snapVal(drag.origBox[1] + nh, smartC.y);
             if (bEdge.snapped !== null && (bEdge.snapped - drag.origBox[1]) >= 0.04) {
               nh = bEdge.snapped - drag.origBox[1];
               sgY.push(bEdge.snapped);
@@ -717,19 +745,20 @@
           let sy = Math.max(-1.50, Math.min(2.50, drag.origBox[1] + dy));
           const bw = drag.origBox[2], bh = drag.origBox[3];
           const sgX = [], sgY = [];
-          const cxSnap = snapVal(sx + bw / 2, [0.5]);
+          const smartM = buildSmartSnapTargets(pg, drag.idx);
+          const cxSnap = snapVal(sx + bw / 2, smartM.x);
           if (cxSnap.snapped !== null) { sx = cxSnap.snapped - bw / 2; sgX.push(cxSnap.snapped); }
           else {
-            const lxSnap = snapVal(sx, [0, 0.5, 1]);
-            const rxSnap = snapVal(sx + bw, [0, 0.5, 1]);
+            const lxSnap = snapVal(sx, smartM.x);
+            const rxSnap = snapVal(sx + bw, smartM.x);
             if (lxSnap.snapped !== null) { sx = lxSnap.snapped; sgX.push(lxSnap.snapped); }
             else if (rxSnap.snapped !== null) { sx = rxSnap.snapped - bw; sgX.push(rxSnap.snapped); }
           }
-          const cySnap = snapVal(sy + bh / 2, [0.5]);
+          const cySnap = snapVal(sy + bh / 2, smartM.y);
           if (cySnap.snapped !== null) { sy = cySnap.snapped - bh / 2; sgY.push(cySnap.snapped); }
           else {
-            const tySnap = snapVal(sy, [0, 0.5, 1]);
-            const bySnap = snapVal(sy + bh, [0, 0.5, 1]);
+            const tySnap = snapVal(sy, smartM.y);
+            const bySnap = snapVal(sy + bh, smartM.y);
             if (tySnap.snapped !== null) { sy = tySnap.snapped; sgY.push(tySnap.snapped); }
             else if (bySnap.snapped !== null) { sy = bySnap.snapped - bh; sgY.push(bySnap.snapped); }
           }

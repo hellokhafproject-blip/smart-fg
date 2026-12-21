@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="./css/studio.css?v=4.6.6">
+<link rel="stylesheet" href="./css/studio.css?v=5.0.1">
 </head>
 <body>
 <header class="bar">
@@ -22,6 +22,9 @@
     </div>
     <button type="button" class="btn sm icon-only" id="btnUndo" title="Undo (Ctrl+Z)" disabled></button>
     <button type="button" class="btn sm icon-only" id="btnRedo" title="Redo (Ctrl+Y)" disabled></button>
+    <div class="hist-wrap">
+      <button type="button" class="btn sm" id="btnHistory" title="Daftar Riwayat Perubahan" data-i18n-id="Riwayat" data-i18n-en="History">Riwayat</button>
+    </div>
   </div>
   <div class="bar-r">
     <span id="saveStatus" style="font-size:11px;color:var(--mu);margin-right:4px"></span>
@@ -106,6 +109,7 @@
         <button type="button" class="btn sm icon-only" id="btnMovePrev" title="Geser ke kiri"></button>
         <button type="button" class="btn sm icon-only" id="btnMoveNext" title="Geser ke kanan"></button>
         <button type="button" class="btn sm" id="btnNextTpl" title="Coba tata letak berikutnya">Variasi</button>
+        <button type="button" class="btn sm" id="btnStripPreview" title="Pratinjau Strip Panoramik Carousel" data-i18n-id="Strip" data-i18n-en="Strip">Strip</button>
         <button type="button" class="btn sm" id="btnPresentation" title="Mode Presentasi Layar Penuh" data-i18n-id="Presentasi" data-i18n-en="Present">Presentasi</button>
         <button type="button" class="btn sm" id="btnSwapMode">Tukar Slot</button>
         <button type="button" class="btn sm icon-only" id="btnDupPage" title="Duplikat Halaman"></button>
@@ -148,7 +152,7 @@
                   <option value="spread">Bentang 2 Halaman Terbuka (Langsung)</option>
                 </select>
               </label>
-              <label class="fld"><span class="hp-wrap"><span data-i18n-id="Batas Aman / Bleed (Area Potong)" data-i18n-en="Safe Margin / Bleed">Batas Aman / Bleed (Area Potong)</span><button type="button" class="hp" data-hp="bleedMargin" aria-label="Info Bleed">?</button></span>
+              <label class="fld"><span class="hp-wrap"><span data-i18n-id="Area Aman Potong (Bleed)" data-i18n-en="Safe Margin / Bleed">Area Aman Potong (Bleed)</span><button type="button" class="hp" data-hp="bleedMargin" aria-label="Info Bleed">?</button></span>
                 <select id="selBleedMm">
                   <option value="0">Tanpa Bleed (0 mm)</option>
                   <option value="3" selected>Standar Cetak (+3 mm / sisi)</option>
@@ -158,7 +162,7 @@
             </div>
             <label class="chk-inline">
               <input type="checkbox" id="chkSplitSpread">
-              <span data-i18n-id="Ekspor Split Halaman Tunggal (Kiri &amp; Kanan Terpisah)" data-i18n-en="Export Split Single Pages (Left &amp; Right Separate)">Ekspor Split Halaman Tunggal (Kiri &amp; Kanan Terpisah)</span>
+              <span data-i18n-id="Pisahkan Halaman Kiri &amp; Kanan saat Ekspor" data-i18n-en="Export Split Single Pages (Left &amp; Right Separate)">Pisahkan Halaman Kiri &amp; Kanan saat Ekspor</span>
             </label>
             <div id="printSpecBox" class="pf-box" style="margin-top:6px;line-height:1.4"></div>
           </div>
@@ -174,7 +178,7 @@
           <div class="preset-bar">
             <button type="button" class="btn sm" id="btnSavePageLayout" data-i18n-id="+ Simpan Halaman Ini sebagai Layout" data-i18n-en="+ Save Page as Layout">+ Simpan Halaman Ini sebagai Layout</button>
             <button type="button" class="btn sm" id="btnRestorePresets" data-i18n-id="Pulihkan Preset Bawaan" data-i18n-en="Restore Default Presets">Pulihkan Preset Bawaan</button>
-            <button type="button" class="btn sm" id="btnApplyLayoutAll" style="flex:1 1 100%" data-i18n-id="Terapkan Tata Letak ke Semua Hal." data-i18n-en="Apply Layout to All Pages">Terapkan Tata Letak ke Semua Hal.</button>
+            <button type="button" class="btn sm" id="btnApplyLayoutAll" style="flex:1 1 100%" data-i18n-id="Terapkan ke Semua Halaman" data-i18n-en="Apply Layout to All Pages">Terapkan ke Semua Halaman</button>
           </div>
           <div>
             <div id="tplFilterBar" style="display:flex;gap:4px;flex-wrap:wrap"></div>
@@ -183,9 +187,9 @@
         </div>
 
         <div class="grp">
-          <h4><span class="hp-wrap"><span data-i18n-id="3. Series Preset (1-Klik Semua Slide)" data-i18n-en="3. Series Presets (1-Click All)">3. Series Preset (1-Klik Semua Slide)</span><button type="button" class="hp" data-hp="seriesPreset" aria-label="Info Series Preset">?</button></span></h4>
+          <h4><span class="hp-wrap"><span data-i18n-id="3. Preset Seri (1-Klik Semua Slide)" data-i18n-en="3. Series Presets (1-Click All)">3. Preset Seri (1-Klik Semua Slide)</span><button type="button" class="hp" data-hp="seriesPreset" aria-label="Info Series Preset">?</button></span></h4>
           <div class="preset-bar">
-            <button type="button" class="btn sm" id="btnSaveSeriesPreset" data-i18n-id="+ Simpan Gaya Ini sebagai Series Preset" data-i18n-en="+ Save Style as Series Preset">+ Simpan Gaya Ini sebagai Series Preset</button>
+            <button type="button" class="btn sm" id="btnSaveSeriesPreset" data-i18n-id="+ Simpan sebagai Preset Seri" data-i18n-en="+ Save Style as Series Preset">+ Simpan sebagai Preset Seri</button>
           </div>
           <div id="seriesList" style="max-height:240px;overflow-y:auto;padding-right:2px"></div>
         </div>
@@ -217,7 +221,7 @@
             <button type="button" class="btn sm pr" id="btnAutoTheme" data-i18n-id="Tema Serasi Foto" data-i18n-en="Match Photo Theme">Tema Serasi Foto</button>
             <label class="chk-inline" style="margin-top:0;font-size:11px">
               <input type="checkbox" id="chkAutoTheme">
-              <span data-i18n-id="Auto-Theme saat Susun" data-i18n-en="Auto-Theme on Arrange">Auto-Theme saat Susun</span>
+              <span data-i18n-id="Tema Otomatis saat Susun" data-i18n-en="Auto-Theme on Arrange">Tema Otomatis saat Susun</span>
             </label>
           </div>
           <div class="swatches" id="themeSwatches"></div>
@@ -231,11 +235,11 @@
               <input type="color" id="inpBgColor" class="pal-native" value="#FFFFFF">
               <div class="row2" style="margin-top:8px">
                 <button type="button" class="btn sm" id="btnResetBgColor" data-i18n-id="Ikuti Tema" data-i18n-en="Follow Theme">Ikuti Tema</button>
-                <button type="button" class="btn sm" id="btnApplyBgAll" data-i18n-id="Semua Hal." data-i18n-en="All Pages">Semua Hal.</button>
+                <button type="button" class="btn sm" id="btnApplyBgAll" data-i18n-id="Semua Halaman" data-i18n-en="All Pages">Semua Halaman</button>
               </div>
             </div>
             <div class="row2" style="margin-top:8px">
-              <button type="button" class="btn sm" id="btnCopyStyleNext" data-i18n-id="Salin Gaya ke Hal. Berikutnya" data-i18n-en="Copy Style to Next Page">Salin Gaya ke Hal. Berikutnya</button>
+              <button type="button" class="btn sm" id="btnCopyStyleNext" data-i18n-id="Salin Gaya ke Halaman Berikutnya" data-i18n-en="Copy Style to Next Page">Salin Gaya ke Halaman Berikutnya</button>
               <button type="button" class="btn sm" id="btnCopyStyleAll" data-i18n-id="Salin Gaya ke Semua" data-i18n-en="Copy Style to All">Salin Gaya ke Semua</button>
             </div>
           </div>
@@ -541,6 +545,11 @@
       <b style="font-size:15px" data-i18n-id="Pengaturan Proyek &amp; Ekspor" data-i18n-en="Project &amp; Export Settings">Pengaturan Proyek &amp; Ekspor</b>
       <button type="button" class="btn sm" id="btnCloseExportModal" data-i18n-id="Tutup" data-i18n-en="Close">Tutup</button>
     </div>
+    <div class="exp-mode-tabs" role="tablist">
+      <button type="button" class="exp-mode-tab act" id="tabExpMaster" role="tab" aria-selected="true" data-i18n-id="Cetak Final (Master)" data-i18n-en="Print Master">Cetak Final (Master)</button>
+      <button type="button" class="exp-mode-tab" id="tabExpProof" role="tab" aria-selected="false" data-i18n-id="Proofing Klien (WA)" data-i18n-en="Client Proof (WA)">Proofing Klien (WA)</button>
+    </div>
+    <div id="expMasterPanel">
     <label class="fld"><span data-i18n-id="Resolusi Ekspor (DPI)" data-i18n-en="Export Resolution (DPI)">Resolusi Ekspor (DPI)</span>
       <select id="expModalDpi">
         <option value="150">150 DPI — Draft WA (Cepat &amp; Ringan)</option>
@@ -567,12 +576,41 @@
       <input type="checkbox" id="chkModalGuides" checked>
       <span data-i18n-id="Tampilkan Garis Panduan Cetak (Bleed &amp; Spine)" data-i18n-en="Show Print Guides (Bleed &amp; Spine)">Tampilkan Garis Panduan Cetak (Bleed &amp; Spine)</span>
     </label>
+    </div>
+    <div id="expProofPanel" style="display:none;flex-direction:column;gap:8px">
+      <label class="fld"><span data-i18n-id="Nama Klien (Opsional)" data-i18n-en="Client Name (Optional)">Nama Klien (Opsional)</span>
+        <input type="text" id="inpProofClient" placeholder="Contoh: Ayu &amp; Budi">
+      </label>
+      <div style="display:grid;grid-template-columns:1fr 92px;gap:8px">
+        <label class="fld"><span data-i18n-id="Teks Watermark" data-i18n-en="Watermark Text">Teks Watermark</span>
+          <input type="text" id="inpProofWatermark" placeholder="DRAFT REVIEW">
+        </label>
+        <label class="fld"><span data-i18n-id="Revisi Ke-" data-i18n-en="Revision #">Revisi Ke-</span>
+          <input type="number" id="inpProofRev" min="1" max="99" value="1">
+        </label>
+      </div>
+      <label class="chk-inline">
+        <input type="checkbox" id="chkProofDiagonal" checked>
+        <span data-i18n-id="Watermark diagonal berlapis (anti-crop / anti-cetak liar)" data-i18n-en="Tiled diagonal watermark (anti-crop)">Watermark diagonal berlapis (anti-crop / anti-cetak liar)</span>
+      </label>
+      <label class="chk-inline">
+        <input type="checkbox" id="chkProofPageTag" checked>
+        <span data-i18n-id="Tampilkan nomor halaman, revisi &amp; tanggal kirim" data-i18n-en="Show page number, revision &amp; date">Tampilkan nomor halaman, revisi &amp; tanggal kirim</span>
+      </label>
+      <div class="proof-est-box" id="proofEstimateBox">PDF proofing ringan (96 DPI · max 1280px · tanpa mengubah master cetak 300 DPI).</div>
+      <div class="proof-done-box" id="proofDoneBox">
+        <div style="font-size:12px;font-weight:700;color:var(--pr)" data-i18n-id="PDF Proofing siap! Salin pesan untuk WhatsApp:" data-i18n-en="Proof PDF ready! Copy message for WhatsApp:">PDF Proofing siap! Salin pesan untuk WhatsApp:</div>
+        <textarea class="proof-wa-msg" id="txtProofWaMsg" readonly></textarea>
+        <button type="button" class="btn sm pr" id="btnCopyProofWa" data-i18n-id="Salin Pesan Review WhatsApp" data-i18n-en="Copy WhatsApp Review Message">Salin Pesan Review WhatsApp</button>
+      </div>
+    </div>
     <div id="exportPreFlightBox" style="display:none"></div>
     <div id="exportProgress" style="font-size:12px;color:var(--pr);font-weight:600;display:none"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap">
       <button type="button" class="btn sm" id="btnCancelExportModal" data-i18n-id="Batal" data-i18n-en="Cancel">Batal</button>
       <button type="button" class="btn sm" id="btnExportPsdQuick" data-i18n-id="Ekspor .PSD (Photoshop / Affinity)" data-i18n-en="Export .PSD (Photoshop / Affinity)">Ekspor .PSD (Photoshop / Affinity)</button>
       <button type="button" class="btn sm pr" id="btnRunUnifiedExport" data-i18n-id="Mulai Ekspor" data-i18n-en="Start Export">Mulai Ekspor</button>
+      <button type="button" class="btn sm pr" id="btnRunProofExport" style="display:none" data-i18n-id="Unduh PDF Proofing" data-i18n-en="Download Proof PDF">Unduh PDF Proofing</button>
     </div>
   </div>
 </div>
@@ -620,12 +658,39 @@
   </div>
 </div>
 
+<div class="hist-pop" id="historyPopover" role="dialog" aria-label="Daftar Riwayat" aria-hidden="true">
+  <div class="hist-pop-hd">
+    <span id="histPopTitle">Riwayat Perubahan</span>
+    <button type="button" class="btn sm" id="btnCloseHistory" style="padding:2px 7px;min-height:26px">×</button>
+  </div>
+  <div class="hist-list" id="historyList"></div>
+</div>
+
+<div class="strip-ov" id="stripPreviewModal" role="dialog" aria-label="Pratinjau Strip Panoramik" aria-hidden="true">
+  <div class="strip-ov-hd">
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <strong id="stripModalTitle" style="font-size:14px">Pratinjau Strip Panoramik</strong>
+      <span id="stripModalSub" style="font-size:11.5px;color:rgba(248,250,252,.72)">Periksa sambungan antar-slide tanpa celah. Klik slide untuk langsung mengedit.</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <label style="font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+        <input type="checkbox" id="chkStripSeams" checked>
+        <span id="lblStripSeams">Garis Batas Slide</span>
+      </label>
+      <button type="button" class="btn sm" id="btnCloseStrip" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff">Tutup (Esc)</button>
+    </div>
+  </div>
+  <div class="strip-ov-body">
+    <div class="strip-track show-seams" id="stripTrack"></div>
+  </div>
+</div>
+
 <script src="../js/device-profiler.js?v=4.5.13"></script>
-<script src="./js/studio-db.js?v=4.5.13"></script>
-<script src="./js/layout-engine.js?v=4.5.16"></script>
-<script src="./js/studio-io.js?v=4.5.13"></script>
-<script src="./js/studio-canvas.js?v=4.5.13"></script>
-<script src="./js/studio-ui.js?v=4.5.17"></script>
+<script src="./js/studio-db.js?v=4.8.0"></script>
+<script src="./js/layout-engine.js?v=4.17.0"></script>
+<script src="./js/studio-io.js?v=4.8.0"></script>
+<script src="./js/studio-canvas.js?v=4.13.0"></script>
+<script src="./js/studio-ui.js?v=4.17.0"></script>
 <script>
 (function () {
   'use strict';
@@ -933,7 +998,7 @@
   };
 
   // ==================== Undo / Redo History ====================
-  const hist = { stack: [], idx: -1 };
+  const hist = { stack: [], labels: [], idx: -1 };
   function snapshot() {
     return JSON.stringify({
       mode: state.mode, presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, themeId: state.themeId,
@@ -942,19 +1007,29 @@
       pages: state.pages, activePageIdx: state.activePageIdx
     });
   }
-  function pushHistory() {
+  function makeHistLabel(customLabel) {
+    if (customLabel && typeof customLabel === 'string') return customLabel;
+    if (hist.stack.length === 0) return L('Status Awal', 'Initial State');
+    const pgLabel = (state.mode === 'carousel' ? 'Slide ' : 'Spread ') + (state.activePageIdx + 1);
+    return L('Perubahan ' + pgLabel, 'Edit ' + pgLabel);
+  }
+  function pushHistory(customLabel) {
     const snap = snapshot();
     if (hist.stack[hist.idx] === snap) return;
     hist.stack = hist.stack.slice(0, hist.idx + 1);
+    hist.labels = hist.labels.slice(0, hist.idx + 1);
     hist.stack.push(snap);
-    if (hist.stack.length > 25) hist.stack.shift();
+    hist.labels.push(makeHistLabel(customLabel));
+    if (hist.stack.length > 25) {
+      hist.stack.shift();
+      hist.labels.shift();
+    }
     hist.idx = hist.stack.length - 1;
     updateUndoUI();
   }
-  function applyHistory(step) {
-    const next = hist.idx + step;
-    if (next < 0 || next >= hist.stack.length) return;
-    hist.idx = next;
+  function jumpToHistory(targetIdx) {
+    if (targetIdx < 0 || targetIdx >= hist.stack.length) return;
+    hist.idx = targetIdx;
     const obj = JSON.parse(hist.stack[hist.idx]);
     Object.assign(state, obj);
     if (state.multiSelectUids) state.multiSelectUids.clear();
@@ -973,9 +1048,51 @@
     refreshAll(true);
     updateUndoUI();
   }
+  function applyHistory(step) {
+    jumpToHistory(hist.idx + step);
+  }
+  function renderHistoryList() {
+    const listEl = $('#historyList');
+    if (!listEl) return;
+    if (!hist.stack.length) {
+      listEl.innerHTML = `<div style="padding:10px;font-size:12px;color:var(--mu)">${L('Belum ada riwayat perubahan.', 'No history entries yet.')}</div>`;
+      return;
+    }
+    const items = [];
+    for (let i = hist.stack.length - 1; i >= 0; i--) {
+      const cls = i === hist.idx ? 'hist-item act' : (i > hist.idx ? 'hist-item fut' : 'hist-item');
+      const lbl = hist.labels[i] || (i === 0 ? L('Status Awal', 'Initial State') : L('Perubahan', 'Edit'));
+      const safeLbl = String(lbl).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const tag = i === hist.idx ? L('Aktif', 'Current') : `#${i + 1}`;
+      items.push(`<button type="button" class="${cls}" data-hidx="${i}"><span>${safeLbl}</span><span class="hist-step">${tag}</span></button>`);
+    }
+    listEl.innerHTML = items.join('');
+    listEl.querySelectorAll('[data-hidx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        jumpToHistory(Number(btn.dataset.hidx));
+        toggleHistoryPopover(false);
+      });
+    });
+  }
+  function toggleHistoryPopover(force) {
+    const pop = $('#historyPopover');
+    if (!pop) return;
+    const open = typeof force === 'boolean' ? force : !pop.classList.contains('open');
+    pop.classList.toggle('open', open);
+    pop.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) {
+      const title = $('#histPopTitle');
+      if (title) title.textContent = L('Riwayat Perubahan', 'Change History');
+      renderHistoryList();
+    }
+  }
   function updateUndoUI() {
     $('#btnUndo').disabled = hist.idx <= 0;
     $('#btnRedo').disabled = hist.idx >= hist.stack.length - 1;
+    const hb = $('#btnHistory');
+    if (hb) hb.disabled = hist.stack.length === 0;
+    const pop = $('#historyPopover');
+    if (pop && pop.classList.contains('open')) renderHistoryList();
   }
 
   const canvas = $('#previewCanvas');
@@ -1257,6 +1374,8 @@
       if ($('#exportSettingsModal').classList.contains('open')) { $('#exportSettingsModal').classList.remove('open'); return; }
       if ($('#draftModal').classList.contains('open')) { $('#draftModal').classList.remove('open'); return; }
       if ($('#resetModal') && $('#resetModal').classList.contains('open')) { $('#resetModal').classList.remove('open'); return; }
+      if ($('#stripPreviewModal') && $('#stripPreviewModal').classList.contains('open')) { closeStripPreviewModal(); return; }
+      if ($('#historyPopover') && $('#historyPopover').classList.contains('open')) { toggleHistoryPopover(false); return; }
       if ($('#localFontModal') && $('#localFontModal').classList.contains('open')) { $('#localFontModal').classList.remove('open'); return; }
       if (document.querySelector('.c-sel.open')) { closeAllCustomSelects(); return; }
       if (state.multiSelectUids) state.multiSelectUids.clear();
@@ -1601,7 +1720,62 @@
     }
     else if (act === 'panoramaSplit') { applyPanoramaSplit(); }
     else if (act === 'openSlot') { document.querySelector('.ws').classList.remove('hide-right'); openRightTab('slot'); }
-    else if (act === 'clearMulti') {
+    else if (act === 'distH' || act === 'distV' || act === 'matchSize') {
+      const selSlotIdxs = Array.from(state.multiSelectUids || [])
+        .filter(u => String(u).startsWith('slot:'))
+        .map(u => parseInt(String(u).split(':')[1], 10))
+        .filter(i => !Number.isNaN(i) && pg.slots && pg.slots[i]);
+      const minNeed = act === 'matchSize' ? 2 : 3;
+      if (selSlotIdxs.length < minNeed) {
+        showToast(act === 'matchSize'
+          ? L('Pilih minimal 2 slot foto untuk menyamakan ukuran.','Select at least 2 photo slots to match size.')
+          : L('Pilih minimal 3 slot foto untuk sebar rata.','Select at least 3 photo slots to distribute evenly.'));
+        return;
+      }
+      pg.slotBoxes = pg.slotBoxes || {};
+      const tpl = (typeof E.getTemplateById === 'function' ? E.getTemplateById(pg.templateId) : null) || { slots: [] };
+      const aSlots = E.getAdaptedSlots(tpl, canvas.width || 1000, canvas.height || 1000);
+      const getBox = (i) => [...((pg.slotBoxes && pg.slotBoxes[i]) || aSlots[i] || [0.1, 0.1, 0.3, 0.3])];
+      if (act === 'matchSize') {
+        const refIdx = selSlotIdxs.includes(state.activeSlotIdx) ? state.activeSlotIdx : selSlotIdxs[0];
+        const refBox = getBox(refIdx);
+        selSlotIdxs.forEach(i => {
+          const b = getBox(i);
+          pg.slotBoxes[i] = [b[0], b[1], refBox[2], refBox[3]];
+        });
+        pushHistory(L('Samakan Ukuran Slot','Match Slot Sizes')); refreshAll();
+        showToast(L('Ukuran slot berhasil disamakan.','Slot sizes matched.'));
+        return;
+      }
+      const items = selSlotIdxs.map(i => ({ idx: i, box: getBox(i) }));
+      if (act === 'distH') {
+        items.sort((a, b) => a.box[0] - b.box[0]);
+        const minX = items[0].box[0];
+        const maxRight = Math.max(...items.map(it => it.box[0] + it.box[2]));
+        const totalW = items.reduce((s, it) => s + it.box[2], 0);
+        const gap = (maxRight - minX - totalW) / (items.length - 1);
+        let curX = minX;
+        items.forEach(it => {
+          pg.slotBoxes[it.idx] = [curX, it.box[1], it.box[2], it.box[3]];
+          curX += it.box[2] + gap;
+        });
+        pushHistory(L('Sebar Rata Horizontal','Distribute Horizontally')); refreshAll();
+        showToast(L('Slot tersebar rata horizontal.','Slots distributed horizontally.'));
+      } else {
+        items.sort((a, b) => a.box[1] - b.box[1]);
+        const minY = items[0].box[1];
+        const maxBot = Math.max(...items.map(it => it.box[1] + it.box[3]));
+        const totalH = items.reduce((s, it) => s + it.box[3], 0);
+        const gap = (maxBot - minY - totalH) / (items.length - 1);
+        let curY = minY;
+        items.forEach(it => {
+          pg.slotBoxes[it.idx] = [it.box[0], curY, it.box[2], it.box[3]];
+          curY += it.box[3] + gap;
+        });
+        pushHistory(L('Sebar Rata Vertikal','Distribute Vertically')); refreshAll();
+        showToast(L('Slot tersebar rata vertikal.','Slots distributed vertically.'));
+      }
+    } else if (act === 'clearMulti') {
       if (state.multiSelectUids) state.multiSelectUids.clear();
       state.multiSelectMode = false;
       renderLayerPanel();
@@ -1944,8 +2118,9 @@
       }
     });
     const availPhotos = state.photos.filter(ph => !lockedPhotoIds.has(ph.id));
+    state.arrangeSeed = (state.arrangeSeed || 0) + 1;
     const genPages = availPhotos.length
-      ? E.autoArrangePages(availPhotos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle })
+      ? E.autoArrangePages(availPhotos, state.mode, null, $('#inpTitle').value, $('#inpSub').value, sp, { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: true, hasLockedCover: lockedMap.has(0), seed: state.arrangeSeed, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle })
       : [];
     if (lockedMap.size) {
       const merged = [];
@@ -1965,9 +2140,11 @@
     state.activeSlotIdx = 0;
     const _arrPg = state.pages[state.activePageIdx];
     state.selectedLayerUid = (_arrPg && _arrPg.slots && _arrPg.slots.length) ? 'slot:0' : '';
-    refreshAll();
+    pushHistory(L('Susun Otomatis #' + state.arrangeSeed, 'Auto Arrange #' + state.arrangeSeed));
+    refreshAll(true);
     renderStrip(true);
     triggerCanvasAnim('pg-anim-next');
+    showToast(L('Susunan otomatis variasi #' + state.arrangeSeed + ' diterapkan.', 'Auto-arrange variation #' + state.arrangeSeed + ' applied.'));
   });
 
   if ($('#btnTogglePageLock')) {
@@ -2075,27 +2252,67 @@
     if (!btn) return;
     const sp = E.SERIES_PRESETS.find(x => x.id === btn.dataset.series);
     if (!sp) return;
+    const lockedMap = new Map();
+    const lockedPhotoIds = new Set();
+    state.pages.forEach((pg, idx) => {
+      if (pg && pg.locked) {
+        lockedMap.set(idx, pg);
+        (pg.slots || []).forEach(sl => { if (sl && sl.photoId) lockedPhotoIds.add(sl.photoId); });
+      }
+    });
+    const availPhotos = lockedMap.size
+      ? state.photos.filter(ph => !lockedPhotoIds.has(ph.id))
+      : state.photos;
+    const activeSeq = (state.mode === 'magazine' ? sp.magazineSeq : sp.carouselSeq) || [];
+    const firstFrame = (activeSeq[0] && activeSeq[0].frameId) || (state.mode === 'magazine' ? 'clean' : state.frameId);
+    const targetPages = Math.max(1, state.pages.length || 10);
+    state.arrangeSeed = 0;
     state.seriesId = sp.id;
     state.themeId = sp.themeId;
     state.textureId = sp.textureId;
-    state.pages.forEach(p => { if (p && !p.locked) p.bgColor = ''; });
     state.fontId = sp.fontId;
-    if (state.mode === 'magazine') state.frameId = 'clean';
-    state.pageCount = 10;
-    state.pages = E.autoArrangePages(
-      state.photos,
+    state.frameId = firstFrame;
+    state.pages.forEach(p => { if (p && !p.locked) p.bgColor = ''; });
+    const genCount = lockedMap.size ? Math.max(1, targetPages - lockedMap.size) : (state.photos.length ? targetPages : 10);
+    state.pageCount = lockedMap.size ? targetPages : genCount;
+    const genPages = E.autoArrangePages(
+      availPhotos,
       state.mode,
-      10,
+      genCount,
       $('#inpTitle').value || L('Momen Spesial', 'Special Moments'),
       $('#inpSub').value || '12.12.26',
       sp,
-      { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: false, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle }
+      { presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, autoPageCount: false, hasLockedCover: lockedMap.has(0), strictSeries: true, seed: 0, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle }
     );
-    state.activePageIdx = 0;
+    if (lockedMap.size) {
+      const merged = [];
+      let gi = 0;
+      const maxLen = Math.max(targetPages, genPages.length + lockedMap.size);
+      for (let i = 0; i < maxLen; i++) {
+        if (lockedMap.has(i)) merged.push(lockedMap.get(i));
+        else if (gi < genPages.length) merged.push(genPages[gi++]);
+      }
+      while (gi < genPages.length) merged.push(genPages[gi++]);
+      state.pages = merged;
+    } else {
+      state.pages = genPages;
+    }
+    state.activePageIdx = Math.min(state.activePageIdx, Math.max(0, state.pages.length - 1));
     state.activeSlotIdx = 0;
-    const _spFirstPg = state.pages[0];
-    state.selectedLayerUid = (_spFirstPg && _spFirstPg.slots && _spFirstPg.slots.length) ? 'slot:0' : '';
-    refreshAll();
+    const _spCurPg = state.pages[state.activePageIdx];
+    state.selectedLayerUid = (_spCurPg && _spCurPg.slots && _spCurPg.slots.length) ? 'slot:0' : '';
+    pushHistory(L('Series: ' + sp.nameId, 'Series: ' + sp.nameEn));
+    refreshAll(true);
+    if (lockedMap.size) {
+      showToast(L(`${lockedMap.size} halaman terkunci dipertahankan.`, `${lockedMap.size} locked page(s) preserved.`));
+    }
+  });
+  $('#seriesList').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('[data-series]');
+    if (!card || e.target.closest('.preset-acts')) return;
+    e.preventDefault();
+    card.click();
   });
 
   function deleteSlotAt(delIdx) {
@@ -3730,6 +3947,82 @@
     } else requestMonitorFullscreen(ov);
   });
   if ($('#btnClosePresent')) $('#btnClosePresent').addEventListener('click', closePresentationMode);
+
+  // History popover wiring
+  if ($('#btnHistory')) $('#btnHistory').addEventListener('click', (e) => { e.stopPropagation(); toggleHistoryPopover(); });
+  if ($('#btnCloseHistory')) $('#btnCloseHistory').addEventListener('click', () => toggleHistoryPopover(false));
+  document.addEventListener('click', (e) => {
+    const pop = $('#historyPopover');
+    if (pop && pop.classList.contains('open') && !pop.contains(e.target) && e.target !== $('#btnHistory')) {
+      toggleHistoryPopover(false);
+    }
+  });
+
+  // Seamless Panoramic Strip Preview (Carousel / Multi-Page)
+  function renderStripPreviewModal() {
+    const track = $('#stripTrack');
+    if (!track) return;
+    const preset = getActivePreset();
+    const targetH = window.innerWidth < 768 ? 360 : 520;
+    const ratio = preset.w / Math.max(1, preset.h);
+    const tileW = Math.round(targetH * ratio);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const cw = Math.round(tileW * dpr);
+    const ch = Math.round(targetH * dpr);
+    const titleEl = $('#stripModalTitle');
+    const subEl = $('#stripModalSub');
+    const seamsLbl = $('#lblStripSeams');
+    if (titleEl) titleEl.textContent = state.mode === 'carousel'
+      ? L('Pratinjau Strip Panoramik Carousel', 'Carousel Seamless Strip Preview')
+      : L('Pratinjau Bentang Halaman Berurutan', 'Sequential Spread Strip Preview');
+    if (subEl) subEl.textContent = L(
+      'Periksa sambungan antar-slide tanpa celah. Klik slide untuk langsung mengedit.',
+      'Check edge-to-edge continuity across slides. Click any slide to jump and edit.'
+    );
+    if (seamsLbl) seamsLbl.textContent = L('Garis Batas Slide', 'Slide Seam Lines');
+    track.classList.toggle('show-seams', $('#chkStripSeams') ? $('#chkStripSeams').checked : true);
+    track.innerHTML = state.pages.map((pg, i) =>
+      `<button type="button" class="strip-slide" data-spg="${i}" title="${L('Loncat ke halaman', 'Jump to page')} ${i + 1}">` +
+      `<canvas width="${cw}" height="${ch}"></canvas>` +
+      `<span class="strip-slide-lbl">${state.mode === 'carousel' ? 'Slide' : 'Spread'} ${i + 1}</span>` +
+      `</button>`
+    ).join('');
+    track.querySelectorAll('.strip-slide canvas').forEach((tc, i) => {
+      E.renderPageToCanvas(tc, state.pages[i], {
+        preset, themeId: state.themeId, textureId: state.textureId,
+        frameId: state.frameId, fontId: state.fontId,
+        photoMap: state.photoMap, customStickerMap: state.customStickerMap,
+        brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
+        pageNum: i + 1, totalPages: state.pages.length
+      });
+    });
+    track.querySelectorAll('[data-spg]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activePageIdx = Number(btn.dataset.spg);
+        closeStripPreviewModal();
+        refreshAll(true);
+      });
+    });
+  }
+  function openStripPreviewModal() {
+    const ov = $('#stripPreviewModal');
+    if (!ov) return;
+    ov.classList.add('open');
+    ov.setAttribute('aria-hidden', 'false');
+    renderStripPreviewModal();
+  }
+  function closeStripPreviewModal() {
+    const ov = $('#stripPreviewModal');
+    if (!ov) return;
+    ov.classList.remove('open');
+    ov.setAttribute('aria-hidden', 'true');
+  }
+  if ($('#btnStripPreview')) $('#btnStripPreview').addEventListener('click', openStripPreviewModal);
+  if ($('#btnCloseStrip')) $('#btnCloseStrip').addEventListener('click', closeStripPreviewModal);
+  if ($('#chkStripSeams')) $('#chkStripSeams').addEventListener('change', (e) => {
+    const track = $('#stripTrack');
+    if (track) track.classList.toggle('show-seams', !!e.target.checked);
+  });
   if ($('#btnPresPrev')) $('#btnPresPrev').addEventListener('click', () => {
     if (presentIdx > 0) { presentIdx--; renderPresentationPage(); }
   });

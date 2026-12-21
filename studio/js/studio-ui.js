@@ -155,10 +155,10 @@
       $('#selFrame').innerHTML = Object.values(E.FRAMES).map(f => `<option value="${f.id}">${ctx.EN ? f.labelEn : f.labelId}</option>`).join('');
       $('#selSticker').innerHTML = Object.values(E.STICKERS).map(s => `<option value="${s.id}">${ctx.EN ? s.labelEn : s.labelId}</option>`).join('');
       $('#selMomentType').innerHTML = Object.entries(E.MOMENT_TYPES).map(([k, v]) => `<option value="${k}">${ctx.EN ? (v.nameEn || v.nameId) : v.nameId}</option>`).join('');
-      $('#selFont').innerHTML = Object.values(E.FONT_PAIRINGS).map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+      $('#selFont').innerHTML = Object.values(E.FONT_PAIRINGS).map(f => `<option value="${escHtml(f.id)}">${escHtml(f.name)}</option>`).join('');
       $('#selSlotFilter').innerHTML = Object.values(E.PHOTO_FILTERS).map(f => `<option value="${f.id}">${ctx.EN ? f.labelEn : f.labelId}</option>`).join('');
       $('#selCustomSticker').innerHTML = state.customStickers.length
-        ? state.customStickers.map(s => `<option value="${s.id}">${s.name}</option>`).join('')
+        ? state.customStickers.map(s => `<option value="${escHtml(s.id)}">${escHtml(s.name)}</option>`).join('')
         : `<option value="">${L('(Belum ada PNG diunggah)','(No PNG uploaded yet)')}</option>`;
       const slShp = $('#slSlotShape');
       if (slShp) {
@@ -198,9 +198,14 @@
           const svg = tpl ? E.renderTemplateSvg(tpl, _isSp, _prAr) : '';
           const hasOrn = !_isSp && item && item.stickerId && item.stickerId !== 'none';
           const hasTxt = !!(tpl && (tpl.hasTitle || tpl.hasQuote || tpl.bottomTitle));
-          return `<span class="sp-mini" title="${_isSp ? 'Spread' : 'Slide'} ${idx + 1}">
+          const hasTex = !!(item && typeof item.textureId === 'string' && item.textureId.startsWith('img:'));
+          const isBw = !!(item && (item.filter === 'bw' || item.filter === 'noir'));
+          const tipParts = [`${_isSp ? 'Spread' : 'Slide'} ${idx + 1}`];
+          if (hasTex) tipParts.push(L('Tekstur', 'Texture'));
+          if (isBw) tipParts.push('B&W');
+          return `<span class="sp-mini${isBw ? ' is-bw' : ''}" title="${tipParts.join(' · ')}">
             ${svg}
-            ${(hasOrn || hasTxt) ? `<span class="sp-dots">${hasOrn ? '<i class="sp-dot-orn"></i>' : ''}${hasTxt ? '<i class="sp-dot-txt"></i>' : ''}</span>` : ''}
+            ${(hasOrn || hasTxt || hasTex) ? `<span class="sp-dots">${hasOrn ? '<i class="sp-dot-orn"></i>' : ''}${hasTxt ? '<i class="sp-dot-txt"></i>' : ''}${hasTex ? '<i class="sp-dot-tex"></i>' : ''}</span>` : ''}
           </span>`;
         }).join('');
         return `<div role="button" tabindex="0" class="sp-card ${sp.id === state.seriesId ? 'act' : ''}" data-series="${sp.id}">
@@ -336,7 +341,7 @@
               <span class="font-card-sample" style="font-family:${safeFontAttr(f.title)};font-weight:${fw};font-style:${fst}">Aa Bb</span>
               <span class="font-card-script" style="font-family:${safeFontAttr(f.script)};font-weight:400">Story</span>
             </div>
-            <span class="font-card-name" style="font-family:${safeFontAttr(f.sans)}">${f.name}</span>
+            <span class="font-card-name" style="font-family:${safeFontAttr(f.sans)}">${escHtml(f.name)}</span>
           </button>`;
         }).join('');
         if (document.fonts && typeof document.fonts.load === 'function' && !fng.dataset.fontsTriggered) {
@@ -537,7 +542,7 @@
         const cnt = usedCounts.get(p.id) || 0;
         const isSel = state.trayMulti && state.selectedPhotoIds.has(p.id);
         const chk = state.trayMulti ? `<span class="ph-chk">${isSel ? ic('check', 10) : ''}</span>` : '';
-        return `<div class="ph-item ${cnt ? 'used' : ''} ${isSel ? 'sel' : ''}" draggable="${state.trayMulti ? 'false' : 'true'}" data-ph="${p.id}" title="${p.name} (${p.w}×${p.h})"><img src="${p.url}" alt="">${chk}<span class="ph-badge">${cnt ? ic('check', 10) + (cnt > 1 ? ' ' + cnt : '') : (i + 1)}</span></div>`;
+        return `<div class="ph-item ${cnt ? 'used' : ''} ${isSel ? 'sel' : ''}" draggable="${state.trayMulti ? 'false' : 'true'}" data-ph="${escHtml(p.id)}" title="${escHtml(p.name)} (${p.w}×${p.h})"><img src="${p.url}" alt="">${chk}<span class="ph-badge">${cnt ? ic('check', 10) + (cnt > 1 ? ' ' + cnt : '') : (i + 1)}</span></div>`;
       }).join('');
     }
 
@@ -661,7 +666,30 @@
     }
 
     function renderPreFlight() {
-      const warns = E.runPreFlight(state.pages, getActivePreset(), state.photoMap);
+      const pr = getActivePreset();
+      const warns = E.runPreFlight(state.pages, pr, state.photoMap).slice();
+      if (pr && pr.isSpread) {
+        let gutterCross = 0;
+        const gMin = 0.485, gMax = 0.515;
+        state.pages.forEach(pg => {
+          if (pg.slotBoxes) {
+            Object.values(pg.slotBoxes).forEach(b => {
+              if (Array.isArray(b) && b.length >= 4) {
+                const x1 = b[0], x2 = b[0] + b[2];
+                // Only warn for narrow/partial crossings or non-full-bleed boxes
+                if (x1 < gMin && x2 > gMax && b[2] < 0.85) gutterCross++;
+              }
+            });
+          }
+          if (Array.isArray(pg.extraTexts)) {
+            pg.extraTexts.forEach(xt => {
+              const cx = xt.x != null ? xt.x : 0.5;
+              if (cx > gMin - 0.04 && cx < gMax + 0.04 && !xt.hidden) gutterCross++;
+            });
+          }
+        });
+        if (gutterCross > 0) warns.push({ type: 'gutter', count: gutterCross });
+      }
       const box = $('#preFlightBox');
       const wf3 = $('#wfStep3');
       const wfPh = $('#wfPhotoCnt');
@@ -675,10 +703,11 @@
       } else {
         const totalW = warns.reduce((a, b) => a + b.count, 0);
         box.className = 'pf-box wn';
-        box.innerHTML = warns.map(w => w.type === 'empty'
-          ? `• ${w.count} ${L('slot foto masih kosong.','photo slot(s) still empty.')}`
-          : `• ${w.count} ${L('foto beresolusi rendah untuk ukuran output ini.','photo(s) may be low-res for this size.')}`
-        ).join('<br>');
+        box.innerHTML = warns.map(w => {
+          if (w.type === 'empty') return `• ${w.count} ${L('slot foto masih kosong.','photo slot(s) still empty.')}`;
+          if (w.type === 'gutter') return `• ${w.count} ${L('elemen berada di lipatan tengah (gutter) — periksa agar teks/wajah tidak terpotong jilid.','element(s) near center fold (gutter) — verify text/faces avoid spine trim.')}`;
+          return `• ${w.count} ${L('foto beresolusi rendah untuk ukuran output ini.','photo(s) may be low-res for this size.')}`;
+        }).join('<br>');
         if (wf3) { wf3.className = 'wf-step wn'; wf3.innerHTML = `${ic('alert', 12)} 3. ${totalW} ${L('Catatan', 'Warning(s)')}`; }
       }
     }
@@ -691,8 +720,11 @@
         bar.innerHTML = `
           <div class="ctx-grp">
             <b>${state.multiSelectUids.size} ${L('Layer Terpilih','Layers Selected')}</b>
+            <button type="button" class="btn sm" data-ctx="distH" title="${L('Sebar Rata Horizontal','Distribute Horizontally')}">${L('Rata H','Dist H')}</button>
+            <button type="button" class="btn sm" data-ctx="distV" title="${L('Sebar Rata Vertikal','Distribute Vertically')}">${L('Rata V','Dist V')}</button>
+            <button type="button" class="btn sm" data-ctx="matchSize" title="${L('Samakan Ukuran Slot Terpilih','Match Selected Slot Size')}">${L('Samakan','Match')}</button>
             <button type="button" class="btn sm pr" data-ctx="openLayer">${ic('sliders', 13)}${L('Align & Grup','Align & Group')}</button>
-            <button type="button" class="btn sm" data-ctx="clearMulti">${ic('close', 13)}${L('Batal Multi-Pilih','Clear Multi-Select')}</button>
+            <button type="button" class="btn sm" data-ctx="clearMulti">${ic('close', 13)}${L('Batal','Clear')}</button>
           </div>`;
         return;
       }

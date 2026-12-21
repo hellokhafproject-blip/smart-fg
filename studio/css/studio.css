@@ -409,3 +409,343 @@
   .hp-toast{position:fixed;right:16px;bottom:16px;z-index:9999;max-width:340px;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);box-shadow:0 12px 32px rgba(0,0,0,.38);font-size:12.5px;line-height:1.45;display:flex;align-items:flex-start;gap:10px}
   .hp-toast b{display:block;margin-bottom:2px;font-size:13px}
   .hp-toast button{border:0;background:none;color:var(--mu);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+
+/* v4.7.4 Motion UX: Right Inspector tab reveal, Accordion body reveal, Pre-Flight Jump pulse */
+@keyframes rPanelIn { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes rAccIn { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes slotJumpPulse { 0% { opacity: .65; transform: scale(.985); } 50% { opacity: 1; transform: scale(1.01); } 100% { opacity: 1; transform: scale(1); } }
+.r-pane.act { animation: rPanelIn .2s cubic-bezier(.22, 1, .36, 1) both; }
+.r-acc[open] > .r-acc-body { animation: rAccIn .18s cubic-bezier(.22, 1, .36, 1) both; }
+.slot-jump-pulse { animation: slotJumpPulse .28s cubic-bezier(.22, 1, .36, 1); }
+[data-anim="none"] .r-pane.act, [data-anim="none"] .r-acc[open] > .r-acc-body, [data-anim="none"] .slot-jump-pulse { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .r-pane.act, .r-acc[open] > .r-acc-body, .slot-jump-pulse { animation: none !important; transition: none !important; } }
+
+/* v4.8.0 Client Proofing Export Mode */
+.exp-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:10px;background:var(--pn2);border:1px solid var(--bd);margin:6px 0 10px}
+.exp-mode-tab{appearance:none;border:0;background:transparent;color:var(--mu);font:inherit;font-size:12px;font-weight:700;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background-color .18s ease,color .18s ease,transform .16s cubic-bezier(.22,1,.36,1)}
+.exp-mode-tab.act{background:var(--pr);color:var(--on,#fff)}
+.exp-mode-tab:active{transform:scale(.97)}
+.proof-est-box{font-size:11.5px;color:var(--mu);background:var(--pn2);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;line-height:1.45}
+.proof-est-box b{color:var(--tx)}
+.proof-done-box{display:none;flex-direction:column;gap:8px;margin-top:6px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--pr) 10%,var(--pn2));border:1px solid color-mix(in srgb,var(--pr) 32%,var(--bd))}
+.proof-done-box.show{display:flex;animation:rPanelIn .2s cubic-bezier(.22,1,.36,1) both}
+.proof-wa-msg{width:100%;min-height:68px;resize:vertical;font:inherit;font-size:11.5px;line-height:1.45;padding:7px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+
+/* ===== Tahap A: Cross-Device Ergonomics, Touch Targets & Readability Floor (v4.12.0) ===== */
+.wf-bar,
+.wf-step,
+.ctx-bar,
+.rpanel h4,
+.r-acc>summary,
+.tpl-btn,
+.sp-card small,
+.tray-tools .c-sel-btn,
+.tray-tools .btn {
+  font-size: 11.5px;
+}
+.vpick-card {
+  font-size: 11px;
+  line-height: 1.3;
+}
+.lbtn {
+  min-width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+.btn:focus-visible,
+.wf-step:focus-visible,
+.lbtn:focus-visible,
+.r-acc>summary:focus-visible,
+.vpick-card:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pr) 78%, #fff);
+  outline-offset: 2px;
+}
+
+/* Tablet Ergonomics (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .stage-tools { gap: 6px; }
+  .stage-tools label { font-size: 11.5px !important; }
+  .stage-tools .btn.sm,
+  .ctx-bar .btn.sm {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  .stage-tools .seg button {
+    min-height: 34px;
+    padding: 4px 10px !important;
+    font-size: 11.5px;
+  }
+}
+
+/* Mobile Ergonomics (<= 767px) */
+@media (max-width: 767px) {
+  .bar .btn.sm {
+    min-height: 38px;
+    padding: 0 11px;
+    font-size: 11.5px;
+  }
+  .wf-bar .wf-step,
+  .wf-bar .btn.sm {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+  .mob-tabs .btn.sm {
+    min-height: 38px;
+    font-size: 12px;
+  }
+  #stageInfo { font-size: 11.5px !important; }
+  .stage-tools .btn.sm,
+  .ctx-bar .btn,
+  .ctx-bar .btn.sm {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  .stage-tools .seg button {
+    min-height: 34px;
+    padding: 4px 9px !important;
+    font-size: 11.5px;
+  }
+}
+
+/* Touch / Coarse Pointer Safety Floor */
+@media (pointer: coarse) {
+  .lbtn {
+    min-width: 36px;
+    height: 36px;
+  }
+  .r-acc>summary {
+    min-height: 42px;
+  }
+}
+
+/* Short Laptop Viewport Breathing Room */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .wf-bar { padding: 4px 12px; }
+  .bar { padding-top: 5px; padding-bottom: 5px; }
+  .stage-top { gap: 5px; }
+}
+
+/* ==================== Tahap C: History Popover & Seamless Strip Preview ==================== */
+.hist-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.hist-pop {
+  display: none;
+  position: fixed;
+  top: 52px;
+  left: 16px;
+  width: min(300px, calc(100vw - 24px));
+  max-height: min(380px, 65vh);
+  background: var(--sf, #fff);
+  border: 1px solid var(--ln, #e2e8f0);
+  border-radius: 12px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+  z-index: 95;
+  overflow: hidden;
+  flex-direction: column;
+}
+.hist-pop.open {
+  display: flex;
+}
+.hist-pop-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--ln, #e2e8f0);
+  font-size: 12px;
+  font-weight: 700;
+}
+.hist-list {
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hist-item {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--tx, #1e293b);
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+.hist-item:hover {
+  background: rgba(59, 130, 246, 0.08);
+}
+.hist-item.act {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+  font-weight: 700;
+}
+.hist-item.fut {
+  opacity: 0.52;
+}
+.hist-item .hist-step {
+  font-size: 10.5px;
+  color: var(--mu, #64748b);
+  white-space: nowrap;
+}
+
+.strip-ov {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.94);
+  z-index: 120;
+  flex-direction: column;
+  color: #f8fafc;
+}
+.strip-ov.open {
+  display: flex;
+}
+.strip-ov-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.strip-ov-body {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  padding: 20px 24px;
+  -webkit-overflow-scrolling: touch;
+}
+.strip-track {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 0 auto;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  background: #0f172a;
+}
+.strip-slide {
+  position: relative;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  flex: 0 0 auto;
+  display: block;
+}
+.strip-slide canvas {
+  display: block;
+  height: min(62vh, 520px);
+  width: auto;
+}
+.strip-track.show-seams .strip-slide + .strip-slide::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  z-index: 2;
+}
+.strip-slide-lbl {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .strip-slide canvas {
+    height: min(50vh, 360px);
+  }
+  .strip-ov-body {
+    padding: 14px 10px;
+  }
+}
+
+/* Tahap 3: Indikator tekstur & filter B&W pada pratinjau Series Preset */
+.sp-dot-tex {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #d97706;
+  display: inline-block;
+}
+.sp-mini.is-bw {
+  background: #1e293b !important;
+  border-color: rgba(148, 163, 184, 0.55) !important;
+}
+.sp-mini.is-bw svg {
+  filter: grayscale(1) contrast(1.1);
+}
+
+/* ==================== Two-Way Accordion & Popover Motion (v5.0.1) ==================== */
+@supports (interpolate-size: allow-keywords) {
+  details.r-acc::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: block-size .24s cubic-bezier(.22, 1, .36, 1), opacity .18s ease, content-visibility .24s allow-discrete;
+  }
+  details.r-acc[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+@keyframes histPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.hist-pop.open {
+  animation: histPopIn .2s cubic-bezier(.22, 1, .36, 1) both;
+}
+.strip-ov.open {
+  animation: rAccIn .22s cubic-bezier(.22, 1, .36, 1) both;
+}
+.hist-item,
+.sp-card,
+.l-row {
+  transition: background-color .16s ease, border-color .16s ease, transform .16s cubic-bezier(.22, 1, .36, 1);
+}
+[data-anim="none"] details.r-acc::details-content,
+[data-anim="none"] .hist-pop.open,
+[data-anim="none"] .strip-ov.open,
+[data-anim="none"] .hist-item,
+[data-anim="none"] .sp-card,
+[data-anim="none"] .l-row {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  details.r-acc::details-content,
+  .hist-pop.open,
+  .strip-ov.open,
+  .hist-item,
+  .sp-card,
+  .l-row {
+    animation: none !important;
+    transition: none !important;
+  }
+}
