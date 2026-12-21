@@ -190,7 +190,9 @@
       const _isSp = state.mode === 'magazine';
       const _prAr = _pr.w / Math.max(1, _pr.h);
       $('#seriesList').innerHTML = E.SERIES_PRESETS.map(sp => {
-        const thBg = (E.THEMES[sp.themeId] && E.THEMES[sp.themeId].bg) || '#222';
+        const thObj = E.THEMES[sp.themeId] || {};
+        const thBg = thObj.bg || '#222';
+        const thInk = thObj.text || thObj.ink || '#f1f5f9';
         const seq = (_isSp ? sp.magazineSeq : sp.carouselSeq) || [];
         const previewItems = Array.from({ length: 10 }, (_, idx) => seq[Math.min(idx, Math.max(0, seq.length - 1))] || {});
         const miniHtml = previewItems.map((item, idx) => {
@@ -203,7 +205,8 @@
           const tipParts = [`${_isSp ? 'Spread' : 'Slide'} ${idx + 1}`];
           if (hasTex) tipParts.push(L('Tekstur', 'Texture'));
           if (isBw) tipParts.push('B&W');
-          return `<span class="sp-mini${isBw ? ' is-bw' : ''}" title="${tipParts.join(' · ')}">
+          const miniStyle = isBw ? '' : ` style="background:${thBg};color:${thInk};border-color:color-mix(in srgb,${thInk} 26%,transparent)"`;
+          return `<span class="sp-mini${isBw ? ' is-bw' : ''}"${miniStyle} title="${tipParts.join(' · ')}">
             ${svg}
             ${(hasOrn || hasTxt || hasTex) ? `<span class="sp-dots">${hasOrn ? '<i class="sp-dot-orn"></i>' : ''}${hasTxt ? '<i class="sp-dot-txt"></i>' : ''}${hasTex ? '<i class="sp-dot-tex"></i>' : ''}</span>` : ''}
           </span>`;
@@ -337,9 +340,8 @@
           const delBtn = f.isCustom ? `<span class="font-del-btn" data-delfont="${f.id}" title="${L('Hapus Font','Delete Font')}">&times;</span>` : '';
           return `<button type="button" class="font-card ${f.id === state.fontId ? 'act' : ''}" data-vfnt="${f.id}" title="${String(f.name || '').replace(/"/g, '&quot;')}">
             ${delBtn}
-            <div class="font-card-pair">
-              <span class="font-card-sample" style="font-family:${safeFontAttr(f.title)};font-weight:${fw};font-style:${fst}">Aa Bb</span>
-              <span class="font-card-script" style="font-family:${safeFontAttr(f.script)};font-weight:400">Story</span>
+            <div class="font-card-pair" style="justify-content:flex-start">
+              <span class="font-card-sample" style="font-family:${safeFontAttr(f.title)};font-weight:${fw};font-style:${fst};font-size:21px">Aa Bb</span>
             </div>
             <span class="font-card-name" style="font-family:${safeFontAttr(f.sans)}">${escHtml(f.name)}</span>
           </button>`;
@@ -359,6 +361,83 @@
             document.fonts.addEventListener('loadingdone', () => { drawPreview(); renderStrip(); });
           }
         }
+      }
+    }
+
+    function renderFontMixUI() {
+      const box = $('#fmBox');
+      const grid = $('#fontGrid');
+      const tPreset = $('#fmTabPreset');
+      const tMix = $('#fmTabMix');
+      if (!box || !grid || !tPreset || !tMix) return;
+      const fm = state.fontMix || (state.fontMix = { enabled: false, title: 'boska', accent: 'telma', sans: 'switzer', lockup: 'stack' });
+      tPreset.classList.toggle('act', !fm.enabled);
+      tMix.classList.toggle('act', !!fm.enabled);
+      grid.style.display = fm.enabled ? 'none' : '';
+      box.classList.toggle('open', !!fm.enabled);
+
+      const catLabel = { serif: L('Serif — Editorial', 'Serif — Editorial'), sans: L('Sans — Bersih / Folio', 'Sans — Clean / Folio'), display: L('Display — Kontras', 'Display — Contrast'), script: L('Script — Aksen', 'Script — Accent') };
+      const buildOpts = (selId, includeNone) => {
+        const groups = ['serif', 'sans', 'display', 'script'];
+        const noneOpt = includeNone ? `<option value="none"${selId === 'none' ? ' selected' : ''}>${L('— Tanpa Aksen —', '— No Accent —')}</option>` : '';
+        return noneOpt + groups.map(g => {
+          const items = (E.FONT_MIX_CATALOG || []).filter(f => f.cat === g);
+          if (!items.length) return '';
+          return `<optgroup label="${catLabel[g]}">${items.map(f => `<option value="${f.id}"${f.id === selId ? ' selected' : ''}>${f.name} · ${L(f.moodId, f.moodEn)}</option>`).join('')}</optgroup>`;
+        }).join('');
+      };
+      const sTitle = $('#fmSelTitle'), sAccent = $('#fmSelAccent'), sSans = $('#fmSelSans');
+      if (sTitle && sTitle.dataset.ready !== '1') {
+        sTitle.innerHTML = buildOpts(fm.title, false);
+        sTitle.dataset.ready = '1';
+      } else if (sTitle) sTitle.value = fm.title;
+      if (sAccent && sAccent.dataset.ready !== '1') {
+        sAccent.innerHTML = buildOpts(fm.accent || 'none', true);
+        sAccent.dataset.ready = '1';
+      } else if (sAccent) sAccent.value = fm.accent || 'none';
+      if (sSans && sSans.dataset.ready !== '1') {
+        sSans.innerHTML = buildOpts(fm.sans, false);
+        sSans.dataset.ready = '1';
+      } else if (sSans) sSans.value = fm.sans;
+
+      const tItem = E.getFontMixItem ? E.getFontMixItem(fm.title) : null;
+      const aItem = fm.accent && fm.accent !== 'none' && E.getFontMixItem ? E.getFontMixItem(fm.accent) : null;
+      const sItem = E.getFontMixItem ? E.getFontMixItem(fm.sans) : null;
+      const prev = $('#fmPreview');
+      if (prev) {
+        prev.dataset.lockup = fm.lockup || 'stack';
+        const pt = $('#fmPrevTitle'), pa = $('#fmPrevAccent'), ps = $('#fmPrevSans');
+        if (pt && tItem) {
+          pt.style.fontFamily = tItem.family;
+          pt.style.fontWeight = String(tItem.weight || 400);
+          pt.style.fontStyle = tItem.style || 'normal';
+        }
+        if (pa) {
+          if (aItem) {
+            pa.style.display = '';
+            pa.style.fontFamily = aItem.family;
+            pa.style.fontWeight = String(aItem.weight || 400);
+            pa.style.fontStyle = aItem.style || 'normal';
+          } else {
+            pa.style.display = 'none';
+          }
+        }
+        if (ps && sItem) {
+          ps.style.fontFamily = sItem.family;
+          ps.style.fontWeight = String(sItem.weight || 400);
+        }
+      }
+      const badge = $('#fmBadge');
+      if (badge && E.validateFontMix) {
+        const v = E.validateFontMix(fm.title, fm.accent, fm.sans);
+        badge.className = 'fm-badge ' + (v.level === 'warn' ? 'warn' : 'ok');
+        badge.textContent = (v.level === 'warn' ? '⚠ ' : '✓ ') + L(v.msgId, v.msgEn);
+      }
+      $$('#fmLockups button').forEach(b => b.classList.toggle('act', b.dataset.lockup === (fm.lockup || 'stack')));
+      const qk = $('#fmQuick');
+      if (qk && qk.dataset.ready !== '1' && Array.isArray(E.FONT_MIX_QUICK_PAIRS)) {
+        qk.innerHTML = E.FONT_MIX_QUICK_PAIRS.map(q => `<button type="button" data-fmq="${q.id}">${L(q.labelId, q.labelEn)}</button>`).join('');
+        qk.dataset.ready = '1';
       }
     }
 
@@ -449,10 +528,11 @@
         const bar = $(barId);
         if (!bar) return;
         const eyeAct = state.eyedropperTarget === eyeTarget ? 'pr' : '';
-        bar.innerHTML = swatches.map(hex =>
+        bar.innerHTML = `<div class="pal-dots">${swatches.map(hex =>
           `<button type="button" class="pal-dot ${hex === activeHex ? 'act' : ''}" ${dataAttr}="${hex}" style="background:${hex}" title="${hex}" aria-label="${hex}"></button>`
-        ).join('') + `<button type="button" class="pal-custom" ${dataAttr}-custom="1">+ ${L('Kustom', 'Custom')}</button>`
-        + `<button type="button" class="pal-custom ${eyeAct}" ${dataAttr}-eye="${eyeTarget}" title="${L('Pipet Warna dari Kanvas', 'Pick Color from Canvas')}">${ic('pipette', 12)}${L('Pipet', 'Pick')}</button>`;
+        ).join('')}</div>`
+        + `<div class="pal-acts"><button type="button" class="pal-custom pal-ico" ${dataAttr}-custom="1" title="${L('Pilih warna kustom', 'Custom color picker')}" aria-label="${L('Warna Kustom', 'Custom Color')}">+</button>`
+        + `<button type="button" class="pal-custom pal-ico ${eyeAct}" ${dataAttr}-eye="${eyeTarget}" title="${L('Ambil warna dari kanvas (Pipet)', 'Pick color from canvas')}" aria-label="${L('Pipet Warna', 'Eyedropper')}">${ic('pipette', 12)}</button></div>`;
       };
       buildBar('#bgSwatchBar', bgHex, 'data-bgsw', 'bg');
       buildBar('#titleSwatchBar', titleHex, 'data-ttlsw', 'title');
@@ -461,9 +541,13 @@
     }
 
     function renderThemes() {
-      $('#themeSwatches').innerHTML = Object.values(E.THEMES).map(t =>
-        `<button type="button" class="sw-btn ${t.id === state.themeId ? 'act' : ''}" data-theme="${t.id}"><span class="sw-dot" style="background:${t.bg}"></span>${t.name}</button>`
-      ).join('');
+      $('#themeSwatches').innerHTML = Object.values(E.THEMES).map(t => {
+        const bg = t.bg || '#FFFFFF', tx = t.text || '#111114', ac = t.accent || tx;
+        const tip = `${t.name} — BG ${String(bg).toUpperCase()} · ${L('Teks','Text')} ${String(tx).toUpperCase()}`;
+        return `<button type="button" class="sw-btn ${t.id === state.themeId ? 'act' : ''}" data-theme="${t.id}" title="${tip}">`
+          + `<span class="sw-chip" style="background:${bg}"><i style="background:${tx}"></i><em style="background:${ac}"></em></span>`
+          + `<span class="sw-name">${t.name}</span></button>`;
+      }).join('');
       renderColorSwatchBars();
     }
 
@@ -566,7 +650,7 @@
       strip.querySelectorAll('.pg-thumb canvas').forEach((tc, i) => {
         E.renderPageToCanvas(tc, state.pages[i], {
           preset, themeId: state.themeId, textureId: state.textureId,
-          frameId: state.frameId, fontId: state.fontId,
+          frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix,
           photoMap: state.photoMap, customStickerMap: state.customStickerMap,
           brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
           pageNum: i + 1, totalPages: state.pages.length
@@ -628,7 +712,9 @@
 
       $('#selMomentType').value = state.momentType;
       $('#inpLocation').value = state.location || '';
+      if ($('#btnTrimClip')) $('#btnTrimClip').style.display = (state.mode === 'magazine') ? '' : 'none';
       $('#selFont').value = state.fontId;
+      renderFontMixUI();
       $('#inpTitle').value = pg.title || '';
       $('#inpSub').value = pg.subtitle || '';
       $('#inpQuote').value = pg.quote || '';
@@ -670,7 +756,8 @@
       const warns = E.runPreFlight(state.pages, pr, state.photoMap).slice();
       if (pr && pr.isSpread) {
         let gutterCross = 0;
-        const gMin = 0.485, gMax = 0.515;
+        const _sm = E.getSpreadMetrics(pr, pr.bleedMm != null ? pr.bleedMm : (pr.bleedCm || 0) * 10, 8);
+        const gMin = _sm.gutter ? _sm.gutter[0] : 0.485, gMax = _sm.gutter ? _sm.gutter[1] : 0.515;
         state.pages.forEach(pg => {
           if (pg.slotBoxes) {
             Object.values(pg.slotBoxes).forEach(b => {
@@ -751,19 +838,19 @@
         bar.innerHTML = `
           <div class="ctx-grp">
             <b>Slot ${idx + 1}</b>
-            <button type="button" class="btn sm ${isBoxMode ? 'pr' : ''}" data-ctx="toggleSlotMode" title="${L('Ubah mode geser kanvas','Toggle canvas drag mode')}">${ic('move', 13)}${isBoxMode ? L('Geser Bingkai','Move Box') : L('Geser Foto','Pan Photo')}</button>
+            <button type="button" class="btn sm icon-only ${isBoxMode ? 'pr' : ''}" data-ctx="toggleSlotMode" title="${isBoxMode ? L('Mode: Geser Bingkai (klik untuk Geser Foto)','Mode: Move Box (click for Pan Photo)') : L('Mode: Geser Foto (klik untuk Geser Bingkai)','Mode: Pan Photo (click for Move Box)')}" aria-label="Toggle Drag Mode">${ic('move', 14)}</button>
             ${hasPh ? `<button type="button" class="btn sm icon-only" data-ctx="zout" title="Zoom Out">${ic('zout', 13)}</button>
             <button type="button" class="btn sm icon-only" data-ctx="zin" title="Zoom In">${ic('zin', 13)}</button>
             <button type="button" class="btn sm ${isBw ? 'pr' : ''}" data-ctx="bw">B&amp;W</button>
             ${idx > 0 ? `<button type="button" class="btn sm" data-ctx="hero">${ic('star', 13)}${L('Utama','Make Hero')}</button>` : ''}
-            <button type="button" class="btn sm" data-ctx="clear">${ic('close', 13)}${L('Kosongkan','Clear')}</button>` : `<span style="color:var(--mu)">${window.innerWidth < 1024 ? L("Ketuk tab 'Foto' di atas untuk mengisi slot ini", "Tap 'Photos' tab above to fill this slot") : L('Seret atau ketuk foto di kiri untuk mengisi slot ini','Drag or tap a photo on the left to fill this slot')}</span>`}
+            <button type="button" class="btn sm" data-ctx="clear">${ic('close', 13)}${L('Kosongkan','Clear')}</button>` : `<span class="ctx-hint">${window.innerWidth < 1024 ? L("Ketuk tab Foto", "Tap Photos tab") : L('Seret foto dari kiri','Drag photo from left')}</span>`}
           </div>
           <div class="ctx-grp">
             ${canPano ? `<button type="button" class="btn sm pr" data-ctx="panoramaSplit" title="${L('Bentangkan ke Slide Berikutnya (Panorama Split)','Span to Next Slide (Panorama Split)')}">${ic('chevR', 13)}${L('Panorama','Panorama')}</button>` : ''}
-            <button type="button" class="btn sm" data-ctx="bringCenter" title="${L('Pusatkan ke Kanvas','Bring to Center')}">${ic('alignC', 13)}${L('Pusatkan','Center')}</button>
-            <button type="button" class="btn sm" data-ctx="cloneLayer" title="${L('Kloning Slot','Clone Slot')}">${ic('copy', 13)}${L('Kloning','Clone')}</button>
-            <button type="button" class="btn sm" data-ctx="openSlot">${ic('sliders', 13)}${L('Detail Slot','Slot Detail')}</button>
-            <button type="button" class="btn sm" id="btnCtxDelSlot" data-ctx="delSlot" title="${L('Hapus Slot','Delete Slot')}" style="color:var(--er);border-color:color-mix(in srgb,var(--er) 45%,var(--bd))">${ic('trash', 13)}${L('Hapus Slot','Delete Slot')}</button>
+            <button type="button" class="btn sm icon-only" data-ctx="bringCenter" title="${L('Pusatkan slot ke kanvas','Center slot on canvas')}" aria-label="Center">${ic('alignC', 14)}</button>
+            <button type="button" class="btn sm icon-only" data-ctx="cloneLayer" title="${L('Duplikat / kloning slot','Clone slot')}" aria-label="Clone">${ic('copy', 14)}</button>
+            <button type="button" class="btn sm icon-only" data-ctx="openSlot" title="${L('Buka Detail Slot (crop, filter, bentuk)','Open Slot Detail')}" aria-label="Slot Detail">${ic('sliders', 14)}</button>
+            <button type="button" class="btn sm icon-only tb-danger" id="btnCtxDelSlot" data-ctx="delSlot" title="${L('Hapus Slot ini','Delete Slot')}" aria-label="Delete Slot">${ic('trash', 14)}</button>
           </div>`;
       } else {
         const isExtra = uid.startsWith('xtext:') || uid.startsWith('xsticker:');
@@ -806,7 +893,7 @@
 
       E.renderPageToCanvas(canvas, pg, {
         preset, themeId: state.themeId, textureId: state.textureId,
-        frameId: state.frameId, fontId: state.fontId,
+        frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix,
         photoMap: state.photoMap, customStickerMap: state.customStickerMap,
         brandTitle: state.brandTitle, showGuides: state.showGuides && !state.trimClip,
         selectedSlotIdx: state.activeSlotIdx,

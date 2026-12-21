@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="./css/studio.css?v=5.0.1">
+<link rel="stylesheet" href="./css/studio.css?v=5.2.7">
 </head>
 <body>
 <header class="bar">
@@ -97,25 +97,38 @@
 
   <section class="stage" id="paneStage">
     <div class="stage-top">
-      <span id="stageInfo" style="font-size:12px;font-weight:600;color:var(--mu)">Feed 4:5 • 1080×1350</span>
+      <span id="stageInfo" class="stage-info-pill">Feed 4:5 • 1080×1350</span>
       <div class="stage-tools">
-        <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="chkGuides" checked> <span id="lblGuides">Garis Bantu</span></label>
-        <button type="button" class="btn sm" id="btnTrimClip" title="Pratinjau Potong Tepi (W)"></button>
+        <label class="guides-pill" title="Tampilkan garis aman, bleed & lipatan tengah (Guides)"><input type="checkbox" id="chkGuides" checked> <span id="lblGuides">Guides</span></label>
+        <button type="button" class="btn sm icon-only" id="btnTrimClip" title="Pratinjau Potong Tepi (W)" aria-label="Trim View"></button>
+        <div class="tb-sep" aria-hidden="true"></div>
         <div class="seg" style="padding:2px">
-          <button type="button" id="btnZoomOut" title="Perkecil" style="padding:4px 7px"></button>
-          <button type="button" id="btnZoomFit" title="Pas Layar" style="padding:4px 8px">Fit</button>
-          <button type="button" id="btnZoomIn" title="Perbesar" style="padding:4px 7px"></button>
+          <button type="button" id="btnZoomOut" title="Perkecil (Ctrl -)" aria-label="Zoom Out" style="padding:4px 6px"></button>
+          <button type="button" id="btnZoomFit" title="Pas Layar (0)" aria-label="Fit Canvas" style="padding:4px 7px;font-size:11.5px">Fit</button>
+          <button type="button" id="btnZoomIn" title="Perbesar (Ctrl +)" aria-label="Zoom In" style="padding:4px 6px"></button>
         </div>
-        <button type="button" class="btn sm icon-only" id="btnMovePrev" title="Geser ke kiri"></button>
-        <button type="button" class="btn sm icon-only" id="btnMoveNext" title="Geser ke kanan"></button>
-        <button type="button" class="btn sm" id="btnNextTpl" title="Coba tata letak berikutnya">Variasi</button>
-        <button type="button" class="btn sm" id="btnStripPreview" title="Pratinjau Strip Panoramik Carousel" data-i18n-id="Strip" data-i18n-en="Strip">Strip</button>
-        <button type="button" class="btn sm" id="btnPresentation" title="Mode Presentasi Layar Penuh" data-i18n-id="Presentasi" data-i18n-en="Present">Presentasi</button>
-        <button type="button" class="btn sm" id="btnSwapMode">Tukar Slot</button>
-        <button type="button" class="btn sm icon-only" id="btnDupPage" title="Duplikat Halaman"></button>
-        <button type="button" class="btn sm" id="btnAddPage">+ Halaman</button>
-        <button type="button" class="btn sm" id="btnDelPage">Hapus</button>
+        <div class="tb-sep" aria-hidden="true"></div>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnMovePrev" title="Geser slide ke kiri" aria-label="Move Left"></button>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnMoveNext" title="Geser slide ke kanan" aria-label="Move Right"></button>
+        <button type="button" class="btn sm icon-only" id="btnNextTpl" title="Coba tata letak berikutnya" aria-label="Next Layout"></button>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnSwapMode" title="Tukar posisi foto antar slot" aria-label="Swap Slots"></button>
+        <div class="tb-sep" aria-hidden="true"></div>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnStripPreview" title="Pratinjau Strip Panoramik" aria-label="Panoramic Strip"></button>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnPresentation" title="Mode Presentasi Layar Penuh" aria-label="Presentation Mode"></button>
+        <div class="tb-sep" aria-hidden="true"></div>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnDupPage" title="Duplikat Halaman" aria-label="Duplicate Page"></button>
+        <button type="button" class="btn sm icon-only" id="btnAddPage" title="Tambah Halaman Baru" aria-label="Add Page"></button>
+        <button type="button" class="btn sm icon-only tb-danger" id="btnDelPage" title="Hapus Halaman Aktif" aria-label="Delete Page"></button>
+        <button type="button" class="btn sm icon-only tb-more-btn" id="btnStageMore" title="Aksi Lainnya" aria-label="More Actions"></button>
       </div>
+    </div>
+    <div class="tb-more-pop" id="stageMorePop" aria-hidden="true">
+      <button type="button" data-more-target="btnMovePrev">Geser Kiri</button>
+      <button type="button" data-more-target="btnMoveNext">Geser Kanan</button>
+      <button type="button" data-more-target="btnSwapMode">Tukar Slot</button>
+      <button type="button" data-more-target="btnStripPreview">Pratinjau Strip</button>
+      <button type="button" data-more-target="btnPresentation">Presentasi</button>
+      <button type="button" data-more-target="btnDupPage">Duplikat Halaman</button>
     </div>
 
     <div class="ctx-bar" id="ctxQuickBar"></div>
@@ -199,48 +212,48 @@
         <div class="grp">
           <h4><span class="hp-wrap"><span data-i18n-id="Target Cakupan Gaya" data-i18n-en="Style Target Scope">Target Cakupan Gaya</span><button type="button" class="hp" data-hp="styleScope" aria-label="Info Style Scope">?</button></span></h4>
           <div class="scope-bar" style="margin-bottom:0">
-            <div style="font-size:10.5px;font-weight:700;color:var(--mu)" data-i18n-id="Cakupan Halaman" data-i18n-en="Page Scope">Cakupan Halaman</div>
+            <div class="scope-lbl" data-i18n-id="Cakupan Halaman" data-i18n-en="Page Scope">Cakupan Halaman</div>
             <div class="scope-seg" id="stylePageScopeBar">
-              <button type="button" class="scope-pill act" data-spscope="current" data-i18n-id="Halaman Ini" data-i18n-en="This Page">Halaman Ini</button>
-              <button type="button" class="scope-pill" data-spscope="select" data-i18n-id="Pilih Halaman" data-i18n-en="Select Pages">Pilih Halaman</button>
-              <button type="button" class="scope-pill" data-spscope="all" data-i18n-id="Semua Halaman" data-i18n-en="All Pages">Semua Halaman</button>
+              <button type="button" class="scope-pill act" data-spscope="current" title="Terapkan hanya ke halaman aktif" data-i18n-id="Hal. Ini" data-i18n-en="This Page">Hal. Ini</button>
+              <button type="button" class="scope-pill" data-spscope="select" title="Pilih halaman tertentu" data-i18n-id="Pilih Hal." data-i18n-en="Selected">Pilih Hal.</button>
+              <button type="button" class="scope-pill" data-spscope="all" title="Terapkan ke semua halaman" data-i18n-id="Semua Hal." data-i18n-en="All Pages">Semua Hal.</button>
             </div>
             <div class="scope-pages" id="styleScopePages" style="display:none"></div>
-            <div style="font-size:10.5px;font-weight:700;color:var(--mu);margin-top:4px" data-i18n-id="Cakupan Bingkai Foto" data-i18n-en="Photo Frame Scope">Cakupan Bingkai Foto</div>
+            <div class="scope-lbl" style="margin-top:4px" data-i18n-id="Cakupan Bingkai Foto" data-i18n-en="Photo Frame Scope">Cakupan Bingkai Foto</div>
             <div class="scope-seg" id="styleFrameScopeBar">
-              <button type="button" class="scope-pill" data-sfscope="slot" data-i18n-id="Slot Terpilih Saja" data-i18n-en="Selected Slot Only">Slot Terpilih Saja</button>
-              <button type="button" class="scope-pill act" data-sfscope="page" data-i18n-id="Semua Slot di Halaman" data-i18n-en="All Slots on Page">Semua Slot di Halaman</button>
-              <button type="button" class="scope-pill" data-sfscope="all" data-i18n-id="Semua Slot Semua Hal." data-i18n-en="All Slots All Pages">Semua Slot Semua Hal.</button>
+              <button type="button" class="scope-pill" data-sfscope="slot" title="Hanya slot foto yang sedang dipilih" data-i18n-id="Slot Ini" data-i18n-en="This Slot">Slot Ini</button>
+              <button type="button" class="scope-pill act" data-sfscope="page" title="Semua slot foto di halaman aktif" data-i18n-id="Hal. Ini" data-i18n-en="This Page">Hal. Ini</button>
+              <button type="button" class="scope-pill" data-sfscope="all" title="Semua slot foto di semua halaman" data-i18n-id="Semua Hal." data-i18n-en="All Pages">Semua Hal.</button>
             </div>
           </div>
         </div>
 
         <div class="grp">
           <h4 data-i18n-id="Palet Tema &amp; Warna Latar" data-i18n-en="Theme Palette &amp; Background">Palet Tema &amp; Warna Latar</h4>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap">
-            <button type="button" class="btn sm pr" id="btnAutoTheme" data-i18n-id="Tema Serasi Foto" data-i18n-en="Match Photo Theme">Tema Serasi Foto</button>
-            <label class="chk-inline" style="margin-top:0;font-size:11px">
+          <div class="theme-top-bar">
+            <button type="button" class="btn sm pr" id="btnAutoTheme" title="Pilih tema otomatis yang serasi dengan warna foto" data-i18n-id="Tema Serasi Foto" data-i18n-en="Match Photo">Tema Serasi Foto</button>
+            <label class="chk-inline theme-auto-chk" title="Otomatis sesuaikan tema saat susun ulang halaman">
               <input type="checkbox" id="chkAutoTheme">
-              <span data-i18n-id="Tema Otomatis saat Susun" data-i18n-en="Auto-Theme on Arrange">Tema Otomatis saat Susun</span>
+              <span data-i18n-id="Otomatis" data-i18n-en="Auto-Theme">Otomatis</span>
             </label>
           </div>
           <div class="swatches" id="themeSwatches"></div>
-          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)">
+          <div class="theme-custom-sec">
             <div class="fld" id="lblBgColor" style="position:relative">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-                <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Warna Latar Kustom (Halaman Ini)" data-i18n-en="Custom Background Color (This Page)">Warna Latar Kustom (Halaman Ini)</span>
+                <span style="font-size:11px;font-weight:600;color:var(--mu)" data-i18n-id="Warna Latar Kustom" data-i18n-en="Custom Background">Warna Latar Kustom</span>
                 <span class="pal-hex val-num" id="lblBgHex">#FFFFFF</span>
               </div>
               <div class="pal-bar" id="bgSwatchBar"></div>
               <input type="color" id="inpBgColor" class="pal-native" value="#FFFFFF">
-              <div class="row2" style="margin-top:8px">
-                <button type="button" class="btn sm" id="btnResetBgColor" data-i18n-id="Ikuti Tema" data-i18n-en="Follow Theme">Ikuti Tema</button>
-                <button type="button" class="btn sm" id="btnApplyBgAll" data-i18n-id="Semua Halaman" data-i18n-en="All Pages">Semua Halaman</button>
+              <div class="row2 theme-act-row">
+                <button type="button" class="btn sm" id="btnResetBgColor" title="Kembalikan warna latar halaman ini ke bawaan tema" data-i18n-id="Ikuti Tema" data-i18n-en="Follow Theme">Ikuti Tema</button>
+                <button type="button" class="btn sm" id="btnApplyBgAll" title="Terapkan warna latar ini ke semua halaman" data-i18n-id="BG ke Semua" data-i18n-en="BG to All">BG ke Semua</button>
               </div>
             </div>
-            <div class="row2" style="margin-top:8px">
-              <button type="button" class="btn sm" id="btnCopyStyleNext" data-i18n-id="Salin Gaya ke Halaman Berikutnya" data-i18n-en="Copy Style to Next Page">Salin Gaya ke Halaman Berikutnya</button>
-              <button type="button" class="btn sm" id="btnCopyStyleAll" data-i18n-id="Salin Gaya ke Semua" data-i18n-en="Copy Style to All">Salin Gaya ke Semua</button>
+            <div class="row2 theme-act-row">
+              <button type="button" class="btn sm" id="btnCopyStyleNext" title="Salin gaya halaman ini ke halaman berikutnya" data-i18n-id="Salin → Berikut" data-i18n-en="Copy → Next">Salin → Berikut</button>
+              <button type="button" class="btn sm" id="btnCopyStyleAll" title="Salin gaya halaman ini ke semua halaman" data-i18n-id="Salin → Semua" data-i18n-en="Copy → All">Salin → Semua</button>
             </div>
           </div>
         </div>
@@ -349,7 +362,43 @@
             <button type="button" class="btn sm" id="btnLoadLocalFonts" data-i18n-id="Baca Font PC/Mac" data-i18n-en="Local PC/Mac Fonts">Baca Font PC/Mac</button>
           </div>
           <input type="file" id="customFontInput" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
+          <div class="fm-tabs">
+            <button type="button" class="fm-tab act" id="fmTabPreset" data-i18n-id="Preset 1-Klik" data-i18n-en="1-Click Presets">Preset 1-Klik</button>
+            <button type="button" class="fm-tab" id="fmTabMix" data-i18n-id="Racik 3 Slot" data-i18n-en="3-Slot Mixer">Racik 3 Slot</button>
+          </div>
           <select id="selFont" style="display:none"></select><div class="font-grid" id="fontGrid"></div>
+          <div class="fm-box" id="fmBox">
+            <div class="fm-preview" id="fmPreview" data-lockup="stack">
+              <span class="fm-prev-title" id="fmPrevTitle">Timeless</span>
+              <span class="fm-prev-accent" id="fmPrevAccent">stories</span>
+              <span class="fm-prev-sans" id="fmPrevSans">COLLECTION · 01</span>
+            </div>
+            <div class="fm-badge ok" id="fmBadge">✓ Harmonis &amp; siap pakai</div>
+            <div>
+              <label class="fm-lbl" for="fmSelTitle" data-i18n-id="Headline (Judul Utama)" data-i18n-en="Headline (Main Title)">Headline (Judul Utama)</label>
+              <select class="inp" id="fmSelTitle" style="width:100%;font-size:12px"></select>
+            </div>
+            <div>
+              <label class="fm-lbl" for="fmSelAccent" data-i18n-id="Accent (1–2 Kata / Opsional)" data-i18n-en="Accent (1–2 Words / Optional)">Accent (1–2 Kata / Opsional)</label>
+              <select class="inp" id="fmSelAccent" style="width:100%;font-size:12px"></select>
+            </div>
+            <div>
+              <label class="fm-lbl" for="fmSelSans" data-i18n-id="Body / Folio (Caption &amp; Nomor)" data-i18n-en="Body / Folio (Caption &amp; Number)">Body / Folio (Caption &amp; Nomor)</label>
+              <select class="inp" id="fmSelSans" style="width:100%;font-size:12px"></select>
+            </div>
+            <div>
+              <span class="fm-lbl" data-i18n-id="Mode Lockup Judul" data-i18n-en="Title Lockup Mode">Mode Lockup Judul</span>
+              <div class="fm-lockups" id="fmLockups">
+                <button type="button" data-lockup="stack" class="act">Stack</button>
+                <button type="button" data-lockup="top_accent">Top Accent</button>
+                <button type="button" data-lockup="overlap">Overlap</button>
+              </div>
+            </div>
+            <div>
+              <span class="fm-lbl" data-i18n-id="Kombinasi Cepat Aman" data-i18n-en="Quick Safe Pairings">Kombinasi Cepat Aman</span>
+              <div class="fm-quick" id="fmQuick"></div>
+            </div>
+          </div>
         </div>
 
         <div class="grp">
@@ -687,10 +736,10 @@
 
 <script src="../js/device-profiler.js?v=4.5.13"></script>
 <script src="./js/studio-db.js?v=4.8.0"></script>
-<script src="./js/layout-engine.js?v=4.17.0"></script>
+<script src="./js/layout-engine.js?v=5.2.7"></script>
 <script src="./js/studio-io.js?v=4.8.0"></script>
 <script src="./js/studio-canvas.js?v=4.13.0"></script>
-<script src="./js/studio-ui.js?v=4.17.0"></script>
+<script src="./js/studio-ui.js?v=5.2.7"></script>
 <script>
 (function () {
   'use strict';
@@ -743,7 +792,11 @@
     alignR: 'M20 3v18M6 7h10v4H6zM10 13h6v4H10z',
     alignT: 'M3 4h18M7 8v10h4V8zM13 8v6h4V8z',
     alignM: 'M3 12h18M7 5v14h4V5zM13 7v10h4V7z',
-    alignB: 'M3 20h18M7 6v10h4V6zM13 10v6h4V10z'
+    alignB: 'M3 20h18M7 6v10h4V6zM13 10v6h4V10z',
+    strip: 'M3 5h5v14H3zM9.5 5h5v14h-5zM16 5h5v14h-5z',
+    play: 'M6 4l15 8-15 8V4z',
+    swap: 'M7 7h11l-3-3M17 17H6l3 3',
+    more: 'M5 12h.01M12 12h.01M19 12h.01'
   };
   function ic(k, sz = 14) {
     const d = IC[k] || '';
@@ -953,6 +1006,7 @@
     textureId: 'velvet',
     frameId: 'stamp',
     fontId: 'editorial',
+    fontMix: { enabled: false, title: 'boska', accent: 'telma', sans: 'switzer', lockup: 'stack' },
     seriesId: 'velvet_editorial',
     momentType: 'wedding',
     location: '',
@@ -1002,7 +1056,7 @@
   function snapshot() {
     return JSON.stringify({
       mode: state.mode, presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm, themeId: state.themeId,
-      textureId: state.textureId, frameId: state.frameId, fontId: state.fontId,
+      textureId: state.textureId, frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
       seriesId: state.seriesId, momentType: state.momentType, location: state.location, brandTitle: state.brandTitle,
       pages: state.pages, activePageIdx: state.activePageIdx
     });
@@ -1849,7 +1903,7 @@
     body.querySelectorAll('canvas').forEach((cv, i) => {
       E.renderPageToCanvas(cv, state.pages[i], {
         preset, themeId: state.themeId, textureId: state.textureId,
-        frameId: state.frameId, fontId: state.fontId,
+        frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
         photoMap: state.photoMap, customStickerMap: state.customStickerMap,
         brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
         pageNum: i + 1, totalPages: state.pages.length
@@ -2271,6 +2325,7 @@
     state.themeId = sp.themeId;
     state.textureId = sp.textureId;
     state.fontId = sp.fontId;
+    if (state.fontMix) state.fontMix.enabled = false;
     state.frameId = firstFrame;
     state.pages.forEach(p => { if (p && !p.locked) p.bgColor = ''; });
     const genCount = lockedMap.size ? Math.max(1, targetPages - lockedMap.size) : (state.photos.length ? targetPages : 10);
@@ -2564,7 +2619,7 @@
   $('#selBleedMm').addEventListener('change', e => { state.bleedMm = Number(e.target.value) || 0; refreshAll(); });
   $('#chkGuides').addEventListener('change', e => { state.showGuides = e.target.checked; drawPreview(); });
   if ($('#btnTrimClip')) {
-    $('#btnTrimClip').innerHTML = ic('crop', 13) + L('Potong Tepi', 'Trim View');
+    $('#btnTrimClip').innerHTML = ic('crop', 14); $('#btnTrimClip').title = L('Pratinjau Potong Tepi (W)', 'Trim View Preview (W)');
     $('#btnTrimClip').addEventListener('click', () => toggleTrimClip());
   }
   $('#themeSwatches').addEventListener('click', e => {
@@ -2872,6 +2927,7 @@
     const b = e.target.closest('[data-vfnt]');
     if (!b) return;
     state.fontId = b.dataset.vfnt;
+    if (state.fontMix) state.fontMix.enabled = false;
     refreshAll();
   });
 
@@ -2922,6 +2978,7 @@
       e.target.value = '';
       if (lastId) {
         state.fontId = lastId;
+        if (state.fontMix) state.fontMix.enabled = false;
         syncSelectOptions();
         refreshAll();
       }
@@ -2978,6 +3035,7 @@
         const safeFam = 'SLLocal_' + famName.replace(/[^a-zA-Z0-9]/g, '_') + '_' + Math.random().toString(36).slice(2, 5);
         await registerAndSaveCustomFont(id, famName, safeFam, blob, 'local');
         state.fontId = id;
+        if (state.fontMix) state.fontMix.enabled = false;
         $('#localFontModal').classList.remove('open');
         syncSelectOptions();
         refreshAll();
@@ -3079,7 +3137,7 @@
     });
   }
 
-  $('#selFont').addEventListener('change', e => { state.fontId = e.target.value; refreshAll(); });
+  $('#selFont').addEventListener('change', e => { state.fontId = e.target.value; if (state.fontMix) state.fontMix.enabled = false; refreshAll(); });
   $('#inpTitle').addEventListener('input', e => { const pg = state.pages[state.activePageIdx]; pg.title = e.target.value; pg.hideMainText = false; drawPreview(); renderStrip(); });
   $('#inpSub').addEventListener('input', e => { const pg = state.pages[state.activePageIdx]; pg.subtitle = e.target.value; pg.hideMainText = false; drawPreview(); renderStrip(); });
   $('#inpQuote').addEventListener('input', e => { const pg = state.pages[state.activePageIdx]; pg.quote = e.target.value; pg.hideQuote = false; drawPreview(); renderStrip(); });
@@ -3884,7 +3942,7 @@
     pc.height = Math.max(400, Math.round(preset.h * scale));
     E.renderPageToCanvas(pc, state.pages[presentIdx], {
       preset, themeId: state.themeId, textureId: state.textureId,
-      frameId: state.frameId, fontId: state.fontId,
+      frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
       photoMap: state.photoMap, customStickerMap: state.customStickerMap,
       brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
       pageNum: presentIdx + 1, totalPages: state.pages.length
@@ -3990,7 +4048,7 @@
     track.querySelectorAll('.strip-slide canvas').forEach((tc, i) => {
       E.renderPageToCanvas(tc, state.pages[i], {
         preset, themeId: state.themeId, textureId: state.textureId,
-        frameId: state.frameId, fontId: state.fontId,
+        frameId: state.frameId, fontId: state.fontId, fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
         photoMap: state.photoMap, customStickerMap: state.customStickerMap,
         brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
         pageNum: i + 1, totalPages: state.pages.length
@@ -4018,6 +4076,30 @@
     ov.setAttribute('aria-hidden', 'true');
   }
   if ($('#btnStripPreview')) $('#btnStripPreview').addEventListener('click', openStripPreviewModal);
+  // v5.2.2 Mobile More Actions Menu
+  if ($('#btnStageMore') && $('#stageMorePop')) {
+    const mp = $('#stageMorePop');
+    $('#btnStageMore').addEventListener('click', e => {
+      e.stopPropagation();
+      const open = mp.classList.toggle('open');
+      mp.setAttribute('aria-hidden', open ? 'false' : 'true');
+    });
+    mp.addEventListener('click', e => {
+      const b = e.target.closest('[data-more-target]');
+      if (!b) return;
+      const target = document.getElementById(b.dataset.moreTarget);
+      mp.classList.remove('open');
+      mp.setAttribute('aria-hidden', 'true');
+      if (target) target.click();
+    });
+    document.addEventListener('click', e => {
+      if (mp.classList.contains('open') && !mp.contains(e.target) && e.target !== $('#btnStageMore')) {
+        mp.classList.remove('open');
+        mp.setAttribute('aria-hidden', 'true');
+      }
+    });
+  }
+
   if ($('#btnCloseStrip')) $('#btnCloseStrip').addEventListener('click', closeStripPreviewModal);
   if ($('#chkStripSeams')) $('#chkStripSeams').addEventListener('change', (e) => {
     const track = $('#stripTrack');
@@ -4226,6 +4308,7 @@
         state.textureId = draft.textureId || 'velvet';
         state.frameId = draft.frameId || 'stamp';
         state.fontId = draft.fontId || 'editorial';
+        if (draft.fontMix && typeof draft.fontMix === 'object') state.fontMix = Object.assign({ enabled: false, title: 'boska', accent: 'telma', sans: 'switzer', lockup: 'stack' }, draft.fontMix);
         state.seriesId = draft.seriesId || 'velvet_editorial';
         state.momentType = draft.momentType || 'wedding';
         state.location = draft.location || '';
@@ -4410,6 +4493,7 @@
             state.textureId = saved.textureId || state.textureId;
             state.frameId = saved.frameId || state.frameId;
             state.fontId = saved.fontId || state.fontId;
+            if (saved.fontMix && typeof saved.fontMix === 'object') state.fontMix = Object.assign({ enabled: false, title: 'boska', accent: 'telma', sans: 'switzer', lockup: 'stack' }, saved.fontMix);
             state.seriesId = saved.seriesId || state.seriesId;
             state.momentType = saved.momentType || state.momentType;
             state.location = saved.location || '';
@@ -4487,20 +4571,46 @@
       emFmt.options[2].textContent = L('PDF Multi-Halaman', 'Multi-Page PDF');
     }
     setBtnIco('#btnAddPhotos', 'plus', L('Pilih Foto dari Perangkat', 'Add Photos from Device'));
-    $('#btnSwapMode').textContent = L('Tukar Slot', 'Swap Slots');
-    setBtnIco('#btnNextTpl', 'refresh', L('Variasi', 'Next Layout'));
-    setBtnIco('#btnPresentation', 'eye', L('Presentasi', 'Present'));
+    setBtnIco('#btnSwapMode', 'swap', ''); $('#btnSwapMode').title = L('Tukar posisi foto antar slot', 'Swap photos between slots');
+    setBtnIco('#btnNextTpl', 'refresh', ''); $('#btnNextTpl').title = L('Coba tata letak berikutnya', 'Try next layout');
+    setBtnIco('#btnStripPreview', 'strip', ''); if ($('#btnStripPreview')) { $('#btnStripPreview').title = L('Pratinjau Strip Panoramik', 'Panoramic strip preview'); $('#btnStripPreview').setAttribute('aria-label', L('Pratinjau Strip', 'Panoramic Strip')); }
+    setBtnIco('#btnPresentation', 'play', ''); if ($('#btnPresentation')) { $('#btnPresentation').title = L('Mode Presentasi Layar Penuh', 'Fullscreen presentation'); $('#btnPresentation').setAttribute('aria-label', L('Presentasi', 'Presentation Mode')); }
+    setBtnIco('#btnAddPage', 'plus', ''); if ($('#btnAddPage')) { $('#btnAddPage').title = L('Tambah Halaman Baru', 'Add new page'); $('#btnAddPage').setAttribute('aria-label', L('Tambah Halaman', 'Add Page')); }
+    setBtnIco('#btnDelPage', 'trash', ''); if ($('#btnDelPage')) { $('#btnDelPage').title = L('Hapus Halaman Aktif', 'Delete active page'); $('#btnDelPage').setAttribute('aria-label', L('Hapus Halaman', 'Delete Page')); }
+    if ($('#btnStageMore')) { $('#btnStageMore').innerHTML = ic('more', 16); $('#btnStageMore').title = L('Aksi Lainnya', 'More Actions'); $('#btnStageMore').setAttribute('aria-label', L('Aksi Lainnya', 'More Actions')); }
+    const moreLabels = {
+      btnMovePrev: L('Geser Kiri', 'Move Left'),
+      btnMoveNext: L('Geser Kanan', 'Move Right'),
+      btnSwapMode: L('Tukar Slot', 'Swap Slots'),
+      btnStripPreview: L('Pratinjau Strip', 'Strip Preview'),
+      btnPresentation: L('Presentasi', 'Present'),
+      btnDupPage: L('Duplikat Halaman', 'Duplicate Page')
+    };
+    document.querySelectorAll('#stageMorePop [data-more-target]').forEach(b => {
+      if (moreLabels[b.dataset.moreTarget]) b.textContent = moreLabels[b.dataset.moreTarget];
+    });
     setBtnIco('#btnPresPrev', 'chevL', '');
     setBtnIco('#btnPresNext', 'chevR', '');
-    if ($('#btnPresentation')) $('#btnPresentation').title = L('Mode Presentasi Layar Penuh', 'Fullscreen Presentation Mode');
     if ($('#trayHint')) $('#trayHint').textContent = L('Seret foto langsung ke slot kanvas, atau ketuk slot lalu pilih foto.', 'Drag photos directly onto canvas slots, or tap slot then photo.');
-    setBtnIco('#btnAddPage', 'plus', L('Halaman', 'Page'));
-    $('#btnDelPage').textContent = L('Hapus', 'Delete');
     $('#btnApplyTexAll').textContent = L('Terapkan Tekstur ke Semua Halaman', 'Apply Texture to All Pages');
     $('#btnApplyFrameAll').textContent = L('Terapkan Bingkai ke Semua Halaman', 'Apply Frame to All Pages');
     document.querySelectorAll('[data-i18n-id]').forEach(el => {
       el.textContent = EN ? el.getAttribute('data-i18n-en') : el.getAttribute('data-i18n-id');
     });
+    const scopeTitles = {
+      '[data-spscope="current"]': L('Terapkan hanya ke halaman aktif', 'Apply to current page only'),
+      '[data-spscope="select"]': L('Pilih beberapa halaman tertentu', 'Select specific pages'),
+      '[data-spscope="all"]': L('Terapkan ke semua halaman', 'Apply to all pages'),
+      '[data-sfscope="slot"]': L('Hanya slot foto yang sedang dipilih', 'Selected photo slot only'),
+      '[data-sfscope="page"]': L('Semua slot foto di halaman aktif', 'All photo slots on this page'),
+      '[data-sfscope="all"]': L('Semua slot foto di semua halaman', 'All photo slots across all pages'),
+      '#btnAutoTheme': L('Pilih tema otomatis yang serasi dengan warna foto', 'Automatically pick a theme matching photo colors'),
+      '#btnResetBgColor': L('Kembalikan warna latar halaman ini ke bawaan tema', 'Reset this page background to active theme'),
+      '#btnApplyBgAll': L('Terapkan warna latar ini ke semua halaman', 'Apply this background color to all pages'),
+      '#btnCopyStyleNext': L('Salin gaya halaman ini ke halaman berikutnya', 'Copy this page style to the next page'),
+      '#btnCopyStyleAll': L('Salin gaya halaman ini ke semua halaman', 'Copy this page style to all pages')
+    };
+    Object.entries(scopeTitles).forEach(([sel, t]) => { const el = $(sel); if (el) el.title = t; });
     setBtnIco('#btnAddSticker', 'plus', L('Unggah Stiker / Logo PNG', 'Upload PNG Sticker / Logo'));
     $('#btnResetCrop').textContent = L('Reset Posisi & Filter', 'Reset Crop & Filter');
     const rtabs = { layout: L('Layout', 'Layout'), style: L('Gaya', 'Style'), text: L('Teks', 'Text'), slot: L('Slot', 'Slot'), layer: L('Layer', 'Layers') };
