@@ -433,7 +433,7 @@
         badge.className = 'fm-badge ' + (v.level === 'warn' ? 'warn' : 'ok');
         badge.textContent = (v.level === 'warn' ? '⚠ ' : '✓ ') + L(v.msgId, v.msgEn);
       }
-      $$('#fmLockups button').forEach(b => b.classList.toggle('act', b.dataset.lockup === (fm.lockup || 'stack')));
+      document.querySelectorAll('#fmLockups button').forEach(b => b.classList.toggle('act', b.dataset.lockup === (fm.lockup || 'stack')));
       const qk = $('#fmQuick');
       if (qk && qk.dataset.ready !== '1' && Array.isArray(E.FONT_MIX_QUICK_PAIRS)) {
         qk.innerHTML = E.FONT_MIX_QUICK_PAIRS.map(q => `<button type="button" data-fmq="${q.id}">${L(q.labelId, q.labelEn)}</button>`).join('');

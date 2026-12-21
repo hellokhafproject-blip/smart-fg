@@ -556,7 +556,11 @@
           });
           const lbl = $('#saveStatus');
           if (lbl) lbl.textContent = L('Tersimpan otomatis', 'Auto-saved');
-        } catch (err) {}
+        } catch (err) {
+          const lbl = $('#saveStatus');
+          if (lbl) lbl.textContent = L('Gagal menyimpan (cek penyimpanan)', 'Save failed (check storage)');
+          console.warn('Auto-save failed:', err);
+        }
       }, 450);
     }
 
@@ -564,7 +568,7 @@
     if ($('#btnExportProjectJson')) {
       $('#btnExportProjectJson').addEventListener('click', () => {
         const payload = {
-          version: '4.3.2',
+          version: '5.2.11',
           exportedAt: new Date().toISOString(),
           mode: state.mode,
           presetId: state.presetId,

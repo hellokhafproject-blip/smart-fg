@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="./css/studio.css?v=5.2.9">
+<link rel="stylesheet" href="./css/studio.css?v=5.2.11">
 </head>
 <body>
 <header class="bar">
@@ -734,12 +734,12 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=5.2.9"></script>
-<script src="./js/studio-db.js?v=5.2.9"></script>
-<script src="./js/layout-engine.js?v=5.2.9"></script>
-<script src="./js/studio-io.js?v=5.2.9"></script>
-<script src="./js/studio-canvas.js?v=5.2.9"></script>
-<script src="./js/studio-ui.js?v=5.2.9"></script>
+<script src="../js/device-profiler.js?v=5.2.11"></script>
+<script src="./js/studio-db.js?v=5.2.11"></script>
+<script src="./js/layout-engine.js?v=5.2.11"></script>
+<script src="./js/studio-io.js?v=5.2.11"></script>
+<script src="./js/studio-canvas.js?v=5.2.11"></script>
+<script src="./js/studio-ui.js?v=5.2.11"></script>
 <script>
 (function () {
   'use strict';
@@ -2930,6 +2930,70 @@
     if (state.fontMix) state.fontMix.enabled = false;
     refreshAll();
   });
+
+  // v5.2.11 3-Slot Font Mixing & Lockup Event Listeners
+  function ensureFontMixState() {
+    if (!state.fontMix || typeof state.fontMix !== 'object') {
+      state.fontMix = { enabled: false, title: 'boska', accent: 'telma', sans: 'switzer', lockup: 'stack' };
+    }
+    return state.fontMix;
+  }
+  if ($('#fmTabPreset')) {
+    $('#fmTabPreset').addEventListener('click', () => {
+      ensureFontMixState().enabled = false;
+      refreshAll();
+    });
+  }
+  if ($('#fmTabMix')) {
+    $('#fmTabMix').addEventListener('click', () => {
+      ensureFontMixState().enabled = true;
+      refreshAll();
+    });
+  }
+  if ($('#fmSelTitle')) {
+    $('#fmSelTitle').addEventListener('change', (e) => {
+      const fm = ensureFontMixState();
+      fm.enabled = true;
+      fm.title = e.target.value;
+      refreshAll();
+    });
+  }
+  if ($('#fmSelAccent')) {
+    $('#fmSelAccent').addEventListener('change', (e) => {
+      const fm = ensureFontMixState();
+      fm.enabled = true;
+      fm.accent = e.target.value;
+      refreshAll();
+    });
+  }
+  if ($('#fmSelSans')) {
+    $('#fmSelSans').addEventListener('change', (e) => {
+      const fm = ensureFontMixState();
+      fm.enabled = true;
+      fm.sans = e.target.value;
+      refreshAll();
+    });
+  }
+  if ($('#fmLockups')) {
+    $('#fmLockups').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-lockup]');
+      if (!b) return;
+      const fm = ensureFontMixState();
+      fm.enabled = true;
+      fm.lockup = b.dataset.lockup;
+      refreshAll();
+    });
+  }
+  if ($('#fmQuick')) {
+    $('#fmQuick').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-fmq]');
+      if (!b || !Array.isArray(E.FONT_MIX_QUICK_PAIRS)) return;
+      const q = E.FONT_MIX_QUICK_PAIRS.find(x => x.id === b.dataset.fmq);
+      if (!q) return;
+      state.fontMix = { enabled: true, title: q.title, accent: q.accent, sans: q.sans, lockup: q.lockup || 'stack' };
+      refreshAll();
+    });
+  }
 
   async function registerAndSaveCustomFont(id, displayName, familyName, bufferOrBlob, source = 'file', skipDbSave = false) {
     let buf = bufferOrBlob;
