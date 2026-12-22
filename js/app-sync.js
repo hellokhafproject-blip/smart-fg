@@ -515,7 +515,7 @@
                 ctx.S = S;
                 if (srvTs) { syncClockOffset(srvTs); ctx.LAST_CLOUD_TS = srvTs; S._lastCloudTs = srvTs; }
                 updateSyncBaseSnap(S);
-                if (!ctx.IS_PUBLIC_BIO_MODE) { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); localStorage.setItem(SL_CACHE50_KEY, JSON.stringify((S.jobs || []).slice(0, 50))); } catch (e) {} }
+                if (!ctx.IS_PUBLIC_BIO_MODE) { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); localStorage.setItem(SL_CACHE50_KEY, JSON.stringify((S.jobs || []).slice(0, 50))); } catch (e) { warnQuotaError_(e); } }
                 render();
                 await this.flush();
               }
@@ -542,7 +542,7 @@
               if (typeof reconcileLogsAndJobs === 'function') reconcileLogsAndJobs(S);
               if (srvTs) { syncClockOffset(srvTs); ctx.LAST_CLOUD_TS = srvTs; S._lastCloudTs = srvTs; }
               updateSyncBaseSnap(S);
-              if (!ctx.IS_PUBLIC_BIO_MODE) { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); localStorage.setItem(SL_CACHE50_KEY, JSON.stringify((S.jobs || []).slice(0, 50))); } catch (e) {} }
+              if (!ctx.IS_PUBLIC_BIO_MODE) { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); localStorage.setItem(SL_CACHE50_KEY, JSON.stringify((S.jobs || []).slice(0, 50))); } catch (e) { warnQuotaError_(e); } }
               render();
             }
           }
@@ -621,7 +621,7 @@
                       }
                       ctx.LAST_CLOUD_TS = incJson.serverUpdatedAt ? Number(incJson.serverUpdatedAt) : Date.now();
                       S._lastCloudTs = ctx.LAST_CLOUD_TS;
-                      if (!ctx.IS_PUBLIC_BIO_MODE) { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (_) {} }
+                      if (!ctx.IS_PUBLIC_BIO_MODE) { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { warnQuotaError_(e); } }
                       render();
                     } else {
                       await this.bootPull(false);
@@ -693,7 +693,7 @@
           } finally {
             this.busy = false;
             this._flushPromise = null;
-            if (!ctx.IS_PUBLIC_BIO_MODE) { try { localStorage.setItem(STORE_KEY, JSON.stringify(ctx.S)); } catch (ex) {} }
+            if (!ctx.IS_PUBLIC_BIO_MODE) { try { localStorage.setItem(STORE_KEY, JSON.stringify(ctx.S)); } catch (ex) { warnQuotaError_(ex); } }
             updateConnBadge();
             updateBeforeUnloadGuard();
           }
@@ -757,6 +757,18 @@
       }
     }
 
+    const warnQuotaError_ = (err) => {
+      if (err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err.code === 22 || err.code === 1014)) {
+        if (typeof logDiag === 'function') logDiag('er', 'Storage', 'QuotaExceededError: ' + (err.message || 'Penyimpanan lokal penuh'));
+        if (typeof toast === 'function') {
+          const now = Date.now();
+          if (!global._slLastQuotaToastAt || (now - global._slLastQuotaToastAt) > 15000) {
+            global._slLastQuotaToastAt = now;
+            toast('Penyimpanan lokal penuh — hapus cache lama atau sinkronkan ke Cloud.', 'warn');
+          }
+        }
+      }
+    };
     function safeStorageSet(key, val) {
       try {
         let jsonStr;
@@ -769,6 +781,7 @@
         localStorage.setItem(key, jsonStr);
         return true;
       } catch (e) {
+        warnQuotaError_(e);
         if (typeof logDiag === 'function') logDiag('er', 'Storage', e.message);
         return false;
       }

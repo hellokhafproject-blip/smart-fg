@@ -7,6 +7,69 @@
   'use strict';
 
   const BUNDLED_ASSETS = {};
+  const _frameMaskCache = Object.create(null);
+  function getFrameInnerMask(key, fImg) {
+    if (!key || !fImg || !fImg.complete || !fImg.naturalWidth || !fImg.naturalHeight) return null;
+    if (_frameMaskCache[key] !== undefined) return _frameMaskCache[key];
+    try {
+      const maxDim = 256;
+      const iw0 = fImg.naturalWidth, ih0 = fImg.naturalHeight;
+      const sc = Math.min(1, maxDim / Math.max(iw0, ih0));
+      const mw = Math.max(16, Math.round(iw0 * sc));
+      const mh = Math.max(16, Math.round(ih0 * sc));
+      const mc = document.createElement('canvas');
+      mc.width = mw; mc.height = mh;
+      const mctx = mc.getContext('2d', { willReadFrequently: true });
+      if (!mctx || !mctx.getImageData || !mctx.createImageData) { _frameMaskCache[key] = null; return null; }
+      mctx.drawImage(fImg, 0, 0, mw, mh);
+      const idata = mctx.getImageData(0, 0, mw, mh);
+      const data = idata.data;
+      const total = mw * mh;
+      // Find transparent seed near center
+      let seed = -1;
+      const cx = mw >> 1, cy = mh >> 1;
+      outer: for (let r = 0; r < Math.min(mw, mh) >> 2; r++) {
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            const nx = cx + dx, ny = cy + dy;
+            if (nx < 0 || ny < 0 || nx >= mw || ny >= mh) continue;
+            const p = ny * mw + nx;
+            if (data[p * 4 + 3] < 160) { seed = p; break outer; }
+          }
+        }
+      }
+      if (seed < 0) { _frameMaskCache[key] = null; return null; }
+      const vis = new Uint8Array(total);
+      const q = new Int32Array(total);
+      let qh = 0, qt = 0;
+      vis[seed] = 1; q[qt++] = seed;
+      while (qh < qt) {
+        const cur = q[qh++];
+        const x = cur % mw, y = (cur / mw) | 0;
+        if (x > 0) { const n = cur - 1; if (!vis[n] && data[n * 4 + 3] < 180) { vis[n] = 1; q[qt++] = n; } }
+        if (x < mw - 1) { const n = cur + 1; if (!vis[n] && data[n * 4 + 3] < 180) { vis[n] = 1; q[qt++] = n; } }
+        if (y > 0) { const n = cur - mw; if (!vis[n] && data[n * 4 + 3] < 180) { vis[n] = 1; q[qt++] = n; } }
+        if (y < mh - 1) { const n = cur + mw; if (!vis[n] && data[n * 4 + 3] < 180) { vis[n] = 1; q[qt++] = n; } }
+      }
+      // Build clean binary+soft mask canvas (white inside hole, transparent outside)
+      const out = mctx.createImageData(mw, mh);
+      const od = out.data;
+      for (let i = 0; i < total; i++) {
+        if (vis[i]) {
+          const o = i * 4;
+          od[o] = 255; od[o + 1] = 255; od[o + 2] = 255; od[o + 3] = 255;
+        }
+      }
+      mctx.clearRect(0, 0, mw, mh);
+      mctx.putImageData(out, 0, 0);
+      _frameMaskCache[key] = mc;
+      return mc;
+    } catch (e) {
+      _frameMaskCache[key] = null;
+      return null;
+    }
+  }
+
   const _assetCallbacks = [];
   function getLazyAsset(relPath) {
     if (typeof Image === 'undefined') return null;
@@ -107,17 +170,17 @@
     arch:              { id: 'arch',              labelId: 'Arch / Kubah',           labelEn: 'Arch' },
     oval:              { id: 'oval',              labelId: 'Oval Klasik',            labelEn: 'Classic Oval' },
     circle:            { id: 'circle',            labelId: 'Lingkaran Medali',       labelEn: 'Circle Medallion' },
-    oval_gold:         { id: 'oval_gold',         labelId: 'Baroque Emas I',         labelEn: 'Baroque Gold I',       png: 'oval-gold.webp',         box: [0.163, 0.185, 0.674, 0.649], asp: 0.648 },
-    oval_gold_2:       { id: 'oval_gold_2',       labelId: 'Baroque Emas II',        labelEn: 'Baroque Gold II',      png: 'oval-gold-2.webp',       box: [0.168, 0.191, 0.662, 0.621], asp: 0.7543 },
-    oval_crest:        { id: 'oval_crest',        labelId: 'Baroque Mahkota Emas',   labelEn: 'Baroque Gold Crest',   png: 'oval-crest.webp',        box: [0.236, 0.249, 0.505, 0.476], asp: 0.6132 },
-    oval_bronze:       { id: 'oval_bronze',       labelId: 'Baroque Perunggu Antik', labelEn: 'Baroque Bronze',       png: 'oval-bronze.webp',       box: [0.149, 0.174, 0.702, 0.722], asp: 0.6787 },
-    oval_silver:       { id: 'oval_silver',       labelId: 'Baroque Perak Klasik',   labelEn: 'Baroque Silver',       png: 'oval-silver.webp',       box: [0.163, 0.185, 0.674, 0.649], asp: 0.648 },
-    oval_champagne:    { id: 'oval_champagne',    labelId: 'Baroque Champagne',      labelEn: 'Baroque Champagne',    png: 'oval-champagne.webp',    box: [0.168, 0.191, 0.662, 0.621], asp: 0.7543 },
-    oval_rosegold:     { id: 'oval_rosegold',     labelId: 'Baroque Rose Gold',      labelEn: 'Baroque Rose Gold',    png: 'oval-rosegold.webp',     box: [0.236, 0.249, 0.505, 0.476], asp: 0.6132 },
-    oval_ivory:        { id: 'oval_ivory',        labelId: 'Baroque Gading Ivory',   labelEn: 'Baroque Ivory',        png: 'oval-ivory.webp',        box: [0.168, 0.191, 0.662, 0.621], asp: 0.7543 },
-    oval_floral_blue:  { id: 'oval_floral_blue',  labelId: 'Baroque Bunga Biru',     labelEn: 'Floral Blue Baroque',  png: 'oval-floral-blue.webp',  box: [0.273, 0.151, 0.457, 0.661], asp: 0.9669 },
-    oval_floral_cream: { id: 'oval_floral_cream', labelId: 'Baroque Bunga Krem',     labelEn: 'Floral Cream Baroque', png: 'oval-floral-cream.webp', box: [0.216, 0.156, 0.542, 0.654], asp: 1.0102 },
-    round_scrapbook:   { id: 'round_scrapbook',   labelId: 'Kolase Bulat Scrapbook', labelEn: 'Round Scrapbook',      png: 'round-scrapbook.webp',   box: [0.226, 0.206, 0.548, 0.576], isCircle: true, asp: 1.0512 }
+    oval_gold:         { id: 'oval_gold',         labelId: 'Baroque Emas I',         labelEn: 'Baroque Gold I',       png: 'oval-gold.webp',         box: [0.171, 0.193, 0.656, 0.631], asp: 0.648 },
+    oval_gold_2:       { id: 'oval_gold_2',       labelId: 'Baroque Emas II',        labelEn: 'Baroque Gold II',      png: 'oval-gold-2.webp',       box: [0.175, 0.198, 0.646, 0.605], asp: 0.7543 },
+    oval_crest:        { id: 'oval_crest',        labelId: 'Baroque Mahkota Emas',   labelEn: 'Baroque Gold Crest',   png: 'oval-crest.webp',        box: [0.245, 0.256, 0.486, 0.460], asp: 0.6132 },
+    oval_bronze:       { id: 'oval_bronze',       labelId: 'Baroque Perunggu Antik', labelEn: 'Baroque Bronze',       png: 'oval-bronze.webp',       box: [0.158, 0.181, 0.682, 0.705], asp: 0.6787 },
+    oval_silver:       { id: 'oval_silver',       labelId: 'Baroque Perak Klasik',   labelEn: 'Baroque Silver',       png: 'oval-silver.webp',       box: [0.171, 0.193, 0.656, 0.631], asp: 0.648 },
+    oval_champagne:    { id: 'oval_champagne',    labelId: 'Baroque Champagne',      labelEn: 'Baroque Champagne',    png: 'oval-champagne.webp',    box: [0.175, 0.198, 0.646, 0.605], asp: 0.7543 },
+    oval_rosegold:     { id: 'oval_rosegold',     labelId: 'Baroque Rose Gold',      labelEn: 'Baroque Rose Gold',    png: 'oval-rosegold.webp',     box: [0.245, 0.256, 0.486, 0.460], asp: 0.6132 },
+    oval_ivory:        { id: 'oval_ivory',        labelId: 'Baroque Gading Ivory',   labelEn: 'Baroque Ivory',        png: 'oval-ivory.webp',        box: [0.175, 0.198, 0.646, 0.605], asp: 0.7543 },
+    oval_floral_blue:  { id: 'oval_floral_blue',  labelId: 'Baroque Bunga Biru',     labelEn: 'Floral Blue Baroque',  png: 'oval-floral-blue.webp',  box: [0.280, 0.159, 0.441, 0.646], asp: 0.9669 },
+    oval_floral_cream: { id: 'oval_floral_cream', labelId: 'Baroque Bunga Krem',     labelEn: 'Floral Cream Baroque', png: 'oval-floral-cream.webp', box: [0.223, 0.163, 0.527, 0.639], asp: 1.0102 },
+    round_scrapbook:   { id: 'round_scrapbook',   labelId: 'Kolase Bulat Scrapbook', labelEn: 'Round Scrapbook',      png: 'round-scrapbook.webp',   box: [0.233, 0.213, 0.533, 0.560], isCircle: true, asp: 1.0512 }
     };
 
   const SLOT_SHAPES = {
@@ -5998,6 +6061,41 @@
     return true;
   }
 
+  // v5.2.13 Normalize all Magazine Series Presets: no ornaments/stickers, no photo frames, solid off-white background
+  if (Array.isArray(SERIES_PRESETS)) {
+    SERIES_PRESETS.forEach(sp => {
+      if (!sp || !Array.isArray(sp.magazineSeq)) return;
+      sp.magazineSeq.forEach(item => {
+        if (!item) return;
+        item.stickerId = 'none';
+        item.frameId = 'clean';
+        item.textureId = 'solid';
+        const _GUTTER_SAFE_MAP = {
+          m_pano_1: 'm_portrait_left_1',
+          m_wide_band_1: 'm_breather_left_1',
+          m_panoramic_quote: 'm_chapter_2',
+          m_center_square_1: 'm_cover_2',
+          m_bleed_strip_1: 'm_portrait_left_1',
+          m_breather_float_1: 'm_breather_left_1',
+          m_letterbox_239: 'm_cover_2',
+          m_2_top_bottom_wide: 'm_split_2',
+          m_overlap_inset_2: 'm_asym_2_wv',
+          m_flank_3: 'm_asym_3',
+          m_3_top1_bot2: 'm_wide_2stack_3',
+          m_overlap_gallery_3: 'm_3_left2_right1',
+          m_cinema_4: 'm_4_2x2_wide',
+          m_4_hero_bot3: 'm_4_left1_stack3',
+          m_5_center_flank4: 'm_hero1_grid4',
+          m_center_flank6: 'm_hero1_grid6',
+          m_7_top1_bot6: 'm_hero1_grid6'
+        };
+        if (item.tplId && _GUTTER_SAFE_MAP[item.tplId]) {
+          item.tplId = _GUTTER_SAFE_MAP[item.tplId];
+        }
+      });
+    });
+  }
+
   function restoreDefaultPresets() {
     TEMPLATES.carousel.splice(0, TEMPLATES.carousel.length, ...getDefaultTemplates().carousel);
     TEMPLATES.magazine.splice(0, TEMPLATES.magazine.length, ...getDefaultTemplates().magazine);
@@ -7832,26 +7930,46 @@
         ctx.restore();
       }
 
-      applySlotShapePath(ctx, effectiveShape, ix, iy, iw, ih);
-      ctx.save();
-      ctx.clip();
-      if (slot.flipX || slot.flipY) {
-        ctx.translate(ix + iw / 2, iy + ih / 2);
-        ctx.scale(slot.flipX ? -1 : 1, slot.flipY ? -1 : 1);
-        ctx.translate(-(ix + iw / 2), -(iy + ih / 2));
-      }
-      if (photo && photo.img && photo.img.complete) {
-        drawCoverImage(ctx, photo.img, ix, iy, iw, ih, slot.zoom, slot.panX, slot.panY, slot.filter || 'color');
+      const innerMask = (pngFrameMeta && fBox) ? getFrameInnerMask(pngFrameMeta.png, fBox.fImg) : null;
+      const drawSlotFill = (tctx, ox, oy) => {
+        if (slot.flipX || slot.flipY) {
+          tctx.translate(ix - ox + iw / 2, iy - oy + ih / 2);
+          tctx.scale(slot.flipX ? -1 : 1, slot.flipY ? -1 : 1);
+          tctx.translate(-(ix - ox + iw / 2), -(iy - oy + ih / 2));
+        }
+        if (photo && photo.img && photo.img.complete) {
+          drawCoverImage(tctx, photo.img, ix - ox, iy - oy, iw, ih, slot.zoom, slot.panX, slot.panY, slot.filter || 'color');
+        } else {
+          tctx.fillStyle = theme.card;
+          tctx.fillRect(ix - ox, iy - oy, iw, ih);
+          tctx.fillStyle = theme.muted;
+          tctx.font = `600 ${Math.round(Math.min(iw, ih) * 0.08)}px ${fonts.sans}`;
+          tctx.textAlign = 'center';
+          tctx.textBaseline = 'middle';
+          tctx.fillText(`Slot ${idx + 1}`, ix - ox + iw / 2, iy - oy + ih / 2);
+        }
+      };
+      if (innerMask && fBox && fBox.fw > 2 && fBox.fh > 2) {
+        const sc = document.createElement('canvas');
+        sc.width = Math.max(1, Math.ceil(fBox.fw));
+        sc.height = Math.max(1, Math.ceil(fBox.fh));
+        const sctx = sc.getContext('2d');
+        sctx.save();
+        drawSlotFill(sctx, fBox.fx, fBox.fy);
+        sctx.restore();
+        sctx.save();
+        sctx.globalCompositeOperation = 'destination-in';
+        sctx.drawImage(innerMask, 0, 0, sc.width, sc.height);
+        sctx.restore();
+        ctx.drawImage(sc, fBox.fx, fBox.fy, fBox.fw, fBox.fh);
+        sc.width = 0; sc.height = 0;
       } else {
-        ctx.fillStyle = theme.card;
-        ctx.fillRect(ix, iy, iw, ih);
-        ctx.fillStyle = theme.muted;
-        ctx.font = `600 ${Math.round(Math.min(iw, ih) * 0.08)}px ${fonts.sans}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`Slot ${idx + 1}`, ix + iw / 2, iy + ih / 2);
+        applySlotShapePath(ctx, effectiveShape, ix, iy, iw, ih);
+        ctx.save();
+        ctx.clip();
+        drawSlotFill(ctx, 0, 0);
+        ctx.restore();
       }
-      ctx.restore();
 
       const customBw = Number(slot.borderWidth) || 0;
       if (customBw > 0) {
@@ -8146,7 +8264,7 @@
     function drawFooterLayer() {
       const sub = (page.subtitle || '').trim();
       const tColor = (page.titleColor || '').trim() || (tpl.bottomScrim ? '#FFFFFF' : theme.text);
-      const fColor = (page.footerColor || '').trim() || theme.muted;
+      const fColor = (page.footerColor || '').trim() || (preset.mode === 'magazine' && (theme.id === 'ivory' || theme.id === 'minimal' || theme.id === 'kinfolk' || theme.id === 'amalfi' || theme.id === 'parisian' || theme.id === 'kyoto' || theme.id === 'botanical') ? '#4A433C' : theme.muted);
       const fScale = Math.max(0.40, Math.min(4.0, page.footerScale || 1));
       const fOffX = (page.footerOffsetX || 0) * W;
       const fOffY = (page.footerOffsetY || 0) * H;
@@ -8162,7 +8280,9 @@
         ctx.textAlign = 'center';
         ctx.fillText(edge.toUpperCase(), 0, 0);
         ctx.restore();
-        box = [(W * 0.01 + fOffX) / W, (H * 0.34 + fOffY) / H, 0.05, 0.32];
+        const edgeBox = [Math.max(0, (W * 0.005 + fOffX) / W), Math.max(0, (H * 0.25 + fOffY) / H), 0.075, 0.50];
+        box = edgeBox;
+        hitBoxes.push({ uid: 'footer', kind: 'footer', isEdge: true, rect: edgeBox, rotDeg: 0, locked: false });
       }
 
       if (tpl.footer3) {
@@ -8202,7 +8322,7 @@
           const fy = (preset.isSpread ? H * 0.958 : H * 0.968) + fOffY;
           ctx.fillStyle = fColor;
           ctx.font = `600 ${Math.round(H * 0.014 * fScale)}px ${fonts.sans}`;
-          if (preset.isSpread) {
+          if (preset.isSpread || preset.mode === 'magazine') {
             ctx.textAlign = 'right';
             ctx.fillText(fC, W * 0.945 + fOffX, fy);
             box = [(W * 0.72 + fOffX) / W, (fy - H * 0.025) / H, 0.24, 0.045];

@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `5.2.8`
+* **App Version**: `5.2.15`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-log/`)
 
@@ -8,7 +8,7 @@
 
 * **RBAC Model**: 2-Role Architecture (**Owner** & **Client**) — Crew role removed to maximize core stability, bundle efficiency, and cross-device performance.
 
-* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v5.2.8`.
+* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v5.2.15`.
 
 ## 1. File Inventory (Current Production Set)
 
@@ -20,7 +20,7 @@
 | `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 160 lines (\~9.7 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 196 lines (\~11.5 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v5.2.8` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 239 lines (~10.4 KB) |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v5.2.15` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 239 lines (~10.4 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`), `getProfile()`/`getTier()`, `data-device-tier`, `data-input-mode`, `data-viewport`, & `data-low-spec` | 244 lines (\~7.5 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
 | `js/defaults.js` | Kamus `I18N` (ID/EN), `UMK_REGIONS`, `GL_DATA`/`GL_LABELS`, `STD_CATS`, dan `defaultState()` (`SmartLogDefaults`) | 221 lines (\~21.3 KB) |

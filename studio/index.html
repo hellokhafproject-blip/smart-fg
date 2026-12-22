@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="./css/studio.css?v=5.2.11">
+<link rel="stylesheet" href="./css/studio.css?v=5.2.15">
 </head>
 <body>
 <header class="bar">
@@ -61,8 +61,8 @@
     <div class="grp">
       <h4 data-i18n-id="Foto Proyek" data-i18n-en="Project Photos">Foto Proyek</h4>
       <input type="file" id="photoInput" accept="image/*" multiple hidden>
-      <button type="button" class="btn pr" id="btnAddPhotos" style="width:100%">+ Pilih Foto dari Perangkat</button>
-      <div id="trayHint" style="font-size:11px;color:var(--mu);margin-top:6px">Seret foto langsung ke slot kanvas, atau ketuk slot lalu pilih foto.</div>
+      <button type="button" class="btn pr photo-upload-cta" id="btnAddPhotos">+ Pilih Foto dari Perangkat</button>
+      <div id="trayHint" class="tray-hint-compact">Seret foto ke slot kanvas, atau ketuk slot lalu foto.</div>
       <div class="tray-filter" id="trayFilterBar">
         <button type="button" class="btn sm pr" data-trf="all" data-i18n-id="Semua" data-i18n-en="All">Semua</button>
         <button type="button" class="btn sm" data-trf="unused" data-i18n-id="Belum" data-i18n-en="Unused">Belum</button>
@@ -188,14 +188,12 @@
 
         <div class="grp">
           <h4 data-i18n-id="2. Tata Letak Halaman Ini" data-i18n-en="2. Page Layout">2. Tata Letak Halaman Ini</h4>
-          <div class="preset-bar">
-            <button type="button" class="btn sm" id="btnSavePageLayout" data-i18n-id="+ Simpan Halaman Ini sebagai Layout" data-i18n-en="+ Save Page as Layout">+ Simpan Halaman Ini sebagai Layout</button>
-            <button type="button" class="btn sm" id="btnRestorePresets" data-i18n-id="Pulihkan Preset Bawaan" data-i18n-en="Restore Default Presets">Pulihkan Preset Bawaan</button>
-            <button type="button" class="btn sm" id="btnApplyLayoutAll" style="flex:1 1 100%" data-i18n-id="Terapkan ke Semua Halaman" data-i18n-en="Apply Layout to All Pages">Terapkan ke Semua Halaman</button>
+          <div class="layout-act-grid">
+            <button type="button" class="btn sm" id="btnSavePageLayout" title="Simpan tata letak halaman ini sebagai preset" data-i18n-id="+ Simpan" data-i18n-en="+ Save Layout">+ Simpan</button>
+            <button type="button" class="btn sm" id="btnRestorePresets" title="Pulihkan preset bawaan" data-i18n-id="Pulihkan" data-i18n-en="Restore">Pulihkan</button>
+            <button type="button" class="btn sm" id="btnApplyLayoutAll" title="Terapkan tata letak ini ke semua halaman" data-i18n-id="Semua Hal." data-i18n-en="Apply All">Semua Hal.</button>
           </div>
-          <div>
-            <div id="tplFilterBar" style="display:flex;gap:4px;flex-wrap:wrap"></div>
-          </div>
+          <div id="tplFilterBar" class="tpl-filter-seg"></div>
           <div class="tpl-grid" id="tplGrid"></div>
         </div>
 
@@ -204,7 +202,7 @@
           <div class="preset-bar">
             <button type="button" class="btn sm" id="btnSaveSeriesPreset" data-i18n-id="+ Simpan sebagai Preset Seri" data-i18n-en="+ Save Style as Series Preset">+ Simpan sebagai Preset Seri</button>
           </div>
-          <div id="seriesList" style="max-height:240px;overflow-y:auto;padding-right:2px"></div>
+          <div id="seriesList" class="series-list-box"></div>
         </div>
       </div>
 
@@ -734,12 +732,12 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=5.2.11"></script>
-<script src="./js/studio-db.js?v=5.2.11"></script>
-<script src="./js/layout-engine.js?v=5.2.11"></script>
-<script src="./js/studio-io.js?v=5.2.11"></script>
-<script src="./js/studio-canvas.js?v=5.2.11"></script>
-<script src="./js/studio-ui.js?v=5.2.11"></script>
+<script src="../js/device-profiler.js?v=5.2.15"></script>
+<script src="./js/studio-db.js?v=5.2.15"></script>
+<script src="./js/layout-engine.js?v=5.2.15"></script>
+<script src="./js/studio-io.js?v=5.2.15"></script>
+<script src="./js/studio-canvas.js?v=5.2.15"></script>
+<script src="./js/studio-ui.js?v=5.2.15"></script>
 <script>
 (function () {
   'use strict';
@@ -1255,6 +1253,7 @@
     else if (hit.kind === 'xtext') { openRightTab('layer'); setTimeout(() => { const el = $('#xtText'); if (el) el.focus(); }, 20); }
     else if (hit.kind === 'sticker') { openRightTab('style'); }
     else if (hit.kind === 'xsticker') { openRightTab('layer'); }
+    else if (hit.kind === 'footer' && hit.isEdge) { openRightTab('layer'); setTimeout(() => { const el = $('#lpEdge') || $('#inpEdgeText'); if (el) el.focus(); }, 25); }
     else if (hit.kind === 'slot') {
       const pg = state.pages[state.activePageIdx];
       const sl = pg && pg.slots && pg.slots[hit.idx];
@@ -2321,13 +2320,25 @@
     const firstFrame = (activeSeq[0] && activeSeq[0].frameId) || (state.mode === 'magazine' ? 'clean' : state.frameId);
     const targetPages = Math.max(1, state.pages.length || 10);
     state.arrangeSeed = 0;
+    const _isMagClean = state.mode === 'magazine';
+    const _magLightThemes = ['minimal', 'ivory', 'kinfolk', 'kyoto', 'parisian', 'amalfi', 'botanical'];
     state.seriesId = sp.id;
-    state.themeId = sp.themeId;
-    state.textureId = sp.textureId;
+    state.themeId = _isMagClean ? (_magLightThemes.includes(sp.themeId) ? sp.themeId : 'ivory') : sp.themeId;
+    state.textureId = _isMagClean ? 'solid' : sp.textureId;
     state.fontId = sp.fontId;
     if (state.fontMix) state.fontMix.enabled = false;
-    state.frameId = firstFrame;
-    state.pages.forEach(p => { if (p && !p.locked) p.bgColor = ''; });
+    state.frameId = _isMagClean ? 'clean' : firstFrame;
+    state.pages.forEach(p => {
+      if (!p || p.locked) return;
+      p.bgColor = '';
+      if (_isMagClean) {
+        p.textureId = 'solid';
+        p.frameId = 'clean';
+        p.stickerId = 'none';
+        p.extraStickers = [];
+        (p.slots || []).forEach(sl => { if (sl) delete sl.frameId; });
+      }
+    });
     const genCount = lockedMap.size ? Math.max(1, targetPages - lockedMap.size) : (state.photos.length ? targetPages : 10);
     state.pageCount = lockedMap.size ? targetPages : genCount;
     const genPages = E.autoArrangePages(

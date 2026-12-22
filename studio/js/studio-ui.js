@@ -190,18 +190,21 @@
       const _isSp = state.mode === 'magazine';
       const _prAr = _pr.w / Math.max(1, _pr.h);
       $('#seriesList').innerHTML = E.SERIES_PRESETS.map(sp => {
-        const thObj = E.THEMES[sp.themeId] || {};
-        const thBg = thObj.bg || '#222';
-        const thInk = thObj.text || thObj.ink || '#f1f5f9';
+        const _magThemeMap = { minimal: 'minimal', ivory: 'ivory', kinfolk: 'kinfolk', kyoto: 'kyoto', parisian: 'parisian', amalfi: 'amalfi', botanical: 'botanical' };
+        const _effThemeId = _isSp ? (_magThemeMap[sp.themeId] || 'ivory') : sp.themeId;
+        const thObj = E.THEMES[_effThemeId] || {};
+        const thBg = _isSp ? (thObj.bg || '#F4EFE6') : (thObj.bg || '#222');
+        const thInk = thObj.text || thObj.ink || (_isSp ? '#221C17' : '#f1f5f9');
+        const _prBleed = (_pr && _pr.bleedMm) || state.bleedMm || 0;
         const seq = (_isSp ? sp.magazineSeq : sp.carouselSeq) || [];
         const previewItems = Array.from({ length: 10 }, (_, idx) => seq[Math.min(idx, Math.max(0, seq.length - 1))] || {});
         const miniHtml = previewItems.map((item, idx) => {
           const tpl = item && item.tplId ? E.getTemplate(state.mode, item.tplId) : null;
-          const svg = tpl ? E.renderTemplateSvg(tpl, _isSp, _prAr) : '';
+          const svg = tpl ? E.renderTemplateSvg(tpl, _isSp, _prAr, _prBleed) : '';
           const hasOrn = !_isSp && item && item.stickerId && item.stickerId !== 'none';
           const hasTxt = !!(tpl && (tpl.hasTitle || tpl.hasQuote || tpl.bottomTitle));
-          const hasTex = !!(item && typeof item.textureId === 'string' && item.textureId.startsWith('img:'));
-          const isBw = !!(item && (item.filter === 'bw' || item.filter === 'noir'));
+          const hasTex = !_isSp && !!(item && typeof item.textureId === 'string' && item.textureId.startsWith('img:'));
+          const isBw = !_isSp && !!(item && (item.filter === 'bw' || item.filter === 'noir'));
           const tipParts = [`${_isSp ? 'Spread' : 'Slide'} ${idx + 1}`];
           if (hasTex) tipParts.push(L('Tekstur', 'Texture'));
           if (isBw) tipParts.push('B&W');
@@ -558,14 +561,14 @@
       const prAspect = activePr.w / Math.max(1, activePr.h);
       const rawList = E.TEMPLATES[state.mode] || [];
       const cats = state.mode === 'magazine'
-        ? [['all',L('Semua','All')],['1','0–1'],['2','2'],['3-4','3–4'],['5-6','5–6'],['7-12','7–12']]
+        ? [['all',L('Semua','All')],['safe',L('Aman','Safe')],['1','0–1'],['2','2'],['3-4','3–4'],['5-6','5–6'],['7-12','7–12']]
         : [['all',L('Semua','All')],['1','1'],['2','2'],['3','3'],['4+','4–6']];
       $('#tplFilterBar').innerHTML = cats.map(([k, lbl]) =>
         `<button type="button" class="btn sm ${state.tplCat === k ? 'pr' : ''}" data-tcat="${k}" style="min-height:26px;padding:0 8px;font-size:11px">${lbl}</button>`
       ).join('');
       const list = rawList.filter(t => {
         if (state.tplCat === 'all') return true;
-        if (state.mode === 'magazine') return t.cat === state.tplCat;
+        if (state.mode === 'magazine') return state.tplCat === 'safe' ? !t.isPanoramic : t.cat === state.tplCat;
         const n = t.slots.length;
         if (state.tplCat === '4+') return n >= 4;
         return String(n) === state.tplCat;
@@ -579,7 +582,7 @@
       }
       $('#tplGrid').innerHTML = list.map(t =>
         `<div role="button" tabindex="0" class="tpl-btn${state.mode === 'magazine' ? ' is-mag' : ''}${pg && pg.tplId === t.id ? ' act' : ''}" data-tpl="${t.id}">
-          <div class="tpl-btn-main">${E.renderTemplateSvg(t, isSpread, prAspect)}<span>${escHtml(ctx.EN ? (t.nameEn || t.name) : t.name)}</span></div>
+          <div class="tpl-btn-main">${E.renderTemplateSvg(t, isSpread, prAspect, (activePr && activePr.bleedMm) || state.bleedMm || 0)}<span>${escHtml(ctx.EN ? (t.nameEn || t.name) : t.name)}${state.mode === 'magazine' && t.isPanoramic ? ' <em class="tpl-pano-badge" title="Melintasi lipatan tengah — khusus album layflat">PANO</em>' : ''}</span></div>
           <div class="preset-acts">
             <button type="button" class="p-act-btn" data-tpl-overwrite="${t.id}" title="${tOver}" aria-label="${tOver}">${PRESET_ICONS.overwrite}</button>
             <button type="button" class="p-act-btn" data-tpl-rename="${t.id}" title="${tRen}" aria-label="${tRen}">${PRESET_ICONS.rename}</button>

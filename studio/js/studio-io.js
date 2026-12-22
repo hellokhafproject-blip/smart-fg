@@ -568,7 +568,7 @@
     if ($('#btnExportProjectJson')) {
       $('#btnExportProjectJson').addEventListener('click', () => {
         const payload = {
-          version: '5.2.11',
+          version: '5.2.15',
           exportedAt: new Date().toISOString(),
           mode: state.mode,
           presetId: state.presetId,
