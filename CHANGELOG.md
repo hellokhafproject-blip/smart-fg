@@ -1,3 +1,124 @@
+## v5.6.2 (2026-12-23)
+- **Audit Stabilitas Tahap 3 — Sinkronisasi Dokumentasi, Knowledge Graph & Cache-Bust**:
+  - `ARCHITECTURE.md`: menyelaraskan header `App Version` (`5.4.3` → `5.6.2`) dan menambahkan **6 file modul JS baru** ke tabel *File Inventory* (`js/storage-meter.js`, `studio/js/layout-templates.js`, `studio/js/bg-remover.js`, `studio/js/motion-engine.js`, `studio/js/qr-mini.js`, `studio/js/studio-app.js`).
+  - `Code.gs.txt`: memperbarui `appKnowledgeGraph` dan referensi `ethicsAndMatrix` (`v5.3.14` → `v5.6.2`) dengan metrik aktual (**123 template**, **42 Preset Seri**, **92 font `.woff2`**, **SmartLogBgRemover**, **SmartLogMotion**, **Seamless Flow**). **Catatan: Apps Script wajib di-redeploy** agar cloud AI membaca `appKnowledgeGraph` terbaru.
+  - Menyeragamkan seluruh query cache-bust `?v=5.6.2` di `index.html`, `studio/index.html`, dan `sortir/index.html`, serta `sw.js` (`smartlog-offline-v5.6.2`).
+
+## v5.6.1 (2026-12-23)
+- **Audit Stabilitas Tahap 2 — Perbaikan Item `[MENENGAH]` (Modifier & Cleanup Safety)**:
+  - `studio/js/studio-app.js`: membungkus `JSON.parse(hist.stack[hist.idx])` di `jumpToHistory()` dengan `try/catch`, menyelaraskan *fast nudge* `Shift + Arrow` dari `3%` ke `5%` (`0.05`), serta menambahkan `Tab` / `Shift + Tab` untuk siklus fokus antar layer kanvas.
+  - `studio/js/motion-engine.js`: menambahkan `cleanup()` & `try/catch` menyeluruh pada `exportWebm()` agar kanvas/stream selalu dilepas bila terjadi error di tengah perekaman.
+  - `sortir/js/studio-ui.js`: menambahkan shortcut `U` (reset status ke `'auto'`) dan `Z` (alias `Space` untuk toggle Face Zoom).
+  - Verifikasi ulang: `Shift + Klik` vs `Shift + Drag` slot di `studio/js/studio-canvas.js:1117` sudah aman terpisah (`!drag.moved && drag.shiftSwap`) — tidak diubah.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.1`), `?v=5.6.1` di `index.html` & `studio/index.html`, serta `ARCHITECTURE.md`.
+- **Apps Script**: Tidak ada perubahan pada `Code.gs.txt` (tetap sejak `v5.3.13`).
+
+## v5.6.0 (2026-12-23)
+- **Audit Stabilitas Tahap 1 — Perbaikan Seluruh Item `[KRITIS]` (Zero-Crash & Anti-Stuck)**:
+  - `studio/js/studio-app.js`: menambahkan `resetSpacePanState()` pada `window.blur` dan `document.visibilitychange` agar mode *pan* (`Space + Drag`) tidak pernah terkunci saat berpindah tab/jendela.
+  - `studio/js/bg-remover.js`: menambahkan `URL.revokeObjectURL(url)` pada handler `img.onerror` di `removeBgFromImage()` untuk mencegah kebocoran memori Blob PNG saat hasil cutout korup.
+  - `js/app-views-core.js`, `js/app-events.js`, `js/app-diag.js`: menambahkan `AbortController` timeout (`12.000 ms`) + `finally { clearTimeout(...) }` pada 3 pemanggilan `fetch()` (`sop_client_action`, `SAVE_AI_CONFIG`, dan cek `GeminiAPI` langsung).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.0`), `?v=5.6.0` di `index.html` & `studio/index.html`, serta `ARCHITECTURE.md`.
+- **Apps Script**: Tidak ada perubahan pada `Code.gs.txt` (tetap sejak `v5.3.13`).
+
+## v5.5.9 (2026-12-23)
+- **Studio Layout — Cakupan 100% Template Carousel/Magazine & Integrasi 8 Font Pairing Baru di 42 Preset Seri**:
+  - Memetakan seluruh **8 `FONT_PAIRINGS` baru (`v5.5.8`)** ke 8 Preset Seri yang sesuai (`sage_botanical` → `seasons_space`, `baroque_ivory_crest` → `tanpearl_bd`, `clean_gallery_print` → `soligant_space`, `tuscan_olive_archive` → `recoleta_space`, `dusty_blue_corduroy` → `bentley_bd`, `midnight_classic` → `robinson_space`, `terracotta_boho` → `makcasa_space`, `plaster_gallery` → `eternalo_bd`).
+  - Memasukkan `c_bleed_split_h` ke `carouselSeq` slide tengah `bold_magazine_cover` sehingga cakupan Carousel mencapai **63/63 (100%)**.
+  - Memasukkan seluruh **21 template Magazine yang belum terpakai** (`m_pano_1`..`m_letterbox_239`) ke slide tengah (`1..8`) lintas 21 Preset Seri sehingga definisi `layout-templates.js` mencapai **60/60** (`43/60` non-panoramik aktif langsung di runtime `SERIES_PRESETS`; `17` template `isPanoramic` tetap disaring otomatis oleh safeguard lipatan tengah `layout-engine.js`).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.5.9`), `?v=5.5.9` di `index.html` & `studio/index.html`, serta `ARCHITECTURE.md`.
+- **Apps Script**: Tidak ada perubahan pada `Code.gs.txt` (tetap sejak `v5.3.13`).
+
+## v5.5.8 (2026-12-23)
+- **Studio Layout — Integrasi 12 Family Font Kurasi Ramping (`19` file `.woff2`, `507,6 KB`)**:
+  - Mengonversi 19 varian pilihan dari `Refrensi FONT.zip` (`1,90 MB` → `0,50 MB` `.woff2`) ke `studio/assets/fonts/` (`73` → `92` file): **Soligant**, **Tan Pearl**, **The Seasons** (Regular/Italic/Bold, DEMO), **Recoleta** (DEMO), **Bentley Floyd** (Regular/Bold), **Space Grotesk** (Regular/Medium/Bold), **BD Sans** (Regular/Bold), **Robinson** (Regular/Outline), **Makcasa**, **Eternalo**, **Antro Vectra**, dan **BD Script**.
+  - Menambahkan 19 `@font-face` di `studio/css/studio.css`, 8 entri `FONT_PAIRINGS` baru, serta 14 item baru di `FONT_MIX_CATALOG` (`studio/js/layout-engine.js`).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.5.8`, precache `+19` file `.woff2`), `?v=5.5.8` di `studio/index.html` & `index.html`, serta `ARCHITECTURE.md`.
+- **Apps Script**: Tidak ada perubahan pada `Code.gs.txt` (tetap sejak `v5.3.13`).
+
+## v5.5.7 (2026-12-23)
+- **Studio Layout — Penyempurnaan Tepi Hapus Latar AI (`Select & Mask` Ringan)**:
+  - **Pilihan Model AI (`studio/js/bg-remover.js`, `studio/index.html`, `studio/js/studio-app.js`)**: menambahkan `#selCutoutModel` dengan 3 tingkat bobot (`Cepat / isnet_quint8` untuk HP, `Seimbang / isnet_fp16` default, dan `Detail Maksimal / isnet` untuk desktop).
+  - **Haluskan Tepi (*Feather*) & Kikis Halo (*Edge Choke*)**: menambahkan slider `#rngCutoutFeather` (`0–4 px`, blur lembut pada *alpha mask*) dan `#rngCutoutChoke` (`0–4`, `refineAlphaData()` untuk mengikis *halo putih* tipis di pinggir bahu/rambut) sebelum komposit `source-in` resolusi penuh.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.5.7`) dan `?v=5.5.7` di `studio/index.html` serta `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.5.6 (2026-12-23)
+- **Studio Layout — Modul Hapus Latar AI On-Demand (`Latar 3D & Teks di Belakang Subjek`)**:
+  - **Modul Baru (`studio/js/bg-remover.js` — `window.SmartLogBgRemover`)**:
+    - *Zero ZIP bloat*: lazy-load model `@imgly/background-removal@1.5.5` hanya saat tombol **Hapus Latar Slot Aktif (AI)** diklik (otomatis di-cache oleh browser setelah 1× online sehingga bisa dipakai offline).
+    - *Non-destructive & resolusi penuh*: mengomposisikan *alpha mask* langsung di atas resolusi asli foto (`naturalWidth × naturalHeight`) ke PNG transparan tanpa menimpa file foto asli.
+    - *Fallback offline instan*: menyediakan `importCutoutFile(file)` untuk impor PNG/WebP transparan secara langsung.
+  - **Panel & Otomasi 3-Layer (`studio/index.html`, `studio/js/studio-app.js`)**: menambahkan `#cutoutAiBox` di bawah **Seamless Flow** (mode Carousel) dengan indikator status kesiapan WASM/cache, progres `%` langsung, tombol **Hapus Latar Slot Aktif (AI)**, **Impor Cutout PNG Transparan**, serta opsi **Otomatis sisipkan teks besar di belakang subjek** yang langsung menyusun urutan Z-Order (`Slot Foto Latar` < `Teks Besar` < `Cutout Subjek PNG` dengan bayangan lembut).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.5.6`, tambah `./studio/js/bg-remover.js` ke `CORE_ASSETS`) dan `?v=5.5.6` di `studio/index.html` serta `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.5.5 (2026-12-23)
+- **Studio Layout — Ekspansi Audit `REF 11`–`REF 20` (6 Template Carousel Baru, Filter `7–12` & 3 Preset Seri Signature)**:
+  - **6 Template Carousel Baru (`studio/js/layout-templates.js`)**: total template Carousel naik dari **57 → 63**:
+    - `c_stamp_pair_2` (2 slot prangko atas–bawah + ruang teks tengah, ref `REF 11`).
+    - `c_strip_float_3` (3 slot strip horizontal mengambang dengan whitespace lega, ref `REF 18 S15` / `REF 20 S9`).
+    - `c_sidebar_thumb_4` (1 hero besar kiri + 3 thumbnail vertikal kanan atas, ref `REF 13 S4`).
+    - `c_scatter_5` (5 slot galeri melayang asimetris, ref `REF 13 S3` / `REF 18 S2`).
+    - `c_grid_8_monogram` (8 slot `3×3` dengan sel tengah kosong untuk monogram/judul, ref `REF 20 S4/S12`).
+    - `c_grid_12_contact` (12 slot *contact sheet* `3×4` rekap acara, ref `REF 14 S8` / `REF 18 S5`).
+  - **Filter Carousel Akurat (`studio/js/studio-ui.js`)**: label filter **`7–9`** diperbarui menjadi **`7–12`** (`5` template).
+  - **3 Preset Seri Signature Baru (`studio/js/layout-templates.js`)**: total Preset Seri naik dari **39 → 42** — **Batik Stamp Heritage** (`wedding`), **Editorial White Gallery** (`editorial`), dan **Bold Engagement Magazine** (`wedding`), seluruhnya patuh protokol desainer (cover 1 foto, penutup tenang, maks. 3 bingkai, 1 filter warna, `eventCat` terpasang).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.5.5`) dan `?v=5.5.5` di `studio/index.html` serta `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.5.4 (2026-12-23)
+- **Studio Layout — Tahap 3: Standarisasi 39 Preset Seri & Badge Kategori Acara**:
+  - **Protokol Desainer Profesional (`studio/js/layout-templates.js`)**:
+    - **Cover Slide 1**: 2 preset (`linen_natural_boho`, `washi_torn_journal`) diubah dari `c_scrapbook_3` menjadi hero 1 foto (`c_cover_stamp`/`c_hero_1`) — **0 preset** lagi memakai cover ramai.
+    - **Penutup Slide 10**: 5 preset (`sage_corduroy_bot`, `linen_natural_boho`, `noir_high_contrast`, `vogue_noir_editorial`, `kodachrome_cinema`) diperbarui ke slide penutup tenang bertipografi (`c_quote_slide`/`c_matte_1`).
+    - **Konsistensi Color Grading**: menyeragamkan filter warna pada `postcard_wax_vintage` (0 preset mencampur 2+ filter warna).
+    - **Disiplin Gaya Bingkai**: merapikan seluruh preset yang sebelumnya memakai 4–8 bingkai menjadi **maksimal 3 gaya bingkai dominan** per seri (bingkai Slide 1 selalu dipertahankan).
+  - **Badge Kategori Acara (`studio/js/studio-ui.js`, `studio/css/studio.css`)**: menambahkan metadata `eventCat` dan badge visual (**Wedding / Wisuda / Event / Editorial**) di setiap kartu Preset Seri agar pengguna lebih cepat memilih preset sesuai jenis acara.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.5.4`) dan `?v=5.5.4` di `studio/index.html` serta `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.5.3 (2026-12-23)
+- **Studio Layout — Tahap 2: 7 Template Carousel Baru Berbasis Referensi (`REF 01`–`REF 10`) & Filter `4–6 | 7–9`**:
+  - **7 Template Baru (`studio/js/layout-templates.js`)**: total template Carousel meningkat dari **50 → 57**:
+    - `c_book_card_2` (2 slot — kartu editorial dua panel berdampingan, ref `REF 07 S2` / `REF 09 S3` / `REF 10 S3`).
+    - `c_vstrip_center_3` (3 slot — 3 strip vertikal tengah dengan whitespace lega, ref `REF 09 S8`).
+    - `c_split_panel_4` (4 slot — 1 foto besar kiri + 3 panel tumpuk kanan, ref `REF 03 S6`).
+    - `c_stair_4` (4 slot — tangga asimetris editorial, ref `REF 09 S2`).
+    - `c_cinema_stack_4` (4 slot — 4 strip horizontal sinematik penuh tanpa celah, ref `REF 04 S4`).
+    - `c_top1_3mini_4` (4 slot — 1 foto lanskap atas + 3 mini kotak rata tengah bawah, ref `REF 01 S5`).
+    - `c_grid_7_checker` (7 slot — mengisi celah 7-slot Carousel dengan grid `3×3` + 2 sel ruang teks bersih, ref `REF 06 S11` / `REF 08 S4`).
+  - **Filter Carousel Baru (`studio/js/studio-ui.js`)**: dipisahkan menjadi **`Semua | 1 | 2 | 3 | 4–6 | 7–9`** (total kategori 4–6 = 13 template, 7–9 = 3 template).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.5.3`) dan `?v=5.5.3` di `studio/index.html` serta `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.5.2 (2026-12-23)
+- **Studio Layout — Tahap 1 Perbaikan Pratinjau Sidebar Preset Seri & Page Layout**:
+  - **Konsolidasi CSS `.sp-strip` & `.sp-mini` (`studio/css/studio.css`)**: menghapus duplikasi definisi lama dan menambahkan mode `.is-spread` (`aspect-ratio: 16/10`, grid 3 kolom) agar pratinjau 10 spread **Magazine** di sidebar tidak lagi gepeng di kotak portrait `4:5`.
+  - **Akurasi Tema & B&W di Preset Seri (`studio/js/studio-ui.js`)**: memperbaiki `_magThemeMap` agar seluruh preset gelap (`velvet`, `navy`, `espresso`, `dark`, `terracotta`) tetap menampilkan warna aslinya pada sidebar Magazine, serta menjaga warna latar & tinta tema pada mini slide B&W.
+  - **Peningkatan `renderTemplateSvg()` (`studio/js/layout-engine.js`)**: menambahkan `preserveAspectRatio="xMidYMid meet"`, *stroke inset* (`0.9px`) agar garis template *full-bleed* (`c_bleed_trio`, `c_bleed_grid_4`, `c_bleed_grid_6`) tidak terpotong setengah oleh `viewBox`, lapisan *backing* solid tipis pada slot *overlap* (`c_edge_pip`, `c_overlap_inset_1`, `c_scrapbook_3`, dll.) agar layer atas terbaca jelas, serta radius lengkung untuk template `arch`/`oval`.
+  - **Koreksi Label Filter Carousel (`studio/js/studio-ui.js`)**: mengubah label tombol filter **`4–6`** menjadi **`4–9`** sesuai isi aktual (mencakup `c_grid_8_clean` dan `c_grid_9_clean`).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.5.2`) dan `?v=5.5.2` di `studio/index.html` serta `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.5.1 (2026-12-23)
+- **Studio Layout — Paket Perbaikan Mobile Lengkap (Hasil 2 Putaran Audit)**:
+  - **CSS Responsif & Label `Guides`/`Safe-Zone` (`studio/css/studio.css`)**: menghapus konflik `flex-wrap: wrap !important` pada `.stage-tools` di `≤767px`, menambahkan *edge fade cue* pada baris scroll horizontal (`.bar-r`, `.stage-top`), mempertahankan label `Guides` & `Safe-Zone` ringkas (`10px`) di `≤480px` agar tidak menjadi checkbox kosong, memperbesar tap target mobile (`38px` untuk tombol toolbar/filter & `28px` untuk palet warna), serta menambahkan tata letak ringkas *landscape* HP (`max-height: 520px`).
+  - **Anti Auto-Zoom iOS Safari**: mengatur `font-size: 16px !important` pada `input`, `select`, dan `textarea` di `@media (max-width: 767px)`.
+  - **Bottom-Sheet Aman untuk Semua Modal Mobile**: memperluas gaya *bottom sheet* (`max-height: 90dvh; overflow-y: auto; safe-area-inset-bottom`) ke seluruh `.grid-ov.open .modal-card`.
+  - **Undo/Redo Mudah Dijangkau & Sliding Pill Mobile (`studio/js/studio-ui.js`, `studio/js/studio-app.js`)**: menyematkan `#btnUndo` & `#btnRedo` di urutan paling kiri pada baris tombol mobile, serta menambahkan animasi *sliding pill* ke `.mob-tabs` (`Kanvas | Foto | Desain`) dan `.scope-seg`.
+  - **Pinch-to-Zoom Dua Jari (`studio/js/studio-canvas.js`)**: menambahkan gestur cubit dua jari untuk zoom kanvas (`0.4×–3.0×`) sambil otomatis membatalkan drag objek satu jari yang tidak sengaja.
+  - **Indikator Kompatibilitas WebM (`studio/index.html`, `studio/js/studio-app.js`)**: menampilkan catatan inline ramah `#motionCompatNote` di bawah tombol ekspor video ketika `SmartLogMotion.isExportSupported()` bernilai `false` (mis. Safari iOS).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.5.1`) dan `?v=5.5.1` di `studio/index.html` serta `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.5.0 (2026-12-23)
+- **Animasi Sliding Pill Universal & Audit Responsif Toolbar Studio**:
+  - **Sliding Active Pill (`studio/css/studio.css`, `studio/js/studio-ui.js`)**: menambahkan helper reusable `syncSlidingPill()` + CSS `.sl-pill-host` / `.sl-pill` (GPU `transform`/`width`, `260ms cubic-bezier(0.22,1,0.36,1)`, hormati `data-anim="none"` dan `prefers-reduced-motion`). Diterapkan ke filter layout **`Semua | 1 | 2 | 3 | 4–6`** (`#tplFilterBar`, mempertahankan elemen pill tanpa re-render agar benar-benar meluncur mulus), filter foto (**`#trayFilterBar`**), perataan teks (**`#txtAlignSeg`**), dan tab panel kanan (**`.rtabs`: Layout | Gaya | Teks | Slot | Layer**).
+  - **Fix Duplikasi Toolbar & Menu `⋯` (`studio/css/studio.css`, `studio/js/studio-app.js`)**: memperbaiki bug spesifisitas CSS di mana `.btn.icon-only` (`display:inline-flex`) menimpa `.tb-more-btn` (`display:none`) sehingga menu `⋯` ikut tampil di desktop berdampingan dengan 6 tombol yang sama (`Geser Kiri`, `Geser Kanan`, `Tukar Slot`, `Pratinjau Strip`, `Presentasi`, `Duplikat Halaman`). Kini `⋯` murni tersembunyi di desktop (`>=1024px`) dan hanya aktif di tablet/mobile (`<=1023px`), lengkap dengan penutupan via `Escape`/resize, `z-index: 60` di atas contextual bar, `flex-shrink:0`, serta scroll horizontal rapi tanpa terpotong di laptop sempit (`1024–1360px`).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.5.0`) dan `?v=5.5.0` di `studio/index.html` serta `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
 ## v5.4.9 (2026-12-23)
 - **Studio Layout — Kontinuitas Visual (Seamless Flow) Carousel**:
   - **Panduan Garis Sambung Antar-Slide (`studio/js/studio-canvas.js`)**: menambahkan overlay SVG `showSeamlessFlow` khusus mode Carousel (garis tepi sambung kiri/kanan `← Slide N` / `Slide N+2 →`, dua garis horizon kontinuitas atas & footer/swipe, serta badge peran slide **COVER / ISI / PENUTUP**).

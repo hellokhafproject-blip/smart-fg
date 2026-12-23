@@ -713,13 +713,20 @@ ${tag}` : tag;
     save('ai_cfg');
     if (gasUrl && navigator.onLine) {
       (async () => {
+        const _aiAc = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const _aiTm = _aiAc ? setTimeout(() => { try { _aiAc.abort(); } catch (_) {} }, 12000) : 0;
         try {
           const tok = getAppToken();
-          const res = await fetch(gasUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'SAVE_AI_CONFIG', role:ctx.S.roleMode, ownerPin:ctx.S.ownerPin, appToken:tok, token:tok, geminiApiKey:ctx.S.cfg.geminiKey||'', geminiModel:getActiveAiModel(), aiPersona:ctx.S.cfg.aiPersona||'tactical_copilot' }) });
+          const res = await fetch(gasUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'SAVE_AI_CONFIG', role:ctx.S.roleMode, ownerPin:ctx.S.ownerPin, appToken:tok, token:tok, geminiApiKey:ctx.S.cfg.geminiKey||'', geminiModel:getActiveAiModel(), aiPersona:ctx.S.cfg.aiPersona||'tactical_copilot' }), signal: _aiAc ? _aiAc.signal : undefined });
           const dj = await res.json();
           if (dj?.ok) { ctx.S.cfg.hasBackendAiKey = !!dj.hasApiKey; AI_ACTIVE_MODEL = ''; save(); pushStack(L('Konfigurasi AI Tersimpan di Cloud','AI Config Saved to Cloud'), dj.model, 'ok'); return; }
           pushStack(L('Gagal Simpan ke Cloud','Cloud Save Rejected'), (dj && (dj.error || dj.message)) || 'Cek App Token & Script Properties.', 'er'); return;
-        } catch (err) { pushStack(L('Gagal Terhubung ke Cloud','Cloud Connection Failed'), err?.message || 'Apps Script error', 'er'); return; }
+        } catch (err) {
+          const emsg = err?.name === 'AbortError' ? L('Koneksi timeout (12 dtk).', 'Connection timeout (12s).') : (err?.message || 'Apps Script error');
+          pushStack(L('Gagal Terhubung ke Cloud','Cloud Connection Failed'), emsg, 'er'); return;
+        } finally {
+          if (_aiTm) clearTimeout(_aiTm);
+        }
       
   // Tahap 2 (v5.2.20): Idle Privacy Auto-Lock & Boot Privacy Guard
   try {

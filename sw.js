@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v5.4.9';
+const OFFLINE_CACHE = 'smartlog-offline-v5.6.2';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
 const SORTIR_SHELL_URL = './sortir/index.html';
@@ -24,6 +24,7 @@ const CORE_ASSETS = [
   './studio/js/layout-templates.js',
   './studio/js/layout-engine.js',
   './studio/js/motion-engine.js',
+  './studio/js/bg-remover.js',
   './studio/js/studio-app.js',
   './studio/js/qr-mini.js',
   './studio/assets/velvet-texture.jpg',
@@ -123,6 +124,25 @@ const CORE_ASSETS = [
   './studio/assets/fonts/Telma-Bold.woff2',
   './studio/assets/fonts/AstonScript-Regular.woff2',
   './studio/assets/fonts/PhotographSignature-Regular.woff2',
+  './studio/assets/fonts/Soligant.woff2',
+  './studio/assets/fonts/TanPearl.woff2',
+  './studio/assets/fonts/TheSeasons-Regular.woff2',
+  './studio/assets/fonts/TheSeasons-Italic.woff2',
+  './studio/assets/fonts/TheSeasons-Bold.woff2',
+  './studio/assets/fonts/Recoleta-Regular.woff2',
+  './studio/assets/fonts/BentleyFloyd-Regular.woff2',
+  './studio/assets/fonts/BentleyFloyd-Bold.woff2',
+  './studio/assets/fonts/SpaceGrotesk-Regular.woff2',
+  './studio/assets/fonts/SpaceGrotesk-Medium.woff2',
+  './studio/assets/fonts/SpaceGrotesk-Bold.woff2',
+  './studio/assets/fonts/BDSans-Regular.woff2',
+  './studio/assets/fonts/BDSans-Bold.woff2',
+  './studio/assets/fonts/Robinson-Regular.woff2',
+  './studio/assets/fonts/Robinson-Outline.woff2',
+  './studio/assets/fonts/Makcasa-Regular.woff2',
+  './studio/assets/fonts/Eternalo.woff2',
+  './studio/assets/fonts/AntroVectra.woff2',
+  './studio/assets/fonts/BDScript-Regular.woff2',
   './studio/assets/stickers/floral-peony.webp',
   './studio/assets/stickers/botanical-arch-yellow.webp',
   './studio/assets/stickers/botanical-note-red.webp',

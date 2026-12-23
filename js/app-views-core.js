@@ -702,11 +702,17 @@ async function sopClientAction(bookingId, subAction, extra = {}) {
   save('sop_client_' + subAction);
   const gasUrl = Validate.url(S.cfg.gasUrl);
   if (gasUrl && navigator.onLine) {
+    const _sopAc = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const _sopTm = _sopAc ? setTimeout(() => { try { _sopAc.abort(); } catch (_) {} }, 12000) : 0;
     try {
-      const res = await fetch(gasUrl, { method:'POST', body: JSON.stringify({ action:'sop_client_action', role:'client', bookingId, key:ACTIVE_KEY, subAction, appToken:S.cfg.appToken||'', ...extra }) });
+      const res = await fetch(gasUrl, { method:'POST', body: JSON.stringify({ action:'sop_client_action', role:'client', bookingId, key:ACTIVE_KEY, subAction, appToken:S.cfg.appToken||'', ...extra }), signal: _sopAc ? _sopAc.signal : undefined });
       const data = await res.json();
       if (data && data.ok && data.sop) { b.sop = data.sop; save('sop_sync'); }
-    } catch (e) { logDiag('warn','SOP_SYNC',e.message); }
+    } catch (e) {
+      logDiag('warn','SOP_SYNC', e && e.name === 'AbortError' ? 'Timeout 12s saat sinkronisasi SOP' : (e && e.message || String(e)));
+    } finally {
+      if (_sopTm) clearTimeout(_sopTm);
+    }
   }
   pushStack(L('Tersimpan','Saved'), L('Status proyek berhasil diperbarui.','Project status updated.'), 'ok');
   render();

@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `5.4.3`
+* **App Version**: `5.6.2`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-log/`)
 
@@ -8,7 +8,7 @@
 
 * **RBAC Model**: 2-Role Architecture (**Owner** & **Client**) — Crew role removed to maximize core stability, bundle efficiency, and cross-device performance.
 
-* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v5.4.9`.
+* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v5.6.2`.
 
 ## 1. File Inventory (Current Production Set)
 
@@ -20,7 +20,8 @@
 | `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 160 lines (\~9.7 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 196 lines (\~11.5 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v5.4.9` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 312 lines (~14.1 KB) |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v5.6.2` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 312 lines (~14.1 KB) |
+| `js/storage-meter.js` | Monitor kuota `localStorage` & `IndexedDB` (`SmartLogStorageMeter`) dengan peringatan kapasitas & pembersihan cache aman | 549 lines (~19.8 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`), `getProfile()`/`getTier()`, `data-device-tier`, `data-input-mode`, `data-viewport`, & `data-low-spec` | 244 lines (\~7.5 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
 | `js/defaults.js` | Kamus `I18N` (ID/EN), `UMK_REGIONS`, `GL_DATA`/`GL_LABELS`, `STD_CATS`, dan `defaultState()` (`SmartLogDefaults`) | 221 lines (\~21.3 KB) |
@@ -42,6 +43,11 @@
 | `sortir/js/studio-ui.js` | `IntersectionObserver` + 4-concurrent thumb queue, Adaptive Tier Cache (`60`–`250` / `3`–`12`), Instant Thumbnail-First + Cancelable Async Upgrade (`++navRequestId`/`++cmpRequestId`), `150ms` nav throttle, Wrapper-Locked Face Reticle, Adaptive Split-Compare (`2`–`4` slots), Multi-Camera Clock Drift Sync, Battery Saver Badge, Tier 1–2 `>1.500` RAW Folder Guard, WhatsApp Client Matcher, dynamic `beforeunload` (`isScanning`/`isExporting`) | 2,891 lines (~111.2 KB) |
 | `studio/index.html` | **Studio Layout** SPA (`Carousel Sosmed` & `Magazine Cetak`): 3-step Workflow Bar (`#wfBar`), collapsible sidebars, Contextual Quick Bar (`#ctxQuickBar`), Filmstrip + Grid Overview (`G`) drag-reorder, interactive Canvas manipulation (`pointerdown/move/up`, resize handles, Z-order Layer panel), Drag-and-Drop tray/OS files, SVG icon system (`IC`/`ic()`), 300 DPI JPG/ZIP/PDF exporter, ID/EN & `smartlog.v4.unified` theme/favicon sync | 4,676 lines (~237.7 KB) |
 | `studio/css/studio.css` | Stylesheet eksternal **Studio Layout** (tema, layout 3-kolom responsif `320px–8K`, `#pasteboardOverlay`, kontrol `36px/42px` sentuh) | 702 lines (~48.6 KB) |
+| `studio/js/layout-templates.js` | Definisi 63 template Carousel (`Semua/1/2/3/4–6/7–12`), 60 template Magazine, dan 42 `SERIES_PRESETS` (badge `eventCat`: Wedding/Wisuda/Event/Editorial) | 5,976 lines (~262.0 KB) |
+| `studio/js/bg-remover.js` | Modul Hapus Latar AI on-demand (`SmartLogBgRemover`): tier model `fast`/`balanced`/`detail`, komposit resolusi penuh non-destructive, *Edge Feather* (`0–4 px`) & *Edge Choke* (`refineAlphaData`), plus impor PNG/WebP offline | 215 lines (~7.2 KB) |
+| `studio/js/motion-engine.js` | Mesin animasi slide Carousel (`SmartLogMotion`: 7 gaya gerak) & ekspor video WebM offline (`captureStream` + `MediaRecorder`) dengan cleanup aman | 195 lines (~6.7 KB) |
+| `studio/js/qr-mini.js` | Generator QR Code SVG mini offline untuk kebutuhan *watermark* / link portofolio di Studio Layout | 417 lines (~13.3 KB) |
+| `studio/js/studio-app.js` | Orkestrator utama **Studio Layout**: state, Undo/Redo aman, shortcut keyboard (`Tab/Shift+Tab`, `Shift+Arrow 5%`, `Space` pan + `blur` reset), Brand Kit, Preset Seri, dan integrasi Hapus Latar AI / Motion | 4,936 lines (~232.0 KB) |
 | `studio/js/studio-io.js` | Modul I/O & Ekspor **Studio Layout** (`SmartLogStudioIO.init(ctx)`): ekspor 300 DPI JPG/ZIP/PDF/PSD, `scheduleAutoSave`, `openExportModal`, impor/ekspor `.json`, & re-link foto | 559 lines (\~25.5 KB) |
 | `studio/js/studio-canvas.js` | Modul Interaksi Kanvas **Studio Layout** (`SmartLogStudioCanvas.init(ctx)`): `hitTestPoint`, `#pasteboardOverlay`, *magnetic snap*, *eyedropper*, *multi-select/distribute/scale*, `applyPanoramaSplit()`, `Alt+Drag` kloning, & *drag-and-drop* kanvas | 1,114 lines (~53.9 KB) |
 | `studio/js/studio-ui.js` | Modul Renderer UI **Studio Layout** (`SmartLogStudioUI.init(ctx)`): `refreshAll`, `drawPreview`, `renderLayerPanel`, `renderCtxQuickBar`, `renderVisualPickers`, `renderThemes`, `renderTemplates`, `renderTray`, `renderStrip`, & `syncAllCustomSelects` | 1,304 lines (~85.5 KB) |
@@ -186,7 +192,7 @@
 
 * **PWA & Halaman Fallback**:
 
-  * `sw.js` (`smartlog-offline-v5.4.9`), `manifest.json`, `404.html` (resolusi path dinamis + `Previous Page`), dan `offline.html` (cek status live + `tryReconnect()` + bypass `?offline=1`).
+  * `sw.js` (`smartlog-offline-v5.6.2`), `manifest.json`, `404.html` (resolusi path dinamis + `Previous Page`), dan `offline.html` (cek status live + `tryReconnect()` + bypass `?offline=1`).
 
 ## 9. Design System, UI/UX & Motion Spec
 

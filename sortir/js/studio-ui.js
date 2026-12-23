@@ -2810,7 +2810,10 @@ document.addEventListener('keydown', (ev) => {
   } else if (ev.key === 'Tab' && !els.zoomModal.classList.contains('hidden')) {
     ev.preventDefault();
     cycleZoomFace(ev.shiftKey ? -1 : 1);
-  } else if (ev.code === 'Space') {
+  } else if (ev.key === 'u' || ev.key === 'U') {
+    ev.preventDefault();
+    if (state.selectedId) setPhotoUserStatus(state.selectedId, 'auto');
+  } else if (ev.code === 'Space' || ev.key === 'z' || ev.key === 'Z') {
     ev.preventDefault();
     if (els.zoomModal.classList.contains('hidden')) openFaceZoomModal();
     else closeFaceZoomModal();
