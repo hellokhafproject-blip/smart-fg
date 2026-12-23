@@ -1067,8 +1067,8 @@ html[data-theme="dark"] .fm-badge.warn{color:#fcd34d}
 .sp-ev-badge.is-editorial{background:rgba(148,163,184,0.18);color:#cbd5e1;border-color:rgba(148,163,184,0.35)}
 
 /* ==================== Uniform Collapsible Sidebar Sections (v5.6.4) ==================== */
-.r-pane .grp.is-collapsible > h4,
-.r-pane .grp.is-collapsible > .grp-hd-row {
+.rpanel .grp.is-collapsible > h4,
+.rpanel .grp.is-collapsible > .grp-hd-row {
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
@@ -1076,12 +1076,12 @@ html[data-theme="dark"] .fm-badge.warn{color:#fcd34d}
   padding-right: 22px;
   transition: color .16s ease, opacity .16s ease;
 }
-.r-pane .grp.is-collapsible > h4:hover,
-.r-pane .grp.is-collapsible > .grp-hd-row:hover {
+.rpanel .grp.is-collapsible > h4:hover,
+.rpanel .grp.is-collapsible > .grp-hd-row:hover {
   color: var(--tx);
 }
-.r-pane .grp.is-collapsible > h4::after,
-.r-pane .grp.is-collapsible > .grp-hd-row::after {
+.rpanel .grp.is-collapsible > h4::after,
+.rpanel .grp.is-collapsible > .grp-hd-row::after {
   content: '▾';
   position: absolute;
   right: 2px;
@@ -1091,39 +1091,39 @@ html[data-theme="dark"] .fm-badge.warn{color:#fcd34d}
   color: var(--mu);
   transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.r-pane .grp.is-collapsible.is-collapsed {
+.rpanel .grp.is-collapsible.is-collapsed {
   padding-top: 10px;
   padding-bottom: 10px;
 }
-.r-pane .grp.is-collapsible.is-collapsed > h4,
-.r-pane .grp.is-collapsible.is-collapsed > .grp-hd-row {
+.rpanel .grp.is-collapsible.is-collapsed > h4,
+.rpanel .grp.is-collapsible.is-collapsed > .grp-hd-row {
   margin-bottom: 0 !important;
 }
-.r-pane .grp.is-collapsible.is-collapsed > h4::after,
-.r-pane .grp.is-collapsible.is-collapsed > .grp-hd-row::after {
+.rpanel .grp.is-collapsible.is-collapsed > h4::after,
+.rpanel .grp.is-collapsible.is-collapsed > .grp-hd-row::after {
   transform: translateY(-50%) rotate(-90deg);
 }
-.r-pane .grp.is-collapsible.is-collapsed > :not(h4):not(.grp-hd-row) {
+.rpanel .grp.is-collapsible.is-collapsed > :not(h4):not(.grp-hd-row) {
   display: none !important;
 }
-.r-pane .grp.is-collapsible > h4:focus-visible,
-.r-pane .grp.is-collapsible > .grp-hd-row:focus-visible {
+.rpanel .grp.is-collapsible > h4:focus-visible,
+.rpanel .grp.is-collapsible > .grp-hd-row:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--pr) 65%, transparent);
   outline-offset: 2px;
   border-radius: 6px;
 }
-.r-pane .grp.is-collapsible:not(.is-collapsed) > :not(h4):not(.grp-hd-row) {
+.rpanel .grp.is-collapsible:not(.is-collapsed) > :not(h4):not(.grp-hd-row) {
   animation: rAccIn .18s cubic-bezier(.22, 1, .36, 1) both;
 }
-[data-anim="none"] .r-pane .grp.is-collapsible:not(.is-collapsed) > :not(h4):not(.grp-hd-row) {
+[data-anim="none"] .rpanel .grp.is-collapsible:not(.is-collapsed) > :not(h4):not(.grp-hd-row) {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .r-pane .grp.is-collapsible:not(.is-collapsed) > :not(h4):not(.grp-hd-row) {
+  .rpanel .grp.is-collapsible:not(.is-collapsed) > :not(h4):not(.grp-hd-row) {
     animation: none !important;
   }
 }
-[data-anim="none"] .r-pane .grp.is-collapsible > h4::after,
-[data-anim="none"] .r-pane .grp.is-collapsible > .grp-hd-row::after {
+[data-anim="none"] .rpanel .grp.is-collapsible > h4::after,
+[data-anim="none"] .rpanel .grp.is-collapsible > .grp-hd-row::after {
   transition: none !important;
 }

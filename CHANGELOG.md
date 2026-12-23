@@ -1,3 +1,10 @@
+## v5.6.6 (2026-12-23)
+- **Studio Layout — Fix Bug Selector Accordion `.r-pane` → `.rpanel` & Dukungan Dynamic `#layerPropBox`**:
+  - Memperbaiki akar penyebab kenapa **9 bagian sidebar** (`Output & Print Size`, `Page Layout`, `Series Presets`, `Theme Palette & Background`, `Main Title & Subtitle`, `Editorial Font Pairing`, `Typography & Position`, `Layer Stack`, dan `Selected Layer`) tidak bisa di-*collapse*: selector sebelumnya menarget `.r-pane` (tidak ada di HTML), padahal kelas aktual di `studio/index.html` adalah **`.rpanel`**.
+  - Menambahkan `wireDynamicGrp()` berbasis `MutationObserver` untuk `#layerPropBox` (**Selected Layer**) sehingga tetap bisa di-*minimize* meski isinya di-render ulang saat berganti layer.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.6`), `?v=5.6.6` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+- **Apps Script**: Tidak ada perubahan pada `Code.gs.txt` (tetap sejak `v5.6.2`).
+
 ## v5.6.5 (2026-12-23)
 - **Studio Layout (Tahap C) — Normalisasi & Audit Total Animasi Lintas Browser**:
   - `studio/js/studio-ui.js`: membersihkan kelas animasi (`pg-anim-next`/`pg-anim-prev`/`canvas-drop-spring`) pada `animationend` di `triggerCanvasAnim()` agar lapisan GPU tidak tertahan, serta memanggil `syncAllSlidingPills()` saat `document.fonts.ready`.

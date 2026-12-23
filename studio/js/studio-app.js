@@ -2086,7 +2086,7 @@
       return txt || ('sec_' + fallbackIdx);
     };
 
-    document.querySelectorAll('.r-pane details.r-acc').forEach((det, idx) => {
+    document.querySelectorAll('.rpanel details.r-acc').forEach((det, idx) => {
       const k = 'acc:' + keyOf(det, idx);
       if (typeof saved[k] === 'boolean') det.open = saved[k];
       det.addEventListener('toggle', () => {
@@ -2095,8 +2095,7 @@
       });
     });
 
-    document.querySelectorAll('.r-pane .grp').forEach((grp, idx) => {
-      if (grp.id === 'layerPropBox') return;
+    document.querySelectorAll('.rpanel .grp').forEach((grp, idx) => {
       let hd = grp.querySelector(':scope > h4');
       if (!hd) {
         const firstChild = grp.firstElementChild;
@@ -2133,6 +2132,39 @@
         }
       });
     });
+
+    const wireDynamicGrp = (grp, keyName) => {
+      if (!grp) return;
+      const setup = () => {
+        const hd = grp.querySelector(':scope > h4');
+        if (!hd || hd.dataset.accWired === '1') return;
+        hd.dataset.accWired = '1';
+        grp.classList.add('is-collapsible');
+        hd.setAttribute('role', 'button');
+        hd.setAttribute('tabindex', '0');
+        const k = 'grp:' + keyName;
+        const syncAria = () => hd.setAttribute('aria-expanded', grp.classList.contains('is-collapsed') ? 'false' : 'true');
+        if (saved[k] === true) grp.classList.add('is-collapsed');
+        else grp.classList.remove('is-collapsed');
+        syncAria();
+        const toggle = (ev) => {
+          if (ev.target && ev.target.closest('button:not([role="button"]), .hp, input, select, textarea, a')) return;
+          grp.classList.toggle('is-collapsed');
+          saved[k] = grp.classList.contains('is-collapsed');
+          syncAria();
+          persist();
+        };
+        hd.addEventListener('click', toggle);
+        hd.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(ev); }
+        });
+      };
+      setup();
+      if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver(setup).observe(grp, { childList: true });
+      }
+    };
+    wireDynamicGrp(document.getElementById('layerPropBox'), 'Selected Layer');
   })();
 
   document.addEventListener('visibilitychange', () => {
