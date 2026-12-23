@@ -1,3 +1,26 @@
+## v5.6.5 (2026-12-23)
+- **Studio Layout (Tahap C) — Normalisasi & Audit Total Animasi Lintas Browser**:
+  - `studio/js/studio-ui.js`: membersihkan kelas animasi (`pg-anim-next`/`pg-anim-prev`/`canvas-drop-spring`) pada `animationend` di `triggerCanvasAnim()` agar lapisan GPU tidak tertahan, serta memanggil `syncAllSlidingPills()` saat `document.fonts.ready`.
+  - `studio/js/studio-app.js`: memicu `syncAllSlidingPills()` otomatis saat `window.resize` (debounce 80 ms), perpindahan tab (`openRightTab`), dan saat kartu sidebar `.grp.is-collapsible` dibuka kembali agar *sliding active pill* tidak meleset atau tersangkut di `width: 0`.
+  - `studio/css/studio.css`: menambahkan animasi buka lintas browser (`rAccIn`) pada konten `.r-pane .grp.is-collapsible` yang tetap menghormati `data-anim="none"` & `prefers-reduced-motion`.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.5`), `?v=5.6.5` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+- **Apps Script**: Tidak ada perubahan pada `Code.gs.txt` (tetap sejak `v5.6.2`).
+
+## v5.6.4 (2026-12-23)
+- **Studio Layout (Tahap B) — Accordion *Minimize* Seragam di Seluruh Sidebar (Gambar 3)**:
+  - `studio/css/studio.css`: menambahkan style `.r-pane .grp.is-collapsible` dengan caret `▾`/`▸` yang selaras dengan `.r-acc`, keyboard focus outline, dan `.is-collapsed` tanpa merusak struktur DOM.
+  - `studio/js/studio-app.js`: menambahkan `initSidebarAccordions()` untuk menjadikan seluruh kartu `.grp` di 5 tab sidebar (`Layout`, `Gaya`, `Teks`, `Slot`, `Layer`) serta 4 `<details class="r-acc">` bisa di-*minimize* dengan state tersimpan di `localStorage` (`SL_STUDIO_ACC_STATE`), aman terhadap klik tombol bantuan `?`.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.4`), `?v=5.6.4` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+- **Apps Script**: Tidak ada perubahan pada `Code.gs.txt` (tetap sejak `v5.6.2`).
+
+## v5.6.3 (2026-12-23)
+- **Studio Layout (Tahap A) — Sinkronisasi Visual Preview Sidebar vs Kanvas (Gambar 1 & 2)**:
+  - `studio/css/studio.css`: menghapus override gelap `background: #1e293b !important` pada `.sp-mini.is-bw` agar kartu Preset Seri tetap memakai warna kertas tema aslinya (`thBg`, misalnya putih pada *Minimalis Margin Lebar* & *Galeri Plaster Halus*), plus menambahkan indikator `.sp-dot-bw` monokrom kecil.
+  - `studio/js/layout-engine.js`: menambahkan parameter opsional `bgColor` pada `renderTemplateSvg()` sehingga backing layer overlap memakai warna kertas tema asli (`fill-opacity: 0.96`), bukan `#21242C` hitam pekat dari mode gelap UI.
+  - `studio/js/studio-ui.js`: meneruskan `thBg` ke `renderTemplateSvg()` pada **Preset Seri** dan **Grid Template (`#tplGrid`)**, membungkus thumbnail template dalam `.tpl-svg-wrap` bertema aktif, serta merapikan wrapping `.tpl-lbl` agar label tidak terpotong (`1 Mengamb...`).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.3`), `?v=5.6.3` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+- **Apps Script**: Tidak ada perubahan pada `Code.gs.txt` (tetap sejak `v5.6.2`).
+
 ## v5.6.2 (2026-12-23)
 - **Audit Stabilitas Tahap 3 — Sinkronisasi Dokumentasi, Knowledge Graph & Cache-Bust**:
   - `ARCHITECTURE.md`: menyelaraskan header `App Version` (`5.4.3` → `5.6.2`) dan menambahkan **6 file modul JS baru** ke tabel *File Inventory* (`js/storage-meter.js`, `studio/js/layout-templates.js`, `studio/js/bg-remover.js`, `studio/js/motion-engine.js`, `studio/js/qr-mini.js`, `studio/js/studio-app.js`).
