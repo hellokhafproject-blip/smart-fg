@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com blob: data:; object-src 'none'; base-uri 'self';">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smart Log Studio</title>
+<meta id="appThemeColor" name="theme-color" content="#18181f">
+<link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27%236366f1%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2714%27%20width%3D%2716%27%20height%3D%2722%27%20rx%3D%273%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2714%27%20width%3D%2716%27%20height%3D%2714%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.85%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2740%27%20width%3D%2716%27%20height%3D%2710%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.85%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2732%27%20width%3D%2716%27%20height%3D%2718%27%20rx%3D%273%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="./css/studio.css?v=5.4.3">
+<script>
+(function(){
+  try {
+    var usp = new URLSearchParams(location.search);
+    var urlClient = (usp.get('role') || '').toLowerCase() === 'client' || usp.has('pid') || usp.has('sessionId');
+    var bioFlag = false;
+    try { bioFlag = sessionStorage.getItem('sl_bio_mode') === '1'; } catch(_){}
+    var stateClient = false;
+    try {
+      var raw = localStorage.getItem('smartlog.v4.unified');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+        if (parsed && parsed.roleMode && parsed.roleMode !== 'owner') stateClient = true;
+      }
+    } catch(_){}
+    if (urlClient || bioFlag || stateClient) {
+      window.__SL_ACCESS_DENIED = true;
+      var renderLock = function(){
+        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#121318;color:#f4f4f6;font-family:system-ui,-apple-system,sans-serif;padding:24px;box-sizing:border-box;"><div style="max-width:420px;width:100%;background:#1b1d25;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);"><div style="font-size:36px;margin-bottom:10px;">&#128274;</div><h2 style="margin:0 0 8px;font-size:20px;">Akses Terbatas</h2><p style="margin:0 0 20px;font-size:14px;line-height:1.55;color:#b4b7c5;">Akses Terbatas &mdash; Khusus Studio Owner. Modul ini tidak dapat dibuka pada mode Client atau tautan publik.</p><a href="../?role=client" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#6366f1;color:#fff;text-decoration:none;font-weight:600;font-size:14px;">Kembali ke Portal Client</a></div></div>';
+      };
+      if (document.body) renderLock();
+      else document.addEventListener('DOMContentLoaded', renderLock);
+    }
+  } catch(_){}
+})();
+</script>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-l">
+    <a class="btn sm" href="../index.html" id="backBtn">Smart Log</a>
+    <div class="seg has-pill" role="tablist" id="modeSeg">
+      <span class="seg-pill" id="modeSegPill" aria-hidden="true"></span>
+      <button type="button" id="modeCarousel" class="act" role="tab" aria-selected="true">Carousel</button>
+      <button type="button" id="modeMagazine" role="tab" aria-selected="false">Magazine</button>
+    </div>
+    <button type="button" class="btn sm icon-only" id="btnUndo" title="Undo (Ctrl+Z)" disabled></button>
+    <button type="button" class="btn sm icon-only" id="btnRedo" title="Redo (Ctrl+Y)" disabled></button>
+    <div class="hist-wrap">
+      <button type="button" class="btn sm" id="btnHistory" title="Daftar Riwayat Perubahan" data-i18n-id="Riwayat" data-i18n-en="History">Riwayat</button>
+    </div>
+  </div>
+  <div class="bar-r">
+    <span id="saveStatus" style="font-size:11px;color:var(--mu);margin-right:4px"></span>
+    <button type="button" class="btn sm" id="btnDrafts" title="Kelola hingga 20 draf proyek">Draf (<span id="draftCnt">0</span>)</button>
+    <button type="button" class="btn sm" id="btnResetProject" title="Mulai proyek baru (draf tersimpan tetap aman)">Reset</button>
+    <button type="button" class="btn sm" id="btnAutoArrange">Susun Otomatis</button>
+    <button type="button" class="btn sm pr" id="btnOpenExportModal" data-i18n-id="Ekspor &amp; Pengaturan" data-i18n-en="Export &amp; Settings">Ekspor &amp; Pengaturan</button>
+  </div>
+</header>
+
+<div class="wf-bar" id="wfBar">
+  <div class="wf-steps">
+    <button type="button" class="btn sm" id="btnToggleLeft" title="Tampilkan/Sembunyikan Panel Foto">Foto</button>
+    <span class="wf-step act" id="wfStep1" data-wf="1">1. Foto (<span id="wfPhotoCnt">0</span>)</span>
+    <span class="wf-sep" style="color:var(--mu);display:inline-flex;align-items:center"></span>
+    <span class="wf-step" id="wfStep2" data-wf="2" data-i18n-id="2. Tata Letak &amp; Gaya" data-i18n-en="2. Layout &amp; Style">2. Tata Letak &amp; Gaya</span>
+    <span class="wf-sep" style="color:var(--mu);display:inline-flex;align-items:center"></span>
+    <span class="wf-step ok" id="wfStep3" data-wf="3">3. Siap Ekspor</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px">
+    <button type="button" class="btn sm" id="btnGridOverview" title="Semua Halaman (G)">Semua (<span id="wfPageCnt">1</span>)</button>
+    <button type="button" class="btn sm" id="btnToggleRight" title="Tampilkan/Sembunyikan Panel Desain">Desain</button>
+  </div>
+</div>
+
+<div class="mob-tabs">
+  <button type="button" class="btn sm pr" data-mpane="stage" style="flex:1">Kanvas</button>
+  <button type="button" class="btn sm" id="mobTabPhotos" data-mpane="left" style="flex:1">Foto (<span id="mobPhCnt">0</span>)</button>
+  <button type="button" class="btn sm" data-mpane="right" style="flex:1">Desain</button>
+</div>
+
+<main class="ws">
+  <aside class="pane left hide-mob" id="paneLeft">
+    <div class="grp">
+      <h4 data-i18n-id="Foto Proyek" data-i18n-en="Project Photos">Foto Proyek</h4>
+      <input type="file" id="photoInput" accept="image/*" multiple hidden>
+      <button type="button" class="btn pr photo-upload-cta" id="btnAddPhotos">+ Pilih Foto dari Perangkat</button>
+      <div id="trayHint" class="tray-hint-compact">Seret foto ke slot kanvas, atau ketuk slot lalu foto.</div>
+      <div class="tray-filter" id="trayFilterBar">
+        <button type="button" class="btn sm pr" data-trf="all" data-i18n-id="Semua" data-i18n-en="All">Semua</button>
+        <button type="button" class="btn sm" data-trf="unused" data-i18n-id="Belum" data-i18n-en="Unused">Belum</button>
+        <button type="button" class="btn sm" data-trf="used" data-i18n-id="Dipakai" data-i18n-en="Used">Dipakai</button>
+      </div>
+      <div class="tray-tools">
+        <select id="selTraySort" hidden>
+          <option value="upload">Urutan Upload</option>
+          <option value="exif">Kronologis EXIF (Terlama → Terbaru)</option>
+          <option value="name">Nama File (A–Z)</option>
+        </select>
+        <div class="c-sel" id="traySortWrap">
+          <button type="button" class="c-sel-btn" id="btnTraySort" aria-expanded="false"><span class="c-sel-lbl" id="lblTraySort">Urutan Upload</span><svg class="c-sel-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="c-sel-menu" id="traySortMenu">
+            <button type="button" class="c-sel-opt act" data-sortval="upload" data-i18n-id="Urutan Upload" data-i18n-en="Upload Order">Urutan Upload</button>
+            <button type="button" class="c-sel-opt" data-sortval="exif" data-i18n-id="Kronologis EXIF (Terlama → Terbaru)" data-i18n-en="EXIF Chronological (Oldest → Newest)">Kronologis EXIF (Terlama → Terbaru)</button>
+            <button type="button" class="c-sel-opt" data-sortval="name" data-i18n-id="Nama File (A–Z)" data-i18n-en="File Name (A–Z)">Nama File (A–Z)</button>
+          </div>
+        </div>
+        <button type="button" class="btn sm" id="btnTrayMulti">Pilih Banyak</button>
+      </div>
+      <div class="tray-batch" id="trayBatchBar" style="display:none">
+        <span id="lblBatchCount" style="font-weight:700">0 dipilih</span>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="btn sm pr" id="btnBatchInsert">Masukkan ke Halaman Ini</button>
+          <button type="button" class="btn sm" id="btnBatchClear">Batal</button>
+        </div>
+      </div>
+      <div class="tray-grid" id="photoTray"></div>
+    </div>
+  </aside>
+
+  <section class="stage" id="paneStage">
+    <div class="stage-top">
+      <span id="stageInfo" class="stage-info-pill">Feed 4:5 • 1080×1350</span>
+      <div class="stage-tools">
+        <label class="guides-pill" title="Tampilkan garis aman, bleed & lipatan tengah (Guides)"><input type="checkbox" id="chkGuides" checked> <span id="lblGuides">Guides</span></label>
+        <label class="guides-pill" id="lblSafeZoneWrap" title="Tampilkan overlay batas aman UI Instagram / TikTok (tidak ikut terekspor)"><input type="checkbox" id="chkSafeZone"> <span id="lblSafeZone">Safe-Zone</span></label>
+        <button type="button" class="btn sm icon-only" id="btnTrimClip" title="Pratinjau Potong Tepi (W)" aria-label="Trim View"></button>
+        <div class="tb-sep" aria-hidden="true"></div>
+        <div class="seg" style="padding:2px">
+          <button type="button" id="btnZoomOut" title="Perkecil (Ctrl -)" aria-label="Zoom Out" style="padding:4px 6px"></button>
+          <button type="button" id="btnZoomFit" title="Pas Layar (0)" aria-label="Fit Canvas" style="padding:4px 7px;font-size:11.5px">Fit</button>
+          <button type="button" id="btnZoomIn" title="Perbesar (Ctrl +)" aria-label="Zoom In" style="padding:4px 6px"></button>
+        </div>
+        <div class="tb-sep" aria-hidden="true"></div>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnMovePrev" title="Geser slide ke kiri" aria-label="Move Left"></button>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnMoveNext" title="Geser slide ke kanan" aria-label="Move Right"></button>
+        <button type="button" class="btn sm icon-only" id="btnNextTpl" title="Coba tata letak berikutnya" aria-label="Next Layout"></button>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnSwapMode" title="Tukar posisi foto antar slot" aria-label="Swap Slots"></button>
+        <div class="tb-sep" aria-hidden="true"></div>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnStripPreview" title="Pratinjau Strip Panoramik" aria-label="Panoramic Strip"></button>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnPresentation" title="Mode Presentasi Layar Penuh" aria-label="Presentation Mode"></button>
+        <div class="tb-sep" aria-hidden="true"></div>
+        <button type="button" class="btn sm icon-only tb-sec" id="btnDupPage" title="Duplikat Halaman" aria-label="Duplicate Page"></button>
+        <button type="button" class="btn sm icon-only" id="btnAddPage" title="Tambah Halaman Baru" aria-label="Add Page"></button>
+        <button type="button" class="btn sm icon-only tb-danger" id="btnDelPage" title="Hapus Halaman Aktif" aria-label="Delete Page"></button>
+        <button type="button" class="btn sm icon-only tb-more-btn" id="btnStageMore" title="Aksi Lainnya" aria-label="More Actions"></button>
+      </div>
+    </div>
+    <div class="tb-more-pop" id="stageMorePop" aria-hidden="true">
+      <button type="button" data-more-target="btnMovePrev">Geser Kiri</button>
+      <button type="button" data-more-target="btnMoveNext">Geser Kanan</button>
+      <button type="button" data-more-target="btnSwapMode">Tukar Slot</button>
+      <button type="button" data-more-target="btnStripPreview">Pratinjau Strip</button>
+      <button type="button" data-more-target="btnPresentation">Presentasi</button>
+      <button type="button" data-more-target="btnDupPage">Duplikat Halaman</button>
+    </div>
+
+    <div class="ctx-bar" id="ctxQuickBar"></div>
+
+    <div class="canvas-box" id="canvasBox">
+      <canvas id="previewCanvas" width="720" height="900"></canvas>
+      <svg id="pasteboardOverlay" class="pasteboard-ov" aria-hidden="true"></svg>
+    </div>
+
+    <div class="strip" id="pageStrip"></div>
+  </section>
+
+  <aside class="pane right hide-mob" id="paneRight">
+    <div class="rtabs">
+      <button type="button" class="rtab act" data-rtab="layout">Layout</button>
+      <button type="button" class="rtab" data-rtab="style">Gaya</button>
+      <button type="button" class="rtab" data-rtab="text">Teks</button>
+      <button type="button" class="rtab" data-rtab="slot">Slot</button>
+      <button type="button" class="rtab" data-rtab="layer">Layer</button>
+    </div>
+
+    <div class="rbody">
+      <div class="rpanel act" id="rp_layout">
+        <div class="grp">
+          <h4 data-i18n-id="1. Ukuran Output &amp; Cetak" data-i18n-en="1. Output &amp; Print Size">1. Ukuran Output &amp; Cetak</h4>
+          <label class="fld"><span data-i18n-id="Ukuran Output" data-i18n-en="Output Size">Ukuran Output</span>
+            <select id="selPreset"></select>
+          </label>
+          <div id="magicResizeWrap" style="margin:6px 0 8px;padding:7px 8px;border:1px dashed var(--bd);border-radius:10px;background:var(--bg2)">
+            <div style="font-size:10.5px;font-weight:700;color:var(--mu);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center">
+              <span data-i18n-id="Magic Resize (Otomatis Rapikan)" data-i18n-en="Magic Resize (Auto-Reflow)">Magic Resize (Otomatis Rapikan)</span>
+              <span style="font-size:9.5px;opacity:.75">Carousel</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">
+              <button type="button" class="btn sm" style="padding:4px 4px;font-size:11px" data-magic-resize="carousel_45">Feed 4:5</button>
+              <button type="button" class="btn sm" style="padding:4px 4px;font-size:11px" data-magic-resize="carousel_11">Square 1:1</button>
+              <button type="button" class="btn sm" style="padding:4px 4px;font-size:11px" data-magic-resize="carousel_916">Story 9:16</button>
+            </div>
+          </div>
+          <details id="motionPanelBox" style="margin:6px 0 8px;padding:7px 8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg2)">
+            <summary style="cursor:pointer;font-size:10.5px;font-weight:700;color:var(--mu);display:flex;justify-content:space-between;align-items:center;list-style:none">
+              <span data-i18n-id="Animasi Gerak (Video WebM)" data-i18n-en="Motion Animation (WebM Video)">Animasi Gerak (Video WebM)</span>
+              <span style="font-size:9.5px;opacity:.75">Carousel</span>
+            </summary>
+            <div style="margin-top:7px;display:flex;flex-direction:column;gap:6px">
+              <label class="fld" style="margin:0"><span data-i18n-id="Gaya Animasi Slide Ini" data-i18n-en="Animation Style (This Slide)">Gaya Animasi Slide Ini</span>
+                <select id="selMotionStyle">
+                  <option value="none">Diam (Tanpa Animasi)</option>
+                  <option value="fade">Fade (Muncul Halus)</option>
+                  <option value="rise">Rise (Naik Lembut)</option>
+                  <option value="zoom">Zoom Slow (Ken Burns)</option>
+                  <option value="pop">Pop (Memantul Halus)</option>
+                  <option value="slide">Slide (Geser Samping)</option>
+                  <option value="breathe">Breathe (Napas Halus)</option>
+                </select>
+              </label>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:6px;align-items:end">
+                <label class="fld" style="margin:0"><span data-i18n-id="Durasi" data-i18n-en="Duration">Durasi</span>
+                  <select id="selMotionDur">
+                    <option value="3" selected>3 detik</option>
+                    <option value="4">4 detik</option>
+                    <option value="5">5 detik</option>
+                  </select>
+                </label>
+                <button type="button" class="btn sm" id="btnMotionApplyAll" style="padding:5px 8px;font-size:10.5px;white-space:nowrap" data-i18n-id="Terapkan Semua" data-i18n-en="Apply All">Terapkan Semua</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+                <button type="button" class="btn sm" id="btnMotionPreview" style="padding:5px 6px;font-size:11px" data-i18n-id="Putar Preview" data-i18n-en="Play Preview">Putar Preview</button>
+                <button type="button" class="btn sm pr" id="btnMotionExport" style="padding:5px 6px;font-size:11px" data-i18n-id="Unduh .webm" data-i18n-en="Export .webm">Unduh .webm</button>
+              </div>
+              <div id="motionExportProg" style="display:none;font-size:10px;color:var(--mu);text-align:center"></div>
+            </div>
+          </details>
+          <details id="seamlessFlowBox" style="margin:6px 0 8px;padding:7px 8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg2)">
+            <summary style="cursor:pointer;font-size:10.5px;font-weight:700;color:var(--mu);display:flex;justify-content:space-between;align-items:center;list-style:none">
+              <span data-i18n-id="Kontinuitas Visual (Seamless Flow)" data-i18n-en="Visual Continuity (Seamless Flow)">Kontinuitas Visual (Seamless Flow)</span>
+              <span style="font-size:9.5px;opacity:.75">Carousel</span>
+            </summary>
+            <div style="margin-top:7px;display:flex;flex-direction:column;gap:6px">
+              <label style="display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer">
+                <input type="checkbox" id="chkSeamlessFlow">
+                <span data-i18n-id="Tampilkan garis sambung antar-slide" data-i18n-en="Show slide seam guides">Tampilkan garis sambung antar-slide</span>
+              </label>
+              <label class="fld" style="margin:0"><span data-i18n-id="Preset Pasangan Elemen" data-i18n-en="Element Pair Preset">Preset Pasangan Elemen</span>
+                <select id="selSeamlessPreset">
+                  <option value="editorial_ribbon">Editorial Ribbon (Cover → Isi → Penutup)</option>
+                  <option value="story_arc">Story Arc (Pita Bab &amp; CTA)</option>
+                  <option value="minimal_folio">Minimal Folio (Nomor Halaman Bersih)</option>
+                </select>
+              </label>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:5px">
+                <button type="button" class="btn sm pr" id="btnApplySeamlessFlow" style="padding:5px 6px;font-size:11px" data-i18n-id="Terapkan Semua Slide" data-i18n-en="Apply All Slides">Terapkan Semua Slide</button>
+                <button type="button" class="btn sm" id="btnClearSeamlessFlow" style="padding:5px 8px;font-size:10.5px" data-i18n-id="Hapus" data-i18n-en="Clear">Hapus</button>
+              </div>
+            </div>
+          </details>
+          <div id="magPrintOpts" style="display:none">
+            <div class="row2">
+              <label class="fld"><span class="hp-wrap"><span data-i18n-id="Patokan Percetakan Tujuan" data-i18n-en="Target Print Basis">Patokan Percetakan Tujuan</span><button type="button" class="hp" data-hp="magBasis" aria-label="Info Print Basis">?</button></span>
+                <select id="selMagBasis">
+                  <option value="closed">1 Halaman Tertutup (Bentang ×2)</option>
+                  <option value="spread">Bentang 2 Halaman Terbuka (Langsung)</option>
+                </select>
+              </label>
+              <label class="fld"><span class="hp-wrap"><span data-i18n-id="Area Aman Potong (Bleed)" data-i18n-en="Safe Margin / Bleed">Area Aman Potong (Bleed)</span><button type="button" class="hp" data-hp="bleedMargin" aria-label="Info Bleed">?</button></span>
+                <select id="selBleedMm">
+                  <option value="0">Tanpa Bleed (0 mm)</option>
+                  <option value="3" selected>Standar Cetak (+3 mm / sisi)</option>
+                  <option value="5">Album Tebal (+5 mm / sisi)</option>
+                </select>
+              </label>
+            </div>
+            <label class="chk-inline">
+              <input type="checkbox" id="chkSplitSpread">
+              <span data-i18n-id="Pisahkan Halaman Kiri &amp; Kanan saat Ekspor" data-i18n-en="Export Split Single Pages (Left &amp; Right Separate)">Pisahkan Halaman Kiri &amp; Kanan saat Ekspor</span>
+            </label>
+            <div id="printSpecBox" class="pf-box" style="margin-top:6px;line-height:1.4"></div>
+          </div>
+          <button type="button" class="btn sm" id="btnFillEmptySlots" style="width:100%;margin-top:4px" data-i18n-id="Isi Slot Kosong Saja" data-i18n-en="Fill Empty Slots Only">Isi Slot Kosong Saja</button>
+          <div class="row2" style="margin-top:6px">
+            <button type="button" class="btn sm" id="btnTogglePageLock" title="Lindungi halaman ini saat Susun Otomatis">Kunci Halaman</button>
+            <button type="button" class="btn sm" id="btnRotatePagePhotos" title="Putar komposisi foto antar-slot di halaman ini" data-i18n-id="Putar Foto" data-i18n-en="Rotate Photos">Putar Foto</button>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h4 data-i18n-id="2. Tata Letak Halaman Ini" data-i18n-en="2. Page Layout">2. Tata Letak Halaman Ini</h4>
+          <div class="layout-act-grid">
+            <button type="button" class="btn sm" id="btnSavePageLayout" title="Simpan tata letak halaman ini sebagai preset" data-i18n-id="+ Simpan" data-i18n-en="+ Save Layout">+ Simpan</button>
+            <button type="button" class="btn sm" id="btnRestorePresets" title="Pulihkan preset bawaan" data-i18n-id="Pulihkan" data-i18n-en="Restore">Pulihkan</button>
+            <button type="button" class="btn sm" id="btnApplyLayoutAll" title="Terapkan tata letak ini ke semua halaman" data-i18n-id="Semua Hal." data-i18n-en="Apply All">Semua Hal.</button>
+          </div>
+          <div id="tplFilterBar" class="tpl-filter-seg"></div>
+          <div class="tpl-grid" id="tplGrid"></div>
+        </div>
+
+        <div class="grp">
+          <h4><span class="hp-wrap"><span data-i18n-id="3. Preset Seri (1-Klik Semua Slide)" data-i18n-en="3. Series Presets (1-Click All)">3. Preset Seri (1-Klik Semua Slide)</span><button type="button" class="hp" data-hp="seriesPreset" aria-label="Info Series Preset">?</button></span></h4>
+          <div class="preset-bar">
+            <button type="button" class="btn sm" id="btnSaveSeriesPreset" data-i18n-id="+ Simpan sebagai Preset Seri" data-i18n-en="+ Save Style as Series Preset">+ Simpan sebagai Preset Seri</button>
+          </div>
+          <div id="seriesList" class="series-list-box"></div>
+        </div>
+      </div>
+
+      <div class="rpanel" id="rp_style">
+        <div class="grp">
+          <h4><span class="hp-wrap"><span data-i18n-id="Target Cakupan Gaya" data-i18n-en="Style Target Scope">Target Cakupan Gaya</span><button type="button" class="hp" data-hp="styleScope" aria-label="Info Style Scope">?</button></span></h4>
+          <div class="scope-bar" style="margin-bottom:0">
+            <div class="scope-lbl" data-i18n-id="Cakupan Halaman" data-i18n-en="Page Scope">Cakupan Halaman</div>
+            <div class="scope-seg" id="stylePageScopeBar">
+              <button type="button" class="scope-pill act" data-spscope="current" title="Terapkan hanya ke halaman aktif" data-i18n-id="Hal. Ini" data-i18n-en="This Page">Hal. Ini</button>
+              <button type="button" class="scope-pill" data-spscope="select" title="Pilih halaman tertentu" data-i18n-id="Pilih Hal." data-i18n-en="Selected">Pilih Hal.</button>
+              <button type="button" class="scope-pill" data-spscope="all" title="Terapkan ke semua halaman" data-i18n-id="Semua Hal." data-i18n-en="All Pages">Semua Hal.</button>
+            </div>
+            <div class="scope-pages" id="styleScopePages" style="display:none"></div>
+            <div class="scope-lbl" style="margin-top:4px" data-i18n-id="Cakupan Bingkai Foto" data-i18n-en="Photo Frame Scope">Cakupan Bingkai Foto</div>
+            <div class="scope-seg" id="styleFrameScopeBar">
+              <button type="button" class="scope-pill" data-sfscope="slot" title="Hanya slot foto yang sedang dipilih" data-i18n-id="Slot Ini" data-i18n-en="This Slot">Slot Ini</button>
+              <button type="button" class="scope-pill act" data-sfscope="page" title="Semua slot foto di halaman aktif" data-i18n-id="Hal. Ini" data-i18n-en="This Page">Hal. Ini</button>
+              <button type="button" class="scope-pill" data-sfscope="all" title="Semua slot foto di semua halaman" data-i18n-id="Semua Hal." data-i18n-en="All Pages">Semua Hal.</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h4 data-i18n-id="Palet Tema &amp; Warna Latar" data-i18n-en="Theme Palette &amp; Background">Palet Tema &amp; Warna Latar</h4>
+          <div class="theme-top-bar">
+            <button type="button" class="btn sm pr" id="btnAutoTheme" title="Pilih tema otomatis yang serasi dengan warna foto" data-i18n-id="Tema Serasi Foto" data-i18n-en="Match Photo">Tema Serasi Foto</button>
+            <label class="chk-inline theme-auto-chk" title="Otomatis sesuaikan tema saat susun ulang halaman">
+              <input type="checkbox" id="chkAutoTheme">
+              <span data-i18n-id="Otomatis" data-i18n-en="Auto-Theme">Otomatis</span>
+            </label>
+          </div>
+          <div class="swatches" id="themeSwatches"></div>
+          <div class="theme-custom-sec">
+            <div class="fld" id="lblBgColor" style="position:relative">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                <span style="font-size:11px;font-weight:600;color:var(--mu)" data-i18n-id="Warna Latar Kustom" data-i18n-en="Custom Background">Warna Latar Kustom</span>
+                <span class="pal-hex val-num" id="lblBgHex">#FFFFFF</span>
+              </div>
+              <div class="pal-bar" id="bgSwatchBar"></div>
+              <input type="color" id="inpBgColor" class="pal-native" value="#FFFFFF">
+              <div class="row2 theme-act-row">
+                <button type="button" class="btn sm" id="btnResetBgColor" title="Kembalikan warna latar halaman ini ke bawaan tema" data-i18n-id="Ikuti Tema" data-i18n-en="Follow Theme">Ikuti Tema</button>
+                <button type="button" class="btn sm" id="btnApplyBgAll" title="Terapkan warna latar ini ke semua halaman" data-i18n-id="BG ke Semua" data-i18n-en="BG to All">BG ke Semua</button>
+              </div>
+            </div>
+            <div class="row2 theme-act-row">
+              <button type="button" class="btn sm" id="btnCopyStyleNext" title="Salin gaya halaman ini ke halaman berikutnya" data-i18n-id="Salin → Berikut" data-i18n-en="Copy → Next">Salin → Berikut</button>
+              <button type="button" class="btn sm" id="btnCopyStyleAll" title="Salin gaya halaman ini ke semua halaman" data-i18n-id="Salin → Semua" data-i18n-en="Copy → All">Salin → Semua</button>
+            </div>
+            <div class="row2 theme-act-row" style="margin-top:6px">
+              <button type="button" class="btn sm" id="btnSaveBrandKit" title="Simpan tema, tekstur, bingkai, font & nama studio sebagai Brand Kit" data-i18n-id="Simpan Brand Kit" data-i18n-en="Save Brand Kit">Simpan Brand Kit</button>
+              <button type="button" class="btn sm pr" id="btnApplyBrandKit" title="Terapkan Brand Kit studio ke proyek aktif" data-i18n-id="Pakai Brand Kit" data-i18n-en="Apply Brand Kit">Pakai Brand Kit</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="r-acc" open>
+          <summary data-i18n-id="Tekstur Latar" data-i18n-en="Background Texture">Tekstur Latar</summary>
+          <div class="r-acc-body">
+            <label class="fld"><span data-i18n-id="Gaya Latar (Halaman Ini)" data-i18n-en="Background Style (This Page)">Gaya Latar (Halaman Ini)</span>
+              <select id="selTexture" style="display:none"></select><div class="vpick-grid" id="texGrid"></div>
+            </label>
+            <button type="button" class="btn sm" id="btnApplyTexAll" style="width:100%" data-i18n-id="Terapkan Tekstur ke Semua Halaman" data-i18n-en="Apply Texture to All Pages">Terapkan Tekstur ke Semua Halaman</button>
+          </div>
+        </details>
+
+        <details class="r-acc" open>
+          <summary data-i18n-id="Bingkai Foto" data-i18n-en="Photo Frame">Bingkai Foto</summary>
+          <div class="r-acc-body">
+            <div id="magCleanFrameNote" class="mag-clean-note" style="display:none" data-i18n-id="Mode Print Magazine memakai bingkai bersih (Clean) sebagai standar cetak. Pilih bingkai di bawah bila ingin memasangnya manual." data-i18n-en="Print Magazine mode uses a Clean borderless frame by default for print. Pick a frame below only if needed.">Mode Print Magazine memakai bingkai bersih (Clean) sebagai standar cetak. Pilih bingkai di bawah bila ingin memasangnya manual.</div>
+            <label class="fld"><span data-i18n-id="Bingkai (Halaman Ini)" data-i18n-en="Frame (This Page)">Bingkai (Halaman Ini)</span>
+              <select id="selFrame" style="display:none"></select><div class="vpick-grid" id="frameGrid"></div>
+            </label>
+            <button type="button" class="btn sm" id="btnApplyFrameAll" style="width:100%" data-i18n-id="Terapkan Bingkai ke Semua Halaman" data-i18n-en="Apply Frame to All Pages">Terapkan Bingkai ke Semua Halaman</button>
+          </div>
+        </details>
+
+        <details class="r-acc" open>
+          <summary data-i18n-id="Ornamen &amp; Stiker" data-i18n-en="Ornaments &amp; Stickers">Ornamen &amp; Stiker</summary>
+          <div class="r-acc-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+              <span style="font-size:11.5px;font-weight:700;color:var(--mu)" data-i18n-id="Ornamen di Halaman Ini" data-i18n-en="Ornaments on This Page">Ornamen di Halaman Ini</span>
+              <div style="display:flex;gap:4px">
+                <button type="button" class="btn sm" id="btnOpenQrModal" title="Buat QR Code offline untuk link galeri atau WhatsApp studio" data-i18n-id="+ QR Code" data-i18n-en="+ QR Code">+ QR Code</button>
+                <button type="button" class="btn sm pr" id="btnAddOrnamentItem" data-i18n-id="+ Tambah Ornamen" data-i18n-en="+ Add Ornament">+ Tambah Ornamen</button>
+              </div>
+            </div>
+            <div class="orn-chips" id="ornamentChips"></div>
+            <label class="fld"><span data-i18n-id="Ganti / Pilih Jenis Ornamen" data-i18n-en="Replace / Choose Ornament">Ganti / Pilih Jenis Ornamen</span>
+              <select id="selSticker" style="display:none"></select><div class="vpick-grid" id="stickerGrid"></div>
+            </label>
+            <input type="file" id="stickerInput" accept="image/png,image/webp,image/svg+xml" hidden>
+            <button type="button" class="btn sm" id="btnAddSticker" style="width:100%;margin-bottom:8px" data-i18n-id="+ Unggah Stiker / Logo PNG" data-i18n-en="+ Upload PNG Sticker / Logo">+ Unggah Stiker / Logo PNG</button>
+            <div id="customStickerWrap" style="display:none;margin-bottom:8px">
+              <label class="fld"><span data-i18n-id="Pilih File PNG Tersimpan" data-i18n-en="Saved PNG Files">Pilih File PNG Tersimpan</span>
+                <select id="selCustomSticker"></select>
+              </label>
+            </div>
+            <div id="stickerPosBox" style="display:none">
+              <div class="row2">
+                <label class="fld"><span data-i18n-id="Geser X" data-i18n-en="Offset X">Geser X</span>
+                  <input type="range" id="rngStX" min="-1.50" max="1.50" step="0.01" value="0">
+                </label>
+                <label class="fld"><span data-i18n-id="Geser Y" data-i18n-en="Offset Y">Geser Y</span>
+                  <input type="range" id="rngStY" min="-1.50" max="1.50" step="0.01" value="0">
+                </label>
+              </div>
+              <div class="row2">
+                <label class="fld"><span data-i18n-id="Ukuran" data-i18n-en="Size">Ukuran</span> (<span class="val-num" id="lblStScale">1.00×</span>)
+                  <input type="range" id="rngStScale" min="0.15" max="5.00" step="0.05" value="1">
+                </label>
+                <label class="fld"><span data-i18n-id="Rotasi" data-i18n-en="Rotate">Rotasi</span> (<span class="val-num" id="lblStRot">0°</span>)
+                  <input type="range" id="rngStRot" min="-180" max="180" step="5" value="0">
+                </label>
+              </div>
+              <label class="fld"><span data-i18n-id="Opasitas" data-i18n-en="Opacity">Opasitas</span> (<span class="val-num" id="lblStOp">100%</span>)
+                <input type="range" id="rngStOp" min="0.1" max="1" step="0.05" value="1">
+              </label>
+              <div class="row2" style="margin-top:6px">
+                <button type="button" class="btn sm" id="btnDupOrnament" data-i18n-id="Duplikat" data-i18n-en="Duplicate">Duplikat</button>
+                <button type="button" class="btn sm" id="btnDelOrnament" data-i18n-id="Hapus Ornamen" data-i18n-en="Delete Ornament">Hapus Ornamen</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="rpanel" id="rp_text">
+        <div class="grp">
+          <h4 data-i18n-id="1. Judul &amp; Subjudul Utama" data-i18n-en="1. Main Title &amp; Subtitle">1. Judul &amp; Subjudul Utama</h4>
+          <label class="fld"><span data-i18n-id="Judul / Nama Pasangan" data-i18n-en="Title / Couple Name">Judul / Nama Pasangan</span>
+            <input type="text" id="inpTitle" placeholder="Contoh: Arga &amp; Salma">
+          </label>
+          <label class="fld"><span data-i18n-id="Subjudul / Tanggal (DD.MM.YY)" data-i18n-en="Subtitle / Date (DD.MM.YY)">Subjudul / Tanggal (DD.MM.YY)</span>
+            <input type="text" id="inpSub" placeholder="Contoh: 06.10.26">
+          </label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Perataan Judul" data-i18n-en="Title Alignment">Perataan Judul</span>
+            <div class="seg" id="txtAlignSeg">
+              <button type="button" data-talign="left" data-i18n-id="Kiri" data-i18n-en="Left">Kiri</button>
+              <button type="button" data-talign="center" class="act" data-i18n-id="Tengah" data-i18n-en="Center">Tengah</button>
+              <button type="button" data-talign="right" data-i18n-id="Kanan" data-i18n-en="Right">Kanan</button>
+            </div>
+          </div>
+          <div class="fld" style="margin:0;position:relative">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Warna Judul Kustom" data-i18n-en="Custom Title Color">Warna Judul Kustom</span>
+              <span class="pal-hex val-num" id="lblTitleHex">#FFFFFF</span>
+            </div>
+            <div class="pal-bar" id="titleSwatchBar"></div>
+            <input type="color" id="inpTitleColor" class="pal-native" value="#ffffff">
+          </div>
+        </div>
+
+        <div class="grp">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
+            <h4 style="margin:0" data-i18n-id="2. Paket Font Estetik" data-i18n-en="2. Editorial Font Pairing">2. Paket Font Estetik</h4>
+          </div>
+          <div class="row2" style="margin-bottom:6px">
+            <button type="button" class="btn sm" id="btnAddCustomFont" data-i18n-id="+ Unggah Font" data-i18n-en="+ Upload Font">+ Unggah Font</button>
+            <button type="button" class="btn sm" id="btnLoadLocalFonts" data-i18n-id="Baca Font PC/Mac" data-i18n-en="Local PC/Mac Fonts">Baca Font PC/Mac</button>
+          </div>
+          <input type="file" id="customFontInput" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
+          <div class="fm-tabs">
+            <button type="button" class="fm-tab act" id="fmTabPreset" data-i18n-id="Preset 1-Klik" data-i18n-en="1-Click Presets">Preset 1-Klik</button>
+            <button type="button" class="fm-tab" id="fmTabMix" data-i18n-id="Racik 3 Slot" data-i18n-en="3-Slot Mixer">Racik 3 Slot</button>
+          </div>
+          <select id="selFont" style="display:none"></select><div class="font-grid" id="fontGrid"></div>
+          <div class="fm-box" id="fmBox">
+            <div class="fm-preview" id="fmPreview" data-lockup="stack">
+              <span class="fm-prev-title" id="fmPrevTitle">Timeless</span>
+              <span class="fm-prev-accent" id="fmPrevAccent">stories</span>
+              <span class="fm-prev-sans" id="fmPrevSans">COLLECTION · 01</span>
+            </div>
+            <div class="fm-badge ok" id="fmBadge">✓ Harmonis &amp; siap pakai</div>
+            <div>
+              <label class="fm-lbl" for="fmSelTitle" data-i18n-id="Headline (Judul Utama)" data-i18n-en="Headline (Main Title)">Headline (Judul Utama)</label>
+              <select class="inp" id="fmSelTitle" style="width:100%;font-size:12px"></select>
+            </div>
+            <div>
+              <label class="fm-lbl" for="fmSelAccent" data-i18n-id="Accent (1–2 Kata / Opsional)" data-i18n-en="Accent (1–2 Words / Optional)">Accent (1–2 Kata / Opsional)</label>
+              <select class="inp" id="fmSelAccent" style="width:100%;font-size:12px"></select>
+            </div>
+            <div>
+              <label class="fm-lbl" for="fmSelSans" data-i18n-id="Body / Folio (Caption &amp; Nomor)" data-i18n-en="Body / Folio (Caption &amp; Number)">Body / Folio (Caption &amp; Nomor)</label>
+              <select class="inp" id="fmSelSans" style="width:100%;font-size:12px"></select>
+            </div>
+            <div>
+              <span class="fm-lbl" data-i18n-id="Mode Lockup Judul" data-i18n-en="Title Lockup Mode">Mode Lockup Judul</span>
+              <div class="fm-lockups" id="fmLockups">
+                <button type="button" data-lockup="stack" class="act">Stack</button>
+                <button type="button" data-lockup="top_accent">Top Accent</button>
+                <button type="button" data-lockup="overlap">Overlap</button>
+              </div>
+            </div>
+            <div>
+              <span class="fm-lbl" data-i18n-id="Kombinasi Cepat Aman" data-i18n-en="Quick Safe Pairings">Kombinasi Cepat Aman</span>
+              <div class="fm-quick" id="fmQuick"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grp">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+            <h4 style="margin:0" data-i18n-id="3. Tipografi &amp; Posisi" data-i18n-en="3. Typography &amp; Position">3. Tipografi &amp; Posisi</h4>
+            <button type="button" class="btn sm" id="btnResetTextPos" data-i18n-id="Reset Posisi/Gaya" data-i18n-en="Reset Pos/Style">Reset Posisi/Gaya</button>
+          </div>
+          <label class="fld"><span data-i18n-id="Skala Ukuran" data-i18n-en="Size Scale">Skala Ukuran</span> (<span class="val-num" id="lblTScale">1.00×</span>)
+            <input type="range" id="rngTitleScale" min="0.40" max="4.00" step="0.05" value="1">
+          </label>
+          <div class="row2">
+            <label class="fld"><span data-i18n-id="Jarak Baris" data-i18n-en="Line Height">Jarak Baris</span> (<span class="val-num" id="lblLineHeight">1.25</span>)
+              <input type="range" id="rngLineHeight" min="1.0" max="2.0" step="0.05" value="1.25">
+            </label>
+            <label class="fld"><span data-i18n-id="Kerenggangan" data-i18n-en="Letter Spacing">Kerenggangan</span> (<span class="val-num" id="lblLetterSpacing">0.00em</span>)
+              <input type="range" id="rngLetterSpacing" min="-0.02" max="0.30" step="0.01" value="0">
+            </label>
+          </div>
+          <div class="row2">
+            <label class="fld"><span data-i18n-id="Geser X" data-i18n-en="Offset X">Geser X</span>
+              <input type="range" id="rngTitleOffX" min="-1.50" max="1.50" step="0.02" value="0">
+            </label>
+            <label class="fld"><span data-i18n-id="Geser Y" data-i18n-en="Offset Y">Geser Y</span>
+              <input type="range" id="rngTitleOffY" min="-1.50" max="1.50" step="0.02" value="0">
+            </label>
+          </div>
+        </div>
+
+        <details class="r-acc">
+          <summary data-i18n-id="4. Kutipan, Momen &amp; Teks Pinggir" data-i18n-en="4. Quote, Moment &amp; Edge Text">4. Kutipan, Momen &amp; Teks Pinggir</summary>
+          <div class="r-acc-body">
+            <label class="fld"><span data-i18n-id="Kutipan / Narasi Editorial" data-i18n-en="Editorial Quote / Story">Kutipan / Narasi Editorial</span>
+              <textarea id="inpQuote" placeholder="Tulis cerita singkat atau kutipan puitis untuk halaman ini..."></textarea>
+            </label>
+            <label class="fld"><span data-i18n-id="Teks Vertikal Tepi Halaman" data-i18n-en="Vertical Edge Text">Teks Vertikal Tepi Halaman</span>
+              <input type="text" id="inpEdgeText" placeholder="Contoh: CHAPTER I • JAKARTA">
+            </label>
+            <label class="fld"><span data-i18n-id="Kategori Momen (5W+1H)" data-i18n-en="Moment Category (5W+1H)">Kategori Momen (5W+1H)</span>
+              <select id="selMomentType"></select>
+            </label>
+            <label class="fld"><span data-i18n-id="Lokasi / Venue (Where)" data-i18n-en="Location / Venue (Where)">Lokasi / Venue (Where)</span>
+              <input type="text" id="inpLocation" placeholder="Contoh: Kudus / Ubud, Bali">
+            </label>
+            <label class="fld" style="margin-bottom:0"><span class="hp-wrap"><span data-i18n-id="Watermark Studio (Dari Smart Log)" data-i18n-en="Studio Watermark (From Smart Log)">Watermark Studio (Dari Smart Log)</span><button type="button" class="hp" data-hp="watermarkStudio" aria-label="Info Watermark">?</button></span>
+              <input type="text" id="inpBrand" placeholder="Nama Studio">
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <div class="rpanel" id="rp_slot">
+        <div class="grp">
+          <h4><span data-i18n-id="Slot Aktif" data-i18n-en="Active Slot">Slot Aktif</span> (<span class="val-num" id="lblSlotIdx">Slot 1</span>)</h4>
+          <div class="slot-status" id="slotStatusCard">
+            <div class="slot-status-thumb" id="slotStatusThumb">Empty</div>
+            <div style="flex:1;min-width:0">
+              <div id="lblSlotPhotoName" style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Belum ada foto</div>
+              <div id="lblSlotPhotoDim" style="font-size:10.5px;color:var(--mu)">Seret foto atau klik Pilih Foto</div>
+            </div>
+          </div>
+          <div class="row2" style="margin-bottom:10px">
+            <button type="button" class="btn sm pr" id="btnSlotPickPhoto" data-i18n-id="Ganti Foto" data-i18n-en="Replace Photo">Ganti Foto</button>
+            <button type="button" class="btn sm" id="btnSlotClearPhoto" data-i18n-id="Kosongkan Slot" data-i18n-en="Clear Slot">Kosongkan Slot</button>
+          </div>
+          <label class="fld"><span data-i18n-id="Filter Warna Foto" data-i18n-en="Photo Color Filter">Filter Warna Foto</span>
+            <select id="selSlotFilter"></select>
+          </label>
+          <label class="fld"><span data-i18n-id="Zoom" data-i18n-en="Zoom">Zoom</span> (<span class="val-num" id="lblZoom">1.00×</span>)
+            <input type="range" id="rngZoom" min="1" max="2.8" step="0.05" value="1">
+          </label>
+          <div class="row2">
+            <label class="fld"><span data-i18n-id="Geser Horizontal" data-i18n-en="Pan Horizontal">Geser Horizontal</span>
+              <input type="range" id="rngPanX" min="-1" max="1" step="0.05" value="0">
+            </label>
+            <label class="fld"><span data-i18n-id="Geser Vertikal" data-i18n-en="Pan Vertical">Geser Vertikal</span>
+              <input type="range" id="rngPanY" min="-1" max="1" step="0.05" value="0">
+            </label>
+          </div>
+          <div class="row2" style="margin-bottom:8px">
+            <button type="button" class="btn sm" id="btnSlotCenterFace" data-i18n-id="Pusatkan Wajah" data-i18n-en="Center Face">Pusatkan Wajah</button>
+            <button type="button" class="btn sm" id="btnResetCrop" data-i18n-id="Reset Crop &amp; Filter" data-i18n-en="Reset Crop &amp; Filter">Reset Crop &amp; Filter</button>
+          </div>
+          <div class="row2">
+            <label class="fld"><span data-i18n-id="Bentuk Potongan Slot" data-i18n-en="Slot Shape / Mask">Bentuk Potongan Slot</span>
+              <select id="slSlotShape"></select>
+            </label>
+            <label class="fld"><span data-i18n-id="Override Bingkai Slot" data-i18n-en="Slot Frame Override">Override Bingkai Slot</span>
+              <select id="selSlotFrameOverride"></select>
+            </label>
+          </div>
+          <div class="row2">
+            <label class="fld"><span data-i18n-id="Rotasi Slot" data-i18n-en="Slot Rotation">Rotasi Slot</span> (<span class="val-num" id="lblSlotRot">0°</span>)
+              <input type="range" id="rngSlotRot" min="-180" max="180" step="1" value="0">
+            </label>
+            <label class="fld"><span data-i18n-id="Bayangan Slot" data-i18n-en="Slot Shadow">Bayangan Slot</span>
+              <select id="selSlotShadow">
+                <option value="none" data-i18n-id="Tanpa Bayangan" data-i18n-en="None">Tanpa Bayangan</option>
+                <option value="soft" data-i18n-id="Halus (Soft)" data-i18n-en="Soft">Halus (Soft)</option>
+                <option value="editorial" data-i18n-id="Editorial Dalam" data-i18n-en="Editorial Deep">Editorial Dalam</option>
+              </select>
+            </label>
+          </div>
+          <div class="row2" style="margin-bottom:8px">
+            <button type="button" class="btn sm" id="btnSlotFlipX" data-i18n-id="Balik Horizontal" data-i18n-en="Flip Horizontal">Balik Horizontal</button>
+            <button type="button" class="btn sm" id="btnSlotResetRot" data-i18n-id="Reset Rotasi 0°" data-i18n-en="Reset Rotation 0°">Reset Rotasi 0°</button>
+          </div>
+          <div class="row2">
+            <label class="fld"><span data-i18n-id="Garis Tepi" data-i18n-en="Border">Garis Tepi</span> (<span class="val-num" id="lblSlotBorderW">0px</span>)
+              <input type="range" id="rngSlotBorderW" min="0" max="16" step="1" value="0">
+            </label>
+            <label class="fld"><span data-i18n-id="Warna Tepi" data-i18n-en="Border Color">Warna Tepi</span>
+              <input type="color" id="inpSlotBorderC" value="#FFFFFF" style="height:34px;width:100%;padding:2px;margin-top:4px">
+            </label>
+          </div>
+          <label class="fld"><span data-i18n-id="Rasio Cepat Kotak Slot" data-i18n-en="Quick Slot Box Ratio">Rasio Cepat Kotak Slot</span>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px">
+              <button type="button" class="btn sm" data-sratio="1:1">1:1</button>
+              <button type="button" class="btn sm" data-sratio="4:5">4:5</button>
+              <button type="button" class="btn sm" data-sratio="3:2">3:2</button>
+              <button type="button" class="btn sm" data-sratio="16:9">16:9</button>
+            </div>
+          </label>
+          <div class="row2" style="align-items:end">
+            <label class="fld" style="margin-bottom:0"><span data-i18n-id="Tukar Posisi Slot" data-i18n-en="Swap with Slot">Tukar Posisi Slot</span>
+              <select id="selSlotSwap"></select>
+            </label>
+            <button type="button" class="btn sm" id="btnDupSlot" data-i18n-id="Duplikat Slot" data-i18n-en="Duplicate Slot">Duplikat Slot</button>
+          </div>
+          <button type="button" class="btn sm pr" id="btnSlotPanoramaSplit" style="width:100%;margin-top:8px;display:none" data-i18n-id="Bentangkan ke Slide Berikutnya (Panorama Split)" data-i18n-en="Span to Next Slide (Panorama Split)">Bentangkan ke Slide Berikutnya (Panorama Split)</button>
+        </div>
+        <div class="grp">
+          <h4 data-i18n-id="Pre-Flight Check" data-i18n-en="Pre-Flight Check">Pre-Flight Check</h4>
+          <div id="preFlightBox" class="pf-box ok">Semua slot siap diekspor.</div>
+        </div>
+      </div>
+
+      <div class="rpanel" id="rp_layer">
+        <div class="grp">
+          <h4 id="h4LayerOrder" data-i18n-id="Susunan Layer (Depan ke Belakang)" data-i18n-en="Layer Stack (Front to Back)">Susunan Layer (Depan ke Belakang)</h4>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px">
+            <button type="button" class="btn sm" id="btnAddExtraSlot">+ Slot Foto</button>
+            <button type="button" class="btn sm" id="btnAddExtraText">+ Teks Bebas</button>
+            <button type="button" class="btn sm" id="btnAddExtraSticker">+ Stiker Baru</button>
+          </div>
+          <button type="button" class="btn sm" id="btnToggleMultiLayer" style="width:100%;margin-bottom:8px" data-i18n-id="Mode Multi-Pilih Layer (Ctrl/Cmd+Klik)" data-i18n-en="Multi-Select Layers (Ctrl/Cmd+Click)">Mode Multi-Pilih Layer (Ctrl/Cmd+Klik)</button>
+          <div class="layer-list" id="layerList"></div>
+          <div class="layer-row locked" style="margin-top:5px;cursor:default">
+            <span id="bgLayerIco" style="display:inline-flex;align-items:center"></span>
+            <span class="layer-name" id="lblBgLayerName">Latar Belakang (Terkunci)</span>
+            <span style="font-size:10px;color:var(--mu)">Base</span>
+          </div>
+        </div>
+        <div class="grp" id="layerPropBox"></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div class="grid-ov" id="gridModal">
+  <div class="grid-ov-head">
+    <div><b id="gridModalTitle" style="font-size:15px">Semua Halaman</b> <span style="font-size:12px;opacity:.75;margin-left:8px" id="gridModalHint">Klik untuk lompat · Seret untuk urutkan</span></div>
+    <button type="button" class="btn sm" id="btnCloseGrid">Tutup (Esc)</button>
+  </div>
+  <div class="grid-ov-body" id="gridModalBody"></div>
+</div>
+
+<div class="grid-ov" id="draftModal">
+  <div class="grid-ov-head" style="max-width:680px;width:100%;margin:0 auto 14px;flex-direction:column;align-items:stretch;gap:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <b id="draftModalTitle" style="font-size:15px" data-i18n-id="Manajer Draf Proyek (Maks. 20)" data-i18n-en="Project Draft Manager (Max 8)">Manajer Draf Proyek (Maks. 20)</b>
+      <button type="button" class="btn sm icon-only" id="btnCloseDrafts" aria-label="Tutup" title="Tutup (Esc)" style="font-size:16px;line-height:1;width:30px;padding:0">&times;</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn sm pr" id="btnSaveDraftNow" data-i18n-id="+ Simpan Draf Saat Ini" data-i18n-en="+ Save Current Draft">+ Simpan Draf Saat Ini</button>
+      <button type="button" class="btn sm" id="btnExportProjectJson" data-i18n-id="Ekspor .json" data-i18n-en="Export .json">Ekspor .json</button>
+      <button type="button" class="btn sm" id="btnImportProjectJson" data-i18n-id="Impor .json" data-i18n-en="Import .json">Impor .json</button>
+      <button type="button" class="btn sm" id="btnRelinkPhotos" data-i18n-id="Hubungkan Ulang Foto" data-i18n-en="Re-Link Photos">Hubungkan Ulang Foto</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--bd) 60%,transparent)">
+      <span id="draftStorageBadge" style="font-size:11.5px;font-weight:700;color:var(--mu);background:var(--pn2);border:1px solid var(--bd);padding:4px 9px;border-radius:8px">Penyimpanan Lokal: 0.0 MB</span>
+      <button type="button" class="btn sm" id="btnPruneOrphanMedia" data-i18n-id="Bersihkan Sisa Media" data-i18n-en="Clean Orphan Media">Bersihkan Sisa Media</button>
+    </div>
+    <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
+    <input type="file" id="relinkFolderInput" webkitdirectory multiple accept="image/*" hidden>
+  </div>
+  <div id="relinkBanner" style="display:none;max-width:680px;width:100%;margin:0 auto 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--wn);background:color-mix(in srgb,var(--wn) 14%,var(--pn));color:var(--tx);font-size:12px"></div>
+  <div class="draft-list" id="draftListBody" style="overflow-y:auto;flex:1"></div>
+</div>
+
+<div class="grid-ov" id="exportSettingsModal">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <b style="font-size:15px" data-i18n-id="Pengaturan Proyek &amp; Ekspor" data-i18n-en="Project &amp; Export Settings">Pengaturan Proyek &amp; Ekspor</b>
+      <button type="button" class="btn sm" id="btnCloseExportModal" data-i18n-id="Tutup" data-i18n-en="Close">Tutup</button>
+    </div>
+    <div class="exp-mode-tabs" role="tablist">
+      <button type="button" class="exp-mode-tab act" id="tabExpMaster" role="tab" aria-selected="true" data-i18n-id="Cetak Final (Master)" data-i18n-en="Print Master">Cetak Final (Master)</button>
+      <button type="button" class="exp-mode-tab" id="tabExpProof" role="tab" aria-selected="false" data-i18n-id="Proofing Klien (WA)" data-i18n-en="Client Proof (WA)">Proofing Klien (WA)</button>
+    </div>
+    <div id="expMasterPanel">
+    <label class="fld"><span data-i18n-id="Resolusi Ekspor (DPI)" data-i18n-en="Export Resolution (DPI)">Resolusi Ekspor (DPI)</span>
+      <select id="expModalDpi">
+        <option value="150">150 DPI — Draft WA (Cepat &amp; Ringan)</option>
+        <option value="300">300 DPI — Cetak Lab (Standar Percetakan)</option>
+        <option value="custom">Custom DPI (72–600)</option>
+      </select>
+    </label>
+    <label class="fld" id="expCustomDpiWrap" style="display:none"><span data-i18n-id="Nilai Custom DPI (72–600)" data-i18n-en="Custom DPI Value (72–600)">Nilai Custom DPI (72–600)</span>
+      <input type="number" id="inpCustomDpi" min="72" max="600" step="10" value="300">
+    </label>
+    <label class="fld"><span data-i18n-id="Format Output" data-i18n-en="Output Format">Format Output</span>
+      <select id="expModalFormat">
+        <option value="jpg" data-i18n-id="JPG Halaman Aktif" data-i18n-en="JPG Active Page">JPG Halaman Aktif</option>
+        <option value="png" data-i18n-id="PNG Halaman Aktif (Lossless)" data-i18n-en="PNG Active Page (Lossless)">PNG Halaman Aktif (Lossless)</option>
+        <option value="webp" data-i18n-id="WEBP Halaman Aktif (Ringan &amp; Tajam)" data-i18n-en="WEBP Active Page (Compact &amp; Sharp)">WEBP Halaman Aktif (Ringan &amp; Tajam)</option>
+        <option value="zip" data-i18n-id="ZIP Semua Halaman" data-i18n-en="ZIP All Pages">ZIP Semua Halaman</option>
+        <option value="pdf" data-i18n-id="PDF Multi-Halaman" data-i18n-en="Multi-Page PDF">PDF Multi-Halaman</option>
+        <option value="psd" data-i18n-id="PSD Berlapis (Photoshop / Affinity)" data-i18n-en="Layered PSD (Photoshop / Affinity)">PSD Berlapis (Photoshop / Affinity)</option>
+      </select>
+    </label>
+    <label class="fld" id="expModalQualWrap" style="margin-top:6px"><span data-i18n-id="Kualitas Kompresi" data-i18n-en="Compression Quality">Kualitas Kompresi</span> (<b id="lblModalQuality">92%</b>)
+      <input type="range" id="rngModalQuality" min="40" max="100" step="2" value="92">
+    </label>
+    <label class="chk-inline" id="expModalTransWrap" style="display:none">
+      <input type="checkbox" id="chkModalTransparentBg">
+      <span data-i18n-id="Latar Belakang Transparan (PNG tanpa background)" data-i18n-en="Transparent Background (PNG without backdrop)">Latar Belakang Transparan (PNG tanpa background)</span>
+    </label>
+    <label class="chk-inline" id="expModalSplitWrap">
+      <input type="checkbox" id="chkModalSplitSpread">
+      <span data-i18n-id="Split Halaman Kiri &amp; Kanan Terpisah (Magazine)" data-i18n-en="Split Left &amp; Right Single Pages (Magazine)">Split Halaman Kiri &amp; Kanan Terpisah (Magazine)</span>
+    </label>
+    <label class="chk-inline" id="expModalCropWrap">
+      <input type="checkbox" id="chkModalCropMarks">
+      <span data-i18n-id="Tambahkan Tanda Potong / Crop Marks (Magazine, bila Bleed &gt; 0)" data-i18n-en="Add Trim / Crop Marks (Magazine, when Bleed &gt; 0)">Tambahkan Tanda Potong / Crop Marks (Magazine, bila Bleed &gt; 0)</span>
+    </label>
+    <label class="chk-inline">
+      <input type="checkbox" id="chkModalGuides" checked>
+      <span data-i18n-id="Tampilkan Garis Panduan Cetak (Bleed &amp; Spine)" data-i18n-en="Show Print Guides (Bleed &amp; Spine)">Tampilkan Garis Panduan Cetak (Bleed &amp; Spine)</span>
+    </label>
+    <details id="spineCalcBox" style="margin-top:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg2);display:none">
+      <summary style="cursor:pointer;font-size:12px;font-weight:700" data-i18n-id="Kalkulator Ketebalan Punggung (Spine Width)" data-i18n-en="Cover Spine Width Calculator">Kalkulator Ketebalan Punggung (Spine Width)</summary>
+      <div style="display:grid;grid-template-columns:1fr 96px;gap:8px;margin-top:8px">
+        <label class="fld" style="margin:0"><span data-i18n-id="Jenis Kertas / Jilid" data-i18n-en="Paper / Binding">Jenis Kertas / Jilid</span>
+          <select id="selSpinePaper">
+            <option value="art150">Art Paper 150gsm (Softcover)</option>
+            <option value="matte190">Matte Paper 190gsm</option>
+            <option value="ivory230">Ivory 230gsm</option>
+            <option value="hardcover">Hardcover Lay-Flat (Board)</option>
+            <option value="custom">Custom (mm/lembar lab cetak)</option>
+          </select>
+        </label>
+        <label class="fld" style="margin:0"><span data-i18n-id="Jml. Hal." data-i18n-en="Pages">Jml. Hal.</span>
+          <input type="number" id="inpSpinePages" min="4" max="300" step="2" value="20">
+        </label>
+      </div>
+      <div id="spineCustomWrap" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+        <label class="fld" style="margin:0"><span data-i18n-id="Tebal/Lembar (mm)" data-i18n-en="mm/Sheet">Tebal/Lembar (mm)</span>
+          <input type="number" id="inpSpineCustomMm" min="0.05" max="5" step="0.01" value="0.20">
+        </label>
+        <label class="fld" style="margin:0"><span data-i18n-id="Board/Cover (mm)" data-i18n-en="Board/Cover (mm)">Board/Cover (mm)</span>
+          <input type="number" id="inpSpineCustomBoard" min="0" max="15" step="0.1" value="1.0">
+        </label>
+      </div>
+      <div id="spineCalcResult" style="margin-top:8px;font-size:12px;line-height:1.45;color:var(--tx)"></div>
+    </details>
+    <details id="captionGenBox" style="margin-top:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg2);display:none">
+      <summary style="cursor:pointer;font-size:12px;font-weight:700" data-i18n-id="Generator Caption &amp; Hashtag Carousel" data-i18n-en="Carousel Caption &amp; Hashtag Generator">Generator Caption &amp; Hashtag Carousel</summary>
+      <div style="display:flex;gap:6px;align-items:center;margin-top:8px">
+        <select id="selCaptionTone" style="flex:1">
+          <option value="warm">Editorial Hangat</option>
+          <option value="minimal">Singkat &amp; Elegan</option>
+          <option value="cta">Promo / Booking CTA</option>
+        </select>
+        <button type="button" class="btn sm pr" id="btnCopyCaption" data-i18n-id="Salin Caption" data-i18n-en="Copy Caption">Salin Caption</button>
+      </div>
+      <textarea id="txtCaptionOut" readonly style="width:100%;min-height:92px;margin-top:8px;font-size:12px;line-height:1.4;resize:vertical;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--pn);color:var(--tx)"></textarea>
+    </details>
+    </div>
+    <div id="expProofPanel" style="display:none;flex-direction:column;gap:8px">
+      <label class="fld"><span data-i18n-id="Nama Klien (Opsional)" data-i18n-en="Client Name (Optional)">Nama Klien (Opsional)</span>
+        <input type="text" id="inpProofClient" placeholder="Contoh: Ayu &amp; Budi">
+      </label>
+      <div style="display:grid;grid-template-columns:1fr 92px;gap:8px">
+        <label class="fld"><span data-i18n-id="Teks Watermark" data-i18n-en="Watermark Text">Teks Watermark</span>
+          <input type="text" id="inpProofWatermark" placeholder="DRAFT REVIEW">
+        </label>
+        <label class="fld"><span data-i18n-id="Revisi Ke-" data-i18n-en="Revision #">Revisi Ke-</span>
+          <input type="number" id="inpProofRev" min="1" max="99" value="1">
+        </label>
+      </div>
+      <label class="chk-inline">
+        <input type="checkbox" id="chkProofDiagonal" checked>
+        <span data-i18n-id="Watermark diagonal berlapis (anti-crop / anti-cetak liar)" data-i18n-en="Tiled diagonal watermark (anti-crop)">Watermark diagonal berlapis (anti-crop / anti-cetak liar)</span>
+      </label>
+      <label class="chk-inline">
+        <input type="checkbox" id="chkProofPageTag" checked>
+        <span data-i18n-id="Tampilkan nomor halaman, revisi &amp; tanggal kirim" data-i18n-en="Show page number, revision &amp; date">Tampilkan nomor halaman, revisi &amp; tanggal kirim</span>
+      </label>
+      <div class="proof-est-box" id="proofEstimateBox">PDF proofing ringan (96 DPI · max 1280px · tanpa mengubah master cetak 300 DPI).</div>
+      <div class="proof-done-box" id="proofDoneBox">
+        <div style="font-size:12px;font-weight:700;color:var(--pr)" data-i18n-id="PDF Proofing siap! Salin pesan untuk WhatsApp:" data-i18n-en="Proof PDF ready! Copy message for WhatsApp:">PDF Proofing siap! Salin pesan untuk WhatsApp:</div>
+        <textarea class="proof-wa-msg" id="txtProofWaMsg" readonly></textarea>
+        <button type="button" class="btn sm pr" id="btnCopyProofWa" data-i18n-id="Salin Pesan Review WhatsApp" data-i18n-en="Copy WhatsApp Review Message">Salin Pesan Review WhatsApp</button>
+      </div>
+    </div>
+    <div id="exportPreFlightBox" style="display:none"></div>
+    <div id="exportProgress" style="font-size:12px;color:var(--pr);font-weight:600;display:none"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap">
+      <button type="button" class="btn sm" id="btnCancelExportModal" data-i18n-id="Batal" data-i18n-en="Cancel">Batal</button>
+      <button type="button" class="btn sm" id="btnExportPsdQuick" data-i18n-id="Ekspor .PSD (Photoshop / Affinity)" data-i18n-en="Export .PSD (Photoshop / Affinity)">Ekspor .PSD (Photoshop / Affinity)</button>
+      <button type="button" class="btn sm pr" id="btnRunUnifiedExport" data-i18n-id="Mulai Ekspor" data-i18n-en="Start Export">Mulai Ekspor</button>
+      <button type="button" class="btn sm pr" id="btnRunProofExport" style="display:none" data-i18n-id="Unduh PDF Proofing" data-i18n-en="Download Proof PDF">Unduh PDF Proofing</button>
+    </div>
+  </div>
+</div>
+
+<div class="grid-ov" id="qrModal">
+  <div class="modal-card" style="max-width:440px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <b style="font-size:15px" data-i18n-id="Tambah QR Code Dinamis (Offline)" data-i18n-en="Add Dynamic QR Code (Offline)">Tambah QR Code Dinamis (Offline)</b>
+      <button type="button" class="btn sm" id="btnCloseQrModal" data-i18n-id="Tutup" data-i18n-en="Close">Tutup</button>
+    </div>
+    <p style="margin:4px 0 8px;font-size:12px;color:var(--mu)" data-i18n-id="Buat QR Code offline langsung di perangkat untuk link galeri klien, Google Drive, atau nomor WhatsApp studio." data-i18n-en="Generate an offline QR code locally for a client gallery link, Google Drive, or studio WhatsApp number.">Buat QR Code offline langsung di perangkat untuk link galeri klien, Google Drive, atau nomor WhatsApp studio.</p>
+    <label class="fld"><span data-i18n-id="Link URL atau Nomor WhatsApp" data-i18n-en="Target URL or WhatsApp Number">Link URL atau Nomor WhatsApp</span>
+      <input type="text" id="inpQrTarget" placeholder="Contoh: 081234567890 atau https://drive.google.com/...">
+    </label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label class="fld"><span data-i18n-id="Label Bawah (Opsional)" data-i18n-en="Bottom Label (Optional)">Label Bawah (Opsional)</span>
+        <input type="text" id="inpQrLabel" maxlength="32" placeholder="Scan Galeri / Chat WA">
+      </label>
+      <label class="fld"><span data-i18n-id="Warna Modul QR" data-i18n-en="QR Module Color">Warna Modul QR</span>
+        <select id="selQrColor">
+          <option value="#111827">Hitam Klasik</option>
+          <option value="#1e3a5f">Navy Editorial</option>
+          <option value="#451a03">Cokelat Kopi</option>
+          <option value="#78350f">Perunggu / Emas Tua</option>
+        </select>
+      </label>
+    </div>
+    <label class="fld"><span data-i18n-id="Tempatkan di Halaman" data-i18n-en="Place on Page">Tempatkan di Halaman</span>
+      <select id="selQrPage">
+        <option value="last" data-i18n-id="Halaman Terakhir (Closing Slide / Cover Belakang)" data-i18n-en="Last Page (Closing Slide / Back Cover)">Halaman Terakhir (Closing Slide / Cover Belakang)</option>
+        <option value="active" data-i18n-id="Halaman yang Sedang Aktif" data-i18n-en="Current Active Page">Halaman yang Sedang Aktif</option>
+      </select>
+    </label>
+    <div id="qrPreviewWrap" style="display:none;align-items:center;justify-content:center;padding:10px;border:1px dashed var(--bd);border-radius:10px;background:var(--bg2);margin:6px 0">
+      <img id="qrPreviewImg" alt="QR Preview" style="width:140px;height:auto;border-radius:6px;background:#fff">
+    </div>
+    <div id="qrErrBox" style="display:none;font-size:12px;color:var(--er);margin-bottom:6px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+      <button type="button" class="btn sm" id="btnCancelQrModal" data-i18n-id="Batal" data-i18n-en="Cancel">Batal</button>
+      <button type="button" class="btn sm pr" id="btnInsertQrSticker" data-i18n-id="Pasang QR ke Kanvas" data-i18n-en="Insert QR onto Canvas">Pasang QR ke Kanvas</button>
+    </div>
+  </div>
+</div>
+
+<div class="grid-ov" id="resetModal">
+  <div class="modal-card" style="max-width:440px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <b style="font-size:15px" data-i18n-id="Reset Proyek Studio" data-i18n-en="Reset Studio Project">Reset Proyek Studio</b>
+      <button type="button" class="btn sm" id="btnCloseResetModal" data-i18n-id="Batal" data-i18n-en="Cancel">Batal</button>
+    </div>
+    <p style="margin:4px 0 8px;font-size:12.5px;color:var(--mu)" data-i18n-id="Pilih cakupan reset untuk kanvas Anda:" data-i18n-en="Choose how to reset your canvas:">Pilih cakupan reset untuk kanvas Anda:</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button type="button" class="btn pr" id="btnResetKeepTheme" style="justify-content:flex-start;text-align:left;height:auto;padding:10px 12px" data-i18n-id="Reset ke 1 Kanvas Kosong (Pertahankan Tema &amp; Ukuran)" data-i18n-en="Reset to 1 Blank Canvas (Keep Theme &amp; Size)">Reset ke 1 Kanvas Kosong (Pertahankan Tema &amp; Ukuran)</button>
+      <button type="button" class="btn" id="btnResetZeroAll" style="justify-content:flex-start;text-align:left;height:auto;padding:10px 12px;border-color:var(--er);color:var(--er)" data-i18n-id="Kosongkan Semua ke Nol (Hapus Foto &amp; Proyek)" data-i18n-en="Clear Everything to Zero (Delete Photos &amp; Project)">Kosongkan Semua ke Nol (Hapus Foto &amp; Proyek)</button>
+    </div>
+  </div>
+</div>
+
+<div class="grid-ov" id="localFontModal">
+  <div class="modal-card" style="max-width:520px;max-height:80vh;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <b style="font-size:15px" data-i18n-id="Font Terpasang di PC/Mac" data-i18n-en="Installed PC/Mac Fonts">Font Terpasang di PC/Mac</b>
+      <button type="button" class="btn sm" id="btnCloseLocalFontModal" data-i18n-id="Tutup" data-i18n-en="Close">Tutup</button>
+    </div>
+    <input type="text" id="inpSearchLocalFont" placeholder="Cari nama font (mis. Poppins, Garamond)..." style="width:100%;margin:8px 0">
+    <div id="localFontList" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:52vh;padding-right:4px"></div>
+  </div>
+</div>
+
+<div class="present-ov" id="presentModal" aria-hidden="true">
+  <div class="present-top">
+    <div style="display:flex;align-items:center;gap:10px;background:rgba(12,14,19,.56);padding:6px 12px;border-radius:999px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12)">
+      <b style="font-size:14px" id="presentTitle">Smart Log Studio</b>
+      <span id="presentCounter" style="font-size:12px;opacity:.82;font-weight:600">1 / 1</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button type="button" class="btn sm" id="btnTogglePresentFs" data-i18n-id="Layar Penuh" data-i18n-en="Fullscreen" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff;backdrop-filter:blur(8px)">Layar Penuh</button>
+      <button type="button" class="btn sm" id="btnClosePresent" data-i18n-id="Keluar (Esc)" data-i18n-en="Exit (Esc)" style="background:rgba(15,17,23,.78);border-color:rgba(255,255,255,.26);color:#fff;backdrop-filter:blur(8px)">Keluar (Esc)</button>
+    </div>
+  </div>
+  <div class="present-stage" id="presentStage">
+    <button type="button" class="present-nav prev" id="btnPresPrev" title="Sebelumnya"></button>
+    <canvas id="presentCanvas" width="720" height="900"></canvas>
+    <button type="button" class="present-nav next" id="btnPresNext" title="Berikutnya"></button>
+  </div>
+</div>
+
+<div class="hist-pop" id="historyPopover" role="dialog" aria-label="Daftar Riwayat" aria-hidden="true">
+  <div class="hist-pop-hd">
+    <span id="histPopTitle">Riwayat Perubahan</span>
+    <button type="button" class="btn sm" id="btnCloseHistory" style="padding:2px 7px;min-height:26px">×</button>
+  </div>
+  <div class="hist-list" id="historyList"></div>
+</div>
+
+<div class="strip-ov" id="stripPreviewModal" role="dialog" aria-label="Pratinjau Strip Panoramik" aria-hidden="true">
+  <div class="strip-ov-hd">
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <strong id="stripModalTitle" style="font-size:14px">Pratinjau Strip Panoramik</strong>
+      <span id="stripModalSub" style="font-size:11.5px;color:rgba(248,250,252,.72)">Periksa sambungan antar-slide tanpa celah. Klik slide untuk langsung mengedit.</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <label style="font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+        <input type="checkbox" id="chkStripSeams" checked>
+        <span id="lblStripSeams">Garis Batas Slide</span>
+      </label>
+      <button type="button" class="btn sm" id="btnCloseStrip" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff">Tutup (Esc)</button>
+    </div>
+  </div>
+  <div class="strip-ov-body">
+    <div class="strip-track show-seams" id="stripTrack"></div>
+  </div>
+</div>
+
+<script src="../js/device-profiler.js?v=5.4.3"></script>
+<script src="./js/studio-db.js?v=5.4.3"></script>
+<script src="./js/layout-templates.js?v=5.4.3"></script>
+<script src="./js/layout-engine.js?v=5.4.3"></script>
+<script src="./js/studio-io.js?v=5.4.3"></script>
+<script src="./js/studio-canvas.js?v=5.4.9"></script>
+<script src="./js/qr-mini.js?v=5.4.3"></script>
+<script src="./js/studio-ui.js?v=5.4.3"></script>
+<script src="./js/motion-engine.js?v=5.4.9"></script>
+<script src="./js/studio-app.js?v=5.4.9"></script>
+</body>
+</html>
