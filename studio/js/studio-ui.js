@@ -78,6 +78,7 @@
 
       const curAlign = (pg && pg.titleAlign) || 'center';
       document.querySelectorAll('#txtAlignSeg [data-talign]').forEach(b => b.classList.toggle('act', b.dataset.talign === curAlign));
+      syncSlidingPill($('#txtAlignSeg'), '[data-talign].act');
 
       if ($('#lblSlotIdx')) $('#lblSlotIdx').textContent = `${L('Slot', 'Slot')} ${state.activeSlotIdx + 1}/${Math.max(1, slotCount)}`;
       const thumbEl = $('#slotStatusThumb');
@@ -190,10 +191,9 @@
       const _isSp = state.mode === 'magazine';
       const _prAr = _pr.w / Math.max(1, _pr.h);
       $('#seriesList').innerHTML = E.SERIES_PRESETS.map(sp => {
-        const _magThemeMap = { minimal: 'minimal', ivory: 'ivory', kinfolk: 'kinfolk', kyoto: 'kyoto', parisian: 'parisian', amalfi: 'amalfi', botanical: 'botanical' };
-        const _effThemeId = _isSp ? (_magThemeMap[sp.themeId] || 'ivory') : sp.themeId;
-        const thObj = E.THEMES[_effThemeId] || {};
-        const thBg = _isSp ? (thObj.bg || '#F4EFE6') : (thObj.bg || '#222');
+        const _effThemeId = sp.themeId || (_isSp ? 'ivory' : 'minimal');
+        const thObj = E.THEMES[_effThemeId] || E.THEMES.ivory || {};
+        const thBg = thObj.bg || (_isSp ? '#F4EFE6' : '#222');
         const thInk = thObj.text || thObj.ink || (_isSp ? '#221C17' : '#f1f5f9');
         const _prBleed = (_pr && _pr.bleedMm) || state.bleedMm || 0;
         const seq = (_isSp ? sp.magazineSeq : sp.carouselSeq) || [];
@@ -208,15 +208,15 @@
           const tipParts = [`${_isSp ? 'Spread' : 'Slide'} ${idx + 1}`];
           if (hasTex) tipParts.push(L('Tekstur', 'Texture'));
           if (isBw) tipParts.push('B&W');
-          const miniStyle = isBw ? '' : ` style="background:${thBg};color:${thInk};border-color:color-mix(in srgb,${thInk} 26%,transparent)"`;
-          return `<span class="sp-mini${isBw ? ' is-bw' : ''}"${miniStyle} title="${tipParts.join(' · ')}">
+          const miniStyle = ` style="background:${thBg};color:${thInk};border-color:color-mix(in srgb,${thInk} 28%,transparent)"`;
+          return `<span class="sp-mini${_isSp ? ' is-spread' : ''}${isBw ? ' is-bw' : ''}"${miniStyle} title="${tipParts.join(' · ')}">
             ${svg}
             ${(hasOrn || hasTxt || hasTex) ? `<span class="sp-dots">${hasOrn ? '<i class="sp-dot-orn"></i>' : ''}${hasTxt ? '<i class="sp-dot-txt"></i>' : ''}${hasTex ? '<i class="sp-dot-tex"></i>' : ''}</span>` : ''}
           </span>`;
         }).join('');
         return `<div role="button" tabindex="0" class="sp-card ${sp.id === state.seriesId ? 'act' : ''}" data-series="${sp.id}">
           <div class="sp-head">
-            <div style="flex:1;min-width:0"><b>${escHtml(ctx.EN ? sp.nameEn : sp.nameId)}</b><small>${escHtml(ctx.EN ? sp.descEn : sp.descId)}</small></div>
+            <div style="flex:1;min-width:0"><b>${escHtml(ctx.EN ? sp.nameEn : sp.nameId)}</b>${sp.eventCat ? ` <span class="sp-ev-badge is-${escHtml(sp.eventCat)}">${escHtml(({wedding:'Wedding',graduation:L('Wisuda','Grad'),event:'Event',editorial:'Editorial'})[sp.eventCat] || sp.eventCat)}</span>` : ''}<small>${escHtml(ctx.EN ? sp.descEn : sp.descId)}</small></div>
             <div style="display:flex;align-items:center;gap:5px;flex:none">
               <span class="sw-dot" style="background:${thBg}"></span>
               <div class="preset-acts">
@@ -226,7 +226,7 @@
               </div>
             </div>
           </div>
-          <div class="sp-strip" aria-label="${L('Pratinjau 10 slide','10-slide preview')}">${miniHtml}</div>
+          <div class="sp-strip${_isSp ? ' is-spread' : ''}" aria-label="${L('Pratinjau 10 slide','10-slide preview')}">${miniHtml}</div>
         </div>`;
       }).join('');
     }
@@ -562,14 +562,29 @@
       const rawList = E.TEMPLATES[state.mode] || [];
       const cats = state.mode === 'magazine'
         ? [['all',L('Semua','All')],['safe',L('Aman','Safe')],['1','0–1'],['2','2'],['3-4','3–4'],['5-6','5–6'],['7-12','7–12']]
-        : [['all',L('Semua','All')],['1','1'],['2','2'],['3','3'],['4+','4–6']];
-      $('#tplFilterBar').innerHTML = cats.map(([k, lbl]) =>
-        `<button type="button" class="btn sm ${state.tplCat === k ? 'pr' : ''}" data-tcat="${k}" style="min-height:26px;padding:0 8px;font-size:11px">${lbl}</button>`
-      ).join('');
+        : [['all',L('Semua','All')],['1','1'],['2','2'],['3','3'],['4-6','4–6'],['7-9','7–12']];
+      const tfBar = $('#tplFilterBar');
+      if (tfBar) {
+        const curBtns = tfBar.querySelectorAll('button[data-tcat]');
+        const sameCats = curBtns.length === cats.length && cats.every(([k], i) => curBtns[i] && curBtns[i].dataset.tcat === k);
+        if (sameCats) {
+          cats.forEach(([k, lbl], i) => {
+            curBtns[i].classList.toggle('pr', state.tplCat === k);
+            if (curBtns[i].textContent !== lbl) curBtns[i].textContent = lbl;
+          });
+        } else {
+          tfBar.innerHTML = cats.map(([k, lbl]) =>
+            `<button type="button" class="btn sm ${state.tplCat === k ? 'pr' : ''}" data-tcat="${k}" style="min-height:26px;padding:0 8px;font-size:11px">${lbl}</button>`
+          ).join('');
+        }
+        syncSlidingPill(tfBar, '[data-tcat].pr');
+      }
       const list = rawList.filter(t => {
         if (state.tplCat === 'all') return true;
         if (state.mode === 'magazine') return state.tplCat === 'safe' ? !t.isPanoramic : t.cat === state.tplCat;
         const n = t.slots.length;
+        if (state.tplCat === '4-6') return n >= 4 && n <= 6;
+        if (state.tplCat === '7-9') return n >= 7;
         if (state.tplCat === '4+') return n >= 4;
         return String(n) === state.tplCat;
       });
@@ -875,6 +890,41 @@
       }
     }
 
+    function syncSlidingPill(container, activeSel, opts) {
+      if (!container) return;
+      const isTab = !!(opts && opts.isTab);
+      container.classList.add('sl-pill-host');
+      let pill = container.querySelector(':scope > .sl-pill');
+      const act = container.querySelector(activeSel);
+      if (!act || act.offsetWidth <= 0) {
+        if (pill) pill.style.opacity = '0';
+        return;
+      }
+      if (!pill) {
+        pill = document.createElement('span');
+        pill.className = 'sl-pill no-anim' + (isTab ? ' is-tab' : '');
+        pill.setAttribute('aria-hidden', 'true');
+        container.insertBefore(pill, container.firstChild);
+      }
+      container.classList.add('has-sl-pill');
+      const w = act.offsetWidth;
+      const x = act.offsetLeft;
+      pill.style.opacity = '1';
+      pill.style.width = w + 'px';
+      pill.style.transform = `translateX(${x}px)`;
+      if (pill.classList.contains('no-anim')) {
+        requestAnimationFrame(() => { if (pill) pill.classList.remove('no-anim'); });
+      }
+    }
+    function syncAllSlidingPills() {
+      syncSlidingPill($('#tplFilterBar'), '[data-tcat].pr');
+      syncSlidingPill($('#trayFilterBar'), '[data-tf].pr, .btn.pr');
+      syncSlidingPill($('#txtAlignSeg'), '[data-talign].act');
+      syncSlidingPill(document.querySelector('.rtabs'), '.rtab.act', { isTab: true });
+      syncSlidingPill(document.querySelector('.mob-tabs'), '.btn.pr');
+      syncSlidingPill(document.querySelector('.scope-seg'), '.scope-pill.act');
+    }
+
     function drawPreview() {
       const preset = getActivePreset();
       const pg = state.pages[state.activePageIdx];
@@ -941,6 +991,7 @@
         if (ws && ws.classList.contains('hide-right')) ws.classList.remove('hide-right');
       }
       document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('act', b.dataset.rtab === tabName));
+      syncSlidingPill(document.querySelector('.rtabs'), '.rtab.act', { isTab: true });
       document.querySelectorAll('.rpanel').forEach(pn => pn.classList.toggle('act', pn.id === 'rp_' + tabName));
       const rb = document.querySelector('#paneRight .rbody');
       if (rb) rb.scrollTop = 0;
@@ -1402,7 +1453,7 @@
       syncAllCustomSelects(propEl);
     }
 
-    return {
+    return { syncAllSlidingPills, syncSlidingPill,
       syncAllCustomSelects,
       syncSelectOptions,
       renderSeriesList,

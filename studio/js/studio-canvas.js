@@ -1043,7 +1043,48 @@
         }
       }
     }
-    canvas.addEventListener('pointerdown', (e) => startCanvasPointerDown(e, false));
+    // v5.5.1 Two-finger pinch-to-zoom for mobile/touch editing
+    const _touchPts = new Map();
+    let _pinchState = null;
+    function _touchDist() {
+      const vals = Array.from(_touchPts.values());
+      if (vals.length < 2) return 0;
+      const dx = vals[0].x - vals[1].x;
+      const dy = vals[0].y - vals[1].y;
+      return Math.hypot(dx, dy);
+    }
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') {
+        _touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (_touchPts.size === 2) {
+          drag = null;
+          activeSnapGuides = null;
+          _pinchState = { startDist: Math.max(12, _touchDist()), startZoom: state.viewZoom || 1 };
+          return;
+        }
+      }
+      startCanvasPointerDown(e, false);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' && _touchPts.has(e.pointerId)) {
+        _touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (_pinchState && _touchPts.size >= 2) {
+          const curDist = _touchDist();
+          if (curDist > 12) {
+            const nextZ = Math.max(0.4, Math.min(3.0, _pinchState.startZoom * (curDist / _pinchState.startDist)));
+            state.viewZoom = Math.round(nextZ * 100) / 100;
+            if (typeof applyCanvasZoom === 'function') applyCanvasZoom();
+          }
+          e.preventDefault();
+        }
+      }
+    }, { passive: false });
+    const _endPinchPtr = (e) => {
+      if (_touchPts.has(e.pointerId)) _touchPts.delete(e.pointerId);
+      if (_touchPts.size < 2) _pinchState = null;
+    };
+    window.addEventListener('pointerup', _endPinchPtr);
+    window.addEventListener('pointercancel', _endPinchPtr);
     if ($('#canvasBox')) {
       $('#canvasBox').addEventListener('pointerdown', (e) => {
         if (e.target === canvas) return;

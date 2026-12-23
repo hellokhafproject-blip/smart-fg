@@ -343,8 +343,15 @@
   }
   function jumpToHistory(targetIdx) {
     if (targetIdx < 0 || targetIdx >= hist.stack.length) return;
+    let obj;
+    try {
+      obj = JSON.parse(hist.stack[targetIdx]);
+      if (!obj || typeof obj !== 'object') return;
+    } catch (err) {
+      showToast(L('Snapshot riwayat rusak dilewati.', 'Corrupt history snapshot skipped.'));
+      return;
+    }
     hist.idx = targetIdx;
-    const obj = JSON.parse(hist.stack[hist.idx]);
     Object.assign(state, obj);
     if (state.multiSelectUids) state.multiSelectUids.clear();
     state.activePageIdx = Math.max(0, Math.min(Math.max(0, state.pages.length - 1), state.activePageIdx || 0));
@@ -422,6 +429,7 @@
   function setMobilePane(target) {
     const t = target || 'stage';
     document.querySelectorAll('[data-mpane]').forEach(b => b.classList.toggle('pr', b.dataset.mpane === t));
+    if (uiApi && typeof uiApi.syncAllSlidingPills === 'function') uiApi.syncAllSlidingPills();
     $('#paneLeft').classList.toggle('hide-mob', t !== 'left');
     $('#paneRight').classList.toggle('hide-mob', t !== 'right');
     const stageEl = $('#paneStage');
@@ -779,6 +787,23 @@
     const tpl = pg && E.getTemplate(state.mode, pg.tplId);
     const layers = pg && E.ensurePageLayers(pg, tpl);
     const selLayer = layers && layers.find(x => x.uid === state.selectedLayerUid);
+    if (e.key === 'Tab' && layers && layers.length > 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const curIdx = layers.findIndex(x => x.uid === state.selectedLayerUid);
+      const stepTab = e.shiftKey ? -1 : 1;
+      const nextIdx = curIdx === -1 ? 0 : (curIdx + stepTab + layers.length) % layers.length;
+      const nextLayer = layers[nextIdx];
+      if (nextLayer) {
+        if (state.multiSelectUids) state.multiSelectUids.clear();
+        state.selectedLayerUid = nextLayer.uid;
+        if (nextLayer.kind === 'slot') state.activeSlotIdx = nextLayer.idx;
+        if (nextLayer.kind === 'sticker' || nextLayer.kind === 'xsticker') {
+          state.activeOrnamentUid = nextLayer.kind === 'sticker' ? 'sticker' : nextLayer.uid;
+        }
+        refreshAll(true);
+      }
+      return;
+    }
     if (e.key === 'Delete' || e.key === 'Backspace') {
       if (selLayer && !selLayer.locked) {
         e.preventDefault();
@@ -809,7 +834,7 @@
       }
     }
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-      const step = e.shiftKey ? 0.03 : 0.01;
+      const step = e.shiftKey ? 0.05 : 0.01;
       let dx = 0, dy = 0;
       if (e.key === 'ArrowLeft') dx = -step;
       else if (e.key === 'ArrowRight') dx = step;
@@ -2022,13 +2047,18 @@
       }
     }
   });
+  const resetSpacePanState = () => {
+    spacePanDown = false;
+    spacePanDrag = null;
+    if ($('#canvasBox')) $('#canvasBox').classList.remove('space-pan');
+    if (canvas) canvas.classList.remove('space-pan');
+  };
   window.addEventListener('keyup', (e) => {
-    if (e.code === 'Space') {
-      spacePanDown = false;
-      spacePanDrag = null;
-      if ($('#canvasBox')) $('#canvasBox').classList.remove('space-pan');
-      canvas.classList.remove('space-pan');
-    }
+    if (e.code === 'Space') resetSpacePanState();
+  });
+  window.addEventListener('blur', resetSpacePanState);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) resetSpacePanState();
   });
   if ($('#canvasBox')) {
     $('#canvasBox').addEventListener('pointerdown', (e) => {
@@ -2148,12 +2178,32 @@
       const selDu = $('#selMotionDur');
       if (selSt && pg) selSt.value = pg.motionStyle || 'none';
       if (selDu) selDu.value = String(state.motionDuration || 3);
+      const compatEl = $('#motionCompatNote');
+      const expBtn = $('#btnMotionExport');
+      const sup = !!(window.SmartLogMotion && window.SmartLogMotion.isExportSupported && window.SmartLogMotion.isExportSupported());
+      if (compatEl) compatEl.style.display = sup ? 'none' : 'block';
+      if (expBtn) expBtn.style.opacity = sup ? '1' : '0.68';
     }
     const sfBox = $('#seamlessFlowBox');
     if (sfBox) {
       sfBox.style.display = state.mode === 'carousel' ? '' : 'none';
       const chkSf = $('#chkSeamlessFlow');
       if (chkSf) chkSf.checked = !!state.showSeamlessFlow;
+    }
+    const cBox = $('#cutoutAiBox');
+    if (cBox) {
+      cBox.style.display = state.mode === 'carousel' ? '' : 'none';
+      const stEl = $('#cutoutAiStatus');
+      if (stEl && window.SmartLogBgRemover) {
+        const s = window.SmartLogBgRemover.checkStatus();
+        stEl.textContent = !s.supported
+          ? L('WebAssembly tidak didukung; gunakan Impor Cutout PNG.', 'WebAssembly unsupported; use Import Cutout PNG.')
+          : s.ready
+            ? L('Model AI siap di cache lokal (bisa offline).', 'AI model cached locally (offline-ready).')
+            : (s.online
+              ? L('Non-destructive · foto asli utuh · model diunduh 1× saat dipakai.', 'Non-destructive · keeps original · model downloads once on use.')
+              : L('Offline — sambung internet 1× untuk model AI, atau impor PNG transparan.', 'Offline — connect once for AI model, or import transparent PNG.'));
+      }
     }
   }
   function applyMagicResize(targetId) {
@@ -2414,6 +2464,131 @@
         showToast(removed > 0
           ? L(`${removed} elemen sambung dihapus.`, `${removed} flow elements removed.`)
           : L('Tidak ada elemen Seamless Flow yang aktif.', 'No Seamless Flow elements found.'));
+      });
+    }
+    syncMagicResizeUI();
+  }
+  if ($('#cutoutAiBox')) {
+    const btnRun = $('#btnCutoutAiRun');
+    const btnImp = $('#btnCutoutImportPng');
+    const inpPng = $('#inpCutoutPng');
+    const progEl = $('#cutoutAiProg');
+    const chkTitle = $('#chkCutoutAddTitle');
+    const rngF = $('#rngCutoutFeather'), lblF = $('#lblCutoutFeather');
+    const rngC = $('#rngCutoutChoke'), lblC = $('#lblCutoutChoke');
+    if (rngF && lblF) rngF.addEventListener('input', () => { lblF.textContent = rngF.value + ' px'; });
+    if (rngC && lblC) rngC.addEventListener('input', () => { lblC.textContent = rngC.value; });
+
+    function placeCutoutResult(res, label) {
+      const pg = (state.pages || [])[state.activePageIdx];
+      if (!pg) return;
+      pushHistory();
+      const id = 'cut_' + Math.random().toString(36).slice(2, 9);
+      const item = { id, name: label || 'Cutout PNG', url: res.url, img: res.img };
+      state.customStickers.push(item);
+      state.customStickerMap[id] = item;
+      if (!Array.isArray(pg.extraStickers)) pg.extraStickers = [];
+      if (!Array.isArray(pg.extraTexts)) pg.extraTexts = [];
+
+      const tpl = E.getTemplate(state.mode, pg.tplId);
+      const addBehindTitle = !!(chkTitle && chkTitle.checked);
+      let xtId = null;
+      if (addBehindTitle) {
+        xtId = 'xt_' + Math.random().toString(36).slice(2, 8);
+        const theme = (E.THEMES && E.THEMES[state.themeId]) || {};
+        pg.extraTexts.push({
+          id: xtId,
+          text: L('MOMENT', 'MOMENT'),
+          x: 0,
+          y: -0.10,
+          fontSize: 0.11,
+          color: theme.accent || theme.text || '#FFFFFF',
+          fontStyle: 'title',
+          align: 'center'
+        });
+      }
+      const xsId = 'xs_' + Math.random().toString(36).slice(2, 8);
+      pg.extraStickers.push({
+        id: xsId,
+        stickerId: id,
+        x: 0,
+        y: 0,
+        scale: 1.0,
+        rot: 0,
+        opacity: 1,
+        shadow: 'soft'
+      });
+
+      // Ensure 3-layer depth order: Background Slot < Big Title < Cutout Subject
+      if (typeof E.ensurePageLayers === 'function') {
+        E.ensurePageLayers(pg, tpl);
+        if (Array.isArray(pg.layers) && xtId) {
+          const cutUid = 'xsticker:' + xsId;
+          const txtUid = 'xtext:' + xtId;
+          const cutObj = pg.layers.find(l => l && l.uid === cutUid);
+          const txtObj = pg.layers.find(l => l && l.uid === txtUid);
+          if (cutObj && txtObj) {
+            pg.layers = pg.layers.filter(l => l && l.uid !== cutUid && l.uid !== txtUid);
+            pg.layers.push(txtObj);
+            pg.layers.push(cutObj);
+          }
+        }
+      }
+      state.selectedLayerUid = 'xsticker:' + xsId;
+      refreshAll();
+      scheduleAutoSave();
+      syncMagicResizeUI();
+      showToast(addBehindTitle
+        ? L('Cutout + Teks di belakang subjek berhasil dibuat!', 'Cutout + Text behind subject created!')
+        : L('Layer cutout berhasil ditambahkan!', 'Cutout layer added!'));
+    }
+
+    if (btnRun) {
+      btnRun.addEventListener('click', async () => {
+        const R = window.SmartLogBgRemover;
+        const pg = (state.pages || [])[state.activePageIdx];
+        if (!R || !pg) return;
+        const slotIdx = Math.max(0, state.activeSlotIdx || 0);
+        const slot = (pg.slots || [])[slotIdx];
+        const photoEntry = slot && slot.photoId ? state.photoMap[slot.photoId] : null;
+        if (!photoEntry) {
+          showToast(L('Pilih slot yang sudah terisi foto terlebih dahulu.', 'Select a slot with a photo first.'));
+          return;
+        }
+        btnRun.disabled = true;
+        if (btnImp) btnImp.disabled = true;
+        if (progEl) { progEl.style.display = 'block'; progEl.textContent = L('Menyiapkan model AI...', 'Preparing AI model...'); }
+        try {
+          const opts = {
+            quality: ($('#selCutoutModel') && $('#selCutoutModel').value) || 'balanced',
+            featherPx: Number($('#rngCutoutFeather') ? $('#rngCutoutFeather').value : 1) || 0,
+            chokePx: Number($('#rngCutoutChoke') ? $('#rngCutoutChoke').value : 1) || 0
+          };
+          const res = await R.removeBgFromImage(photoEntry, (p) => {
+            if (progEl && p && p.text) progEl.textContent = p.text;
+          }, opts);
+          placeCutoutResult(res, 'AI Cutout · ' + (photoEntry.name || 'Foto'));
+        } catch (err) {
+          showToast(L(err && err.message || 'Gagal hapus latar AI.', err && err.message || 'AI background removal failed.'));
+        } finally {
+          btnRun.disabled = false;
+          if (btnImp) btnImp.disabled = false;
+          if (progEl) { progEl.style.display = 'none'; progEl.textContent = ''; }
+        }
+      });
+    }
+    if (btnImp && inpPng) {
+      btnImp.addEventListener('click', () => inpPng.click());
+      inpPng.addEventListener('change', async () => {
+        const f = inpPng.files && inpPng.files[0];
+        inpPng.value = '';
+        if (!f || !window.SmartLogBgRemover) return;
+        try {
+          const res = await window.SmartLogBgRemover.importCutoutFile(f);
+          placeCutoutResult(res, res.name || 'Cutout PNG');
+        } catch (err) {
+          showToast(err && err.message || 'Gagal impor PNG.');
+        }
       });
     }
     syncMagicResizeUI();
@@ -4009,6 +4184,19 @@
         mp.classList.remove('open');
         mp.setAttribute('aria-hidden', 'true');
       }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && mp.classList.contains('open')) {
+        mp.classList.remove('open');
+        mp.setAttribute('aria-hidden', 'true');
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024 && mp.classList.contains('open')) {
+        mp.classList.remove('open');
+        mp.setAttribute('aria-hidden', 'true');
+      }
+      if (uiApi && typeof uiApi.syncAllSlidingPills === 'function') uiApi.syncAllSlidingPills();
     });
   }
 

@@ -137,33 +137,50 @@
     recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
     return new Promise((resolve, reject) => {
-      recorder.onerror = (err) => {
-        snap.width = 0; snap.height = 0;
-        recCanvas.width = 0; recCanvas.height = 0;
-        reject(err && err.error ? err.error : new Error('MediaRecorder gagal.'));
-      };
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: mime });
+      let finished = false;
+      const cleanup = () => {
         snap.width = 0; snap.height = 0;
         recCanvas.width = 0; recCanvas.height = 0;
         try { stream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
+      };
+      const fail = (err) => {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        try { if (recorder.state !== 'inactive') recorder.stop(); } catch (_) {}
+        reject(err instanceof Error ? err : new Error(String(err || 'MediaRecorder gagal.')));
+      };
+      recorder.onerror = (err) => fail(err && err.error ? err.error : new Error('MediaRecorder gagal.'));
+      recorder.onstop = () => {
+        if (finished) return;
+        finished = true;
+        const blob = new Blob(chunks, { type: mime });
+        cleanup();
         resolve({ blob, ext: 'webm', mime });
       };
-
-      drawFrame(rctx, snap, recCanvas.width, recCanvas.height, style, 0);
-      recorder.start();
-      const t0 = performance.now();
-      const tick = (now) => {
-        const p = Math.min(1, (now - t0) / durMs);
-        drawFrame(rctx, snap, recCanvas.width, recCanvas.height, style, p);
-        if (typeof onProgress === 'function') onProgress(Math.round(p * 100));
-        if (p < 1) {
-          requestAnimationFrame(tick);
-        } else {
-          setTimeout(() => { try { recorder.stop(); } catch (_) {} }, 120);
-        }
-      };
-      requestAnimationFrame(tick);
+      try {
+        drawFrame(rctx, snap, recCanvas.width, recCanvas.height, style, 0);
+        recorder.start();
+        const t0 = performance.now();
+        const tick = (now) => {
+          if (finished) return;
+          try {
+            const p = Math.min(1, (now - t0) / durMs);
+            drawFrame(rctx, snap, recCanvas.width, recCanvas.height, style, p);
+            if (typeof onProgress === 'function') onProgress(Math.round(p * 100));
+            if (p < 1) {
+              requestAnimationFrame(tick);
+            } else {
+              setTimeout(() => { try { if (!finished && recorder.state !== 'inactive') recorder.stop(); } catch (_) {} }, 120);
+            }
+          } catch (err) {
+            fail(err);
+          }
+        };
+        requestAnimationFrame(tick);
+      } catch (err) {
+        fail(err);
+      }
     });
   }
 

@@ -261,7 +261,15 @@
     switzer_swiss: { id: 'switzer_swiss', name: 'Switzer Swiss Minimal', title: '"Switzer", Inter, sans-serif', script: '"Boska", Georgia, serif', sans: '"Switzer", Inter, sans-serif' },
     telma_script: { id: 'telma_script', name: 'Telma Editorial Script', title: '"Telma", Georgia, serif', script: '"Telma", Georgia, serif', sans: '"General Sans", Inter, sans-serif' },
     aston_script: { id: 'aston_script', name: 'Aston Script Calligraphy', title: '"Aston Script", Georgia, serif', script: '"Boska", Georgia, serif', sans: '"Switzer", Inter, sans-serif' },
-    photo_sig: { id: 'photo_sig', name: 'Photograph Signature', title: '"Photograph Signature", Georgia, serif', script: '"PP Editorial New", Georgia, serif', sans: '"Satoshi", Inter, sans-serif' }
+    photo_sig: { id: 'photo_sig', name: 'Photograph Signature', title: '"Photograph Signature", Georgia, serif', script: '"PP Editorial New", Georgia, serif', sans: '"Satoshi", Inter, sans-serif' },
+    soligant_space: { id: 'soligant_space', name: 'Soligant + Space Grotesk', title: '"Soligant", Georgia, serif', script: '"Antro Vectra", Georgia, serif', sans: '"Space Grotesk", Inter, sans-serif' },
+    tanpearl_bd: { id: 'tanpearl_bd', name: 'Tan Pearl + BD Sans', title: '"Tan Pearl", Georgia, serif', script: '"BD Script", Georgia, serif', sans: '"BD Sans", Inter, sans-serif' },
+    seasons_space: { id: 'seasons_space', name: 'The Seasons Editorial', title: '"The Seasons", Georgia, serif', script: '"The Seasons", Georgia, serif', sans: '"Space Grotesk", Inter, sans-serif' },
+    recoleta_space: { id: 'recoleta_space', name: 'Recoleta Warm Retro', title: '"Recoleta", Georgia, serif', script: '"Antro Vectra", Georgia, serif', sans: '"Space Grotesk", Inter, sans-serif' },
+    bentley_bd: { id: 'bentley_bd', name: 'Bentley Floyd Classic', title: '"Bentley Floyd", Georgia, serif', script: '"BD Script", Georgia, serif', sans: '"BD Sans", Inter, sans-serif' },
+    robinson_space: { id: 'robinson_space', name: 'Robinson Condensed Poster', title: '"Robinson", Impact, sans-serif', script: '"Robinson Outline", Impact, sans-serif', sans: '"Space Grotesk", Inter, sans-serif' },
+    makcasa_space: { id: 'makcasa_space', name: 'Makcasa Editorial', title: '"Makcasa", Georgia, serif', script: '"Antro Vectra", Georgia, serif', sans: '"BD Sans", Inter, sans-serif' },
+    eternalo_bd: { id: 'eternalo_bd', name: 'Eternalo Artistic', title: '"Eternalo", Georgia, serif', script: '"BD Script", Georgia, serif', sans: '"BD Sans", Inter, sans-serif' }
   };
 
 
@@ -305,7 +313,23 @@
     { id: 'cerita_senja',     name: 'Cerita Senja',         family: '"Cerita Senja", Georgia, serif',         cat: 'script',  weight: 400, style: 'normal', moodId: 'Hangat Romantis',   moodEn: 'Warm Romantic' },
     { id: 'alex_brush',       name: 'Alex Brush',           family: '"Alex Brush", Georgia, serif',           cat: 'script',  weight: 400, style: 'normal', moodId: 'Klasik Mengalir',   moodEn: 'Classic Flowing' },
     { id: 'authentic_sig',    name: 'Authentic Signature',  family: '"Authentic Signature", Georgia, serif',  cat: 'script',  weight: 400, style: 'normal', moodId: 'Goresan Cepat',     moodEn: 'Quick Signature' },
-    { id: 'thesignature',     name: 'Thesignature',         family: '"Thesignature", Georgia, serif',         cat: 'script',  weight: 400, style: 'normal', moodId: 'Minimalis Halus',   moodEn: 'Refined Minimal' }
+    { id: 'thesignature',     name: 'Thesignature',         family: '"Thesignature", Georgia, serif',         cat: 'script',  weight: 400, style: 'normal', moodId: 'Minimalis Halus',   moodEn: 'Refined Minimal' },
+
+    // Kurasi Baru v5.5.8 (Refrensi FONT.zip)
+    { id: 'soligant',         name: 'Soligant',             family: '"Soligant", Georgia, serif',             cat: 'serif',   weight: 400, style: 'normal', moodId: 'Editorial Elegan',  moodEn: 'Elegant Editorial' },
+    { id: 'tan_pearl',        name: 'Tan Pearl',            family: '"Tan Pearl", Georgia, serif',            cat: 'serif',   weight: 400, style: 'normal', moodId: 'Display Klasik',    moodEn: 'Classic Display' },
+    { id: 'the_seasons',      name: 'The Seasons',          family: '"The Seasons", Georgia, serif',          cat: 'serif',   weight: 400, style: 'normal', moodId: 'Majalah & Wedding', moodEn: 'Magazine & Wedding' },
+    { id: 'the_seasons_it',   name: 'The Seasons Italic',   family: '"The Seasons", Georgia, serif',          cat: 'serif',   weight: 400, style: 'italic', moodId: 'Aksen Romantis',    moodEn: 'Romantic Italic' },
+    { id: 'recoleta',         name: 'Recoleta',             family: '"Recoleta", Georgia, serif',             cat: 'serif',   weight: 400, style: 'normal', moodId: 'Retro Hangat',      moodEn: 'Warm Retro' },
+    { id: 'bentley_floyd',    name: 'Bentley Floyd',        family: '"Bentley Floyd", Georgia, serif',        cat: 'serif',   weight: 400, style: 'normal', moodId: 'Klasik Tajam',      moodEn: 'Sharp Classic' },
+    { id: 'space_grotesk',    name: 'Space Grotesk',        family: '"Space Grotesk", Inter, sans-serif',     cat: 'sans',    weight: 400, style: 'normal', moodId: 'Geometris Modern',  moodEn: 'Modern Geometric' },
+    { id: 'bd_sans',          name: 'BD Sans',              family: '"BD Sans", Inter, sans-serif',           cat: 'sans',    weight: 400, style: 'normal', moodId: 'Bersih & Kompak',   moodEn: 'Clean & Compact' },
+    { id: 'robinson',         name: 'Robinson',             family: '"Robinson", Impact, sans-serif',         cat: 'display', weight: 400, style: 'normal', moodId: 'Condensed Poster',  moodEn: 'Condensed Poster' },
+    { id: 'robinson_outline', name: 'Robinson Outline',     family: '"Robinson Outline", Impact, sans-serif', cat: 'display', weight: 400, style: 'normal', moodId: 'Outline Tegas',     moodEn: 'Bold Outline' },
+    { id: 'makcasa',          name: 'Makcasa',              family: '"Makcasa", Georgia, serif',              cat: 'display', weight: 400, style: 'normal', moodId: 'Display Karakter',  moodEn: 'Statement Display' },
+    { id: 'eternalo',         name: 'Eternalo',             family: '"Eternalo", Georgia, serif',             cat: 'display', weight: 400, style: 'normal', moodId: 'Artistik Unik',     moodEn: 'Artistic Unique' },
+    { id: 'antro_vectra',     name: 'Antro Vectra',         family: '"Antro Vectra", Georgia, serif',         cat: 'script',  weight: 400, style: 'normal', moodId: 'Kaligrafi Kuas',    moodEn: 'Brush Calligraphy' },
+    { id: 'bd_script',        name: 'BD Script',            family: '"BD Script", Georgia, serif',            cat: 'script',  weight: 400, style: 'normal', moodId: 'Script Halus',      moodEn: 'Smooth Script' }
   ];
 
   const FONT_MIX_QUICK_PAIRS = [
@@ -1499,11 +1523,31 @@
     const vbW = isSpread ? 120 : 80;
     const vbH = Math.max(36, Math.round(vbW / ar));
     const frame = `<rect x="0.75" y="0.75" width="${(vbW - 1.5).toFixed(1)}" height="${(vbH - 1.5).toFixed(1)}" rx="2.5" fill="none" stroke="currentColor" stroke-opacity="0.26" stroke-width="1"/>`;
-    const rects = getAdaptedSlots(tpl, vbW, vbH, bleedMm).map(r => {
-      const x = r[0] * vbW, y = r[1] * vbH, w = r[2] * vbW, h = r[3] * vbH, rot = r[4] || 0;
+    const adapted = getAdaptedSlots(tpl, vbW, vbH, bleedMm);
+    const padS = 0.9;
+    const isArchTpl = /arch|oval/i.test(String(tpl.id || ''));
+    const rects = adapted.map((r, idx) => {
+      let x = r[0] * vbW, y = r[1] * vbH, w = r[2] * vbW, h = r[3] * vbH;
+      const rot = r[4] || 0;
+      // Inset full-bleed edges slightly so stroke isn't clipped by viewBox
+      if (x < padS) { w -= (padS - x); x = padS; }
+      if (y < padS) { h -= (padS - y); y = padS; }
+      if (x + w > vbW - padS) w = Math.max(2, (vbW - padS) - x);
+      if (y + h > vbH - padS) h = Math.max(2, (vbH - padS) - y);
       const cx = (x + w / 2).toFixed(1), cy = (y + h / 2).toFixed(1);
       const tf = rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : '';
-      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-opacity="0.82" stroke-width="1.35"${tf}/>`;
+      let overlapsPrev = false;
+      for (let p = 0; p < idx; p++) {
+        const pr = adapted[p];
+        const ix = Math.max(0, Math.min(r[0] + r[2], pr[0] + pr[2]) - Math.max(r[0], pr[0]));
+        const iy = Math.max(0, Math.min(r[1] + r[3], pr[1] + pr[3]) - Math.max(r[1], pr[1]));
+        if (ix * iy > 0.005) { overlapsPrev = true; break; }
+      }
+      const rx = (isArchTpl && idx === 0) ? Math.min(w, h) * 0.44 : 2;
+      const back = overlapsPrev
+        ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx.toFixed(1)}" fill="var(--pn, #18181b)" fill-opacity="0.88"${tf}/>`
+        : '';
+      return back + `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx.toFixed(1)}" fill="currentColor" fill-opacity="${overlapsPrev ? '0.32' : '0.22'}" stroke="currentColor" stroke-opacity="${overlapsPrev ? '0.95' : '0.82'}" stroke-width="${overlapsPrev ? '1.5' : '1.3'}"${tf}/>`;
     }).join('');
     let txt = '';
     if (tpl.hasTitle || tpl.hasQuote) {
@@ -1528,7 +1572,7 @@
       }
     }
     const gutter = isSpread ? `<line x1="${(vbW / 2).toFixed(1)}" y1="2" x2="${(vbW / 2).toFixed(1)}" y2="${(vbH - 2).toFixed(1)}" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.5 2" opacity="0.62"/>` : '';
-    return `<svg viewBox="0 0 ${vbW} ${vbH}" width="${isSpread ? 76 : 52}" height="${isSpread ? 48 : 64}" style="display:block;flex:none">${frame}${rects}${txt}${gutter}</svg>`;
+    return `<svg viewBox="0 0 ${vbW} ${vbH}" preserveAspectRatio="xMidYMid meet" width="${isSpread ? 76 : 52}" height="${isSpread ? 48 : 64}" style="display:block;flex:none">${frame}${rects}${txt}${gutter}</svg>`;
   }
 
   // ==================== Procedural Paths, Filters & Textures ====================
