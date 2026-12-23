@@ -569,7 +569,7 @@
           if (ownBookings.length) {
             const lines = ownBookings.map((b) => {
               const st = typeof computeSopState === 'function' ? computeSopState(b) : { badgeText: b.status || 'Proses', minQ: 0, totalMaxQ: 0, s: {} };
-              return `• **${b.title}** — Status: ${st.badgeText}${st.s && st.s.label_antrean ? ` (${st.s.label_antrean})` : ''}, Kuota: ${st.minQ}–${st.totalMaxQ} foto`;
+              return `• **${b.title}** — Status: ${st.badgeText}${st.s && st.s.label_antrean ? ` (${st.s.label_antrean})` : ''}, ${isEn ? 'Quota' : 'Kuota'}: ${st.minQ}–${st.totalMaxQ} ${isEn ? 'photos' : 'foto'}`;
             }).join('\n');
             sections.push(`**${isEn ? 'Your Order Status' : 'Status Pesanan Anda'}**\n${lines}`);
           } else {
@@ -612,19 +612,25 @@
     // ========== OWNER MODE: REFINE ACTIONS ==========
     const d = computeOwnerDiagnostics(S, getSetupMetrics, localDateStr);
     const lastDraft = d.unpaid[0] || d.activeJobs[0];
-    const cName = lastDraft && lastDraft.client && lastDraft.client !== '-' ? lastDraft.client : 'Kak';
-    const jTitle = lastDraft && lastDraft.title ? lastDraft.title : (d.catalog[0]?.name || 'sesi dokumentasi');
+    const cName = lastDraft && lastDraft.client && lastDraft.client !== '-' ? lastDraft.client : (isEn ? 'there' : 'Kak');
+    const jTitle = lastDraft && lastDraft.title ? lastDraft.title : (d.catalog[0]?.name || (isEn ? 'documentation session' : 'sesi dokumentasi'));
     const jAmt = lastDraft ? rp(lastDraft.income || 0) : rp(d.catalog[0]?.publicPrice || 650000);
 
     if (opts.refineMode === 'compact1p' && opts.prevText) {
-      return `Halo ${cName}, terima kasih sudah menghubungi ${S.vendor.name}. Terkait ${jTitle} senilai ${jAmt}, kami pastikan seluruh jadwal dan proses pengerjaan berjalan sesuai rencana dan siap dikonfirmasi hari ini. Apabila ada detail waktu atau metode pembayaran yang ingin disesuaikan, silakan kabari kami agar segera kami bantu proseskan.${timeGuard}`;
+      return (isEn
+        ? `Hi ${cName}, thank you for reaching out to ${S.vendor.name}. Regarding ${jTitle} (${jAmt}), we confirm that your schedule and production timeline are on track and ready to finalize today. If there are any timing or payment-method adjustments needed, just let us know so we can arrange it right away.`
+        : `Halo ${cName}, terima kasih sudah menghubungi ${S.vendor.name}. Terkait ${jTitle} senilai ${jAmt}, kami pastikan seluruh jadwal dan proses pengerjaan berjalan sesuai rencana dan siap dikonfirmasi hari ini. Apabila ada detail waktu atau metode pembayaran yang ingin disesuaikan, silakan kabari kami agar segera kami bantu proseskan.`) + timeGuard;
     }
     if (opts.refineMode === 'tone_toggle') {
-      const warm = `Halo ${cName}, semoga hari Anda berjalan lancar. Kami dari ${S.vendor.name} ingin mengonfirmasi kelanjutan ${jTitle} (${jAmt}) agar slot jadwal tetap aman terjaga. Jika masih ada yang ingin disesuaikan, kabari kami ya supaya langsung kami bantu aturkan dengan nyaman.`;
-      const firm = `Selamat pagi/siang ${cName}, kami dari ${S.vendor.name} menginformasikan status ${jTitle} senilai ${jAmt} yang masih menunggu konfirmasi pelunasan/jadwal. Untuk menjaga ketepatan antrean produksi, mohon konfirmasinya maksimal hari ini pukul 17:00 atau beri tahu kami jika perlu penyesuaian jadwal.`;
+      const warm = isEn
+        ? `Hi ${cName}, hope your day is going well. We're checking in from ${S.vendor.name} to confirm the next step for ${jTitle} (${jAmt}) so your slot stays safely reserved. Let us know if you'd like to adjust any details!`
+        : `Halo ${cName}, semoga hari Anda berjalan lancar. Kami dari ${S.vendor.name} ingin mengonfirmasi kelanjutan ${jTitle} (${jAmt}) agar slot jadwal tetap aman terjaga. Jika masih ada yang ingin disesuaikan, kabari kami ya supaya langsung kami bantu aturkan dengan nyaman.`;
+      const firm = isEn
+        ? `Good morning/afternoon ${cName}, this is ${S.vendor.name} following up on ${jTitle} (${jAmt}), which is still awaiting payment/schedule confirmation. To keep our production queue on time, please confirm by 17:00 today or let us know if you need to reschedule.`
+        : `Selamat pagi/siang ${cName}, kami dari ${S.vendor.name} menginformasikan status ${jTitle} senilai ${jAmt} yang masih menunggu konfirmasi pelunasan/jadwal. Untuk menjaga ketepatan antrean produksi, mohon konfirmasinya maksimal hari ini pukul 17:00 atau beri tahu kami jika perlu penyesuaian jadwal.`;
       return (AI_LAST_TONE === 'soft'
-        ? `**Variasi Nada Lebih Tegas & Profesional:**\n${firm}`
-        : `**Variasi Nada Lebih Hangat & Empatik:**\n${warm}`) + timeGuard;
+        ? (isEn ? `**Firmer & More Professional Variation:**\n${firm}` : `**Variasi Nada Lebih Tegas & Profesional:**\n${firm}`)
+        : (isEn ? `**Warmer & More Empathetic Variation:**\n${warm}` : `**Variasi Nada Lebih Hangat & Empatik:**\n${warm}`)) + timeGuard;
     }
 
     // ========== OWNER MODE: MULTI-INTENT COMPOSER ==========
@@ -639,94 +645,131 @@
         case 'profit_target': {
           const trendTxt = d.netDeltaPct !== null
             ? (d.netDeltaPct < 0
-                ? `Turun **${Math.abs(d.netDeltaPct)}%** dibanding bulan lalu (${rp(d.prevNetMo)}).`
-                : `Naik **${d.netDeltaPct}%** dibanding bulan lalu (${rp(d.prevNetMo)}).`)
-            : 'Belum ada data bulan lalu untuk pembanding tren.';
+                ? (isEn ? `Down **${Math.abs(d.netDeltaPct)}%** vs last month (${rp(d.prevNetMo)}).` : `Turun **${Math.abs(d.netDeltaPct)}%** dibanding bulan lalu (${rp(d.prevNetMo)}).`)
+                : (isEn ? `Up **${d.netDeltaPct}%** vs last month (${rp(d.prevNetMo)}).` : `Naik **${d.netDeltaPct}%** dibanding bulan lalu (${rp(d.prevNetMo)}).`))
+            : (isEn ? 'No prior-month data available for trend comparison.' : 'Belum ada data bulan lalu untuk pembanding tren.');
           const causes = [];
-          if (d.marginPct < 50 && d.revMo > 0) causes.push(`Margin bersih tipis (**${d.marginPct}%**) — biaya/HPP menyerap ${rp(d.costMo)}.`);
-          if (d.unpaid.length > 0) causes.push(`Ada **${d.unpaid.length} job Draft belum lunas** (${rp(d.unpaidVal)}) yang menahan arus kas masuk.`);
-          if (d.overrunJobs.length > 0) causes.push(`Terdeteksi **${d.overrunJobs.length} job overrun** dengan bayaran/jam di bawah tarif layak (${rp(d.tarifJam)}/jam).`);
-          if (!causes.length && d.mJobs.length === 0) causes.push('Belum ada job selesai yang tercatat pada bulan ini.');
-          if (!causes.length) causes.push('Struktur margin relatif sehat; faktor utama ada pada volume job.');
+          if (d.marginPct < 50 && d.revMo > 0) causes.push(isEn ? `Thin net margin (**${d.marginPct}%**) — costs/COGS absorb ${rp(d.costMo)}.` : `Margin bersih tipis (**${d.marginPct}%**) — biaya/HPP menyerap ${rp(d.costMo)}.`);
+          if (d.unpaid.length > 0) causes.push(isEn ? `**${d.unpaid.length} unpaid Draft jobs** (${rp(d.unpaidVal)}) are holding back cash flow.` : `Ada **${d.unpaid.length} job Draft belum lunas** (${rp(d.unpaidVal)}) yang menahan arus kas masuk.`);
+          if (d.overrunJobs.length > 0) causes.push(isEn ? `Detected **${d.overrunJobs.length} overrun jobs** below your fair hourly rate (${rp(d.tarifJam)}/hr).` : `Terdeteksi **${d.overrunJobs.length} job overrun** dengan bayaran/jam di bawah tarif layak (${rp(d.tarifJam)}/jam).`);
+          if (!causes.length && d.mJobs.length === 0) causes.push(isEn ? 'No completed jobs recorded this month yet.' : 'Belum ada job selesai yang tercatat pada bulan ini.');
+          if (!causes.length) causes.push(isEn ? 'Margin structure looks healthy; primary lever is job volume.' : 'Struktur margin relatif sehat; faktor utama ada pada volume job.');
 
           sections.push(
-            `**Diagnosa Profit & Target (${S.vendor.name})**\n` +
-            `• Bulan ini: Omzet **${rp(d.revMo)}** | Laba bersih **${rp(d.netMo)}** (margin **${d.marginPct}%**) dari **${d.mJobs.length} job**.\n` +
-            `• Tren: ${trendTxt}\n` +
-            `• Sisa target hidup (${rp(d.target)}): **${rp(d.targetLeft)}** (~butuh **${d.needJobs} job lagi**).\n` +
-            `• Akar masalah terdeteksi:\n  - ${causes.join('\n  - ')}`
+            isEn
+              ? `**Profit & Target Diagnosis (${S.vendor.name})**\n` +
+                `• This month: Revenue **${rp(d.revMo)}** | Net profit **${rp(d.netMo)}** (margin **${d.marginPct}%**) from **${d.mJobs.length} jobs**.\n` +
+                `• Trend: ${trendTxt}\n` +
+                `• Remaining living target (${rp(d.target)}): **${rp(d.targetLeft)}** (~**${d.needJobs} more jobs** needed).\n` +
+                `• Detected drivers:\n  - ${causes.join('\n  - ')}`
+              : `**Diagnosa Profit & Target (${S.vendor.name})**\n` +
+                `• Bulan ini: Omzet **${rp(d.revMo)}** | Laba bersih **${rp(d.netMo)}** (margin **${d.marginPct}%**) dari **${d.mJobs.length} job**.\n` +
+                `• Tren: ${trendTxt}\n` +
+                `• Sisa target hidup (${rp(d.target)}): **${rp(d.targetLeft)}** (~butuh **${d.needJobs} job lagi**).\n` +
+                `• Akar masalah terdeteksi:\n  - ${causes.join('\n  - ')}`
           );
           break;
         }
         case 'pricing_discount': {
-          const sample = d.catalog[0] || { name: 'Paket Utama', publicPrice: 650000 };
+          const sample = d.catalog[0] || { name: isEn ? 'Main Package' : 'Paket Utama', publicPrice: 650000 };
           const safe15 = Math.round(sample.publicPrice * 0.85);
           const estHpp = Math.round(sample.publicPrice * 0.35 + d.overheadJam * 4);
           const margin15 = safe15 - estHpp;
           sections.push(
-            `${formatKnowledgeSection(KNOWLEDGE_GRAPH.calculator5Tier)}\n` +
-            `• **Simulasi Cepat (${sample.name} — ${rp(sample.publicPrice)})**: Jika diskon 15% menjadi **${rp(safe15)}**, estimasi sisa bersih setelah HPP & overhead ~4 jam (${rp(estHpp)}) adalah **${rp(Math.max(0, margin15))}** (${margin15 > 0 ? 'masih aman, pastikan tidak memotong di bawah *Floor*' : 'waspada tipis/rugi — tawarkan bonus edit cepat daripada diskon nominal'}).`
+            isEn
+              ? `${formatKnowledgeSection(KNOWLEDGE_GRAPH.calculator5Tier)}\n` +
+                `• **Quick Simulation (${sample.name} — ${rp(sample.publicPrice)})**: A 15% discount brings it to **${rp(safe15)}**; after est. COGS & ~4h overhead (${rp(estHpp)}), net margin is **${rp(Math.max(0, margin15))}** (${margin15 > 0 ? 'still safe — avoid cutting below *Floor*' : 'thin/loss risk — offer a fast-edit bonus instead of a cash discount'}).`
+              : `${formatKnowledgeSection(KNOWLEDGE_GRAPH.calculator5Tier)}\n` +
+                `• **Simulasi Cepat (${sample.name} — ${rp(sample.publicPrice)})**: Jika diskon 15% menjadi **${rp(safe15)}**, estimasi sisa bersih setelah HPP & overhead ~4 jam (${rp(estHpp)}) adalah **${rp(Math.max(0, margin15))}** (${margin15 > 0 ? 'masih aman, pastikan tidak memotong di bawah *Floor*' : 'waspada tipis/rugi — tawarkan bonus edit cepat daripada diskon nominal'}).`
           );
           break;
         }
         case 'audit_time_cost': {
           const ratioTxt = d.avgHr < d.tarifJam
-            ? `⚠️ Di bawah tarif layak minimal (${rp(d.tarifJam)}/jam). Perketat batas jam lapangan atau naikkan estimasi durasi edit pada paket padat.`
-            : `✅ Sehat di atas tarif layak minimal (${rp(d.tarifJam)}/jam).`;
+            ? (isEn ? `⚠️ Below minimum fair rate (${rp(d.tarifJam)}/hr). Tighten on-site hour limits or raise edit-time estimates for dense packages.` : `⚠️ Di bawah tarif layak minimal (${rp(d.tarifJam)}/jam). Perketat batas jam lapangan atau naikkan estimasi durasi edit pada paket padat.`)
+            : (isEn ? `✅ Healthy above minimum fair rate (${rp(d.tarifJam)}/hr).` : `✅ Sehat di atas tarif layak minimal (${rp(d.tarifJam)}/jam).`);
           sections.push(
-            `**Audit Waktu, Biaya & Overrun**\n` +
-            `• Rata-rata bayaran bersih aktual: **${rp(d.avgHr)}/jam** (Overhead alat/jam: ${rp(d.overheadJam)}).\n` +
-            `• Status: ${ratioTxt}\n` +
-            `• Job terindikasi *overrun* (≥6 jam & di bawah tarif layak): **${d.overrunJobs.length} job**.\n` +
-            `• SOP mendekati/melewati batas **30 jam**: **${d.sopOver30.length} booking**.`
+            isEn
+              ? `**Time, Cost & Overrun Audit**\n` +
+                `• Actual avg. net hourly rate: **${rp(d.avgHr)}/hr** (Gear overhead/hr: ${rp(d.overheadJam)}).\n` +
+                `• Status: ${ratioTxt}\n` +
+                `• *Overrun* jobs (≥6 hrs & below fair rate): **${d.overrunJobs.length} jobs**.\n` +
+                `• SOP nearing/exceeding **30 hours**: **${d.sopOver30.length} bookings**.`
+              : `**Audit Waktu, Biaya & Overrun**\n` +
+                `• Rata-rata bayaran bersih aktual: **${rp(d.avgHr)}/jam** (Overhead alat/jam: ${rp(d.overheadJam)}).\n` +
+                `• Status: ${ratioTxt}\n` +
+                `• Job terindikasi *overrun* (≥6 jam & di bawah tarif layak): **${d.overrunJobs.length} job**.\n` +
+                `• SOP mendekati/melewati batas **30 jam**: **${d.sopOver30.length} booking**.`
           );
           break;
         }
         case 'billing_schedule': {
-          const upTxt = d.upBookings.slice(0, 4).map((b) => `${b.date} (${b.title})`).join(', ') || 'Kosong';
+          const upTxt = d.upBookings.slice(0, 4).map((b) => `${b.date} (${b.title})`).join(', ') || (isEn ? 'None' : 'Kosong');
           sections.push(
-            `**Radar Tagihan & Jadwal**\n` +
-            `• Job Draft / Belum Lunas: **${d.unpaid.length} job** senilai **${rp(d.unpaidVal)}**.\n` +
-            `• Jadwal terdekat: ${upTxt}.\n` +
-            `• Tugas aktif menunggu: **${d.openTasks.length} tugas** | Antrean sync cloud: **${d.cloudQueue}**.`
+            isEn
+              ? `**Billing & Schedule Radar**\n` +
+                `• Draft / Unpaid Jobs: **${d.unpaid.length} jobs** totaling **${rp(d.unpaidVal)}**.\n` +
+                `• Upcoming schedule: ${upTxt}.\n` +
+                `• Active pending tasks: **${d.openTasks.length} tasks** | Cloud sync queue: **${d.cloudQueue}**.`
+              : `**Radar Tagihan & Jadwal**\n` +
+                `• Job Draft / Belum Lunas: **${d.unpaid.length} job** senilai **${rp(d.unpaidVal)}**.\n` +
+                `• Jadwal terdekat: ${upTxt}.\n` +
+                `• Tugas aktif menunggu: **${d.openTasks.length} tugas** | Antrean sync cloud: **${d.cloudQueue}**.`
           );
           break;
         }
         case 'client_comm': {
-          const warm = `Halo ${cName}, semoga hari Anda berjalan lancar. Kami dari ${S.vendor.name} ingin mengonfirmasi kelanjutan ${jTitle} (${jAmt}) agar slot jadwal dan antrean produksi tetap aman. Jika masih ada detail yang ingin didiskusikan, kabari kami ya.`;
-          const firm = `Selamat pagi/siang ${cName}, kami dari ${S.vendor.name} menginformasikan status ${jTitle} senilai ${jAmt} yang masih menunggu konfirmasi pelunasan/jadwal. Mohon konfirmasinya maksimal hari ini pukul 17:00 agar antrean pengerjaan tetap tepat waktu.`;
+          const warm = isEn
+            ? `Hi ${cName}, hope your day is going well. We're reaching out from ${S.vendor.name} to confirm ${jTitle} (${jAmt}) so your slot and production queue stay safely reserved. Let us know if you'd like to discuss any details!`
+            : `Halo ${cName}, semoga hari Anda berjalan lancar. Kami dari ${S.vendor.name} ingin mengonfirmasi kelanjutan ${jTitle} (${jAmt}) agar slot jadwal dan antrean produksi tetap aman. Jika masih ada detail yang ingin didiskusikan, kabari kami ya.`;
+          const firm = isEn
+            ? `Good morning/afternoon ${cName}, ${S.vendor.name} is following up on ${jTitle} (${jAmt}), which is awaiting payment/schedule confirmation. Please confirm by 17:00 today to keep your production slot on schedule.`
+            : `Selamat pagi/siang ${cName}, kami dari ${S.vendor.name} menginformasikan status ${jTitle} senilai ${jAmt} yang masih menunggu konfirmasi pelunasan/jadwal. Mohon konfirmasinya maksimal hari ini pukul 17:00 agar antrean pengerjaan tetap tepat waktu.`;
           sections.push(
-            `**Draf Komunikasi Klien (WA)**\n` +
-            `• **Hangat & Empatik:**\n${warm}\n` +
-            `• **Tegas & Profesional:**\n${firm}\n` +
-            `• **Plan B (2×24 jam belum balas):** Izin menelepon singkat 3 menit di jam kerja untuk memastikan tidak ada kendala teknis.`
+            isEn
+              ? `**Client Follow-up Drafts (WhatsApp)**\n` +
+                `• **Warm & Empathetic:**\n${warm}\n` +
+                `• **Firm & Professional:**\n${firm}\n` +
+                `• **Plan B (no reply after 48h):** Request a brief 3-minute call during business hours to make sure there are no technical blockers.`
+              : `**Draf Komunikasi Klien (WA)**\n` +
+                `• **Hangat & Empatik:**\n${warm}\n` +
+                `• **Tegas & Profesional:**\n${firm}\n` +
+                `• **Plan B (2×24 jam belum balas):** Izin menepon singkat 3 menit di jam kerja untuk memastikan tidak ada kendala teknis.`
           );
           break;
         }
         case 'sop_status': {
           sections.push(
             `${formatKnowledgeSection(KNOWLEDGE_GRAPH.sopDrive)}\n` +
-            `• Pantauan live saat ini: **${d.sopOver30.length}** booking mendekati/melewati batas **30 jam**.`
+            (isEn
+              ? `• Live monitor: **${d.sopOver30.length}** bookings nearing/exceeding the **30-hour** limit.`
+              : `• Pantauan live saat ini: **${d.sopOver30.length}** booking mendekati/melewati batas **30 jam**.`)
           );
           break;
         }
         case 'promo_sales': {
-          const top = d.catalog[0] || { name: 'Lamaran', publicPrice: 650000 };
+          const top = d.catalog[0] || { name: isEn ? 'Engagement' : 'Lamaran', publicPrice: 650000 };
           const bundle = Math.round(top.publicPrice * 0.9);
           sections.push(
-            `**Strategi Promo Bulan Sepi (${S.vendor.name})**\n` +
-            `• Luncurkan *Weekday Flash Slot* untuk **${top.name}** di **${rp(bundle)}** (diskon 10% khusus Senin–Kamis, tetap di atas overhead).\n` +
-            `• Utamakan *value-add* (**15 foto edit cepat 48 jam** atau **upsell cetak Magazine Spread**) dibanding perang diskon.`
+            isEn
+              ? `**Slow-Month Promo Strategy (${S.vendor.name})**\n` +
+                `• Launch a *Weekday Flash Slot* for **${top.name}** at **${rp(bundle)}** (10% off Mon–Thu, staying above overhead).\n` +
+                `• Prioritize *value-adds* (**15 fast-edit photos in 48h** or a **Magazine Spread print upsell**) over price wars.`
+              : `**Strategi Promo Bulan Sepi (${S.vendor.name})**\n` +
+                `• Luncurkan *Weekday Flash Slot* untuk **${top.name}** di **${rp(bundle)}** (diskon 10% khusus Senin–Kamis, tetap di atas overhead).\n` +
+                `• Utamakan *value-add* (**15 foto edit cepat 48 jam** atau **upsell cetak Magazine Spread**) dibanding perang diskon.`
           );
           break;
         }
         case 'sync_storage': {
           const storStatus = d.storage.nearFull
-            ? `⚠️ Kuota lokal tinggi (**${d.storage.usedKb} KB / ${d.storage.pct}%**). Segera hapus cache sesi sortir lama & backup JSON.`
-            : `✅ Penyimpanan lokal aman (**${d.storage.usedKb} KB / ${d.storage.pct}%**).`;
+            ? (isEn ? `⚠️ High local quota (**${d.storage.usedKb} KB / ${d.storage.pct}%**). Clear old culling caches & export a JSON backup soon.` : `⚠️ Kuota lokal tinggi (**${d.storage.usedKb} KB / ${d.storage.pct}%**). Segera hapus cache sesi sortir lama & backup JSON.`)
+            : (isEn ? `✅ Local storage healthy (**${d.storage.usedKb} KB / ${d.storage.pct}%**).` : `✅ Penyimpanan lokal aman (**${d.storage.usedKb} KB / ${d.storage.pct}%**).`);
           sections.push(
             `${formatKnowledgeSection(KNOWLEDGE_GRAPH.syncStorage)}\n` +
-            `• Telemetri live: **${storStatus}** | Antrean cloud (` + '`syncQueue`' + `): **${d.cloudQueue}**.`
+            (isEn
+              ? `• Live telemetry: **${storStatus}** | Cloud queue (` + '`syncQueue`' + `): **${d.cloudQueue}**.`
+              : `• Telemetri live: **${storStatus}** | Antrean cloud (` + '`syncQueue`' + `): **${d.cloudQueue}**.`)
           );
           break;
         }
@@ -745,35 +788,46 @@
         case 'studio_export':
           sections.push(
             `${formatKnowledgeSection(KNOWLEDGE_GRAPH.studioExport)}\n` +
-            `• **Langkah cepat Proofing Watermark ke WA:** Buka **Studio Layout** → atur layout/watermark → tekan **Export** → pilih **Proofing Watermark PDF** → kirim file hasil ekspor ke WhatsApp klien sebelum pelunasan.`
+            (isEn
+              ? `• **Quick Proofing Watermark PDF to WhatsApp:** Open **Studio Layout** → set layout/watermark → click **Export** → choose **Proofing Watermark PDF** → send the exported file to your client before final payment.`
+              : `• **Langkah cepat Proofing Watermark ke WA:** Buka **Studio Layout** → atur layout/watermark → tekan **Export** → pilih **Proofing Watermark PDF** → kirim file hasil ekspor ke WhatsApp klien sebelum pelunasan.`)
           );
           break;
         case 'photo_business':
           sections.push(formatKnowledgeSection(KNOWLEDGE_GRAPH.photoBusiness));
           break;
         case 'client_packages': {
-          const lines = d.catalog.map((k) => `• **${k.name}** — ${rp(k.publicPrice)}`).join('\n') || '• Belum ada paket terdaftar.';
-          sections.push(`**Katalog Layanan Aktif (${d.catalog.length} Paket)**\n${lines}`);
+          const lines = d.catalog.map((k) => `• **${k.name}** — ${rp(k.publicPrice)}`).join('\n') || (isEn ? '• No packages registered yet.' : '• Belum ada paket terdaftar.');
+          sections.push(isEn ? `**Active Service Catalog (${d.catalog.length} Packages)**\n${lines}` : `**Katalog Layanan Aktif (${d.catalog.length} Paket)**\n${lines}`);
           break;
         }
         case 'app_overview':
           sections.push(
             `${formatKnowledgeSection(KNOWLEDGE_GRAPH.coreSpa)}\n\n` +
-            `• Ekosistem aktif **${KNOWLEDGE_GRAPH.version}**: **Sortir Foto Cerdas** (3-Layer/XMP/Clock-Sync/Kalibrasi JSON) + **Studio Layout** (110 Template, 39 Series Presets, 73 `.woff2`, 75 `.webp`, 11 Bingkai Baroque terkalibrasi, Proofing WA PDF, 300 DPI Split Spread, Layered `.PSD`).`
+            (isEn
+              ? `• Active ecosystem **${KNOWLEDGE_GRAPH.version}**: **Smart Photo Culling** (3-Layer AI / XMP / Clock-Sync / JSON Calibration) + **Studio Layout** (Carousel & Print Magazine layouts, Series Presets, Offline Fonts & Frames, Proofing WA PDF, 300 DPI Split Spread, Layered .PSD).`
+              : `• Ekosistem aktif **${KNOWLEDGE_GRAPH.version}**: **Sortir Foto Cerdas** (3-Layer AI / XMP / Clock-Sync / Kalibrasi JSON) + **Studio Layout** (Template Carousel & Majalah Cetak, Series Presets, Font & Bingkai Offline, Proofing WA PDF, 300 DPI Split Spread, Layered .PSD).`)
           );
           break;
       }
     });
 
     if (!sections.length) {
-      return (
-        `${opener}${typoNote}\n` +
-        `Dari data **${S.vendor.name}** (**${d.mJobs.length} job** bulan ini, omzet **${rp(d.revMo)}**, laba bersih **${rp(d.netMo)}**, margin **${d.marginPct}%**, storage **${d.storage.pct}%**), saya siap melakukan:\n` +
-        `• **Diagnosa profit/margin & overrun waktu** (termasuk perbandingan bulan lalu)\n` +
-        `• **Simulasi harga 5-Tier & draf WA klien**\n` +
-        `• **Panduan teknis penuh \`${KNOWLEDGE_GRAPH.version}\`** (Sortir Foto, Studio Layout, Font Mixing, Bingkai Baroque, Bleed/Spine, Proofing PDF/PSD/300 DPI, dan troubleshooting Sync/Storage)\n\n` +
-        `Tulis langsung masalah atau kombinasi pertanyaan Anda — saya siap menjawab multi-topik sekaligus.` +
-        timeGuard
+      return (isEn
+        ? `${opener}${typoNote}\n` +
+          `From **${S.vendor.name}** live data (**${d.mJobs.length} jobs** this month, revenue **${rp(d.revMo)}**, net profit **${rp(d.netMo)}**, margin **${d.marginPct}%**, storage **${d.storage.pct}%**), I can help with:\n` +
+          `• **Profit/margin & time-overrun diagnosis** (including month-over-month comparison)\n` +
+          `• **5-Tier pricing simulation & WhatsApp client drafts**\n` +
+          `• **Full technical guide \`${KNOWLEDGE_GRAPH.version}\`** (Photo Culling, Studio Layout, Font Mixing, Bleed/Spine, Proofing PDF/PSD/300 DPI, Sync/Storage troubleshooting)\n\n` +
+          `Ask a question or combine multiple topics — I'm ready to answer everything at once.` +
+          timeGuard
+        : `${opener}${typoNote}\n` +
+          `Dari data **${S.vendor.name}** (**${d.mJobs.length} job** bulan ini, omzet **${rp(d.revMo)}**, laba bersih **${rp(d.netMo)}**, margin **${d.marginPct}%**, storage **${d.storage.pct}%**), saya siap melakukan:\n` +
+          `• **Diagnosa profit/margin & overrun waktu** (termasuk perbandingan bulan lalu)\n` +
+          `• **Simulasi harga 5-Tier & draf WA klien**\n` +
+          `• **Panduan teknis penuh \`${KNOWLEDGE_GRAPH.version}\`** (Sortir Foto, Studio Layout, Font Mixing, Bingkai Baroque, Bleed/Spine, Proofing PDF/PSD/300 DPI, dan troubleshooting Sync/Storage)\n\n` +
+          `Tulis langsung masalah atau kombinasi pertanyaan Anda — saya siap menjawab multi-topik sekaligus.` +
+          timeGuard
       );
     }
 

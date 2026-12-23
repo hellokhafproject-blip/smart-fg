@@ -1,6 +1,6 @@
 /**
  * js/defaults.js
- * Kamus I18N (ID/EN), Data Referensi UMK/Glosarium & Default State Smart Log V2.
+ * Kamus I18N (ID/EN), Data Referensi UMK/Glosarium & Default State Smart FG V2.
  * Diekstrak secara modular (v2.8.18) dari smart-log-v2.html.
  */
 (function (global) {
@@ -15,7 +15,7 @@ const I18N = {
     navAi:'Smart Assistant', navNotif:'Audit & Peringatan', navHelp:'Pusat Bantuan', navSet:'Pengaturan',
     secOps:'Operasional', secMgmt:'Manajemen & Klien', secSys:'Sistem',
     searchPlaceholder:'Cari log (status:draft tipe:catat)',
-    heroTitle:'Smart Log Studio Suite', heroSub:'Hitung harga jual aman dengan rumus V2, kelola paket layanan, jadwal, tugas, invoice JPEG/PDF, dan pantau target bisnis.',
+    heroTitle:'Smart FG Studio Suite', heroSub:'Hitung harga jual aman dengan rumus V2, kelola paket layanan, jadwal, tugas, invoice JPEG/PDF, dan pantau target bisnis.',
     heroBtn:'Catat Job Baru', calcBtn:'Hitung Harga',
     kpiJobs:'Job Tercatat', kpiRev:'Total Pemasukan', kpiNj:'Rata-rata Laba/Jam', kpiLow:'Di Bawah Target',
     maskedNotice:'Mode Kru/Klien aktif: HPP, biaya tetap, margin laba, analitik, dan pengaturan dikunci dan tidak dirender ke layar.',
@@ -29,7 +29,7 @@ const I18N = {
     navAi:'Smart Assistant', navNotif:'Audit & Alerts', navHelp:'Help Center', navSet:'Settings',
     secOps:'Operations', secMgmt:'Management & Client', secSys:'System',
     searchPlaceholder:'Search log (status:draft type:catat)',
-    heroTitle:'Smart Log Studio Suite', heroSub:'Price jobs safely with V2 formulas, manage service packages, schedules, tasks, JPEG/PDF invoices, and track business goals.',
+    heroTitle:'Smart FG Studio Suite', heroSub:'Price jobs safely with V2 formulas, manage service packages, schedules, tasks, JPEG/PDF invoices, and track business goals.',
     heroBtn:'New Job Entry', calcBtn:'Calculate Price',
     kpiJobs:'Logged Jobs', kpiRev:'Total Revenue', kpiNj:'Avg Net / Hour', kpiLow:'Below Target',
     maskedNotice:'Crew/Client Mode active: COGS, overhead, profit margins, analytics, and settings are locked and omitted from the screen.',
@@ -85,7 +85,7 @@ const GL_DATA = {
   timeGuard:{id:'Mengaktifkan pengingat etika waktu otomatis saat Smart Assistant menyusun draf follow-up atau quotation di luar rentang jam kerja yang Anda tentukan.',en:'Enables automatic time-etiquette reminders when Smart Assistant drafts follow-ups or quotations outside your configured working hours.'},
   delegasi:{id:'Pilih Solo jika dikerjakan sendiri, Dibantu Kru jika membawa asisten, atau Delegasi jika menyerahkan pemotretan/edit ke freelancer. Pilihan Alat menentukan persentase penyusutan gear.',en:'Choose Solo if working alone, With Assistant when bringing crew, or Delegate to assign shooting/editing to a freelancer. Field Gear controls gear depreciation %.'},
   magicLink:{id:'Link Bio Global menampilkan katalog & jadwal umum tanpa akses invoice pribadi. Magic Link Klien mengunci portal khusus untuk 1 proyek, invoice, dan sortir foto klien tersebut.',en:'Global Bio Link shows public packages & schedule without private invoices. Client Magic Link locks the portal to one specific client project, invoice, and photo selection.'},
-  syncConflict:{id:'Jika dua perangkat mengedit kolom yang sama hampir bersamaan, Smart Log menahannya di Notifikasi agar Anda bisa memilih Pakai Versi Saya atau Pakai Versi Cloud tanpa menimpa data.',en:'When two devices edit the exact same field concurrently, Smart Log queues it in Notifications so you can choose Keep Mine or Use Cloud without silent overwrites.'},
+  syncConflict:{id:'Jika dua perangkat mengedit kolom yang sama hampir bersamaan, Smart FG menahannya di Notifikasi agar Anda bisa memilih Pakai Versi Saya atau Pakai Versi Cloud tanpa menimpa data.',en:'When two devices edit the exact same field concurrently, Smart FG queues it in Notifications so you can choose Keep Mine or Use Cloud without silent overwrites.'},
   sortirFoto:{id:'Kirim link Sortir Foto ke klien agar mereka bisa menandai foto pilihan & mengirim catatan revisi langsung masuk ke antrean SOP studio.',en:'Send the Photo Selection link to clients so they can pick favorite shots and submit revision notes directly into your studio SOP queue.'},
   sopStudio:{id:'Mengatur 4 alur pengiriman Google Drive (Out Client, In-Then-Out tim, QA Review, atau Skip SOP) dengan hitungan SLA hari kerja Senin–Jumat.',en:'Controls 4 Google Drive workflows (Out Client, In-Then-Out team, QA Review, or Skip SOP) tracked in Mon–Fri business days.'},
   targetBulanan:{id:'Memantau progres omzet, jumlah job bulan ini, dan perbandingan laba bersih terhadap target kebutuhan hidup bulanan Anda.',en:'Tracks monthly revenue, job count progress, and net profit against your monthly living-cost goal.'},
@@ -163,7 +163,7 @@ const STD_CATS = ['Wedding', 'Lamaran & Prewed', 'Wisuda & Keluarga', 'Komersial
 function defaultState() {
   return {
     lang:'id', theme:'dark', roleMode:'owner', privacyMode:false, ownerPin:'', ownerPinHash:'',
-    brand:{ mode:'preset', presetId:'cam', dotColor:'#EF4444', customDataUrl:'', title:'SMART LOG', subtitle:'by KHAF PROJECT' },
+    brand:{ mode:'preset', presetId:'cam', dotColor:'#EF4444', customDataUrl:'', title:'SMART FG', subtitle:'by KHAF PROJECT' },
     vendor:{ name:'Kudus Studio Foto', email:'halo@kudusstudio.id', ig:'@kudusstudio.id', wa:'', addr:'Kabupaten Kudus, Jawa Tengah', bank:'Bank Jago Syariah (1234 5678 90)\nShopeePay / QRIS a.n. Kudus Studio', logoText:'KUDUS\nSTUDIO', logoImg:'' },
     cfg:{
       wilayah:'Kabupaten Kudus', umk:2818585, level:'Pemula', faktorFreelance:1.15,
@@ -183,7 +183,7 @@ function defaultState() {
       ],
       dense:'', tdense:'', fz:'15', acc:'#6a47e0', rad:'20', shadow:'soft', anim:'on', collapsed:'',
       showHero:true, showKpi:true, showAgenda:true, showCalc:true, showCatalog:true, showCatat:true, showLog:true, showSched:true, showTasks:true, showInv:true, showAi:false, showSum:true, showNotif:true, showHelp:true,
-      brandName:'Smart Log', brandIcon:'cam', brandLogo:'', brandPreset:'cam', brandRecDot:'#EF4444', launchTitle:'SMART LOG', launchSub:'by KHAF PROJECT', tabTitle:'', tabIcon:'none',
+      brandName:'Smart FG', brandIcon:'cam', brandLogo:'', brandPreset:'cam', brandRecDot:'#EF4444', launchTitle:'SMART FG', launchSub:'by KHAF PROJECT', tabTitle:'', tabIcon:'none',
       clientCtrl:{ showProgress:true, showBilling:true, lockDownload:'auto', showPortfolio:true, showConcierge:true, sessionStage:2, deliveryUrl:'' }, heroIdx:0, heroColor:'', heroImg:'', heroOverlay:0.45, heroTitle:'', heroSub:'', tabStyle:'classic', moodboard:'studio-default', lastDarkMoodboard:'studio-default',
       nOk:true, nSt:true, autoNotif:true, autoSave:true, daily:true, dailyHour:18, gasUrl:'', webhookUrl:'', geminiKey:'', geminiModel:'gemini-3.8-flash', geminiCustomModel:'', aiPersona:'tactical_copilot', hasBackendAiKey:false, invPrefix:'KP-', invQuote:'', timeGuardOn:true, workStartHour:7, workEndHour:21, clientSessionDays:60, sopKeepDays:14, aiPromptSys:'', aiPromptExtra:''
     },

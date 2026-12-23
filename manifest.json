@@ -1,25 +1,43 @@
 {
-  "name": "Smart Log — Studio Suite V2",
-  "short_name": "Smart Log",
-  "description": "Manajemen bisnis studio fotografi, kalkulator harga, SOP klien, invoice, dan sortir foto lokal.",
+  "id": "./index.html",
+  "name": "Smart FG — Studio Suite V2",
+  "short_name": "Smart FG",
+  "description": "Manajemen bisnis studio fotografi, kalkulator harga, SOP klien, invoice, studio layout, dan sortir foto lokal.",
+  "lang": "id",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "any",
   "background_color": "#121216",
   "theme_color": "#121216",
+  "categories": ["business", "photography", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
@@ -34,8 +52,13 @@
       "url": "./index.html?view=inv"
     },
     {
+      "name": "Studio Layout",
+      "short_name": "Studio",
+      "url": "./studio/"
+    },
+    {
       "name": "Sortir Foto",
-      "short_name": "Sortir Foto",
+      "short_name": "Sortir",
       "url": "./sortir/"
     }
   ]

@@ -78,7 +78,7 @@
     return SL_MOODBOARDS[norm] || SL_MOODBOARDS['studio-default'];
   }
   function readSmartLogPrefs() {
-    const out = { title: 'SMART LOG STUDIO', sub: '', tabTitle: '', backTitle: 'Smart Log', theme: 'light', lang: 'id', acc: '', tabIcon: '', moodboard: 'studio-default', lastDarkMoodboard: 'studio-default', brand: null, palette: null };
+    const out = { title: 'SMART FG STUDIO', sub: '', tabTitle: '', backTitle: 'Smart FG', theme: 'light', lang: 'id', acc: '', tabIcon: '', moodboard: 'studio-default', lastDarkMoodboard: 'studio-default', brand: null, palette: null };
     try {
       const b = localStorage.getItem('SL_STUDIO_BRAND');
       if (b) Object.assign(out, JSON.parse(b));
@@ -156,7 +156,7 @@
     const fav = document.getElementById('appFavicon');
     if (!fav) return;
     const accCol = (prefs.acc && /^#[0-9a-f]{3,8}$/i.test(prefs.acc.trim())) ? prefs.acc.trim() : '#6a47e0';
-    const brandName = (prefs.title || 'Smart Log').trim();
+    const brandName = (prefs.title || 'Smart FG').trim();
     const ini = brandName.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || 'SL';
     const svgStudio = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${accCol}"/><rect x="14" y="14" width="16" height="22" rx="3" fill="#fff"/><rect x="34" y="14" width="16" height="14" rx="3" fill="#fff" fill-opacity=".85"/><rect x="14" y="40" width="16" height="10" rx="3" fill="#fff" fill-opacity=".85"/><rect x="34" y="32" width="16" height="18" rx="3" fill="#fff"/></svg>`);
     const svgCam = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${accCol}"/><path d="M18 23h7l3-4h8l3 4h7a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V27a4 4 0 0 1 4-4z" fill="none" stroke="#fff" stroke-width="3.5"/><circle cx="32" cy="36" r="7" fill="none" stroke="#fff" stroke-width="3.5"/></svg>`);
@@ -267,7 +267,7 @@
     seriesId: 'velvet_editorial',
     momentType: 'wedding',
     location: '',
-    brandTitle: slBrand.title || 'SMART LOG STUDIO',
+    brandTitle: slBrand.title || 'SMART FG STUDIO',
     showGuides: true,
     showSafeZone: false,
     showSeamlessFlow: false,
@@ -375,17 +375,29 @@
   function renderHistoryList() {
     const listEl = $('#historyList');
     if (!listEl) return;
+    const cntBadge = $('#histCountBadge');
+    if (cntBadge) {
+      cntBadge.textContent = hist.stack.length ? `${hist.idx + 1}/${hist.stack.length}` : '0';
+    }
+    const bUndo = $('#btnHistUndo');
+    const bRedo = $('#btnHistRedo');
+    const bClear = $('#btnHistClear');
+    if (bUndo) bUndo.disabled = hist.idx <= 0;
+    if (bRedo) bRedo.disabled = hist.idx >= hist.stack.length - 1;
+    if (bClear) bClear.disabled = hist.stack.length <= 1;
     if (!hist.stack.length) {
-      listEl.innerHTML = `<div style="padding:10px;font-size:12px;color:var(--mu)">${L('Belum ada riwayat perubahan.', 'No history entries yet.')}</div>`;
+      listEl.innerHTML = `<div style="padding:14px 12px;font-size:12px;color:var(--mu);text-align:center">${L('Belum ada riwayat perubahan.', 'No history entries yet.')}</div>`;
       return;
     }
     const items = [];
     for (let i = hist.stack.length - 1; i >= 0; i--) {
-      const cls = i === hist.idx ? 'hist-item act' : (i > hist.idx ? 'hist-item fut' : 'hist-item');
+      const isCur = i === hist.idx;
+      const isFut = i > hist.idx;
+      const cls = isCur ? 'hist-item act' : (isFut ? 'hist-item fut' : 'hist-item');
       const lbl = hist.labels[i] || (i === 0 ? L('Status Awal', 'Initial State') : L('Perubahan', 'Edit'));
       const safeLbl = String(lbl).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const tag = i === hist.idx ? L('Aktif', 'Current') : `#${i + 1}`;
-      items.push(`<button type="button" class="${cls}" data-hidx="${i}"><span>${safeLbl}</span><span class="hist-step">${tag}</span></button>`);
+      const tag = isCur ? L('Aktif', 'Current') : (isFut ? L('Redo', 'Redo') : L('Pulihkan', 'Restore'));
+      items.push(`<button type="button" class="${cls}" data-hidx="${i}"><span class="hist-item-left"><span class="hist-num">#${i + 1}</span><span class="hist-lbl">${safeLbl}</span></span><span class="hist-step">${tag}</span></button>`);
     }
     listEl.innerHTML = items.join('');
     listEl.querySelectorAll('[data-hidx]').forEach(btn => {
@@ -1686,7 +1698,7 @@
           frameId: state.frameId,
           fontId: state.fontId,
           fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
-          brandTitle: state.brandTitle || 'SMART LOG STUDIO',
+          brandTitle: state.brandTitle || 'SMART FG STUDIO',
           savedAt: Date.now()
         };
         localStorage.setItem(BRAND_KIT_KEY, JSON.stringify(kit));
@@ -2653,6 +2665,180 @@
         : L('Layer cutout berhasil ditambahkan!', 'Cutout layer added!'));
     }
 
+
+    function openBgBrushModal(photoEntry, aiRes, label) {
+      const modal = $('#cutoutBrushModal');
+      const cv = $('#bgbCanvas');
+      const btnRestore = $('#btnBgbRestore');
+      const btnErase = $('#btnBgbErase');
+      const rngSize = $('#rngBgbSize');
+      const valSize = $('#valBgbSize');
+      const btnReset = $('#btnBgbReset');
+      const btnApply = $('#btnBgbApply');
+      if (!modal || !cv || !photoEntry || !photoEntry.img || !aiRes || !aiRes.img) {
+        placeCutoutResult(aiRes, label);
+        return;
+      }
+
+      if ($('#bgBrushTitle')) $('#bgBrushTitle').textContent = L('Koreksi Kuas Cutout AI', 'AI Cutout Brush Refine');
+      if ($('#bgBrushSub')) $('#bgBrushSub').textContent = L('Sapukan pada area yang ingin dihapus atau dipulihkan (kerudung, gaun, rambut).', 'Paint over areas to erase spots or restore clipped edges (veil, dress, hair).');
+      if (btnRestore) btnRestore.textContent = L('Pulihkan Area', 'Restore Area');
+      if (btnErase) btnErase.textContent = L('Hapus Noda', 'Erase Spot');
+      if ($('#lblBgbSize')) $('#lblBgbSize').textContent = L('Ukuran Kuas', 'Brush Size');
+      const btnUndo = $('#btnBgbUndo');
+      if (btnUndo) { btnUndo.textContent = L('Undo Goresan', 'Undo Stroke'); btnUndo.disabled = true; }
+      if (btnReset) btnReset.textContent = L('Reset Mask AI', 'Reset AI Mask');
+      if ($('#btnBgbCancel')) $('#btnBgbCancel').textContent = L('Batal', 'Cancel');
+      if (btnApply) btnApply.textContent = L('Terapkan ke Kanvas', 'Apply to Canvas');
+
+      const origW = photoEntry.img.naturalWidth || photoEntry.img.width || 1000;
+      const origH = photoEntry.img.naturalHeight || photoEntry.img.height || 1000;
+      const maxPrev = 640;
+      const scale = Math.min(maxPrev / Math.max(origW, origH), 1);
+      const pw = Math.max(1, Math.round(origW * scale));
+      const ph = Math.max(1, Math.round(origH * scale));
+      cv.width = pw;
+      cv.height = ph;
+
+      // Working alpha mask canvas + snapshot for Reset Mask
+      const maskCv = document.createElement('canvas');
+      maskCv.width = pw;
+      maskCv.height = ph;
+      const mctx = maskCv.getContext('2d');
+      mctx.drawImage(aiRes.img, 0, 0, pw, ph);
+
+      const baseMaskCv = document.createElement('canvas');
+      baseMaskCv.width = pw;
+      baseMaskCv.height = ph;
+      baseMaskCv.getContext('2d').drawImage(maskCv, 0, 0);
+
+      const pctx = cv.getContext('2d');
+      let brushMode = 'restore'; // 'restore' | 'erase'
+      let brushSize = Number(rngSize ? rngSize.value : 32) || 32;
+      let painting = false;
+      let closed = false;
+      const undoStack = [];
+      const MAX_UNDO = 12;
+      const pushUndo = () => {
+        try {
+          if (undoStack.length >= MAX_UNDO) undoStack.shift();
+          undoStack.push(mctx.getImageData(0, 0, pw, ph));
+          if (btnUndo) btnUndo.disabled = false;
+        } catch (_) {}
+      };
+      const onUndo = () => {
+        if (!undoStack.length) return;
+        const prev = undoStack.pop();
+        if (prev) mctx.putImageData(prev, 0, 0);
+        if (btnUndo) btnUndo.disabled = undoStack.length === 0;
+        renderPreview();
+      };
+
+      const renderPreview = () => {
+        pctx.clearRect(0, 0, pw, ph);
+        pctx.drawImage(maskCv, 0, 0);
+        pctx.globalCompositeOperation = 'source-in';
+        pctx.drawImage(photoEntry.img, 0, 0, pw, ph);
+        pctx.globalCompositeOperation = 'source-over';
+      };
+      renderPreview();
+
+      const syncModeBtns = () => {
+        if (btnRestore) btnRestore.classList.toggle('pri', brushMode === 'restore');
+        if (btnErase) btnErase.classList.toggle('pri', brushMode === 'erase');
+      };
+      syncModeBtns();
+
+      const paintAt = (ev) => {
+        const rect = cv.getBoundingClientRect();
+        const x = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * pw;
+        const y = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * ph;
+        const r = Math.max(4, (brushSize * 0.5) * (pw / Math.max(1, rect.width)));
+        mctx.save();
+        mctx.beginPath();
+        mctx.arc(x, y, r, 0, Math.PI * 2);
+        if (brushMode === 'erase') {
+          mctx.globalCompositeOperation = 'destination-out';
+          mctx.fillStyle = 'rgba(0,0,0,1)';
+        } else {
+          mctx.globalCompositeOperation = 'source-over';
+          mctx.fillStyle = 'rgba(255,255,255,1)';
+        }
+        mctx.fill();
+        mctx.restore();
+        renderPreview();
+      };
+
+      const onDown = (ev) => { pushUndo(); painting = true; cv.setPointerCapture(ev.pointerId); paintAt(ev); };
+      const onMove = (ev) => { if (painting) paintAt(ev); };
+      const onUp = () => { painting = false; };
+      const onSize = () => {
+        brushSize = Number(rngSize.value) || 32;
+        if (valSize) valSize.textContent = brushSize + 'px';
+      };
+      const onModeRestore = () => { brushMode = 'restore'; syncModeBtns(); };
+      const onModeErase = () => { brushMode = 'erase'; syncModeBtns(); };
+      const onReset = () => {
+        pushUndo();
+        mctx.clearRect(0, 0, pw, ph);
+        mctx.drawImage(baseMaskCv, 0, 0);
+        renderPreview();
+      };
+      const closeBrush = () => {
+        if (closed) return;
+        closed = true;
+        modal.hidden = true;
+        document.body.style.overflow = '';
+        cv.removeEventListener('pointerdown', onDown);
+        cv.removeEventListener('pointermove', onMove);
+        cv.removeEventListener('pointerup', onUp);
+        cv.removeEventListener('pointercancel', onUp);
+        if (rngSize) rngSize.removeEventListener('input', onSize);
+        if (btnRestore) btnRestore.removeEventListener('click', onModeRestore);
+        if (btnErase) btnErase.removeEventListener('click', onModeErase);
+        if (btnUndo) btnUndo.removeEventListener('click', onUndo);
+        if (btnReset) btnReset.removeEventListener('click', onReset);
+        if (btnApply) btnApply.removeEventListener('click', onApplyClick);
+        modal.querySelectorAll('[data-bgb-close="1"]').forEach(el => el.removeEventListener('click', closeBrush));
+        maskCv.width = 0; maskCv.height = 0;
+        baseMaskCv.width = 0; baseMaskCv.height = 0;
+      };
+      const onApplyClick = async () => {
+        const R = window.SmartLogBgRemover;
+        if (btnApply) btnApply.disabled = true;
+        try {
+          if (R && typeof R.buildRefinedCutoutBlob === 'function') {
+            const refined = await R.buildRefinedCutoutBlob(photoEntry.img, maskCv);
+            closeBrush();
+            placeCutoutResult(refined, label);
+          } else {
+            closeBrush();
+            placeCutoutResult(aiRes, label);
+          }
+        } catch (err) {
+          closeBrush();
+          placeCutoutResult(aiRes, label);
+        } finally {
+          if (btnApply) btnApply.disabled = false;
+        }
+      };
+
+      cv.addEventListener('pointerdown', onDown);
+      cv.addEventListener('pointermove', onMove);
+      cv.addEventListener('pointerup', onUp);
+      cv.addEventListener('pointercancel', onUp);
+      if (rngSize) rngSize.addEventListener('input', onSize);
+      if (btnRestore) btnRestore.addEventListener('click', onModeRestore);
+      if (btnErase) btnErase.addEventListener('click', onModeErase);
+      if (btnUndo) btnUndo.addEventListener('click', onUndo);
+      if (btnReset) btnReset.addEventListener('click', onReset);
+      if (btnApply) btnApply.addEventListener('click', onApplyClick);
+      modal.querySelectorAll('[data-bgb-close="1"]').forEach(el => el.addEventListener('click', closeBrush));
+
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+
     if (btnRun) {
       btnRun.addEventListener('click', async () => {
         const R = window.SmartLogBgRemover;
@@ -2677,7 +2863,8 @@
           const res = await R.removeBgFromImage(photoEntry, (p) => {
             if (progEl && p && p.text) progEl.textContent = p.text;
           }, opts);
-          placeCutoutResult(res, 'AI Cutout · ' + (photoEntry.name || 'Foto'));
+          window._lastCutoutBrushCtx = { photoEntry, aiRes: res, label: 'AI Cutout · ' + (photoEntry.name || 'Foto') };
+          openBgBrushModal(photoEntry, res, window._lastCutoutBrushCtx.label);
         } catch (err) {
           showToast(L(err && err.message || 'Gagal hapus latar AI.', err && err.message || 'AI background removal failed.'));
         } finally {
@@ -2685,6 +2872,17 @@
           if (btnImp) btnImp.disabled = false;
           if (progEl) { progEl.style.display = 'none'; progEl.textContent = ''; }
         }
+      });
+    }
+    const btnReopenBrush = $('#btnOpenCutoutBrush');
+    if (btnReopenBrush) {
+      btnReopenBrush.addEventListener('click', () => {
+        const saved = window._lastCutoutBrushCtx;
+        if (saved && saved.photoEntry && saved.aiRes) {
+          openBgBrushModal(saved.photoEntry, saved.aiRes, saved.label || 'AI Cutout');
+          return;
+        }
+        showToast(L('Jalankan "Hapus Latar Slot Aktif (AI)" terlebih dahulu untuk membuka kuas koreksi.', 'Run "Remove Active Slot BG (AI)" first to open the correction brush.'));
       });
     }
     if (btnImp && inpPng) {
@@ -2697,7 +2895,7 @@
           const res = await window.SmartLogBgRemover.importCutoutFile(f);
           placeCutoutResult(res, res.name || 'Cutout PNG');
         } catch (err) {
-          showToast(err && err.message || 'Gagal impor PNG.');
+          showToast(err && err.message || L('Gagal impor PNG.', 'Failed to import PNG.'));
         }
       });
     }
@@ -4144,7 +4342,7 @@
       brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
       pageNum: presentIdx + 1, totalPages: state.pages.length
     });
-    if ($('#presentTitle')) $('#presentTitle').textContent = state.brandTitle || 'Smart Log Studio';
+    if ($('#presentTitle')) $('#presentTitle').textContent = state.brandTitle || 'Smart FG Studio';
     if ($('#presentCounter')) $('#presentCounter').textContent = `${presentIdx + 1} / ${state.pages.length}`;
     if ($('#btnPresPrev')) $('#btnPresPrev').style.opacity = presentIdx > 0 ? '1' : '.32';
     if ($('#btnPresNext')) $('#btnPresNext').style.opacity = presentIdx < state.pages.length - 1 ? '1' : '.32';
@@ -4206,6 +4404,17 @@
   // History popover wiring
   if ($('#btnHistory')) $('#btnHistory').addEventListener('click', (e) => { e.stopPropagation(); toggleHistoryPopover(); });
   if ($('#btnCloseHistory')) $('#btnCloseHistory').addEventListener('click', () => toggleHistoryPopover(false));
+  if ($('#btnHistUndo')) $('#btnHistUndo').addEventListener('click', () => { if ($('#btnUndo') && !$('#btnUndo').disabled) $('#btnUndo').click(); });
+  if ($('#btnHistRedo')) $('#btnHistRedo').addEventListener('click', () => { if ($('#btnRedo') && !$('#btnRedo').disabled) $('#btnRedo').click(); });
+  if ($('#btnHistClear')) $('#btnHistClear').addEventListener('click', () => {
+    if (!hist.stack.length) return;
+    const curSnap = hist.stack[hist.idx] || hist.stack[hist.stack.length - 1];
+    hist.stack = [curSnap];
+    hist.labels = [L('Status Saat Ini', 'Current Snapshot')];
+    hist.idx = 0;
+    updateUndoUI();
+    renderHistoryList();
+  });
   document.addEventListener('click', (e) => {
     const pop = $('#historyPopover');
     if (pop && pop.classList.contains('open') && !pop.contains(e.target) && e.target !== $('#btnHistory')) {
@@ -4659,7 +4868,7 @@
             state.photoMap[id] = loaded;
             await DB.saveMediaItem({ id, kind: 'photo', name: loaded.name, w: loaded.w, h: loaded.h, exifTs, uploadSeq, faceBoxes, primaryFaceBox, blob: hItem.blob }).catch(() => {});
           }
-          if (handoff.projectName) state.brandTitle = slBrand.title || 'SMART LOG STUDIO';
+          if (handoff.projectName) state.brandTitle = slBrand.title || 'SMART FG STUDIO';
           const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
           state.pages = E.autoArrangePages(
             state.photos, state.mode, null,
@@ -4747,12 +4956,12 @@
 
   function applyLanguage() {
     document.documentElement.lang = EN ? 'en' : 'id';
-    const baseBrand = (slBrand && (slBrand.tabTitle || slBrand.title)) ? (slBrand.tabTitle || slBrand.title).trim() : 'Smart Log Studio';
+    const baseBrand = (slBrand && (slBrand.tabTitle || slBrand.title)) ? (slBrand.tabTitle || slBrand.title).trim() : 'Smart FG Studio';
     const isDefaultStudio = /^smart\s*log\s*studio$/i.test(baseBrand);
     document.title = isDefaultStudio
-      ? (EN ? 'Smart Log Studio — Carousel & Print Magazine' : 'Smart Log Studio — Carousel & Majalah Cetak')
+      ? (EN ? 'Smart FG Studio — Carousel & Print Magazine' : 'Smart FG Studio — Carousel & Majalah Cetak')
       : `${baseBrand} — Studio`;
-    const backLabel = (slBrand && slBrand.backTitle && slBrand.backTitle.trim()) ? slBrand.backTitle.trim() : 'Smart Log';
+    const backLabel = (slBrand && slBrand.backTitle && slBrand.backTitle.trim()) ? slBrand.backTitle.trim() : 'Smart FG';
     setBtnIco('#backBtn', 'back', backLabel);
     setBtnIco('#btnUndo', 'undo', '');
     setBtnIco('#btnRedo', 'redo', '');
@@ -4776,6 +4985,7 @@
     requestAnimationFrame(syncModePill);
     if ($('#btnResetProject')) $('#btnResetProject').textContent = L('Reset', 'Reset');
     setBtnIco('#btnAutoArrange', 'sparkles', L('Susun Otomatis', 'Auto Arrange'));
+    if (typeof applyRefClonerLanguage === 'function') applyRefClonerLanguage();
     if ($('#btnOpenExportModal')) $('#btnOpenExportModal').title = L('Pengaturan & Ekspor Proyek', 'Project Settings & Export');
     if ($('#btnUndo')) $('#btnUndo').title = L('Urungkan (Ctrl+Z)', 'Undo (Ctrl+Z)');
     if ($('#btnRedo')) $('#btnRedo').title = L('Ulangi (Ctrl+Y)', 'Redo (Ctrl+Y)');
@@ -4860,6 +5070,15 @@
     document.querySelectorAll('[data-i18n-id]').forEach(el => {
       el.textContent = EN ? el.getAttribute('data-i18n-en') : el.getAttribute('data-i18n-id');
     });
+    document.querySelectorAll('[data-i18n-title-id]').forEach(el => {
+      el.title = EN ? el.getAttribute('data-i18n-title-en') : el.getAttribute('data-i18n-title-id');
+    });
+    document.querySelectorAll('[data-i18n-ph-id]').forEach(el => {
+      el.placeholder = EN ? el.getAttribute('data-i18n-ph-en') : el.getAttribute('data-i18n-ph-id');
+    });
+    document.querySelectorAll('[data-i18n-aria-id]').forEach(el => {
+      el.setAttribute('aria-label', EN ? el.getAttribute('data-i18n-aria-en') : el.getAttribute('data-i18n-aria-id'));
+    });
     const scopeTitles = {
       '[data-spscope="current"]': L('Terapkan hanya ke halaman aktif', 'Apply to current page only'),
       '[data-spscope="select"]': L('Pilih beberapa halaman tertentu', 'Select specific pages'),
@@ -4923,6 +5142,233 @@
     if (activeSortOpt && $('#lblTraySort')) $('#lblTraySort').textContent = EN ? activeSortOpt.getAttribute('data-i18n-en') : activeSortOpt.getAttribute('data-i18n-id');
     syncSelectOptions();
   }
+
+
+  // ==================== v5.8.1 HYBRID STORYBOARD ENGINE ====================
+  function buildOfflineStoryboard(topicRaw, countRaw, styleKey, isEn, brandName) {
+    const topic = String(topicRaw || '').trim() || (isEn ? 'Timeless Moments' : 'Momen Tak Terlupakan');
+    const count = Math.max(5, Math.min(10, parseInt(countRaw, 10) || 7));
+    const brand = String(brandName || 'Smart FG Studio').trim();
+    const style = ['poetic', 'tips', 'promo'].includes(styleKey) ? styleKey : 'poetic';
+
+    const banks = {
+      poetic: {
+        id: [
+          { title: topic, subtitle: 'BAB I • KISAH YANG ABADI', quote: 'Setiap tatapan menyimpan cerita yang tak pernah selesai diceritakan.', footer: brand },
+          { title: 'Awal yang Tenang', subtitle: 'DETIK PERTAMA', quote: 'Di antara cahaya pagi dan jeda singkat, kehangatan terasa begitu jujur.', footer: 'GESER →' },
+          { title: 'Detail yang Berbicara', subtitle: 'TEKSTUR & RASA', quote: 'Tangan yang saling menggenggam, tawa kecil, dan senyum tanpa dibuat-buat.', footer: 'STORY' },
+          { title: 'Ruang untuk Bernapas', subtitle: 'MOMEN INTIM', quote: 'Keindahan terbaik justru lahir saat kita berhenti terburu-buru.', footer: 'FRAME' },
+          { title: 'Ritme yang Sama', subtitle: 'DUA LANGKAH', quote: 'Bukan tentang pose sempurna, melainkan rasa pulang di setiap bingkai.', footer: 'EDITORIAL' },
+          { title: 'Cahaya Senja', subtitle: 'GOLDEN HOUR', quote: 'Langit melambat, memberi waktu agar kenangan ini tinggal lebih lama.', footer: 'CHAPTER II' },
+          { title: 'Potret yang Utuh', subtitle: 'TANPA KATA', quote: 'Satu frame cukup untuk membawa kembali suasana hari itu bertahun-tahun nanti.', footer: 'ARCHIVE' },
+          { title: 'Tawa yang Jujur', subtitle: 'CANDID', quote: 'Momen paling mahal adalah yang terjadi di antara hitungan kamera.', footer: 'JOURNAL' },
+          { title: 'Jejak yang Disimpan', subtitle: 'WARISAN CERITA', quote: 'Hari ini berlalu, tetapi bingkai ini akan terus menyapa generasi berikutnya.', footer: 'KEEPSAKE' },
+          { title: 'Abadikan Ceritamu', subtitle: 'RESERVASI SESI', quote: `Siap merangkai kisah ${topic} versimu bersama ${brand}? Kirim pesan sekarang.`, footer: brand }
+        ],
+        en: [
+          { title: topic, subtitle: 'CHAPTER I • TIMELESS STORY', quote: 'Every glance holds a quiet story worth keeping forever.', footer: brand },
+          { title: 'A Quiet Beginning', subtitle: 'FIRST MOMENTS', quote: 'Between soft morning light and gentle pauses, honesty shines effortlessly.', footer: 'SWIPE →' },
+          { title: 'Details That Speak', subtitle: 'TEXTURE & FEEL', quote: 'Held hands, subtle laughter, and unforced smiles in their truest form.', footer: 'STORY' },
+          { title: 'Room to Breathe', subtitle: 'INTIMATE FRAME', quote: 'The most lasting beauty appears when we simply slow down.', footer: 'FRAME' },
+          { title: 'Shared Rhythm', subtitle: 'TWO STEPS', quote: 'Not about perfect poses, but the feeling of coming home in every frame.', footer: 'EDITORIAL' },
+          { title: 'Golden Dusk', subtitle: 'GOLDEN HOUR', quote: 'The sky softens just long enough for this memory to stay a little longer.', footer: 'CHAPTER II' },
+          { title: 'An Honest Portrait', subtitle: 'UNSPOKEN', quote: 'One frame is enough to bring back the warmth of this day years from now.', footer: 'ARCHIVE' },
+          { title: 'Unscripted Laughter', subtitle: 'CANDID', quote: 'The richest moments happen right between the shutter counts.', footer: 'JOURNAL' },
+          { title: 'Kept for Tomorrow', subtitle: 'HEIRLOOM', quote: 'Today passes quickly, yet these frames stay ready for every chapter ahead.', footer: 'KEEPSAKE' },
+          { title: 'Tell Your Story', subtitle: 'BOOK A SESSION', quote: `Ready to craft your own ${topic} story with ${brand}? Reach out today.`, footer: brand }
+        ]
+      },
+      tips: {
+        id: [
+          { title: topic, subtitle: 'PANDUAN PRAKTIS', quote: 'Simpan panduan ringkas ini agar hasil pemotretan makin maksimal dan santai.', footer: brand },
+          { title: '1. Kunci Jam Emas', subtitle: 'PENCAHAYAAN', quote: 'Pilih waktu 06.30–08.30 atau 16.00–17.30 untuk cahaya lembut dan warna kulit natural.', footer: 'TIP 01' },
+          { title: '2. Palet Warna Serasi', subtitle: 'WARDROBE', quote: 'Batasi 2–3 warna netral atau earth-tone agar fokus tetap pada ekspresi wajah.', footer: 'TIP 02' },
+          { title: '3. Hindari Jadwal Mepet', subtitle: 'TIMELINE', quote: 'Sediakan jeda 15–20 menit antar lokasi supaya riasan dan mood tetap segar.', footer: 'TIP 03' },
+          { title: '4. Gerak Natural', subtitle: 'ARAHAN POSE', quote: 'Berjalan pelan, berbincang santai, dan tertawa alami menghasilkan frame jauh lebih hidup.', footer: 'TIP 04' },
+          { title: '5. Siapkan Properti Ringkas', subtitle: 'DETAIL PENDUKUNG', quote: 'Satu buket sederhana, surat tulisan tangan, atau aksesori bermakna sudah cukup kuat.', footer: 'TIP 05' },
+          { title: '6. Cek Lokasi Sebelumnya', subtitle: 'SURVEI RINGAN', quote: 'Pastikan akses parkir, sudut teduh, dan alternatif indoor jika cuaca berubah.', footer: 'TIP 06' },
+          { title: '7. Istirahat & Hidrasi', subtitle: 'ENERGI', quote: 'Tidur cukup malam sebelumnya dan bawa air minum agar ekspresi tetap segar.', footer: 'TIP 07' },
+          { title: '8. Komunikasi Referensi', subtitle: 'MOODBOARD', quote: 'Kirim 3–5 contoh mood foto ke fotografer agar arah visual langsung selaras.', footer: 'TIP 08' },
+          { title: 'Simpan & Konsultasi', subtitle: 'GRATIS BRIEFING', quote: `Butuh bantuan susun timeline ${topic}? Chat tim ${brand} untuk diskusi santai.`, footer: brand }
+        ],
+        en: [
+          { title: topic, subtitle: 'PRACTICAL GUIDE', quote: 'Save this quick guide for a calmer shoot and stronger final frames.', footer: brand },
+          { title: '1. Chase Golden Light', subtitle: 'LIGHTING', quote: 'Aim for early morning or late afternoon for soft shadows and natural skin tones.', footer: 'TIP 01' },
+          { title: '2. Match Color Palettes', subtitle: 'WARDROBE', quote: 'Stick to 2–3 neutral or earth tones so attention stays on genuine expressions.', footer: 'TIP 02' },
+          { title: '3. Add Buffer Time', subtitle: 'TIMELINE', quote: 'Keep a 15–20 minute cushion between spots so styling and energy stay fresh.', footer: 'TIP 03' },
+          { title: '4. Move Naturally', subtitle: 'POSING', quote: 'Slow walks, real conversations, and candid laughs beat stiff poses every time.', footer: 'TIP 04' },
+          { title: '5. Keep Props Minimal', subtitle: 'ACCENTS', quote: 'One thoughtful bouquet or handwritten note adds more story than clutter.', footer: 'TIP 05' },
+          { title: '6. Scout Backup Shade', subtitle: 'LOCATION', quote: 'Know where shade and indoor options are in case the weather shifts suddenly.', footer: 'TIP 06' },
+          { title: '7. Rest & Hydrate', subtitle: 'ENERGY', quote: 'Good sleep and water make a visible difference in relaxed, glowing portraits.', footer: 'TIP 07' },
+          { title: '8. Share 3–5 References', subtitle: 'MOODBOARD', quote: 'Sending a few favorite frames upfront helps align visual expectations fast.', footer: 'TIP 08' },
+          { title: 'Save & Chat With Us', subtitle: 'FREE CONSULT', quote: `Planning ${topic}? Message ${brand} to map out your shoot timeline effortlessly.`, footer: brand }
+        ]
+      },
+      promo: {
+        id: [
+          { title: topic, subtitle: 'SLOT TERBATAS BULAN INI', quote: 'Amankan tanggal terbaikmu dengan paket lengkap & hasil edit editorial.', footer: brand },
+          { title: 'Kenapa Harus Sekarang?', subtitle: 'VALUE UTAMA', quote: 'Jadwal akhir pekan cepat penuh — booking awal memastikan tim inti siap penuh.', footer: 'HIGHLIGHT' },
+          { title: 'Apa yang Kamu Dapatkan', subtitle: 'INCLUSION', quote: 'Sesi terarah, sortir AI anti-blur, color grading elegan, dan galeri digital aman.', footer: 'PAKET' },
+          { title: 'Proses Tanpa Ribet', subtitle: 'ALUR CEPAT', quote: 'Pilih foto langsung lewat link pribadi, pantau progres edit, dan unduh sekali klik.', footer: 'FLOW' },
+          { title: 'Bonus Booking Minggu Ini', subtitle: 'PENAWARAN SPESIAL', quote: 'Gratis 1 desain Carousel siap posting untuk setiap reservasi yang terkonfirmasi.', footer: 'BONUS' },
+          { title: 'Cocok untuk Berbagai Momen', subtitle: 'FLEKSIBEL', quote: 'Dari sesi intim berdua, perayaan keluarga, hingga dokumentasi acara formal.', footer: 'VERSATILE' },
+          { title: 'Hasil Siap Cetak & Sosmed', subtitle: 'HIGH-RES', quote: 'Resolusi penuh untuk album cetak 300 DPI plus versi ringan siap unggah Instagram.', footer: 'OUTPUT' },
+          { title: 'Dipercaya Banyak Klien', subtitle: 'KREDIBILITAS', quote: 'Komunikasi responsif, jadwal tepat waktu, dan standar kualitas yang konsisten.', footer: 'TRUST' },
+          { title: 'Transparan Tanpa Biaya Tersembunyi', subtitle: 'HARGA JELAS', quote: 'Kuota foto, revisi, dan tarif add-on tercantum rapi sebelum sesi dimulai.', footer: 'CLEAR' },
+          { title: 'Booking Slotmu Hari Ini', subtitle: 'HUBUNGI KAMI', quote: `Slot ${topic} terbatas! DM atau WhatsApp ${brand} sekarang untuk cek tanggal kosong.`, footer: brand }
+        ],
+        en: [
+          { title: topic, subtitle: 'LIMITED SLOTS THIS MONTH', quote: 'Lock in your preferred date with complete coverage and editorial grading.', footer: brand },
+          { title: 'Why Book Early?', subtitle: 'KEY VALUE', quote: 'Weekend dates fill up fast — early booking secures our core creative team.', footer: 'HIGHLIGHT' },
+          { title: 'What Is Included', subtitle: 'PACKAGE', quote: 'Guided session, smart culling, refined color grading, and private online gallery.', footer: 'INCLUDE' },
+          { title: 'Smooth Client Workflow', subtitle: 'EFFORTLESS', quote: 'Pick your favorites via personal link, track progress live, and download easily.', footer: 'FLOW' },
+          { title: 'This Week Booking Bonus', subtitle: 'SPECIAL OFFER', quote: 'Complimentary ready-to-post carousel design with every confirmed reservation.', footer: 'BONUS' },
+          { title: 'Tailored to Your Moment', subtitle: 'FLEXIBLE', quote: 'Built for intimate portraits, family milestones, and formal event coverage.', footer: 'VERSATILE' },
+          { title: 'Print & Social Ready', subtitle: 'HIGH-RES', quote: 'Full 300 DPI print masters paired with crisp web-sized social exports.', footer: 'OUTPUT' },
+          { title: 'Consistent Quality', subtitle: 'RELIABLE', quote: 'Responsive communication, punctual delivery, and dependable studio standards.', footer: 'TRUST' },
+          { title: 'Transparent Pricing', subtitle: 'NO SURPRISES', quote: 'Photo quotas, revision limits, and add-on rates are clearly agreed upfront.', footer: 'CLEAR' },
+          { title: 'Reserve Your Slot Today', subtitle: 'CONTACT US', quote: `Dates for ${topic} are limited! Message ${brand} now to check availability.`, footer: brand }
+        ]
+      }
+    };
+
+    const full = banks[style][isEn ? 'en' : 'id'];
+    if (count === 10) return full.slice(0, 10);
+    if (count === 5) return [full[0], full[1], full[2], full[4], full[9]];
+    return [full[0], full[1], full[2], full[3], full[4], full[5], full[9]];
+  }
+
+  function parseStoryboardJson(rawText) {
+    try {
+      const cleaned = String(rawText || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+      const sIdx = cleaned.indexOf('[');
+      const eIdx = cleaned.lastIndexOf(']');
+      if (sIdx < 0 || eIdx <= sIdx) return null;
+      const arr = JSON.parse(cleaned.slice(sIdx, eIdx + 1));
+      if (!Array.isArray(arr) || !arr.length) return null;
+      return arr.map((it) => ({
+        title: String(it && it.title || '').trim().slice(0, 90),
+        subtitle: String(it && it.subtitle || '').trim().slice(0, 70),
+        quote: String(it && it.quote || '').trim().slice(0, 220),
+        footer: String(it && it.footer || '').trim().slice(0, 50)
+      })).filter((it) => it.title || it.quote);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function runStoryboardGenerator() {
+    const btn = $('#btnGenerateStoryboard');
+    const stEl = $('#sbStatusTxt');
+    const topicInp = $('#inpSbTopic');
+    const countSel = $('#selSbCount');
+    const styleSel = $('#selSbStyle');
+    if (!btn) return;
+
+    const curPg = state.pages[state.activePageIdx] || state.pages[0];
+    const fallbackTopic = (topicInp && topicInp.value.trim())
+      || (curPg && (curPg.title || curPg.location))
+      || state.projectTitle
+      || (EN ? 'Studio Session' : 'Sesi Studio');
+    if (topicInp && !topicInp.value.trim()) topicInp.value = fallbackTopic;
+
+    const count = Math.max(5, Math.min(10, parseInt(countSel && countSel.value, 10) || 7));
+    const style = (styleSel && styleSel.value) || 'poetic';
+    const brandName = (slBrand && slBrand.title) || state.brandTitle || 'Smart FG Studio';
+
+    btn.disabled = true;
+    const origLabel = btn.textContent;
+    btn.textContent = L('Meracik naskah...', 'Crafting scripts...');
+    if (stEl) stEl.textContent = L('Mencoba AI Gemini online (fallback otomatis ke Offline Composer)...', 'Trying online Gemini AI (auto-fallback to Offline Composer)...');
+
+    let slides = null;
+    let usedOnline = false;
+    try {
+      const rawPrefs = localStorage.getItem('smartlog.v4.unified');
+      const prefs = rawPrefs ? JSON.parse(rawPrefs) : null;
+      const gasUrl = prefs && prefs.cfg && prefs.cfg.gasUrl ? String(prefs.cfg.gasUrl).trim() : '';
+      const appToken = prefs && prefs.cfg && prefs.cfg.appToken ? String(prefs.cfg.appToken).trim() : '';
+      if (gasUrl && navigator.onLine) {
+        const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tm = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, 10000) : 0;
+        try {
+          const styleLbl = style === 'tips' ? 'Edukasi & Tips' : (style === 'promo' ? 'Promo / Booking CTA' : 'Editorial Puitis');
+          const res = await fetch(gasUrl, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'ASK_ASSISTANT',
+              mode: 'storyboard',
+              role: 'owner',
+              appToken,
+              lang: EN ? 'en' : 'id',
+              question: `Buat naskah carousel tepat ${count} slide. Topik: "${fallbackTopic}". Gaya: ${styleLbl}. Bahasa: ${EN ? 'English' : 'Bahasa Indonesia'}. Nama studio: "${brandName}". Kembalikan HANYA JSON array berisi objek {"title","subtitle","quote","footer"} dari Slide 1 (Hook Cover) sampai Slide ${count} (CTA Penutup).`
+            }),
+            signal: ac ? ac.signal : undefined
+          });
+          const data = await res.json();
+          const candidateTxt = data && (data.answer || data.reply || data.text || '');
+          const parsed = parseStoryboardJson(candidateTxt);
+          if (parsed && parsed.length >= 3) {
+            slides = parsed.slice(0, count);
+            usedOnline = true;
+          }
+        } finally {
+          if (tm) clearTimeout(tm);
+        }
+      }
+    } catch (_) {}
+
+    if (!slides || !slides.length) {
+      slides = buildOfflineStoryboard(fallbackTopic, count, style, EN, brandName);
+    }
+
+    // Inject into state.pages WITHOUT deleting existing photos
+    while (state.pages.length < slides.length) {
+      const tplId = state.mode === 'carousel'
+        ? (state.pages.length === 0 ? 'c_cover_full' : 'c_split_2v')
+        : 'm_split_2';
+      state.pages.push(E.createPage(state.mode, tplId));
+    }
+    slides.forEach((sc, idx) => {
+      const pg = state.pages[idx];
+      if (!pg) return;
+      if (sc.title) pg.title = sc.title;
+      if (sc.subtitle) pg.sub = sc.subtitle;
+      if (sc.quote) pg.quote = sc.quote;
+      if (sc.footer) pg.edgeText = sc.footer;
+      if (typeof E.ensurePageLayers === 'function') E.ensurePageLayers(pg);
+    });
+
+    state.activePageIdx = 0;
+    if (typeof pushHistory === 'function') pushHistory(L('Buat Naskah Slide', 'Generate Slide Script'));
+    if (typeof refreshAll === 'function') refreshAll(true);
+    if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+
+    btn.disabled = false;
+    btn.textContent = origLabel;
+    if (stEl) {
+      stEl.textContent = usedOnline
+        ? L(`Selesai via Gemini AI: ${slides.length} slide diterapkan.`, `Done via Gemini AI: ${slides.length} slides applied.`)
+        : L(`Selesai via Composer Offline: ${slides.length} slide diterapkan.`, `Done via Offline Composer: ${slides.length} slides applied.`);
+    }
+    if (typeof showToast === 'function') {
+      showToast(L(`${slides.length} naskah slide diterapkan ke proyek!`, `${slides.length} slide scripts applied to project!`));
+    }
+  }
+
+  const _sbBtn = $('#btnGenerateStoryboard');
+  if (_sbBtn) _sbBtn.addEventListener('click', runStoryboardGenerator);
+  const _sbBox = $('#storyboardAiBox');
+  if (_sbBox) {
+    _sbBox.addEventListener('toggle', () => {
+      const inp = $('#inpSbTopic');
+      if (_sbBox.open && inp && !inp.value.trim()) {
+        const pg = state.pages[state.activePageIdx];
+        inp.value = (pg && (pg.title || pg.location)) || state.projectTitle || '';
+      }
+    });
+  }
+  window.SmartLogStoryboard = { buildOfflineStoryboard, parseStoryboardJson };
 
   window.addEventListener('storage', (e) => {
     if (e.key === 'smartlog.v4.unified' || e.key === 'SL_STUDIO_BRAND') {
@@ -5019,8 +5465,8 @@
       en: ['Style Target Scope', 'Choose whether background, texture, and frame changes apply to this page only, selected pages, or all pages.']
     },
     watermarkStudio: {
-      id: ['Watermark Studio Otomatis', 'Tarik nama/identitas studio secara otomatis dari Pengaturan Smart Log dan tampilkan di tepi halaman.'],
-      en: ['Auto Studio Watermark', 'Automatically pulls your studio brand name from Smart Log Settings onto the page margin.']
+      id: ['Watermark Studio Otomatis', 'Tarik nama/identitas studio secara otomatis dari Pengaturan Smart FG dan tampilkan di tepi halaman.'],
+      en: ['Auto Studio Watermark', 'Automatically pulls your studio brand name from Smart FG Settings onto the page margin.']
     }
   };
   var _hpTmr = null;
@@ -5042,5 +5488,400 @@
     _hpTmr = setTimeout(function(){ if (box.parentNode) box.remove(); }, 7500);
   });
 
+
+  // =====================================================================
+  // v5.7.0: AI Reference Cloner UI Modal, Wireframe Inspector & Append Flow
+  // =====================================================================
+  function applyRefClonerLanguage() {
+    const lblOpen = $('#lblOpenRefCloner');
+    if (lblOpen) lblOpen.textContent = L('Tiru Referensi (AI)', 'Clone Reference (AI)');
+    const btnOpen = $('#btnOpenRefCloner');
+    if (btnOpen) {
+      btnOpen.title = L('Tiru tata letak dari gambar referensi secara lokal (AI Vision)', 'Clone layout from reference images locally (AI Vision)');
+      const ico = btnOpen.querySelector('.rc-launch-ico');
+      if (ico && typeof ic === 'function') ico.innerHTML = ic('sparkles', 13);
+    }
+    if ($('#rcModalTitle')) $('#rcModalTitle').textContent = L('Tiru Referensi (AI Vision)', 'Clone Reference (AI Vision)');
+    if ($('#rcModalSub')) $('#rcModalSub').textContent = L(
+      '100% lokal di perangkat — unggah, seret, atau tempel (Ctrl+V) gambar referensi.',
+      '100% local on-device — upload, drag, or paste (Ctrl+V) reference images.'
+    );
+    if ($('#rcDropTitle')) $('#rcDropTitle').textContent = L('Tarik gambar referensi ke sini atau klik untuk memilih', 'Drop reference images here or click to choose');
+    if ($('#rcDropSub')) $('#rcDropSub').textContent = L('Mendukung JPG, PNG, WebP, HEIC · Tempel langsung dari Pinterest (Ctrl+V / Cmd+V)', 'Supports JPG, PNG, WebP, HEIC · Paste directly from Pinterest (Ctrl+V / Cmd+V)');
+    if ($('#btnRefClonerPick')) $('#btnRefClonerPick').textContent = L('Pilih Gambar Referensi', 'Choose Reference Images');
+    if ($('#lblRcModeAppend')) $('#lblRcModeAppend').textContent = L('Tambahkan ke Slide Berikutnya (Append)', 'Append as Next Slides');
+    if ($('#lblRcModeReplace')) $('#lblRcModeReplace').textContent = L('Ganti Halaman Kosong / Mulai Baru', 'Replace Empty Page / Start Fresh');
+    if ($('#btnRefClonerAddMore')) $('#btnRefClonerAddMore').textContent = L('+ Tambah Referensi Lagi', '+ Add More References');
+    if ($('#btnRefClonerApply')) $('#btnRefClonerApply').textContent = L('Terapkan ke Proyek', 'Apply to Project');
+  }
+
+  function initReferenceClonerUI() {
+    const modal = $('#refClonerModal');
+    const btnOpen = $('#btnOpenRefCloner');
+    if (!modal || !btnOpen) return;
+
+    const drop = $('#refClonerDrop');
+    const input = $('#refClonerInput');
+    const btnPick = $('#btnRefClonerPick');
+    const progWrap = $('#refClonerProgress');
+    const laserBar = $('#rcLaserBar');
+    const progTxt = $('#rcProgTxt');
+    const cardsEl = $('#refClonerCards');
+    const btnAddMore = $('#btnRefClonerAddMore');
+    const btnApply = $('#btnRefClonerApply');
+    const modeAppend = $('#rcModeAppend');
+    const modeReplace = $('#rcModeReplace');
+
+    const items = []; // { id, previewUrl, blueprint, includeText, includeOrnament, saved }
+    let analyzing = false;
+
+    const clearPreviewUrls = () => {
+      while (items.length) {
+        const it = items.pop();
+        if (it && it.previewUrl) {
+          try { URL.revokeObjectURL(it.previewUrl); } catch (_) {}
+        }
+      }
+    };
+
+    const projectHasContent = () => {
+      if (!state.pages || !state.pages.length) return false;
+      return state.pages.some(pg => (pg.slots || []).some(sl => sl && sl.photoId) || (pg.title && pg.title.trim()));
+    };
+
+    const openModal = () => {
+      applyRefClonerLanguage();
+      if (modeAppend && modeReplace) {
+        if (projectHasContent()) modeAppend.checked = true;
+        else modeReplace.checked = true;
+      }
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      renderCards();
+    };
+
+    const closeModal = () => {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    };
+
+    const renderCards = () => {
+      if (!cardsEl) return;
+      cardsEl.innerHTML = '';
+      if (btnAddMore) btnAddMore.hidden = items.length === 0;
+      if (btnApply) btnApply.disabled = analyzing || items.length === 0;
+
+      items.forEach((item, idx) => {
+        const bp = item.blueprint;
+        const card = document.createElement('div');
+        card.className = 'rc-card';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'rc-wire-wrap';
+        const img = document.createElement('img');
+        img.src = item.previewUrl;
+        img.alt = bp.sourceName || 'Reference';
+        wrap.appendChild(img);
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 100 100');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.classList.add('rc-wire-svg');
+
+        // Photo slot boxes (interactive drag)
+        (bp.slots || []).forEach((sl, sIdx) => {
+          const r = sl.rect;
+          const rectEl = document.createElementNS(svgNS, 'rect');
+          rectEl.setAttribute('x', String(r[0] * 100));
+          rectEl.setAttribute('y', String(r[1] * 100));
+          rectEl.setAttribute('width', String(r[2] * 100));
+          rectEl.setAttribute('height', String(r[3] * 100));
+          rectEl.classList.add('rc-slot-box');
+
+          let dragStart = null;
+          rectEl.addEventListener('pointerdown', (ev) => {
+            ev.stopPropagation();
+            const bounds = wrap.getBoundingClientRect();
+            dragStart = { x: ev.clientX, y: ev.clientY, rx: r[0], ry: r[1], bw: bounds.width, bh: bounds.height };
+            rectEl.setPointerCapture(ev.pointerId);
+          });
+          rectEl.addEventListener('pointermove', (ev) => {
+            if (!dragStart) return;
+            const dx = (ev.clientX - dragStart.x) / Math.max(1, dragStart.bw);
+            const dy = (ev.clientY - dragStart.y) / Math.max(1, dragStart.bh);
+            r[0] = Math.max(0, Math.min(1 - r[2], Math.round((dragStart.rx + dx) * 1000) / 1000));
+            r[1] = Math.max(0, Math.min(1 - r[3], Math.round((dragStart.ry + dy) * 1000) / 1000));
+            rectEl.setAttribute('x', String(r[0] * 100));
+            rectEl.setAttribute('y', String(r[1] * 100));
+            const delBtn = wrap.querySelector(`[data-rc-del-slot="${idx}:${sIdx}"]`);
+            if (delBtn) {
+              delBtn.style.left = ((r[0] + r[2]) * 100) + '%';
+              delBtn.style.top = (r[1] * 100) + '%';
+            }
+          });
+          rectEl.addEventListener('pointerup', () => { dragStart = null; });
+          rectEl.addEventListener('pointercancel', () => { dragStart = null; });
+          svg.appendChild(rectEl);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'rc-slot-del';
+          delBtn.textContent = '×';
+          delBtn.dataset.rcDelSlot = `${idx}:${sIdx}`;
+          delBtn.title = L('Hapus slot ini', 'Remove this slot');
+          delBtn.style.left = ((r[0] + r[2]) * 100) + '%';
+          delBtn.style.top = (r[1] * 100) + '%';
+          delBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (bp.slots.length <= 1) return;
+            bp.slots.splice(sIdx, 1);
+            renderCards();
+          });
+          wrap.appendChild(delBtn);
+        });
+
+        // Text zone overlay (green)
+        if (item.includeText && bp.typography && bp.typography.hasTitle && bp.typography.zone) {
+          const z = bp.typography.zone;
+          const tz = document.createElementNS(svgNS, 'rect');
+          tz.setAttribute('x', String(z[0] * 100));
+          tz.setAttribute('y', String(z[1] * 100));
+          tz.setAttribute('width', String(z[2] * 100));
+          tz.setAttribute('height', String(Math.max(4, z[3] * 100)));
+          tz.setAttribute('fill', 'rgba(16,185,129,.20)');
+          tz.setAttribute('stroke', '#10b981');
+          tz.setAttribute('stroke-width', '1.4');
+          svg.appendChild(tz);
+        }
+
+        // Ornament indicator (yellow)
+        if (item.includeOrnament && bp.ornaments && bp.ornaments.stickerId && bp.ornaments.stickerId !== 'none') {
+          const or = document.createElementNS(svgNS, 'rect');
+          or.setAttribute('x', '78');
+          or.setAttribute('y', '4');
+          or.setAttribute('width', '16');
+          or.setAttribute('height', '13');
+          or.setAttribute('fill', 'rgba(245,158,11,.24)');
+          or.setAttribute('stroke', '#f59e0b');
+          or.setAttribute('stroke-width', '1.4');
+          svg.appendChild(or);
+        }
+
+        wrap.insertBefore(svg, wrap.children[1]);
+        card.appendChild(wrap);
+
+        const hasBw = (bp.slots || []).some(s => s.filter === 'bw' || s.filter === 'noir');
+        const meta = document.createElement('div');
+        meta.className = 'rc-meta';
+        meta.innerHTML = `<span class="rc-badge is-match">${bp.confidenceScore}% Match</span>`
+          + `<span class="rc-swatch" style="background:${escHtml(bp.colorDna ? bp.colorDna.bgColor : '#fff')}" title="${escHtml(bp.colorDna ? bp.colorDna.bgColor : '')}"></span>`
+          + `<span class="rc-badge">${bp.slots.length} Slot</span>`
+          + `<span class="rc-badge">${hasBw ? 'B&amp;W' : 'Color'}</span>`;
+        card.appendChild(meta);
+
+        const toggles = document.createElement('div');
+        toggles.className = 'rc-toggles';
+        toggles.innerHTML = `<label><input type="checkbox" data-rc-tog-txt="${idx}" ${item.includeText ? 'checked' : ''}><span>${L('Teks', 'Text')}</span></label>`
+          + `<label><input type="checkbox" data-rc-tog-orn="${idx}" ${item.includeOrnament ? 'checked' : ''}><span>${L('Ornamen', 'Ornament')}</span></label>`;
+        toggles.querySelector(`[data-rc-tog-txt="${idx}"]`).addEventListener('change', (ev) => {
+          item.includeText = ev.target.checked;
+          renderCards();
+        });
+        toggles.querySelector(`[data-rc-tog-orn="${idx}"]`).addEventListener('change', (ev) => {
+          item.includeOrnament = ev.target.checked;
+          renderCards();
+        });
+        card.appendChild(toggles);
+
+        const actions = document.createElement('div');
+        actions.className = 'rc-card-actions';
+        const btnSave = document.createElement('button');
+        btnSave.type = 'button';
+        btnSave.className = 'btn sm';
+        btnSave.textContent = item.saved ? L('Tersimpan ✓', 'Saved ✓') : L('Simpan Layout', 'Save Layout');
+        btnSave.disabled = !!item.saved;
+        btnSave.addEventListener('click', () => {
+          const RC = window.SmartLogReferenceCloner;
+          if (!RC || typeof RC.blueprintToCustomTemplate !== 'function') return;
+          const customTpl = RC.blueprintToCustomTemplate(bp, state.mode, L('Ref Klon #', 'Ref Clone #') + (idx + 1));
+          if (E.TEMPLATES && Array.isArray(E.TEMPLATES[state.mode])) {
+            E.TEMPLATES[state.mode].push(customTpl);
+          }
+          persistPresetLibrary();
+          item.saved = true;
+          renderCards();
+          if (typeof refreshAll === 'function') refreshAll(true);
+        });
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn sm is-del';
+        btnDel.textContent = '×';
+        btnDel.title = L('Hapus kartu referensi', 'Remove reference card');
+        btnDel.addEventListener('click', () => {
+          try { URL.revokeObjectURL(item.previewUrl); } catch (_) {}
+          items.splice(idx, 1);
+          renderCards();
+        });
+        actions.appendChild(btnSave);
+        actions.appendChild(btnDel);
+        card.appendChild(actions);
+
+        cardsEl.appendChild(card);
+      });
+    };
+
+    const ingestFiles = async (fileList) => {
+      const RC = window.SmartLogReferenceCloner;
+      if (!RC || typeof RC.analyzeBatch !== 'function') return;
+      const files = Array.from(fileList || []).filter(f => f && /^image\//i.test(f.type || 'image/jpeg'));
+      if (!files.length) return;
+
+      analyzing = true;
+      if (btnApply) btnApply.disabled = true;
+      if (progWrap) progWrap.hidden = false;
+      if (laserBar) laserBar.style.width = '8%';
+      if (progTxt) progTxt.textContent = L(`Membedah 0/${files.length} referensi…`, `Analyzing 0/${files.length} references…`);
+
+      try {
+        const bps = await RC.analyzeBatch(files, { mode: state.mode }, (done, total) => {
+          const pct = Math.round((done / Math.max(1, total)) * 100);
+          if (laserBar) laserBar.style.width = pct + '%';
+          if (progTxt) progTxt.textContent = L(`Membedah ${done}/${total} referensi…`, `Analyzing ${done}/${total} references…`);
+        });
+        bps.forEach((bp, i) => {
+          const url = URL.createObjectURL(files[i]);
+          items.push({
+            id: bp.id,
+            previewUrl: url,
+            blueprint: bp,
+            includeText: !!(bp.typography && bp.typography.hasTitle),
+            includeOrnament: state.mode !== 'magazine' && !!(bp.ornaments && bp.ornaments.stickerId && bp.ornaments.stickerId !== 'none'),
+            saved: false
+          });
+        });
+        if (items.length >= 2 && typeof RC.harmonizeBatchDNA === 'function') {
+          const harm = RC.harmonizeBatchDNA(items.map(it => it.blueprint));
+          items.forEach((it, i) => { it.blueprint = harm[i]; });
+        }
+      } catch (err) {
+        if (progTxt) progTxt.textContent = (err && err.message) ? err.message : L('Gagal memproses gambar referensi', 'Failed to analyze reference image');
+      } finally {
+        analyzing = false;
+        setTimeout(() => { if (progWrap && !analyzing) progWrap.hidden = true; }, 350);
+        renderCards();
+      }
+    };
+
+    const applyToProject = () => {
+      const RC = window.SmartLogReferenceCloner;
+      if (!RC || !items.length) return;
+      const isAppend = !(modeReplace && modeReplace.checked);
+
+      const usedPhotoIds = new Set();
+      if (isAppend) {
+        (state.pages || []).forEach(pg => (pg.slots || []).forEach(sl => {
+          if (sl && sl.photoId) usedPhotoIds.add(sl.photoId);
+        }));
+      }
+      const availablePhotos = (state.photos || []).filter(ph => ph && !usedPhotoIds.has(ph.id));
+
+      const preparedBps = items.map(it => ({
+        ...it.blueprint,
+        typography: {
+          ...it.blueprint.typography,
+          hasTitle: it.includeText ? !!(it.blueprint.typography && it.blueprint.typography.hasTitle) : false
+        },
+        ornaments: it.includeOrnament
+          ? it.blueprint.ornaments
+          : { ...(it.blueprint.ornaments || {}), stickerId: 'none' }
+      }));
+
+      const clonedPages = RC.buildClonedPages(preparedBps, availablePhotos, state.mode, {});
+      clonedPages.forEach(pg => {
+        if (pg.customTemplate && E.TEMPLATES && Array.isArray(E.TEMPLATES[state.mode])) {
+          const exists = E.TEMPLATES[state.mode].some(t => t.id === pg.customTemplate.id);
+          if (!exists) E.TEMPLATES[state.mode].push(pg.customTemplate);
+        }
+        if (typeof E.ensurePageLayers === 'function') {
+          E.ensurePageLayers(pg, pg.customTemplate || E.getTemplate(state.mode, pg.tplId));
+        }
+      });
+
+      const startIdx = isAppend ? state.pages.length : 0;
+      if (isAppend) state.pages.push(...clonedPages);
+      else state.pages = clonedPages;
+
+      state.activePageIdx = Math.max(0, Math.min(startIdx, state.pages.length - 1));
+      pushHistory(L(`Tiru Referensi (${clonedPages.length} Slide)`, `Clone Reference (${clonedPages.length} Slides)`));
+      closeModal();
+      clearPreviewUrls();
+      refreshAll(true);
+      scheduleAutoSave();
+
+      requestAnimationFrame(() => {
+        const thumbs = document.querySelectorAll('#pageStrip .pg-thumb');
+        for (let i = startIdx; i < thumbs.length; i++) {
+          thumbs[i].classList.remove('rc-stagger-in');
+          thumbs[i].style.animationDelay = ((i - startIdx) * 45) + 'ms';
+          void thumbs[i].offsetWidth;
+          thumbs[i].classList.add('rc-stagger-in');
+        }
+      });
+    };
+
+    btnOpen.addEventListener('click', openModal);
+    modal.querySelectorAll('[data-rc-close="1"]').forEach(el => el.addEventListener('click', closeModal));
+    if (btnPick && input) btnPick.addEventListener('click', (e) => { e.stopPropagation(); input.click(); });
+    if (btnAddMore && input) btnAddMore.addEventListener('click', () => input.click());
+    if (drop && input) {
+      drop.addEventListener('click', () => input.click());
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        drop.classList.remove('is-over');
+        if (e.dataTransfer && e.dataTransfer.files) ingestFiles(e.dataTransfer.files);
+      });
+    }
+    if (input) {
+      input.addEventListener('change', () => {
+        if (input.files && input.files.length) ingestFiles(input.files);
+        input.value = '';
+      });
+    }
+    if (btnApply) btnApply.addEventListener('click', applyToProject);
+
+    // Ctrl+V / Cmd+V clipboard image paste while modal is open
+    document.addEventListener('paste', (e) => {
+      if (modal.hidden) return;
+      const clip = e.clipboardData;
+      if (!clip || !clip.items) return;
+      const imgFiles = [];
+      for (const item of clip.items) {
+        if (item.kind === 'file' && /^image\//i.test(item.type)) {
+          const f = item.getAsFile();
+          if (f) imgFiles.push(f);
+        }
+      }
+      if (imgFiles.length) {
+        e.preventDefault();
+        ingestFiles(imgFiles);
+      }
+    });
+
+    // Escape closes modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.hidden) {
+        e.preventDefault();
+        closeModal();
+      }
+    });
+
+    applyRefClonerLanguage();
+  }
+
+  initReferenceClonerUI();
   bootStudio();
 })();

@@ -8,14 +8,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" id="appAppleTitle" content="Smart Log">
+<meta name="apple-mobile-web-app-title" id="appAppleTitle" content="Smart FG">
 <meta name="theme-color" id="appThemeColor" content="#121216">
 <link rel="icon" id="appFavicon" href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
 <link rel="apple-touch-icon" id="appTouchIcon" href="./assets/icon-192.png">
 <link rel="manifest" id="appManifest" href="./manifest.json">
-<title>Smart Log &amp; Studio Suite V2</title>
-<script src="./vendor/chart.umd.min.js?v=5.6.6"></script>
-<link rel="stylesheet" href="./css/app.css?v=5.6.6">
+<title>Smart FG &amp; Studio Suite V2</title>
+<script src="./vendor/chart.umd.min.js?v=5.8.5"></script>
+<link rel="stylesheet" href="./css/app.css?v=5.8.5">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -82,7 +82,7 @@ window.goSortirSmooth = function(e) {
   </div>
   <div class="ls-sign">
     <div class="dot-wave" style="transform:scale(.82)" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-    <div class="ls-brand">SMART LOG</div>
+    <div class="ls-brand">SMART FG</div>
     <div class="ls-sub">by KHAF PROJECT</div>
   </div>
 </div>
@@ -103,16 +103,16 @@ window.goSortirSmooth = function(e) {
 <div class="notif-stack" id="nstack" aria-live="polite"></div>
 
 <script src="./js/device-profiler.js"></script>
-<script src="./js/storage-meter.js?v=5.6.6"></script>
+<script src="./js/storage-meter.js?v=5.8.5"></script>
 <script src="./js/defaults.js"></script>
 <script src="./js/calc-engine.js"></script>
 <script src="./js/canvas-export.js"></script>
-<script src="./js/ai-assistant.js?v=5.6.6"></script>
-<script src="./js/app-sync.js?v=5.6.6"></script>
-<script src="./js/app-views-core.js?v=5.6.6"></script>
-<script src="./js/app-views-tools.js?v=5.6.6"></script>
-<script src="./js/app-events.js?v=5.6.6"></script>
-<script src="./js/app-diag.js?v=5.6.6"></script>
+<script src="./js/ai-assistant.js?v=5.8.5"></script>
+<script src="./js/app-sync.js?v=5.8.5"></script>
+<script src="./js/app-views-core.js?v=5.8.5"></script>
+<script src="./js/app-views-tools.js?v=5.8.5"></script>
+<script src="./js/app-events.js?v=5.8.5"></script>
+<script src="./js/app-diag.js?v=5.8.5"></script>
 <script>
 (()=>{
 'use strict';
@@ -123,7 +123,7 @@ const Validate = {
   gasUrl(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '5.6.6';
+const APP_VERSION = '5.8.5';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -335,7 +335,7 @@ const BRAND_REC_DOTS = [
   { id:'none', name:'Nonaktif' }
 ];
 function defaultBrand() {
-  return { mode:'preset', presetId:'cam', dotColor:'#EF4444', customDataUrl:'', title:'SMART LOG', subtitle:'by KHAF PROJECT' };
+  return { mode:'preset', presetId:'cam', dotColor:'#EF4444', customDataUrl:'', title:'SMART FG', subtitle:'by KHAF PROJECT' };
 }
 function getBrand() {
   if (!S) return defaultBrand();
@@ -349,7 +349,7 @@ function getBrand() {
       presetId: c.brandPreset || 'cam',
       dotColor: c.brandRecDot || '#EF4444',
       customDataUrl: legacyUrl,
-      title: c.launchTitle || 'SMART LOG',
+      title: c.launchTitle || 'SMART FG',
       subtitle: c.launchSub || 'by KHAF PROJECT'
     };
   }
@@ -369,7 +369,7 @@ function syncBrandMirrors() {
   S.cfg.brandRecDot = b.dotColor;
   S.cfg.brandIcon = b.mode === 'upload' && b.customDataUrl ? 'logo' : 'cam';
   S.cfg.brandLogo = b.mode === 'upload' ? (b.customDataUrl || '') : '';
-  S.cfg.launchTitle = b.title || 'SMART LOG';
+  S.cfg.launchTitle = b.title || 'SMART FG';
   S.cfg.launchSub = b.subtitle || 'by KHAF PROJECT';
   S.vendor.logoImg = b.mode === 'upload' && b.customDataUrl ? b.customDataUrl : '';
 }
@@ -523,6 +523,9 @@ let C_FREE = {
 let C_VOL = {
   title:'', svc:'', client:'', n:'', availHours:'', extraAssist:'', planPerPerson:'', rentId:'', rentDays:''
 };
+let C_BND = {
+  title:'', client:'', items:['','','',''], ohSavePct:20, transportSaveRp:'', discountPct:10
+};
 
 function safeStorageGet(key, fallback) { return syncApi ? syncApi.safeStorageGet(key, fallback) : fallback; }
 function safeStorageSet(key, val) { return syncApi ? syncApi.safeStorageSet(key, val) : false; }
@@ -555,6 +558,7 @@ function load() {
       if (cs.C_JOB) C_JOB = Object.assign(C_JOB, cs.C_JOB);
       if (cs.C_FREE) C_FREE = Object.assign(C_FREE, cs.C_FREE);
       if (cs.C_VOL) C_VOL = Object.assign(C_VOL, cs.C_VOL);
+      if (cs.C_BND) C_BND = Object.assign(C_BND, cs.C_BND);
     }
   } catch (e) {}
 }
@@ -569,7 +573,7 @@ function updateSaveBadge(saving=false) {
 }
 function saveCalcSim() {
   if (IS_PUBLIC_BIO_MODE) return;
-  try { localStorage.setItem(CALC_SIM_KEY, JSON.stringify({ C_JOB, C_FREE, C_VOL })); } catch (e) {}
+  try { localStorage.setItem(CALC_SIM_KEY, JSON.stringify({ C_JOB, C_FREE, C_VOL, C_BND })); } catch (e) {}
 }
 function save(syncReason='') {
   try {
@@ -651,6 +655,7 @@ const getSetupMetrics = () => window.SmartLogCalc.getSetupMetrics(S);
 const computeMandiri = (inp, m) => window.SmartLogCalc.computeMandiri(S, inp, m);
 const computeFreelance = (inp, m) => window.SmartLogCalc.computeFreelance(S, inp, m);
 const computeVolume = (inp, m) => window.SmartLogCalc.computeVolume(S, inp, m);
+const computeBundling = (inp, m) => window.SmartLogCalc.computeBundling(S, inp, m);
 
 /* Business Audit & SOP Alerts */
 function getSystemAlertsAndSOPs() {
@@ -950,7 +955,7 @@ function syncLaunchScreenVisuals() {
     const box = document.getElementById('lsLogoBox');
     const brEl = document.querySelector('#app-launch-screen .ls-brand');
     const sbEl = document.querySelector('#app-launch-screen .ls-sub');
-    if (brEl) brEl.textContent = b.title || 'SMART LOG';
+    if (brEl) brEl.textContent = b.title || 'SMART FG';
     if (sbEl) sbEl.textContent = b.subtitle || 'by KHAF PROJECT';
     if (box) {
       const inner = (b.mode === 'upload' && b.customDataUrl)
@@ -1048,11 +1053,11 @@ function syncStudioBrandCache() {
           : (rawMb.theme === 'dark' ? rawMb : findMoodboard(c.lastDarkMoodboard || 'studio-default')))
       : null;
     const acc = (c.acc || '#7C3AED').trim();
-    const tabTitle = (c.tabTitle || c.brandName || b.title || 'Smart Log').trim();
+    const tabTitle = (c.tabTitle || c.brandName || b.title || 'Smart FG').trim();
     const isDefNm = s => !s || /^smart\s*log(\s*studio)?$/i.test(String(s).trim());
-    const backTitle = (!isDefNm(c.brandName) ? c.brandName : (!isDefNm(b.title) ? b.title : (!isDefNm(c.tabTitle) ? c.tabTitle : (c.brandName || b.title || 'Smart Log')))).trim();
+    const backTitle = (!isDefNm(c.brandName) ? c.brandName : (!isDefNm(b.title) ? b.title : (!isDefNm(c.tabTitle) ? c.tabTitle : (c.brandName || b.title || 'Smart FG')))).trim();
     const payload = {
-      title: (c.brandName || b.title || 'SMART LOG STUDIO').trim(),
+      title: (c.brandName || b.title || 'SMART FG STUDIO').trim(),
       sub: b.subtitle || '',
       tabTitle,
       backTitle,
@@ -1084,7 +1089,7 @@ function syncStudioBrandCache() {
 function applyTabBranding() {
   if (typeof syncStudioBrandCache === 'function') syncStudioBrandCache();
   try {
-    const title = (S.cfg.tabTitle || S.cfg.brandName || 'Smart Log').trim();
+    const title = (S.cfg.tabTitle || S.cfg.brandName || 'Smart FG').trim();
     document.title = title;
     const at = $('#appAppleTitle'); if (at) at.setAttribute('content', title);
     const tc = $('#appThemeColor'); if (tc) tc.setAttribute('content', document.documentElement.dataset.theme === 'dark' ? '#18181f' : '#efeafb');
@@ -1290,7 +1295,7 @@ viewsCoreApi = window.SmartLogAppViewsCore.init({
   $, ic, L, t, tStatus, rp, hp, pct, esc, fmtNum, fmtInp, fmtInvDate, parseRp,
   localDateStr, normCat, emptyState, getBrand, renderBrandBadgeHtml, HERO_GRADS,
   STD_CATS, Validate, getDeviceProf, getSystemAlertsAndSOPs, getSetupMetrics,
-  computeMandiri, computeFreelance, computeVolume, calcCrewEstimate,
+  computeMandiri, computeFreelance, computeVolume, computeBundling, calcCrewEstimate,
   computeJobOhShare, getSvcsForMode, getFreelanceBenchmark, calcInvTotals,
   syncMobileIslandState, CloudAdapter, pushStack, logDiag, save, saveCalcSim,
   render: () => render(),
@@ -1310,6 +1315,7 @@ viewsCoreApi = window.SmartLogAppViewsCore.init({
   get C_JOB() { return C_JOB; },
   get C_FREE() { return C_FREE; },
   get C_VOL() { return C_VOL; },
+  get C_BND() { return C_BND; },
   get LOG_LOADING() { return LOG_LOADING; },
   get ACTIVE_CLIENT_ID() { return ACTIVE_CLIENT_ID; },
   get ACTIVE_PID() { return ACTIVE_PID; },
@@ -1483,6 +1489,7 @@ eventsApi = window.SmartLogAppEvents.init({
   computeMandiri,
   computeFreelance,
   computeVolume,
+  computeBundling,
   calcCrewEstimate,
   computeJobOhShare,
   getSvcsForMode,
@@ -1570,6 +1577,7 @@ eventsApi = window.SmartLogAppEvents.init({
   get C_FREE() { return C_FREE; }, set C_FREE(v) { C_FREE = v; },
   get C_JOB() { return C_JOB; }, set C_JOB(v) { C_JOB = v; },
   get C_VOL() { return C_VOL; }, set C_VOL(v) { C_VOL = v; },
+  get C_BND() { return C_BND; }, set C_BND(v) { C_BND = v; },
   get DEFERRED_INSTALL_PROMPT() { return DEFERRED_INSTALL_PROMPT; }, set DEFERRED_INSTALL_PROMPT(v) { DEFERRED_INSTALL_PROMPT = v; },
   get DIAG_FILTER() { return DIAG_FILTER; }, set DIAG_FILTER(v) { DIAG_FILTER = v; },
   get EDIT_BOOKING_ID() { return EDIT_BOOKING_ID; }, set EDIT_BOOKING_ID(v) { EDIT_BOOKING_ID = v; },

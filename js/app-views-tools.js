@@ -1,4 +1,4 @@
-/* Smart Log V2 — Operational Views, Assistant, Summary, Settings & Modals (v4.5.6) */
+/* Smart FG V2 — Operational Views, Assistant, Summary, Settings & Modals (v4.5.6) */
 (function (global) {
   'use strict';
 
@@ -366,8 +366,8 @@ const FAQ_KB = [
     `Fokus utama kami di area ${S.cfg.wilayah} (${S.vendor.addr}) dan sekitarnya, namun tetap terbuka untuk luar kota maupun seluruh Indonesia dengan penyesuaian biaya perjalanan (${rp(S.cfg.tarifTransportKm)}/km).`
   ]},
   { id:'hours', kw:['jam berapa','jam operasional','customer service','sabtu','minggu','tanggal merah','buka','online sekarang','di luar jam kerja'], ans:()=>[
-    `Untuk pemotretan & acara, tim kami justru aktif melayani di hari Sabtu, Minggu, dan tanggal merah (sesuai booking). Layanan chat admin aktif setiap hari pukul 08.00–20.00 WIB; pesan di luar jam kerja tetap boleh ditinggalkan dan akan dibalas secepatnya.`,
-    `Admin online di jam kerja 08.00–20.00 WIB, sedangkan jadwal liputan tetap buka di akhir pekan & hari libur. Silakan tinggalkan detail tanggal & kebutuhan acaramu ya!`
+    L(`Untuk pemotretan & acara, tim kami justru aktif melayani di hari Sabtu, Minggu, dan tanggal merah (sesuai booking). Layanan chat admin aktif setiap hari pukul 08.00–20.00 WIB; pesan di luar jam kerja tetap boleh ditinggalkan dan akan dibalas secepatnya.`, `For photoshoots & events, our team actively serves Saturdays, Sundays, and public holidays (by booking). Admin chat is open daily from 08:00–20:00 WIB; after-hours messages are welcome and will be answered as soon as possible.`),
+    L(`Admin online di jam kerja 08.00–20.00 WIB, sedangkan jadwal liputan tetap buka di akhir pekan & hari libur. Silakan tinggalkan detail tanggal & kebutuhan acaramu ya!`, `Admin is online from 08:00–20:00 WIB, while event coverage remains open on weekends & holidays. Feel free to leave your date & event details!`)
   ]},
   { id:'portfolio', kw:['portofolio','contoh hasil','hasil pekerjaan','berapa lama berjalan'], ans:()=>[
     `Contoh hasil karya & update terbaru ${S.vendor.name} bisa dilihat langsung di Instagram ${S.vendor.ig} atau hubungi ${S.vendor.email}. Saat ini ada ${S.jobs.length} proyek aktif tercatat di sistem kami.`
@@ -384,7 +384,7 @@ const FAQ_KB = [
     `Kami sangat fleksibel untuk UMKM, pemesanan massal (paket Volume seperti sekolah/kampus mulai ${rp(S.katalogVolume[0]?.printCost||3000)}/cetak), maupun penawaran *custom* sesuai budget—caranya dengan menyesuaikan durasi jam & jumlah output tanpa mengorbankan kualitas.`
   ]},
   { id:'tax_included', kw:['termasuk pajak','biaya tambahan','perpanjangan tahunan','minimal order','durasi kontrak','free trial','gratis'], ans:()=>[
-    `Aplikasi Smart Log ini 100% gratis dipakai tanpa biaya langganan tahunan/bulanan! Untuk pemesanan jasa foto, pajak saat ini diset ${pct(S.cfg.pajak)} dan potensi biaya tambahan hanya jika ada request luar kota/overtime/ekstra cetak sesuai kesepakatan awal.`
+    `Aplikasi Smart FG ini 100% gratis dipakai tanpa biaya langganan tahunan/bulanan! Untuk pemesanan jasa foto, pajak saat ini diset ${pct(S.cfg.pajak)} dan potensi biaya tambahan hanya jika ada request luar kota/overtime/ekstra cetak sesuai kesepakatan awal.`
   ]},
 
   // 3. Pemesanan & Alur Kerja
@@ -405,13 +405,13 @@ const FAQ_KB = [
 
   // 5 & 6. Penggunaan Web, Akun, Teknis & Troubleshooting
   { id:'account_app', kw:['daftar akun','otp','lupa password','ubah alamat email','android','play store','ios','app store','hapus akun'], ans:()=>[
-    `Smart Log V2 dirancang berjalan langsung di browser HP maupun Laptop (tanpa perlu install dari Play Store/App Store dan tanpa registrasi OTP/password yang ribet!). Data tersimpan aman di perangkatmu dan mode Owner bisa dikunci dengan PIN di Pengaturan → Profil.`
+    L(`Smart FG V2 dirancang berjalan langsung di browser HP maupun Laptop (tanpa perlu install dari Play Store/App Store dan tanpa registrasi OTP/password yang ribet!). Data tersimpan aman di perangkatmu dan mode Owner bisa dikunci dengan PIN di Pengaturan → Profil.`, `Smart FG V2 runs directly in mobile and desktop browsers (no Play Store/App Store install or OTP/password signup required!). Your data stays safely on your device, and Owner mode can be PIN-locked under Settings → Profile.`)
   ]},
   { id:'offline_backup', kw:['offline','tanpa internet','hilang','pulihkan','restore','backup','cadangan','riwayat transaksi','unduh bukti'], ans:()=>[
-    `Ya, aplikasi ini **100% bisa dipakai offline** karena data disimpan di cache lokal browser! Jika ada job yang terhapus, kamu bisa memulihkannya lewat **Pengaturan → Kelola Data & Cloud → Trash (Recycle Bin)** (${S.trash.length} item di sampah), atau melakukan Export/Import JSON, Excel (.xls), CSV, dan sinkronisasi Google Sheets.`
+    L(`Ya, aplikasi ini **100% bisa dipakai offline** karena data disimpan di cache lokal browser! Jika ada job yang terhapus, kamu bisa memulihkannya lewat **Pengaturan → Kelola Data & Cloud → Trash (Recycle Bin)** (${S.trash.length} item di sampah), atau melakukan Export/Import JSON, Excel (.xls), CSV, dan sinkronisasi Google Sheets.`, `Yes, this app works **100% offline** because data is stored in your browser's local cache! Deleted jobs can be restored via **Settings → Data & Cloud → Trash (Recycle Bin)** (${S.trash.length} items in trash), or via JSON, Excel (.xls), CSV export/import and Google Sheets sync.`)
   ]},
   { id:'troubleshoot', kw:['error','login','upload gagal','ukuran file','loading','lambat','berantakan','notifikasi','browser','maintenance','laporkan bug','panduan','tutorial'], ans:()=>[
-    `Tips Troubleshooting Cepat:\n• Gunakan browser modern (Chrome, Edge, atau Safari terbaru).\n• Gambar unggahan otomatis dikompres agar ringan di penyimpanan lokal (maks. ~5 MB total cache).\n• Cek panduan langkah demi langkah & kamus istilah lengkap di menu **Pusat Bantuan**, atau jalankan **Self-Check** di **Pengaturan → Kelola Data & Cloud**.`
+    L(`Tips Troubleshooting Cepat:\n• Gunakan browser modern (Chrome, Edge, atau Safari terbaru).\n• Gambar unggahan otomatis dikompres agar ringan di penyimpanan lokal (maks. ~5 MB total cache).\n• Cek panduan langkah demi langkah & kamus istilah lengkap di menu **Pusat Bantuan**, atau jalankan **Self-Check** di **Pengaturan → Kelola Data & Cloud**.`, `Quick Troubleshooting Tips:\n• Use an up-to-date modern browser (Chrome, Edge, or Safari).\n• Uploaded images are automatically compressed to keep local storage light (~5 MB total cache limit).\n• Check the step-by-step guide & glossary under **Help Center**, or run **Self-Check** in **Settings → Data & Cloud**.`)
   ]},
 
   // 7. Revisi, Garansi & Hak Cipta
@@ -421,7 +421,7 @@ const FAQ_KB = [
 
   // 8. Keamanan Data & Privasi
   { id:'privacy_sec', kw:['aman','privasi','pihak ketiga','nda','terenkripsi','2fa','diretas','server mana','penghapusan seluruh data'], ans:()=>[
-    `Privasi datamu sangat terjaga karena seluruh catatan keuangan & klien tersimpan **langsung di perangkatmu sendiri** (dan jika kamu aktifkan sinkronisasi Google Sheets, tersimpan di Google Drive pribadimu sendiri—tidak dijual atau dikirim ke server pihak ketiga mana pun). Kamu bisa menghapus seluruh data kapan saja lewat **Pengaturan → Reset Data**.`
+    L(`Privasi datamu sangat terjaga karena seluruh catatan keuangan & klien tersimpan **langsung di perangkatmu sendiri** (dan jika kamu aktifkan sinkronisasi Google Sheets, tersimpan di Google Drive pribadimu sendiri—tidak dijual atau dikirim ke server pihak ketiga mana pun). Kamu bisa menghapus seluruh data kapan saja lewat **Pengaturan → Reset Data**.`, `Your privacy is well protected because all financial & client records stay **directly on your own device** (and if you enable Google Sheets sync, they stay inside your own Google Drive—never sold or sent to third-party servers). You can erase all data anytime via **Settings → Reset Data**.`)
   ]},
 
   // 9. Kemitraan, Reseller & Karir
@@ -742,6 +742,93 @@ function renderSummary() {
       return `<tr><td><b>${esc(r.ym)}</b></td><td class="num">${r.cnt}</td><td class="num">${rp(r.inc)}</td><td class="num">${rp(r.net)}</td><td><span class="bdg ${st[0]}">${st[1]}</span></td></tr>`;
     }).join('')||`<tr><td colspan="5" class="mu">${L('Belum ada data bulanan.','No monthly data yet.')}</td></tr>`}</tbody></table></div></div>`;
   })()}
+    ${(()=>{
+      const m = (typeof getSetupMetrics === 'function' ? getSetupMetrics() : null) || { totalOverhead: 0, gearDepr: 0 };
+      const ohOnly = (S.overhead || []).filter(o => o && o.active).reduce((a, b) => a + (+b.amount || 0), 0);
+      const deprMo = Number(m.gearDepr) || 0;
+      const bepMo = ohOnly + deprMo;
+      const allJ = Array.isArray(S.jobs) ? S.jobs : [];
+      const allB = Array.isArray(S.bookings) ? S.bookings : [];
+      const kat = Array.isArray(S.katalogLayanan) ? S.katalogLayanan : [];
+      const jobIdSet = new Set(allJ.map(j => j && j.id).filter(Boolean));
+      const estBookingVal = (b) => {
+        const direct = Number(b.income || b.price || b.total || b.amount || 0);
+        if (direct > 0) return direct;
+        const svcNm = String(b.svc || '').trim().toLowerCase();
+        if (svcNm) {
+          const hit = kat.find(k => String(k.name || '').trim().toLowerCase() === svcNm);
+          if (hit && Number(hit.publicPrice) > 0) return Number(hit.publicPrice);
+        }
+        const tl = String(b.title || '').toLowerCase();
+        const hitTitle = kat.find(k => k.name && tl.includes(String(k.name).toLowerCase()));
+        return hitTitle ? (Number(hitTitle.publicPrice) || 0) : 0;
+      };
+      const nowD = new Date();
+      const locale = S.lang === 'en' ? 'en-US' : 'id-ID';
+      const months = [];
+      for (let i = 0; i < 12; i++) {
+        const dt = new Date(nowD.getFullYear(), nowD.getMonth() + i, 1);
+        const ym = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+        const lbl = dt.toLocaleDateString(locale, { month: 'short', year: '2-digit' });
+        const realized = allJ
+          .filter(j => j && String(j.eventDate || '').slice(0, 7) === ym)
+          .reduce((a, b) => a + (+b.income || 0), 0);
+        const projected = allB
+          .filter(b => b && String(b.date || '').slice(0, 7) === ym && b.status !== 'Batal' && b.status !== 'Dibayar' && !(b.jobId && jobIdSet.has(b.jobId)))
+          .reduce((a, b) => a + estBookingVal(b), 0);
+        const total = realized + projected;
+        const diffBep = total - bepMo;
+        const isLow = bepMo > 0 ? total < bepMo : total === 0;
+        const isPeak = bepMo > 0 ? total >= bepMo * 1.5 : total > 0;
+        months.push({ ym, lbl, realized, projected, total, diffBep, isLow, isPeak });
+      }
+      const tot12Real = months.reduce((a, b) => a + b.realized, 0);
+      const tot12Proj = months.reduce((a, b) => a + b.projected, 0);
+      const tot12All = tot12Real + tot12Proj;
+      const lowMonths = months.filter(x => x.isLow);
+      const peakMonths = months.filter(x => x.isPeak);
+      const maxVal = Math.max(bepMo * 1.25, ...months.map(x => x.total), 1);
+      const bepLinePct = bepMo > 0 ? Math.min(92, Math.max(6, Math.round((bepMo / maxVal) * 100))) : 0;
+      const lowNames = lowMonths.slice(0, 6).map(x => x.lbl).join(', ');
+      const promoPayload = lowMonths.length
+        ? `${lowNames} (${lowMonths.length} ${L('bulan di bawah BEP','months below BEP')})`
+        : L('bulan sepi mendatang','upcoming slow months');
+      return `<div class="card" id="cf12Card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <h3 style="margin:0">${L('Proyeksi Cashflow 12 Bulan (Peak vs Low Season) &amp; BEP','12-Month Cashflow Projection (Peak vs Low Season) &amp; BEP')}</h3>
+            <small class="mu">${L('Target Impas Bulanan (BEP) = Overhead Tetap Bulanan + Penyusutan Alat Bulanan','Monthly Break-Even (BEP) = Monthly Overhead + Monthly Gear Depreciation')}</small>
+          </div>
+          <button type="button" class="btn sm" data-a="askLowSeasonPromo" data-v="${esc(promoPayload)}" data-bep="${Math.round(bepMo)}">${ic('spark',14)} ${L('Buat Promo Low Season di Smart Assistant','Create Low Season Promo in Smart Assistant')}</button>
+        </div>
+        <div class="mini-3" style="margin-bottom:12px">
+          <div class="mini-box"><small>${L('Target BEP / Bln','Monthly BEP')}</small><b>${rp(bepMo, true)}</b><div class="mu" style="font-size:10px">${L('Overhead','Overhead')}: ${rp(ohOnly, true)} · ${L('Susut','Depr')}: ${rp(deprMo, true)}</div></div>
+          <div class="mini-box"><small>${L('Total 12 Bulan','12-Mo Total')}</small><b>${rp(tot12All, true)}</b><div class="mu" style="font-size:10px">${L('Real','Real')}: ${rp(tot12Real, true)} · ${L('Proyeksi','Proj')}: ${rp(tot12Proj, true)}</div></div>
+          <div class="mini-box"><small>Low Season / Peak</small><b><span class="${lowMonths.length?'wn':'ok'}">${lowMonths.length}</span> ${L('Low','Low')} · <span class="ok">${peakMonths.length}</span> Peak</b><div class="mu" style="font-size:10px">${lowMonths.length ? L('Perlu promo pengisi jadwal','Needs filler promos') : L('Semua bulan di atas BEP','All months above BEP')}</div></div>
+        </div>
+        <div style="position:relative;height:150px;padding:12px 6px 24px;border:1px solid var(--bd);border-radius:12px;background:var(--pn2);margin-bottom:12px;display:flex;align-items:flex-end;gap:4px">
+          ${bepMo > 0 ? `<div style="position:absolute;left:0;right:0;bottom:${24 + Math.round(bepLinePct * 1.04)}px;border-top:1.5px dashed #f59e0b;z-index:2;pointer-events:none"><span style="position:absolute;right:6px;top:-15px;font-size:10px;font-weight:700;color:#d97706;background:var(--pn2);padding:0 4px;border-radius:4px">BEP ${rp(bepMo, true)}</span></div>` : ''}
+          ${months.map(x => {
+            const hReal = Math.round((x.realized / maxVal) * 100);
+            const hProj = Math.round((x.projected / maxVal) * 100);
+            const tip = `${x.lbl}: ${rp(x.total, true)} (${L('Real','Real')}: ${rp(x.realized, true)}, ${L('Proy','Proj')}: ${rp(x.projected, true)})`;
+            return `<div title="${esc(tip)}" style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;min-width:0">
+              <div style="width:100%;max-width:28px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:1px">
+                ${hProj > 0 ? `<div style="height:${Math.min(100, hProj)}%;background:${x.isLow?'#f59e0b':'#8b5cf6'};opacity:.75;border-radius:4px 4px 0 0"></div>` : ''}
+                ${hReal > 0 ? `<div style="height:${Math.min(100, hReal)}%;background:${x.isLow?'#ef4444':'#10b981'};border-radius:${hProj>0?'0':'4px 4px 0 0'}"></div>` : ''}
+                ${hReal === 0 && hProj === 0 ? `<div style="height:2px;background:var(--ln);border-radius:2px"></div>` : ''}
+              </div>
+              <span style="position:absolute;bottom:-20px;font-size:9.5px;color:${x.isLow?'#d97706':'var(--mu)'};font-weight:${x.isLow?'700':'500'};white-space:nowrap">${esc(x.lbl)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="tbl-wrap"><table class="dt"><thead><tr><th>${L('Bulan','Month')}</th><th>${L('Terrealisasi (Jobs)','Realized (Jobs)')}</th><th>${L('Proyeksi (Bookings)','Projected (Bookings)')}</th><th>${L('Total','Total')}</th><th>${L('vs BEP','vs BEP')}</th><th>Status</th></tr></thead><tbody>${months.map(x => {
+          const stCls = x.isLow ? 's-wn' : (x.isPeak ? 's-ok' : 's-mu');
+          const stLbl = x.isLow ? L('Low Season Alert','Low Season Alert') : (x.isPeak ? L('Peak Season','Peak Season') : L('Normal / Aman','Normal / Safe'));
+          return `<tr><td><b>${esc(x.lbl)}</b></td><td class="num">${rp(x.realized, true)}</td><td class="num">${rp(x.projected, true)}</td><td class="num"><b>${rp(x.total, true)}</b></td><td class="num ${x.diffBep<0?'er':'ok'}">${x.diffBep>=0?'+':''}${rp(x.diffBep, true)}</td><td><span class="bdg ${stCls}">${stLbl}</span></td></tr>`;
+        }).join('')}</tbody></table></div>
+      </div>`;
+    })()}
     <div class="card"><h3>${L('Overrun per Layanan / Peran','Overrun by Service / Role')} ${hp('overrun')}</h3><div class="tbl-wrap"><table class="dt"><thead><tr><th>${L('Layanan','Service')}</th><th>${L('Job','Jobs')}</th><th>${L('Overrun Jam','Hr Overrun')}</th><th>${L('Overrun Biaya','Cost Overrun')}</th><th>${L('Laba/Jam','Net/Hr')}</th><th>${L('Saran','Advice')}</th></tr></thead><tbody>${overrunRows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="num">${r.count}</td><td class="num ${r.ovH>0.2?'er':'ok'}">${pct(r.ovH)}</td><td class="num ${r.ovC>0.2?'er':'ok'}">${pct(r.ovC)}</td><td class="num">${rp(r.nj)}</td><td><span class="bdg s-${r.ovH>0.2?'wn':'ok'}">${r.ovH>0.2?L('Naikkan estimasi','Raise est.'):'OK'}</span></td></tr>`).join('')||`<tr><td colspan="6" class="mu">${L('Belum ada data job pada periode ini.','No jobs in this period.')}</td></tr>`}</tbody></table></div></div>`;
 }
 function initCharts() {
@@ -887,7 +974,7 @@ function renderSettings() {
       <div class="card">
         <h3>${L('Identitas Bisnis & Kop Invoice','Business & Invoice Identity')} <span class="tag-inp">INPUT</span></h3>
         <div class="g2">
-          <label>${L('Nama Aplikasi / Sidebar','App / Sidebar Name')}<input data-cfg="brandName" value="${esc(c.brandName||'Smart Log')}" placeholder="${L('Contoh: Kudus Studio','e.g. Kudus Studio')}"></label>
+          <label>${L('Nama Aplikasi / Sidebar','App / Sidebar Name')}<input data-cfg="brandName" value="${esc(c.brandName||'Smart FG')}" placeholder="${L('Contoh: Kudus Studio','e.g. Kudus Studio')}"></label>
           <label>${L('Judul Tab Browser','Browser Tab Title')}<input data-cfg="tabTitle" value="${esc(c.tabTitle||'')}" placeholder="${L('Default: Ikuti Nama Aplikasi','Default: Follow App Name')}"></label>
         </div>
         <div class="g2">
@@ -1015,7 +1102,7 @@ function renderSettings() {
           <label>${L('Masa Berlaku Link Klien (Hari)','Client Link Expiry (Days)')}<input type="number" min="7" max="365" step="1" data-cfg="clientSessionDays" value="${Math.min(365,Math.max(7,+c.clientSessionDays||60))}" placeholder="60"></label>
           <label>${L('Retensi Link Hasil SOP (Hari Kerja)','SOP Delivery Retention (Workdays)')}<input type="number" min="1" max="365" step="1" data-cfg="sopKeepDays" value="${Math.min(365,Math.max(1,+c.sopKeepDays||14))}" placeholder="14"></label>
         </div>
-        <label style="margin-top:6px">${L('Judul Kecil Hero Portal Client (Opsional)','Client Portal Hero Eyebrow Title (Optional)')}<input data-cfg="heroTitle" value="${esc(c.heroTitle||'')}" placeholder="${L('Default: Smart Log Studio Suite','Default: Smart Log Studio Suite')}"></label>
+        <label style="margin-top:6px">${L('Judul Kecil Hero Portal Client (Opsional)','Client Portal Hero Eyebrow Title (Optional)')}<input data-cfg="heroTitle" value="${esc(c.heroTitle||'')}" placeholder="${L('Default: Smart FG Studio Suite','Default: Smart FG Studio Suite')}"></label>
       </div>
       <div class="card">
         <h3>${L('Standar Revisi, Pembayaran & Retensi Trash','Default Revision, Payment & Trash Retention')}</h3>
@@ -1347,7 +1434,7 @@ function renderSettings() {
         <div class="pv" style="display:flex;align-items:center;gap:14px;background:#121216;color:#F4F4F6;border:1px solid rgba(255,255,255,.1);margin-bottom:12px">
           ${renderBrandBadgeHtml(52, 14)}
           <div style="min-width:0">
-            <div id="brandPrevTitle" style="font-size:12.5px;font-weight:800;letter-spacing:.18em">${esc(b.title||'SMART LOG')}</div>
+            <div id="brandPrevTitle" style="font-size:12.5px;font-weight:800;letter-spacing:.18em">${esc(b.title||'SMART FG')}</div>
             <div id="brandPrevSub" style="font-size:11px;color:#9CA3AF;letter-spacing:.05em">${esc(b.subtitle||'by KHAF PROJECT')}</div>
           </div>
         </div>
@@ -1364,7 +1451,7 @@ function renderSettings() {
           </div>
         </div>
         <div class="g2">
-          <label>${L('Judul Utama Launch Screen','Launch Screen Title')}<input data-brand="title" value="${esc(b.title||'SMART LOG')}" placeholder="SMART LOG"></label>
+          <label>${L('Judul Utama Launch Screen','Launch Screen Title')}<input data-brand="title" value="${esc(b.title||'SMART FG')}" placeholder="SMART FG"></label>
           <label>${L('Sub-Judul Launch Screen','Launch Screen Subtitle')}<input data-brand="subtitle" value="${esc(b.subtitle||'by KHAF PROJECT')}" placeholder="by KHAF PROJECT"></label>
         </div>
         <div class="mob-btn-2 brand-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -1481,7 +1568,7 @@ function renderSettings() {
           <hr style="border:0;border-top:1px solid var(--ln);margin:14px 0">
           <h4 style="margin:0 0 6px;font-size:14px">${L('Instalasi Aplikasi (Mobile & Tablet)','App Installation (Mobile & Tablet)')}</h4>
           ${DEFERRED_INSTALL_PROMPT
-            ? `<button type="button" class="btn sm" data-a="installPwaApp">${ic('dl',14)} ${L('Install Smart Log App','Install Smart Log App')}</button>`
+            ? `<button type="button" class="btn sm" data-a="installPwaApp">${ic('dl',14)} ${L('Install Smart FG App','Install Smart FG App')}</button>`
             : `<div class="pv" style="font-size:12px;margin:0">${L('<b>Safari iOS / iPadOS:</b> Ketuk ikon <b>Share</b> (kotak panah ke atas) → pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.','<b>Safari iOS / iPadOS:</b> Tap <b>Share</b> icon → choose <b>Add to Home Screen</b>.')}</div>`}
         </div>
       </div>

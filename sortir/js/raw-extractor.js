@@ -9,8 +9,9 @@
 
 const JPEG_HEADER_SLICE = 131072;      // 128 KB untuk membaca APP1 EXIF pada JPG
 const TIFF_HEADER_SLICE = 1048576;     // 1 MB untuk membaca IFD/SubIFD pada RAW TIFF
-const FALLBACK_SCAN_SLICE = 8388608;   // Maks 8 MB scan terikat untuk CR3/RAW eksotis
+const FALLBACK_SCAN_SLICE = 12582912;  // Maks 12 MB scan terikat untuk CR3/ARW/NEF/CR2/RAF modern
 const MIN_EMBEDDED_JPEG_BYTES = 16384; // Abaikan thumbnail sangat kecil (< 16 KB) jika ada yg lebih besar
+const LARGE_PREVIEW_BYTES = 204800;    // < 200 KB dianggap thumbnail kecil; coba scan ulang untuk preview resolusi penuh
 
 function readAscii(view, offset, length) {
   let out = '';
@@ -299,6 +300,24 @@ function parseJpegExifHeader(buffer) {
  * Fallback scanner untuk CR3 / RAW yang preview JPEG-nya berada di box biner (PRVW/THMB/mdat).
  * Memindai segmen FF D8 FF ... FF D9 pada maksimal FALLBACK_SCAN_SLICE pertama.
  */
+function isValidJpegStartMarker(nextByte) {
+  return (
+    (nextByte >= 0xE0 && nextByte <= 0xEF) ||
+    nextByte === 0xDB ||
+    nextByte === 0xC0 ||
+    nextByte === 0xC2 ||
+    nextByte === 0xC4 ||
+    nextByte === 0xDD ||
+    nextByte === 0xFE
+  );
+}
+
+/**
+ * Scanner biner lengkap untuk .CR3 (ISOBMFF ftyp/moov/mdat) dan seluruh RAW modern (.ARW/.NEF/.CR2/.RAF/.DNG).
+ * Memindai SELURUH blok JPEG (0xFFD8 ... 0xFFD9) dalam rentang <= 12 MB awal file,
+ * melacak kedalaman SOI/EOI bersarang (agar thumbnail EXIF di dalam APP1 tidak memutus preview utama),
+ * dan memilih blok JPEG dengan byteLength TERBESAR.
+ */
 async function scanLargestEmbeddedJpeg(file, maxScanBytes = FALLBACK_SCAN_SLICE) {
   const limit = Math.min(file.size, maxScanBytes);
   const buf = await file.slice(0, limit).arrayBuffer();
@@ -308,41 +327,46 @@ async function scanLargestEmbeddedJpeg(file, maxScanBytes = FALLBACK_SCAN_SLICE)
   let bestStart = -1;
   let bestEnd = -1;
   let bestSize = 0;
+  let fallbackStart = -1;
+  let fallbackEnd = -1;
+  let fallbackSize = 0;
 
+  const soiStack = [];
   let i = 0;
-  while (i < len - 4) {
-    if (
-      bytes[i] === 0xFF &&
-      bytes[i + 1] === 0xD8 &&
-      bytes[i + 2] === 0xFF &&
-      (bytes[i + 3] === 0xE0 || bytes[i + 3] === 0xE1 || bytes[i + 3] === 0xDB || bytes[i + 3] === 0xC0 || bytes[i + 3] === 0xC4)
-    ) {
-      const start = i;
-      let j = i + 4;
-      let foundEoi = false;
-      while (j < len - 1) {
-        if (bytes[j] === 0xFF && bytes[j + 1] === 0xD9) {
-          const end = j + 2;
-          const size = end - start;
-          if (size >= MIN_EMBEDDED_JPEG_BYTES && size > bestSize) {
-            bestSize = size;
-            bestStart = start;
-            bestEnd = end;
-          }
-          i = end;
-          foundEoi = true;
-          break;
-        }
-        j++;
+  while (i < len - 3) {
+    if (bytes[i] === 0xFF) {
+      const m = bytes[i + 1];
+      if (m === 0xD8 && bytes[i + 2] === 0xFF && isValidJpegStartMarker(bytes[i + 3])) {
+        soiStack.push(i);
+        i += 4;
+        continue;
       }
-      if (!foundEoi) break;
-    } else {
-      i++;
+      if (m === 0xD9 && soiStack.length > 0) {
+        const start = soiStack.pop();
+        const end = i + 2;
+        const size = end - start;
+        if (size > fallbackSize) {
+          fallbackSize = size;
+          fallbackStart = start;
+          fallbackEnd = end;
+        }
+        if (size >= MIN_EMBEDDED_JPEG_BYTES && size > bestSize) {
+          bestSize = size;
+          bestStart = start;
+          bestEnd = end;
+        }
+        i = end;
+        continue;
+      }
     }
+    i++;
   }
 
   if (bestStart >= 0 && bestEnd > bestStart) {
     return file.slice(bestStart, bestEnd, 'image/jpeg');
+  }
+  if (fallbackStart >= 0 && fallbackEnd > fallbackStart && fallbackSize >= 2048) {
+    return file.slice(fallbackStart, fallbackEnd, 'image/jpeg');
   }
   return null;
 }
@@ -430,9 +454,25 @@ export async function extractPhotoPreviewAndMeta(file) {
       };
     }
 
-    // 2. Fujifilm RAF
+    // 2. Fujifilm RAF (upgrade ke scanner 12 MB bila preview header < 200 KB)
     if (ext === 'raf') {
       const rafRes = await extractRafPreview(file);
+      if (rafRes && rafRes.previewBlob && rafRes.previewBlob.size >= LARGE_PREVIEW_BYTES) {
+        return rafRes;
+      }
+      const rafScanned = await scanLargestEmbeddedJpeg(file, FALLBACK_SCAN_SLICE);
+      if (rafScanned && (!rafRes || rafScanned.size > (rafRes.previewBlob?.size || 0))) {
+        const jExifBuf = await rafScanned.slice(0, Math.min(rafScanned.size, JPEG_HEADER_SLICE)).arrayBuffer();
+        const jExif = parseJpegExifHeader(jExifBuf);
+        return {
+          previewBlob: rafScanned,
+          timestamp: (rafRes && rafRes.timestamp) || jExif.timestamp || file.lastModified,
+          orientation: (rafRes && rafRes.orientation && rafRes.orientation !== 1) ? rafRes.orientation : (jExif.orientation || 1),
+          exifMeta: (rafRes && rafRes.exifMeta) || jExif.exifMeta || createEmptyExifMeta(),
+          sourceType: 'raf-embedded-scan-12mb',
+          isCorrupt: false
+        };
+      }
       if (rafRes) return rafRes;
     }
 
@@ -474,12 +514,22 @@ export async function extractPhotoPreviewAndMeta(file) {
               };
             }
           }
+          // Jika kandidat IFD masih kecil (< 200 KB, mis. thumbnail EXIF), pindai blok JPEG terbesar hingga 12 MB
+          let finalBlob = previewBlob;
+          let finalSource = `${ext}-tiff-ifd`;
+          if (finalBlob.size < LARGE_PREVIEW_BYTES) {
+            const scannedBetter = await scanLargestEmbeddedJpeg(file, FALLBACK_SCAN_SLICE);
+            if (scannedBetter && scannedBetter.size > finalBlob.size) {
+              finalBlob = scannedBetter;
+              finalSource = `${ext}-embedded-scan-12mb`;
+            }
+          }
           return {
-            previewBlob,
+            previewBlob: finalBlob,
             timestamp: ts || file.lastModified,
             orientation: ori || 1,
             exifMeta: mergedExif,
-            sourceType: `${ext}-tiff-ifd`,
+            sourceType: finalSource,
             isCorrupt: false
           };
         }

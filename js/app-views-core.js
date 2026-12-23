@@ -1,4 +1,4 @@
-/* Smart Log V2 — Core Shell, SOP Engine & Primary Route Views (v4.5.5) */
+/* Smart FG V2 — Core Shell, SOP Engine & Primary Route Views (v4.5.5) */
 (function (global) {
   'use strict';
 
@@ -7,7 +7,7 @@
       $, ic, L, t, tStatus, rp, hp, pct, esc, fmtNum, fmtInp, fmtInvDate, parseRp,
       localDateStr, normCat, emptyState, getBrand, renderBrandBadgeHtml, HERO_GRADS,
       STD_CATS, Validate, getDeviceProf, getSystemAlertsAndSOPs, getSetupMetrics,
-      computeMandiri, computeFreelance, computeVolume, calcCrewEstimate,
+      computeMandiri, computeFreelance, computeVolume, computeBundling, calcCrewEstimate,
       computeJobOhShare, getSvcsForMode, getFreelanceBenchmark, calcInvTotals,
       syncMobileIslandState, CloudAdapter, pushStack, logDiag, save, saveCalcSim,
       render, enhanceCustomSelects, refreshCustomSelect, renderPricelistCanvas,
@@ -49,7 +49,7 @@ function renderBrandLogo(sz=22) {
   const S = ctx.S, V = ctx.V, INV = ctx.INV, CONN_STATE = ctx.CONN_STATE, LOG_FILTER = ctx.LOG_FILTER, SELECTED_LOG_ID = ctx.SELECTED_LOG_ID, CALC_TAB = ctx.CALC_TAB, C_JOB = ctx.C_JOB, C_FREE = ctx.C_FREE, C_VOL = ctx.C_VOL, LOG_LOADING = ctx.LOG_LOADING, ACTIVE_CLIENT_ID = ctx.ACTIVE_CLIENT_ID, ACTIVE_PID = ctx.ACTIVE_PID, ACTIVE_KEY = ctx.ACTIVE_KEY, SESSION_EXPIRED = ctx.SESSION_EXPIRED, SESSION_EXPIRED_CLIENT = ctx.SESSION_EXPIRED_CLIENT, IS_PUBLIC_BIO_MODE = ctx.IS_PUBLIC_BIO_MODE, QUICK_SYNC_SPIN_UNTIL = ctx.QUICK_SYNC_SPIN_UNTIL, SOP_FILTER = ctx.SOP_FILTER, CL_BK_IDX = ctx.CL_BK_IDX, CAT_SORT = ctx.CAT_SORT, CAT_Q = ctx.CAT_Q, SPOT_IDX = ctx.SPOT_IDX;
 
   const b = getBrand();
-  const nm = esc(S.cfg.brandName || b.title || 'Smart Log');
+  const nm = esc(S.cfg.brandName || b.title || 'Smart FG');
   const badge = renderBrandBadgeHtml(sz + 8, Math.max(7, Math.round((sz + 8) * 0.28)));
   return `${badge}<span class="logo-txt">${nm}</span>`;
 }
@@ -154,6 +154,11 @@ function getMobTabSlots() {
 
   const gMode = isGuest();
   if (!gMode) {
+    if (typeof global !== 'undefined') {
+      global.expandCandidatePhotoList = expandCandidatePhotoList;
+      global.getClientPickerDraft = getClientPickerDraft;
+      global.computeSopState = computeSopState;
+    }
     return {
       s2: isFeatOn('showCalc') ? ['calc','calc',L('Harga','Price')] : (isFeatOn('showCatalog') ? ['catalog','tag',L('Katalog','Catalog')] : null),
       s3: isFeatOn('showCatat') ? ['catat','plus',L('Catat','Log')] : (isFeatOn('showSched') ? ['sched','cal',L('Jadwal','Schedule')] : null),
@@ -233,7 +238,7 @@ function renderTop() {
   $('#top').innerHTML = `
     <div class="ttl">
       <div class="eye"><span>${esc(S.vendor.name)}</span><button type="button" class="role-pill ${isClient()?'client':''}" data-a="openRoleModal">${ic(gMode?'lock':'eye',13)} ${isClient()?L('Mode Client','Client Mode'):t('ownerMode')}</button></div>
-      <h1>${titles[V] || 'Smart Log'}</h1>
+      <h1>${titles[V] || 'Smart FG'}</h1>
     </div>
     <div class="top-actions">
       ${gMode?'':`<div class="top-status is-idle" id="topStatus" data-a="toggleIsland" role="button" tabindex="0" aria-expanded="false"><span class="save-pill" id="saveBadge">● ${L('Tersimpan','Saved')}</span><span class="conn-pill online" id="connBadge">● ${L('Terhubung','Connected')}</span></div>`}
@@ -579,8 +584,65 @@ function ensureSop(b) {
   }
   if (!Array.isArray(s.pilihan_foto)) s.pilihan_foto = [];
   if (!Array.isArray(s.pilihan_addon_foto)) s.pilihan_addon_foto = [];
+  if (typeof s.daftar_kandidat_foto !== 'string') s.daftar_kandidat_foto = '';
+  if (s.harga_addon_foto === undefined || s.harga_addon_foto === null || s.harga_addon_foto === '') s.harga_addon_foto = 25000;
+  s.harga_addon_foto = Math.max(0, Math.round(Number(s.harga_addon_foto) || 0));
+  if (!s.catatan_foto || typeof s.catatan_foto !== 'object' || Array.isArray(s.catatan_foto)) s.catatan_foto = {};
   if (s.jumlah_revisi === undefined) s.jumlah_revisi = 0;
   return s;
+}
+
+function expandCandidatePhotoList(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return [];
+  const out = [];
+  const seen = new Set();
+  const MAX_ITEMS = 1500;
+  const pushItem = (val) => {
+    const v = String(val || '').trim().slice(0, 120);
+    if (!v || seen.has(v) || out.length >= MAX_ITEMS) return;
+    seen.add(v);
+    out.push(v);
+  };
+  const tokens = txt.split(/[\n,;]+/).map(t => t.trim()).filter(Boolean);
+  for (const tok of tokens) {
+    if (out.length >= MAX_ITEMS) break;
+    const m = tok.match(/^([A-Za-z_\-]*)(\d{1,6})\s*(?:\.\.|–|-)\s*([A-Za-z_\-]*)(\d{1,6})(\.[A-Za-z0-9]{2,5})?$/);
+    if (m) {
+      const p1 = m[1] || '', s1 = m[2], p2 = m[3] || p1, s2 = m[4], ext = m[5] || '';
+      const a = parseInt(s1, 10), b = parseInt(s2, 10);
+      if (p1.toLowerCase() === p2.toLowerCase() && Number.isFinite(a) && Number.isFinite(b) && b >= a && (b - a) < MAX_ITEMS) {
+        const pad = Math.max(s1.length, s2.length);
+        for (let n = a; n <= b && out.length < MAX_ITEMS; n++) {
+          pushItem(p1 + String(n).padStart(pad, '0') + ext);
+        }
+        continue;
+      }
+    }
+    pushItem(tok);
+  }
+  return out;
+}
+
+function getClientPickerDraft(b) {
+  const s = ensureSop(b);
+  if (typeof window !== 'undefined') {
+    if (!window._slPickerDraft) window._slPickerDraft = {};
+    if (!window._slPickerDraft[b.id]) {
+      const initSelected = [];
+      const seen = new Set();
+      [...(s.pilihan_foto || []), ...(s.pilihan_addon_foto || [])].forEach(fn => {
+        if (fn && !seen.has(fn)) { seen.add(fn); initSelected.push(fn); }
+      });
+      const initNotes = {};
+      if (s.catatan_foto && typeof s.catatan_foto === 'object') {
+        Object.keys(s.catatan_foto).forEach(k => { initNotes[k] = String(s.catatan_foto[k] || '').slice(0, 120); });
+      }
+      window._slPickerDraft[b.id] = { selected: initSelected, notes: initNotes, filter: 'all', q: '' };
+    }
+    return window._slPickerDraft[b.id];
+  }
+  return { selected: [...(s.pilihan_foto || []), ...(s.pilihan_addon_foto || [])], notes: { ...(s.catatan_foto || {}) }, filter: 'all', q: '' };
 }
 function computeSopState(b) {
   let CAT_FILTER = ctx.CAT_FILTER, CL_REV_OPEN = ctx.CL_REV_OPEN, CL_CAR_CAT = ctx.CL_CAR_CAT, CL_CAR_IDX = ctx.CL_CAR_IDX, CATAT_DIRTY = ctx.CATAT_DIRTY, CATPKG_DIRTY = ctx.CATPKG_DIRTY;
@@ -664,16 +726,33 @@ async function sopClientAction(bookingId, subAction, extra = {}) {
   if (!b) return;
   const st = computeSopState(b), s = st.s, now = Date.now();
   if (subAction === 'submit_selection') {
-    const list = extra.photos || [];
-    if (list.length < st.minQ || list.length > st.totalMaxQ) {
+    const pkgIn = Array.isArray(extra.photos) ? extra.photos.map(x => String(x || '').trim()).filter(Boolean) : [];
+    const addonIn = Array.isArray(extra.addonPhotos) ? extra.addonPhotos.map(x => String(x || '').trim()).filter(Boolean) : [];
+    const seen = new Set();
+    const merged = [...pkgIn, ...addonIn].filter(fn => { if (!fn || seen.has(fn)) return false; seen.add(fn); return true; });
+    if (merged.length < st.minQ || merged.length > st.totalMaxQ) {
       pushStack(L('Kuota Tidak Sesuai','Invalid Quota'), L(`Pilih antara ${st.minQ} hingga ${st.totalMaxQ} nama foto.`,`Select between ${st.minQ} and ${st.totalMaxQ} photo names.`), 'wn');
       return;
     }
-    s.pilihan_foto = list;
+    const finalPkg = merged.slice(0, st.maxQ);
+    const finalAddon = merged.slice(st.maxQ, st.totalMaxQ);
+    const notesOut = {};
+    if (extra.notes && typeof extra.notes === 'object') {
+      const allowed = new Set(merged);
+      Object.keys(extra.notes).slice(0, 200).forEach(k => {
+        if (!allowed.has(k)) return;
+        const nv = String(extra.notes[k] || '').trim().slice(0, 120);
+        if (nv) notesOut[k] = nv;
+      });
+    }
+    s.pilihan_foto = finalPkg;
+    s.pilihan_addon_foto = finalAddon;
+    s.catatan_foto = notesOut;
     s.waktu_list_diterima = now;
     s.label_antrean = st.bizSel > 7 ? 'ANTREAN_PENYESUAIAN' : 'ANTREAN_NORMAL';
     s.status_sop = 'EDITING';
     b.stage = 3;
+    extra = { ...extra, photos: finalPkg, addonPhotos: finalAddon, notes: notesOut };
   } else if (subAction === 'submit_addon') {
     const list = extra.photos || [];
     if (!list.length || list.length > st.addonQ) {
@@ -782,7 +861,9 @@ function renderSopAdminPanel(compact = false) {
           ${s.waktu_link_diserahkan && (!s.waktu_edit_diunggah || s.revisi_paused) ? `<button type="button" class="btn sm" data-a="sopConfirmEdit" data-v="${esc(b.id)}">${s.revisi_paused ? L('Konfirmasi Revisi Selesai','Confirm Revision Uploaded') : L('Konfirmasi Hasil Edit Diunggah','Confirm Edited Uploaded')}</button>` : ''}
           ${st.isDormant ? `<button type="button" class="btn sm ghost" data-a="sopReactivate" data-v="${esc(b.id)}">${L('Reaktivasi Klien','Reactivate')}</button>` : ''}
           ${s.waktu_edit_diunggah && !st.finalMs && !s.revisi_paused ? `<button type="button" class="btn sm ghost" data-a="sopConfirmFinal" data-v="${esc(b.id)}">${L('Finalisasi Manual','Mark Final')}</button>` : ''}
-          ${s.pilihan_foto.length ? `<button type="button" class="btn sm ghost" data-a="sopCopyPhotos" data-v="${esc(b.id)}">${L('Salin List Foto','Copy Photo List')} (${s.pilihan_foto.length + s.pilihan_addon_foto.length})</button>` : ''}
+          ${(s.pilihan_foto.length || s.pilihan_addon_foto.length) ? `<button type="button" class="btn sm ghost" data-a="sopCopyPhotos" data-v="${esc(b.id)}">${L('Salin List Foto','Copy Photo List')} (${s.pilihan_foto.length + s.pilihan_addon_foto.length})</button>
+          <button type="button" class="btn sm" data-a="goSortirWithClientPicks" data-v="${esc(b.id)}">${L('Impor Pilihan ke Sortir','Import Picks to Culling')}</button>` : ''}
+          ${s.waktu_list_diterima ? `<button type="button" class="btn sm ghost" data-a="sopUnlockSelection" data-v="${esc(b.id)}">${L('Buka Kunci Pilihan Klien','Unlock Client Selection')}</button>` : ''}
           <button type="button" class="btn sm ghost" data-a="copyClientLink" data-v="${esc(b.id)}">${L('Salin Link Klien','Copy Client Link')}</button>
         </div>
         ${s.catatan_revisi ? `<div class="pv wn" style="margin:8px 0 0;font-size:12px"><b>${L('Catatan Revisi Client','Client Revision Note')}:</b> ${esc(s.catatan_revisi)}</div>` : ''}
@@ -795,10 +876,15 @@ function renderSopAdminPanel(compact = false) {
           <label style="font-size:11px">${L('Kuota Min','Min Quota')}<input type="number" min="0" data-sop-id="${esc(b.id)}" data-sop-field="kuota_min" value="${st.minQ}"></label>
           <label style="font-size:11px">${L('Kuota Max','Max Quota')}<input type="number" min="1" data-sop-id="${esc(b.id)}" data-sop-field="kuota_max" value="${st.maxQ}"></label>
           <label style="font-size:11px">${L('Add-On Edit','Add-On Edit')}<input type="number" min="0" data-sop-id="${esc(b.id)}" data-sop-field="kuota_addon_edit" value="${st.addonQ}"></label>
+          <label style="font-size:11px">${L('Tarif Add-On / Foto (Rp)','Add-On Fee / Photo (Rp)')}<input type="number" min="0" step="1000" data-sop-id="${esc(b.id)}" data-sop-field="harga_addon_foto" value="${Number(s.harga_addon_foto)||25000}"></label>
           <label style="font-size:11px;grid-column:span 2">${L('Rincian Cetak / Add-On','Print / Add-On Details')}<input type="text" data-sop-id="${esc(b.id)}" data-sop-field="rincian_cetak_addon" value="${esc(s.rincian_cetak_addon||'')}" placeholder="3x4 (4 lbr), 4x6 (2 lbr)"></label>
+          <label style="font-size:11px;grid-column:1 / -1">${L('Daftar Kandidat Foto untuk Dipilih Klien','Candidate Photo List for Client Picker')} <small class="mu">(${expandCandidatePhotoList(s.daftar_kandidat_foto).length} / 1500)</small>
+            <textarea class="sop-ta" style="min-height:62px;margin-top:4px" data-sop-id="${esc(b.id)}" data-sop-field="daftar_kandidat_foto" placeholder="${L('Contoh: ANG0001..ANG0385 atau IMG_0102.JPG, IMG_0108.JPG (maks 1.500 entri)','e.g. ANG0001..ANG0385 or IMG_0102.JPG, IMG_0108.JPG (max 1,500 entries)')}">${esc(s.daftar_kandidat_foto||'')}</textarea>
+          </label>
           ${s.tipe_alur==='CUSTOM_FLOW' ? `<label style="font-size:11px">${L('Durasi Edit (HK)','Edit Days (BD)')}<input type="number" min="1" data-sop-id="${esc(b.id)}" data-sop-field="custom_edit_days" value="${st.editMax}"></label>
           <label style="font-size:11px">${L('Masa Simpan (HK)','Keep Days (BD)')}<input type="number" min="1" data-sop-id="${esc(b.id)}" data-sop-field="custom_keep_days" value="${st.keepMax}"></label>` : ''}
         </div>` : ''}
+        ${!compact && s.catatan_foto && Object.keys(s.catatan_foto).length ? `<div class="pv" style="margin:8px 0 0;font-size:11.5px"><b>${L('Catatan Pilihan Foto Klien','Client Photo Notes')} (${Object.keys(s.catatan_foto).length}):</b><br>${Object.entries(s.catatan_foto).slice(0,12).map(([k,v]) => `• <b>${esc(k)}</b>: ${esc(v)}`).join('<br>')}</div>` : ''}
       </div>`;
     }).join('') : `<p class="mu" style="margin:6px 0">${L('Tidak ada proyek pada filter antrean ini.','No projects match this queue filter.')}</p>`}
   </div>`;
@@ -868,12 +954,77 @@ function renderHome() {
         sopInteractive = `<div class="pv wn" style="margin:8px 0 0;font-size:12px">⏸️ ${L('Proyek berstatus DORMANT karena melewati 30 hari kerja tanpa pemilihan foto. Hubungi studio untuk reaktivasi antrean.','Project is DORMANT (>30 business days without selection). Contact studio to reactivate.')}</div>`;
       } else if (sopSt.canSelect) {
         const lateNote = sopSt.bizSel > 7 ? `<label style="display:flex;align-items:flex-start;gap:7px;font-size:11.5px;margin:8px 0;cursor:pointer"><input type="checkbox" id="sopSelAck"> <span>${L('Batas 7 hari kerja telah terlewati. Saya menyetujui jadwal editing akan menyesuaikan antrean terbaru yang tersedia (ANTREAN_PENYESUAIAN).','7 business days passed. I agree editing will follow the next available queue (ANTREAN_PENYESUAIAN).')}</span></label>` : '';
-        sopInteractive = `<div class="sop-box" data-min="${sopSt.minQ}" data-max="${sopSt.totalMaxQ}" data-late="${sopSt.bizSel > 7 ? 1 : 0}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px"><b style="font-size:12.5px">${L('Pilih Nama File Foto','Select Photo Filenames')}</b><span id="sopSelStat" class="bdg s-wn" style="font-size:11px">0 / ${sopSt.minQ}–${sopSt.totalMaxQ}</span></div>
-          <textarea id="sopSelTxt" class="sop-ta" placeholder="${L('Tempel daftar nama file foto (pisahkan dengan enter atau koma), contoh: IMG_0102.JPG, IMG_0108.JPG','Paste photo filenames (newline or comma separated)...')}"></textarea>
-          ${lateNote}
-          <button type="button" id="sopSelBtn" class="btn sm" style="width:100%;margin-top:6px" data-a="sopClientSubmitSel" data-v="${esc(actBk.id)}" disabled>${L('Kirim Pilihan Foto','Submit Photo Selection')}</button>
-        </div>`;
+        const isPersonalMagic = !isBioGlobal() && !!ACTIVE_PID && !SESSION_EXPIRED;
+        const candidates = isPersonalMagic ? expandCandidatePhotoList(sopS.daftar_kandidat_foto) : [];
+        if (isPersonalMagic && candidates.length > 0) {
+          const dr = getClientPickerDraft(actBk);
+          const selIdxMap = new Map(dr.selected.map((fn, idx) => [fn, idx]));
+          const pkgCnt = Math.min(dr.selected.length, sopSt.maxQ);
+          const addonCnt = Math.max(0, dr.selected.length - sopSt.maxQ);
+          const addonFee = Math.max(0, Math.round(Number(sopS.harga_addon_foto) || 25000));
+          const addonTotal = addonCnt * addonFee;
+          const curF = dr.filter || 'all';
+          const qLow = String(dr.q || '').trim().toLowerCase();
+          const filteredCands = candidates.filter((fn) => {
+            if (qLow && !fn.toLowerCase().includes(qLow)) return false;
+            const pos = selIdxMap.has(fn) ? selIdxMap.get(fn) : -1;
+            if (curF === 'picked') return pos >= 0 && pos < sopSt.maxQ;
+            if (curF === 'addon') return pos >= sopSt.maxQ;
+            if (curF === 'unpicked') return pos < 0;
+            return true;
+          });
+          const canSubmitPicker = dr.selected.length >= sopSt.minQ && dr.selected.length <= sopSt.totalMaxQ;
+          const unpickedCnt = Math.max(0, candidates.length - dr.selected.length);
+          sopInteractive = `<div class="cpk-wrap" id="cpkRoot" data-bid="${esc(actBk.id)}" data-min="${sopSt.minQ}" data-max="${sopSt.maxQ}" data-total-max="${sopSt.totalMaxQ}" data-addon-fee="${addonFee}" data-late="${sopSt.bizSel > 7 ? 1 : 0}">
+            <div class="cpk-toolbar">
+              <div class="cpk-pills">
+                <button type="button" class="cpk-pill ${curF==='all'?'on':''}" data-a="sopClientPickerFilter" data-v="${esc(actBk.id)}|all">${L('Semua','All')} (${candidates.length})</button>
+                <button type="button" class="cpk-pill ${curF==='picked'?'on':''}" data-a="sopClientPickerFilter" data-v="${esc(actBk.id)}|picked">${L('Dipilih Paket','Package')} (♥ ${pkgCnt})</button>
+                <button type="button" class="cpk-pill ${curF==='addon'?'on':''}" data-a="sopClientPickerFilter" data-v="${esc(actBk.id)}|addon">${L('Add-On','Add-On')} (+${addonCnt})</button>
+                <button type="button" class="cpk-pill ${curF==='unpicked'?'on':''}" data-a="sopClientPickerFilter" data-v="${esc(actBk.id)}|unpicked">${L('Belum Dipilih','Unpicked')} (${unpickedCnt})</button>
+              </div>
+              <input type="search" id="cpkSearch" class="cpk-search" data-cpk-bid="${esc(actBk.id)}" value="${esc(dr.q||'')}" placeholder="${L('Cari nomor / nama file (mis. 0031)...','Search photo number / name (e.g. 0031)...')}">
+            </div>
+            <div class="cpk-grid" id="cpkGrid">
+              ${filteredCands.slice(0, 400).map((fn) => {
+                const pos = selIdxMap.has(fn) ? selIdxMap.get(fn) : -1;
+                const isPkg = pos >= 0 && pos < sopSt.maxQ;
+                const isAdd = pos >= sopSt.maxQ;
+                const noteVal = dr.notes[fn] || '';
+                return `<div class="cpk-card ${isPkg?'is-picked':(isAdd?'is-addon':'')}" data-cpk-card="${esc(fn)}">
+                  <div class="cpk-top">
+                    <span class="cpk-name">${esc(fn)}</span>
+                    ${isAdd ? `<span class="cpk-badge-addon">+ Add-On</span>` : ''}
+                  </div>
+                  <button type="button" class="cpk-toggle" data-a="sopClientPickerToggle" data-v="${esc(actBk.id)}|${esc(fn)}">${isPkg ? `♥ ${L('Paket','Package')}` : (isAdd ? `♥ + Add-On` : `♡ ${L('Pilih','Pick')}`)}</button>
+                  <input type="text" class="cpk-note" maxlength="120" data-cpk-bid="${esc(actBk.id)}" data-cpk-note="${esc(fn)}" value="${esc(noteVal)}" placeholder="${L('Catatan revisi opsional...','Optional edit note...')}">
+                </div>`;
+              }).join('') || `<p class="mu" style="grid-column:1/-1;margin:8px 0">${L('Tidak ada foto sesuai filter/pencarian.','No photos match filter/search.')}</p>`}
+            </div>
+            ${lateNote}
+            <div class="cpk-sticky">
+              <div class="cpk-stats">
+                <span><b>${L('Terpilih','Selected')}:</b> ${pkgCnt} / ${sopSt.maxQ} ${L('Foto Paket','Package Photos')}</span>
+                <span class="bdg ${addonCnt>0?'s-wn':'s-mu'}"><b>Add-On:</b> +${addonCnt} ${L('Foto','Photos')}${addonCnt>0 ? ` (${rp(addonTotal)})` : ''}</span>
+              </div>
+              <button type="button" id="cpkSubmitBtn" class="btn sm" data-a="sopClientSubmitPicker" data-v="${esc(actBk.id)}" ${canSubmitPicker?'':'disabled'}>${L('Kunci & Kirim Pilihan ke Studio','Lock & Submit Selection to Studio')}</button>
+            </div>
+            <details style="margin-top:4px;font-size:12px">
+              <summary class="mu" style="cursor:pointer">${L('Atau tempel daftar nama file secara manual','Or paste photo filenames manually')}</summary>
+              <div class="sop-box" data-min="${sopSt.minQ}" data-max="${sopSt.totalMaxQ}" data-late="${sopSt.bizSel > 7 ? 1 : 0}" style="margin-top:8px">
+                <textarea id="sopSelTxt" class="sop-ta" placeholder="${L('Tempel daftar nama file foto (pisahkan dengan enter atau koma)...','Paste photo filenames (newline or comma separated)...')}"></textarea>
+                <button type="button" id="sopSelBtn" class="btn sm" style="width:100%;margin-top:6px" data-a="sopClientSubmitSel" data-v="${esc(actBk.id)}" disabled>${L('Kirim Daftar Manual','Submit Manual List')}</button>
+              </div>
+            </details>
+          </div>`;
+        } else {
+          sopInteractive = `<div class="sop-box" data-min="${sopSt.minQ}" data-max="${sopSt.totalMaxQ}" data-late="${sopSt.bizSel > 7 ? 1 : 0}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px"><b style="font-size:12.5px">${L('Pilih Nama File Foto','Select Photo Filenames')}</b><span id="sopSelStat" class="bdg s-wn" style="font-size:11px">0 / ${sopSt.minQ}–${sopSt.totalMaxQ}</span></div>
+            <textarea id="sopSelTxt" class="sop-ta" placeholder="${L('Tempel daftar nama file foto (pisahkan dengan enter atau koma), contoh: IMG_0102.JPG, IMG_0108.JPG','Paste photo filenames (newline or comma separated)...')}"></textarea>
+            ${lateNote}
+            <button type="button" id="sopSelBtn" class="btn sm" style="width:100%;margin-top:6px" data-a="sopClientSubmitSel" data-v="${esc(actBk.id)}" disabled>${L('Kirim Pilihan Foto','Submit Photo Selection')}</button>
+          </div>`;
+        }
       } else if (sopSt.canAddon) {
         sopInteractive = `<div class="sop-box" data-addon-max="${sopSt.addonQ}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px"><b style="font-size:12.5px">${L('Form Susulan Add-On Editing','Follow-Up Add-On Selection')}</b><span id="sopAddonStat" class="bdg s-wn" style="font-size:11px">0 / ${sopSt.addonQ}</span></div>
@@ -1196,7 +1347,7 @@ function renderCalc() {
   let CAT_FILTER = ctx.CAT_FILTER, CL_REV_OPEN = ctx.CL_REV_OPEN, CL_CAR_CAT = ctx.CL_CAR_CAT, CL_CAR_IDX = ctx.CL_CAR_IDX, CATAT_DIRTY = ctx.CATAT_DIRTY, CATPKG_DIRTY = ctx.CATPKG_DIRTY;
   const S = ctx.S, V = ctx.V, INV = ctx.INV, CONN_STATE = ctx.CONN_STATE, LOG_FILTER = ctx.LOG_FILTER, SELECTED_LOG_ID = ctx.SELECTED_LOG_ID, CALC_TAB = ctx.CALC_TAB, C_JOB = ctx.C_JOB, C_FREE = ctx.C_FREE, C_VOL = ctx.C_VOL, LOG_LOADING = ctx.LOG_LOADING, ACTIVE_CLIENT_ID = ctx.ACTIVE_CLIENT_ID, ACTIVE_PID = ctx.ACTIVE_PID, ACTIVE_KEY = ctx.ACTIVE_KEY, SESSION_EXPIRED = ctx.SESSION_EXPIRED, SESSION_EXPIRED_CLIENT = ctx.SESSION_EXPIRED_CLIENT, IS_PUBLIC_BIO_MODE = ctx.IS_PUBLIC_BIO_MODE, QUICK_SYNC_SPIN_UNTIL = ctx.QUICK_SYNC_SPIN_UNTIL, SOP_FILTER = ctx.SOP_FILTER, CL_BK_IDX = ctx.CL_BK_IDX, CAT_SORT = ctx.CAT_SORT, CAT_Q = ctx.CAT_Q, SPOT_IDX = ctx.SPOT_IDX;
 
-  const tabs = `<div class="pills"><button type="button" class="pill ${CALC_TAB==='mandiri'?'on':''}" data-a="calcTab" data-v="mandiri">Job Mandiri (1 Klien)</button><button type="button" class="pill ${CALC_TAB==='freelance'?'on':''}" data-a="calcTab" data-v="freelance">Freelance (Tawaran Vendor)</button><button type="button" class="pill ${CALC_TAB==='volume'?'on':''}" data-a="calcTab" data-v="volume">Volume (Per Orang)</button></div>`;
+  const tabs = `<div class="pills"><button type="button" class="pill ${CALC_TAB==='mandiri'?'on':''}" data-a="calcTab" data-v="mandiri">${L('Job Mandiri (1 Klien)','Self-Managed (1 Client)')}</button><button type="button" class="pill ${CALC_TAB==='freelance'?'on':''}" data-a="calcTab" data-v="freelance">${L('Freelance (Tawaran Vendor)','Freelance (Vendor Offer)')}</button><button type="button" class="pill ${CALC_TAB==='volume'?'on':''}" data-a="calcTab" data-v="volume">${L('Volume (Per Orang)','Volume (Per Person)')}</button><button type="button" class="pill ${CALC_TAB==='bundling'?'on':''}" data-a="calcTab" data-v="bundling">${L('Bundling (2–4 Paket)','Bundling (2–4 Packages)')}</button></div>`;
   let body = '';
   if (CALC_TAB === 'mandiri') {
     const modSlots = [0,1,2,3,4].map(i => `<div class="g2" style="margin-bottom:6px"><select id="cj_mod${i}"><option value="">-- Modifier ${i+1} --</option>${S.modifiers.map(m=>`<option value="${m.id}" ${m.id===C_JOB.mods[i].id?'selected':''}>${esc(m.name)} (${m.type==='%'?pct(m.val):rp(m.val)})</option>`).join('')}</select><input id="cj_mq${i}" type="number" min="1" value="${C_JOB.mods[i].qty}"></div>`).join('');
@@ -1241,7 +1392,7 @@ function renderCalc() {
         </div>
         <div id="calcResultPane"></div>
       </div>`;
-  } else {
+  } else if (CALC_TAB === 'volume') {
     body = `
       <div class="cols">
         <div class="card">
@@ -1251,6 +1402,35 @@ function renderCalc() {
           <div class="g2"><label>Jumlah Peserta (N)<input id="cv_n" type="number" min="1" value="${esc(C_VOL.n)}" placeholder="${L('Contoh: 80','e.g. 80')}"></label><label>Jam Tersedia<input id="cv_av" type="number" min="0.5" step="0.5" value="${esc(C_VOL.availHours)}" placeholder="${L('Contoh: 4','e.g. 4')}"></label></div>
           <div class="g2"><label>Asisten Tambahan<input id="cv_ast" type="number" min="0" value="${esc(C_VOL.extraAssist)}" placeholder="0"></label><label>Harga Rencana / Org<input id="cv_plan" class="rp-inp" type="text" inputmode="numeric" value="${fmtInp(C_VOL.planPerPerson)}" placeholder="${L('Contoh: 20.000','e.g. 20.000')}"></label></div>
           <div class="g2"><label>Paket Sewa<select id="cv_rent"><option value="">Tanpa Sewa</option>${S.gearRent.map(r=>`<option value="${r.id}" ${r.id===C_VOL.rentId?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label><label>Hari Sewa<input id="cv_rdays" type="number" min="1" value="${esc(C_VOL.rentDays)}" placeholder="1"></label></div>
+        </div>
+        <div id="calcResultPane"></div>
+      </div>`;
+  } else if (CALC_TAB === 'bundling') {
+    const C_BND = ctx.C_BND || { title:'', client:'', items:['','','',''], ohSavePct:20, transportSaveRp:'', discountPct:10 };
+    const bItems = Array.isArray(C_BND.items) ? C_BND.items : ['','','',''];
+    const katOpts = (selectedVal, req) => `<option value="" ${!selectedVal?'selected':''}>${req ? L('— Pilih Paket —','— Select Package —') : L('— Opsional —','— Optional —')}</option>` + (S.katalogLayanan || []).map(x => `<option value="${esc(x.name)}" ${x.name===selectedVal?'selected':''}>${esc(x.name)} (${rp(x.publicPrice, true)})</option>`).join('');
+    body = `
+      <div class="cols">
+        <div class="card">
+          <h3>${L('Kalkulator Paket Bundling (2–4 Layanan)','Bundling Package Calculator (2–4 Services)')}</h3>
+          <p class="mu" style="margin:0 0 10px;font-size:12px">${L('Gabungkan 2–4 paket dari katalog (mis. Prewedding + Akad + Resepsi) untuk menghitung penghematan overhead & batas diskon maksimal yang tetap di atas Tier 1 (Aman).','Combine 2–4 catalog packages (e.g. Prewedding + Ceremony + Reception) to calculate overhead savings & the maximum discount that stays above Tier 1 (Safe).')}</p>
+          <label>${L('Nama Paket Bundling (Opsional)','Bundle Package Name (Optional)')}<input id="cb_title" value="${esc(C_BND.title||'')}" placeholder="${L('Contoh: All-In Wedding Gold (Prewed + Akad + Resepsi)','e.g. All-In Wedding Gold (Prewed + Ceremony + Reception)')}"></label>
+          <div class="g2">
+            <label>${L('Layanan 1 (Wajib)','Service 1 (Required)')}<select id="cb_s0">${katOpts(bItems[0]||'', true)}</select></label>
+            <label>${L('Layanan 2 (Wajib)','Service 2 (Required)')}<select id="cb_s1">${katOpts(bItems[1]||'', true)}</select></label>
+          </div>
+          <div class="g2">
+            <label>${L('Layanan 3 (Opsional)','Service 3 (Optional)')}<select id="cb_s2">${katOpts(bItems[2]||'', false)}</select></label>
+            <label>${L('Layanan 4 (Opsional)','Service 4 (Optional)')}<select id="cb_s3">${katOpts(bItems[3]||'', false)}</select></label>
+          </div>
+          <div class="g2">
+            <label>${L('Tipe Klien','Client Type')}<select id="cb_cli"><option value="" ${!C_BND.client?'selected':''}>— ${L('Default','Default')} —</option>${(S.cfg.clientTypes||[]).map(x=>`<option ${x.name===C_BND.client?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+            <label>${L('Simulasi Diskon Bundling (%)','Simulated Bundle Discount (%)')}<input id="cb_disc" type="number" min="0" max="80" step="0.5" value="${esc(C_BND.discountPct !== undefined && C_BND.discountPct !== '' ? C_BND.discountPct : 10)}" placeholder="10"></label>
+          </div>
+          <div class="g2">
+            <label>${L('Efisiensi Overhead / Admin / Trip (%)','Overhead / Admin / Trip Efficiency (%)')}<input id="cb_ohsave" type="number" min="0" max="60" step="1" value="${esc(C_BND.ohSavePct !== undefined && C_BND.ohSavePct !== '' ? C_BND.ohSavePct : 20)}" placeholder="20"></label>
+            <label>${L('Hemat Transport / DC Gabungan (Rp)','Combined Transport / DC Savings (Rp)')}<input id="cb_trsave" class="rp-inp" type="text" inputmode="numeric" value="${fmtInp(C_BND.transportSaveRp)}" placeholder="0"></label>
+          </div>
         </div>
         <div id="calcResultPane"></div>
       </div>`;
@@ -1286,9 +1466,31 @@ function patchCalcResult() {
   } else if (CALC_TAB === 'freelance') {
     const r = computeFreelance(C_FREE, m);
     pane.innerHTML = `<div class="card"><h3>Keputusan Tawaran Vendor</h3><div class="pv">${r.hasOffer ? `Keputusan: <b>${r.decision}</b>` : `<b>Masukkan Tawaran Vendor (Rp)</b> untuk melihat vonis`} · Jam: <b>${r.totalHours} jam</b>${isGuest()||!r.hasOffer?'':' · Net/Jam: <b>'+rp(r.netPerHr)+'</b>'+(r.jpm?' · Proyeksi '+r.jpm+'×/bln: <b>'+rp(r.projMonth)+'</b> ('+pct(r.pctTarget)+' target)':'')}<br>Saran Lembur: <b>${rp(r.overtimeRate)}/jam</b> · Edit: <b>${rp(r.editRate)}/jam</b></div><div class="tbl-wrap"><table class="dt"><thead><tr><th>Tier Minimal</th><th>Tarif Min</th><th>Per Jam</th><th>Selisih</th></tr></thead><tbody>${r.tiers.map(tr=>`<tr><td><b>${esc(tr.label)}</b></td><td class="num">${rp(tr.minFee)}</td><td class="num">${rp(tr.perHour)}</td><td class="num ${tr.diff===null?'mu':(tr.diff>=0?'ok':'er')}">${tr.diff===null?'—':((tr.diff>=0?'+':'')+rp(tr.diff))}</td></tr>`).join('')}</tbody></table></div><button type="button" class="btn sm mob-full" style="margin-top:12px" data-a="sendCalcToCatat" data-v="freelance">Catat sebagai Job</button></div>`;
-  } else {
+  } else if (CALC_TAB === 'volume') {
     const r = computeVolume(C_VOL, m);
     pane.innerHTML = `<div class="card"><h3>Harga per Orang &amp; Matriks Bertingkat</h3><div class="pv">${r.hasN ? `Kapasitas: <b>${r.neededPhotog} fotografer</b> (${r.shootHr.toFixed(1)} jam) · Impas Min ${hp('impas')}: <b>${r.minImpas?r.minImpas+' peserta':'-'}</b>` : `<b>Masukkan Jumlah Peserta (N)</b> untuk menghitung harga khusus N peserta (Matriks N=20–500 di bawah tetap aktif).`}</div><div class="tbl-wrap"><table class="dt"><thead><tr><th>Tier</th><th>Harga/Org</th><th>Total Job</th></tr></thead><tbody>${r.tiers.map(tr=>`<tr><td><b>${esc(tr.name)}</b></td><td class="num">${r.hasN?rp(tr.perOrg):'—'}</td><td class="num">${r.hasN?rp(tr.totalJob):'—'}</td></tr>`).join('')}</tbody></table></div><div class="tbl-wrap"><table class="dt"><thead><tr><th>N</th><th>Batas Bawah</th><th>Aman</th><th>Standar</th><th>Premium</th><th>Prestige</th></tr></thead><tbody>${r.matrixN.map(mx=>`<tr><td class="num">${mx.qty}</td><td class="num">${rp(mx['Batas Bawah'])}</td><td class="num">${rp(mx['Aman'])}</td><td class="num">${rp(mx['Standar'])}</td><td class="num">${rp(mx['Premium'])}</td><td class="num">${rp(mx['Prestige'])}</td></tr>`).join('')}</tbody></table></div><button type="button" class="btn sm mob-full" style="margin-top:12px" data-a="sendCalcToCatat" data-v="volume">Catat sebagai Job</button></div>`;
+  } else if (CALC_TAB === 'bundling') {
+    const C_BND = ctx.C_BND || { title:'', client:'', items:['','','',''], ohSavePct:20, transportSaveRp:'', discountPct:10 };
+    const r = computeBundling(C_BND, m);
+    if (!r.isValid) {
+      pane.innerHTML = `<div class="card"><h3>${L('Ringkasan Paket Bundling','Bundling Summary')}</h3><div class="pv wn">${L('Pilih minimal <b>2 paket layanan</b> dari katalog di sebelah kiri untuk menghitung harga bundling, penghematan overhead, dan batas diskon maksimal yang aman.','Select at least <b>2 catalog packages</b> on the left to compute bundle pricing, overhead savings, and the maximum safe discount.')}</div></div>`;
+    } else {
+      const vCls = r.verdict.includes('BONCOS') ? 'er' : (r.verdict.includes('TIPIS') ? 'wn' : 'ok');
+      pane.innerHTML = `<div class="card">
+        <h3>${L('Hasil Kalkulasi Bundling &amp; Batas Diskon','Bundling Result &amp; Safe Discount Limit')}</h3>
+        <div class="pv ${vCls}">
+          ${L('Status Harga','Price Verdict')}: <b>${esc(r.verdict)}</b> · ${r.count} ${L('paket','packages')} · ${L('Total Jam','Total Hours')}: <b>${r.bundleHours.toFixed(1)} ${L('jam','hrs')}</b> (${L('hemat','saved')} ${r.savedSharedHours.toFixed(1)} ${L('jam','hrs')})<br>
+          ${L('Total Harga Normal','Total Normal Price')}: <b>${rp(r.totalNormalPrice, true)}</b> · ${L('Batas Diskon Maksimal (Tier 1 Aman)','Max Safe Discount (Tier 1 Safe)')}: <b>${r.maxSafeDiscountPct.toFixed(1)}%</b><br>
+          ${L('Harga Simulasi','Simulated Price')} (-${r.discountPct}%): <b>${rp(r.bundleOfferPrice, true)}</b>${isGuest() ? '' : ` · ${L('Hemat Overhead & Transport','Overhead & Transport Saved')}: <b>${rp(r.totalSavings, true)}</b> · HPP: <b>${rp(r.bundleHpp, true)}</b> · ${L('Laba Bersih','Net Profit')}: <b>${rp(r.bundleNetProfit, true)}</b> (${pct(r.bundleMarginPct)})`}
+        </div>
+        <div class="tbl-wrap"><table class="dt"><thead><tr><th>Tier</th><th>${L('Harga Paket','Bundle Price')}</th>${isGuest()?'':`<th>${L('Margin','Margin')}</th><th>${L('Laba/Jam','Net/Hr')}</th>`}<th>${L('Diskon Maks','Max Disc.')}</th></tr></thead><tbody>${r.tiers.map(tr=>`<tr><td><b>${esc(tr.name)}</b></td><td class="num">${rp(tr.finalPrice, true)}</td>${isGuest()?'':`<td class="num">${pct(tr.profitRealPct)}</td><td class="num">${rp(tr.effPerHr, true)}</td>`}<td class="num"><b>${tr.maxDiscountPct.toFixed(1)}%</b></td></tr>`).join('')}</tbody></table></div>
+        <div class="mob-btn-2" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button type="button" class="btn sm" data-a="saveBundleToCatalog">${ic('plus',15)} ${L('Simpan sebagai Paket Bundling di Katalog','Save as Bundle Package in Catalog')}</button>
+          <button type="button" class="btn sm ghost" data-a="sendCalcToCatat" data-v="bundling">${L('Catat sebagai Job','Log as Job')}</button>
+          <button type="button" class="btn sm ghost" data-a="sendCalcToInv" data-v="${r.bundleOfferPrice}">${L('Buat Invoice','Create Invoice')}</button>
+        </div>
+      </div>`;
+    }
   }
   hydrateTableLabels(pane);
 }
@@ -1536,7 +1738,9 @@ function renderLogView() {
       hasCatatInput,
       patchCatatPreview,
       renderLogView,
-      genAccessKey
+      genAccessKey,
+      expandCandidatePhotoList,
+      getClientPickerDraft
     };
   }
 

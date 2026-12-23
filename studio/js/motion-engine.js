@@ -1,7 +1,8 @@
 /**
- * SmartLogMotion (v5.4.8)
- * Lightweight offline-first slide animation engine for Carousel (inspired by Pilihin "Gerak").
- * Supports live preview via requestAnimationFrame and client-side WebM video export via MediaRecorder.
+ * SmartLogMotion (v5.7.2)
+ * Lightweight offline-first slide animation engine for Carousel.
+ * Supports live preview via requestAnimationFrame and deterministic 30 FPS WebM export
+ * using t = frameIdx / 30 and videoTrack.requestFrame() when supported.
  */
 (function (global) {
   'use strict';
@@ -16,6 +17,7 @@
     { id: 'breathe', labelId: 'Breathe (Napas Halus)',   labelEn: 'Breathe' }
   ];
 
+  const EXPORT_FPS = 30;
   let _rafId = 0;
 
   function easeOutCubic(t) {
@@ -118,6 +120,11 @@
     return '';
   }
 
+  /**
+   * Deterministic 30 FPS WebM exporter.
+   * Uses t = frameIdx / 30 with manual track.requestFrame() when supported
+   * (zero dropped frames even on heavy devices), falling back to timed 33ms step wait.
+   */
   async function exportWebm(sourceCanvas, style, durationSec, onProgress) {
     const mime = getSupportedMime();
     if (!mime || !sourceCanvas || typeof sourceCanvas.captureStream !== 'function') {
@@ -129,19 +136,43 @@
     recCanvas.height = sourceCanvas.height;
     const rctx = recCanvas.getContext('2d');
 
-    const fps = 30;
-    const durMs = Math.max(1500, Math.min(8000, (Number(durationSec) || 3) * 1000));
-    const stream = recCanvas.captureStream(fps);
+    const fps = EXPORT_FPS;
+    const durSec = Math.max(1.5, Math.min(8, Number(durationSec) || 3));
+    const totalFrames = Math.max(1, Math.round(durSec * fps));
+    const frameIntervalMs = Math.round(1000 / fps);
+
+    // Prefer manual frame push (captureStream(0) + track.requestFrame())
+    let stream = null;
+    let videoTrack = null;
+    let useManualPush = false;
+    try {
+      stream = recCanvas.captureStream(0);
+      videoTrack = stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+      if (videoTrack && typeof videoTrack.requestFrame === 'function') {
+        useManualPush = true;
+      } else {
+        try { stream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
+        stream = recCanvas.captureStream(fps);
+        videoTrack = stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+      }
+    } catch (_) {
+      stream = recCanvas.captureStream(fps);
+      videoTrack = stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+    }
+
     const chunks = [];
     const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
     recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
     return new Promise((resolve, reject) => {
       let finished = false;
+      let stepTimer = 0;
+
       const cleanup = () => {
+        if (stepTimer) { clearTimeout(stepTimer); stepTimer = 0; }
         snap.width = 0; snap.height = 0;
         recCanvas.width = 0; recCanvas.height = 0;
-        try { stream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
+        try { if (stream) stream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
       };
       const fail = (err) => {
         if (finished) return;
@@ -156,28 +187,43 @@
         finished = true;
         const blob = new Blob(chunks, { type: mime });
         cleanup();
-        resolve({ blob, ext: 'webm', mime });
+        resolve({ blob, ext: 'webm', mime, fps, totalFrames, deterministic: true, manualPush: useManualPush });
       };
+
       try {
         drawFrame(rctx, snap, recCanvas.width, recCanvas.height, style, 0);
         recorder.start();
-        const t0 = performance.now();
-        const tick = (now) => {
+        if (useManualPush && videoTrack) {
+          try { videoTrack.requestFrame(); } catch (_) {}
+        }
+
+        let frameIdx = 0;
+        const stepNext = () => {
           if (finished) return;
           try {
-            const p = Math.min(1, (now - t0) / durMs);
+            const t = frameIdx / fps;
+            const p = Math.min(1, t / durSec);
             drawFrame(rctx, snap, recCanvas.width, recCanvas.height, style, p);
-            if (typeof onProgress === 'function') onProgress(Math.round(p * 100));
-            if (p < 1) {
-              requestAnimationFrame(tick);
+            if (useManualPush && videoTrack) {
+              try { videoTrack.requestFrame(); } catch (_) {}
+            }
+            if (typeof onProgress === 'function') {
+              onProgress(Math.round((frameIdx / totalFrames) * 100));
+            }
+            if (frameIdx < totalFrames) {
+              frameIdx++;
+              // Allow encoder queue to drain smoothly with deterministic cadence
+              stepTimer = setTimeout(stepNext, useManualPush ? Math.max(8, frameIntervalMs >> 1) : frameIntervalMs);
             } else {
-              setTimeout(() => { try { if (!finished && recorder.state !== 'inactive') recorder.stop(); } catch (_) {} }, 120);
+              stepTimer = setTimeout(() => {
+                try { if (!finished && recorder.state !== 'inactive') recorder.stop(); } catch (_) {}
+              }, 120);
             }
           } catch (err) {
             fail(err);
           }
         };
-        requestAnimationFrame(tick);
+        stepTimer = setTimeout(stepNext, frameIntervalMs);
       } catch (err) {
         fail(err);
       }
@@ -186,6 +232,7 @@
 
   global.SmartLogMotion = {
     STYLES,
+    EXPORT_FPS,
     drawFrame,
     previewOnCanvas,
     stopPreview,

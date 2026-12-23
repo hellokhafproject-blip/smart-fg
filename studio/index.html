@@ -5,13 +5,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com blob: data:; object-src 'none'; base-uri 'self';">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Smart Log Studio</title>
+<title>Smart FG Studio</title>
 <meta id="appThemeColor" name="theme-color" content="#18181f">
 <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27%236366f1%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2714%27%20width%3D%2716%27%20height%3D%2722%27%20rx%3D%273%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2714%27%20width%3D%2716%27%20height%3D%2714%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.85%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2740%27%20width%3D%2716%27%20height%3D%2710%27%20rx%3D%273%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.85%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2732%27%20width%3D%2716%27%20height%3D%2718%27%20rx%3D%273%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="./css/studio.css?v=5.6.6">
+<link rel="stylesheet" href="./css/studio.css?v=5.8.5">
 <script>
 (function(){
   try {
@@ -43,7 +43,7 @@
 <body>
 <header class="bar">
   <div class="bar-l">
-    <a class="btn sm" href="../index.html" id="backBtn">Smart Log</a>
+    <a class="btn sm" href="../index.html" id="backBtn">Smart FG</a>
     <div class="seg has-pill" role="tablist" id="modeSeg">
       <span class="seg-pill" id="modeSegPill" aria-hidden="true"></span>
       <button type="button" id="modeCarousel" class="act" role="tab" aria-selected="true">Carousel</button>
@@ -128,9 +128,9 @@
     <div class="stage-top">
       <span id="stageInfo" class="stage-info-pill">Feed 4:5 • 1080×1350</span>
       <div class="stage-tools">
-        <label class="guides-pill" title="Tampilkan garis aman, bleed & lipatan tengah (Guides)"><input type="checkbox" id="chkGuides" checked> <span id="lblGuides">Guides</span></label>
-        <label class="guides-pill" id="lblSafeZoneWrap" title="Tampilkan overlay batas aman UI Instagram / TikTok (tidak ikut terekspor)"><input type="checkbox" id="chkSafeZone"> <span id="lblSafeZone">Safe-Zone</span></label>
-        <button type="button" class="btn sm icon-only" id="btnTrimClip" title="Pratinjau Potong Tepi (W)" aria-label="Trim View"></button>
+        <label class="guides-pill" title="Tampilkan garis aman, bleed & lipatan tengah (Guides)" data-i18n-title-id="Tampilkan garis aman, bleed & lipatan tengah (Guides)" data-i18n-title-en="Show safe zone, bleed & center fold (Guides)"><input type="checkbox" id="chkGuides" checked> <span id="lblGuides">Guides</span></label>
+        <label class="guides-pill" id="lblSafeZoneWrap" title="Tampilkan overlay batas aman UI Instagram / TikTok (tidak ikut terekspor)" data-i18n-title-id="Tampilkan overlay batas aman UI Instagram / TikTok (tidak ikut terekspor)" data-i18n-title-en="Show Instagram / TikTok UI safe-zone overlay (not exported)"><input type="checkbox" id="chkSafeZone"> <span id="lblSafeZone">Safe-Zone</span></label>
+        <button type="button" class="btn sm icon-only" id="btnTrimClip" title="Pratinjau Potong Tepi (W)" data-i18n-title-id="Pratinjau Potong Tepi (W)" data-i18n-title-en="Trim Preview (W)" aria-label="Trim View"></button>
         <div class="tb-sep" aria-hidden="true"></div>
         <div class="seg" style="padding:2px">
           <button type="button" id="btnZoomOut" title="Perkecil (Ctrl -)" aria-label="Zoom Out" style="padding:4px 6px"></button>
@@ -198,6 +198,12 @@
               <button type="button" class="btn sm" style="padding:4px 4px;font-size:11px" data-magic-resize="carousel_916">Story 9:16</button>
             </div>
           </div>
+          <div class="rc-launch-row">
+            <button type="button" class="btn sm pri rc-launch-btn" id="btnOpenRefCloner" title="Tiru tata letak dari gambar referensi secara lokal (AI Vision)" data-i18n-title-id="Tiru tata letak dari gambar referensi secara lokal (AI Vision)" data-i18n-title-en="Clone layout from a reference image locally (AI Vision)">
+              <span class="rc-launch-ico" aria-hidden="true"></span>
+              <span id="lblOpenRefCloner" data-i18n-id="Tiru Referensi (AI)" data-i18n-en="Clone Reference (AI)">Tiru Referensi (AI)</span>
+            </button>
+          </div>
           <details id="motionPanelBox" style="margin:6px 0 8px;padding:7px 8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg2)">
             <summary style="cursor:pointer;font-size:10.5px;font-weight:700;color:var(--mu);display:flex;justify-content:space-between;align-items:center;list-style:none">
               <span data-i18n-id="Animasi Gerak (Video WebM)" data-i18n-en="Motion Animation (WebM Video)">Animasi Gerak (Video WebM)</span>
@@ -247,7 +253,7 @@
                 <select id="selSeamlessPreset">
                   <option value="editorial_ribbon">Editorial Ribbon (Cover → Isi → Penutup)</option>
                   <option value="story_arc">Story Arc (Pita Bab &amp; CTA)</option>
-                  <option value="minimal_folio">Minimal Folio (Nomor Halaman Bersih)</option>
+                  <option value="minimal_folio" data-i18n-id="Minimal Folio (Nomor Halaman Bersih)" data-i18n-en="Minimal Folio (Clean Page Number)">Minimal Folio (Nomor Halaman Bersih)</option>
                 </select>
               </label>
               <div style="display:grid;grid-template-columns:1fr auto;gap:5px">
@@ -265,9 +271,9 @@
               <div id="cutoutAiStatus" style="font-size:10px;color:var(--mu);line-height:1.3"></div>
               <label class="fld" style="margin:0"><span data-i18n-id="Kualitas Model AI" data-i18n-en="AI Model Quality">Kualitas Model AI</span>
                 <select id="selCutoutModel">
-                  <option value="fast">Cepat / Ringan (HP — isnet_quint8)</option>
+                  <option value="fast" data-i18n-id="Cepat / Ringan (HP — isnet_quint8)" data-i18n-en="Fast / Lightweight (Mobile — isnet_quint8)">Cepat / Ringan (HP — isnet_quint8)</option>
                   <option value="balanced" selected>Seimbang (Default — isnet_fp16)</option>
-                  <option value="detail">Detail Maksimal (Desktop — isnet)</option>
+                  <option value="detail" data-i18n-id="Detail Maksimal (Desktop — isnet)" data-i18n-en="Max Detail (Desktop — isnet)">Detail Maksimal (Desktop — isnet)</option>
                 </select>
               </label>
               <div class="row2" style="gap:6px">
@@ -284,6 +290,7 @@
               </label>
               <div style="display:grid;grid-template-columns:1fr;gap:5px">
                 <button type="button" class="btn sm pr" id="btnCutoutAiRun" style="padding:6px 8px;font-size:11px" data-i18n-id="Hapus Latar Slot Aktif (AI)" data-i18n-en="Remove Active Slot BG (AI)">Hapus Latar Slot Aktif (AI)</button>
+                <button type="button" class="btn sm" id="btnOpenCutoutBrush" style="padding:5px 8px;font-size:11px" data-i18n-id="Koreksi Kuas Cutout" data-i18n-en="Refine Cutout Brush">Koreksi Kuas Cutout</button>
                 <button type="button" class="btn sm" id="btnCutoutImportPng" style="padding:5px 8px;font-size:11px" data-i18n-id="Impor Cutout PNG Transparan" data-i18n-en="Import Transparent PNG Cutout">Impor Cutout PNG Transparan</button>
                 <input type="file" id="inpCutoutPng" accept="image/png,image/webp" style="display:none">
               </div>
@@ -314,7 +321,7 @@
           </div>
           <button type="button" class="btn sm" id="btnFillEmptySlots" style="width:100%;margin-top:4px" data-i18n-id="Isi Slot Kosong Saja" data-i18n-en="Fill Empty Slots Only">Isi Slot Kosong Saja</button>
           <div class="row2" style="margin-top:6px">
-            <button type="button" class="btn sm" id="btnTogglePageLock" title="Lindungi halaman ini saat Susun Otomatis">Kunci Halaman</button>
+            <button type="button" class="btn sm" id="btnTogglePageLock" title="Lindungi halaman ini saat Susun Otomatis" data-i18n-title-id="Lindungi halaman ini saat Susun Otomatis" data-i18n-title-en="Protect this page during Auto Arrange" data-i18n-id="Kunci Halaman" data-i18n-en="Lock Page">Kunci Halaman</button>
             <button type="button" class="btn sm" id="btnRotatePagePhotos" title="Putar komposisi foto antar-slot di halaman ini" data-i18n-id="Putar Foto" data-i18n-en="Rotate Photos">Putar Foto</button>
           </div>
         </div>
@@ -363,7 +370,7 @@
           <h4 data-i18n-id="Palet Tema &amp; Warna Latar" data-i18n-en="Theme Palette &amp; Background">Palet Tema &amp; Warna Latar</h4>
           <div class="theme-top-bar">
             <button type="button" class="btn sm pr" id="btnAutoTheme" title="Pilih tema otomatis yang serasi dengan warna foto" data-i18n-id="Tema Serasi Foto" data-i18n-en="Match Photo">Tema Serasi Foto</button>
-            <label class="chk-inline theme-auto-chk" title="Otomatis sesuaikan tema saat susun ulang halaman">
+            <label class="chk-inline theme-auto-chk" title="Otomatis sesuaikan tema saat susun ulang halaman" data-i18n-title-id="Otomatis sesuaikan tema saat susun ulang halaman" data-i18n-title-en="Automatically match theme when re-arranging pages">
               <input type="checkbox" id="chkAutoTheme">
               <span data-i18n-id="Otomatis" data-i18n-en="Auto-Theme">Otomatis</span>
             </label>
@@ -465,13 +472,39 @@
       </div>
 
       <div class="rpanel" id="rp_text">
+        <details class="grp" id="storyboardAiBox" style="margin-bottom:10px">
+          <summary style="cursor:pointer;font-size:12px;font-weight:700;padding:2px 0" data-i18n-id="Buat Naskah Slide Otomatis (AI)" data-i18n-en="Auto Slide Script Generator (AI)">Buat Naskah Slide Otomatis (AI)</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            <label class="fld" style="margin:0"><span data-i18n-id="Topik / Nama Klien &amp; Momen" data-i18n-en="Topic / Client Name &amp; Moment">Topik / Nama Klien &amp; Momen</span>
+              <input type="text" id="inpSbTopic" placeholder="Contoh: Prewedding Arga &amp; Salma di Ubud" data-i18n-ph-id="Contoh: Prewedding Arga &amp; Salma di Ubud" data-i18n-ph-en="e.g. Arga &amp; Salma Prewedding in Ubud">
+            </label>
+            <div style="display:grid;grid-template-columns:92px 1fr;gap:8px">
+              <label class="fld" style="margin:0"><span data-i18n-id="Jumlah" data-i18n-en="Slides">Jumlah</span>
+                <select id="selSbCount">
+                  <option value="5">5</option>
+                  <option value="7" selected>7</option>
+                  <option value="10">10</option>
+                </select>
+              </label>
+              <label class="fld" style="margin:0"><span data-i18n-id="Gaya Narasi" data-i18n-en="Narrative Style">Gaya Narasi</span>
+                <select id="selSbStyle">
+                  <option value="poetic" data-i18n-id="Editorial Puitis" data-i18n-en="Poetic Editorial">Editorial Puitis</option>
+                  <option value="tips" data-i18n-id="Edukasi &amp; Tips" data-i18n-en="Education &amp; Tips">Edukasi &amp; Tips</option>
+                  <option value="promo" data-i18n-id="Promo / Booking CTA" data-i18n-en="Promo / Booking CTA">Promo / Booking CTA</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" class="btn sm pri" id="btnGenerateStoryboard" style="width:100%" data-i18n-id="Racik Naskah Slide" data-i18n-en="Generate Slide Script" data-i18n-title-id="Buat naskah otomatis dari Slide 1 hingga penutup (Online AI / Offline Composer)" data-i18n-title-en="Auto-generate slide scripts from cover to closing CTA (Online AI / Offline Composer)">Racik Naskah Slide</button>
+            <div id="sbStatusTxt" style="font-size:11px;color:var(--mu);line-height:1.35" data-i18n-id="Otomatis pakai AI Gemini bila online, atau Composer Offline cerdas." data-i18n-en="Uses Gemini AI when online, or smart Offline Composer automatically.">Otomatis pakai AI Gemini bila online, atau Composer Offline cerdas.</div>
+          </div>
+        </details>
         <div class="grp">
           <h4 data-i18n-id="1. Judul &amp; Subjudul Utama" data-i18n-en="1. Main Title &amp; Subtitle">1. Judul &amp; Subjudul Utama</h4>
           <label class="fld"><span data-i18n-id="Judul / Nama Pasangan" data-i18n-en="Title / Couple Name">Judul / Nama Pasangan</span>
             <input type="text" id="inpTitle" placeholder="Contoh: Arga &amp; Salma">
           </label>
           <label class="fld"><span data-i18n-id="Subjudul / Tanggal (DD.MM.YY)" data-i18n-en="Subtitle / Date (DD.MM.YY)">Subjudul / Tanggal (DD.MM.YY)</span>
-            <input type="text" id="inpSub" placeholder="Contoh: 06.10.26">
+            <input type="text" id="inpSub" placeholder="Contoh: 06.10.26" data-i18n-ph-id="Contoh: 06.10.26" data-i18n-ph-en="e.g. 06.10.26">
           </label>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
             <span style="font-size:11.5px;font-weight:600;color:var(--mu)" data-i18n-id="Perataan Judul" data-i18n-en="Title Alignment">Perataan Judul</span>
@@ -580,7 +613,7 @@
             <label class="fld"><span data-i18n-id="Lokasi / Venue (Where)" data-i18n-en="Location / Venue (Where)">Lokasi / Venue (Where)</span>
               <input type="text" id="inpLocation" placeholder="Contoh: Kudus / Ubud, Bali">
             </label>
-            <label class="fld" style="margin-bottom:0"><span class="hp-wrap"><span data-i18n-id="Watermark Studio (Dari Smart Log)" data-i18n-en="Studio Watermark (From Smart Log)">Watermark Studio (Dari Smart Log)</span><button type="button" class="hp" data-hp="watermarkStudio" aria-label="Info Watermark">?</button></span>
+            <label class="fld" style="margin-bottom:0"><span class="hp-wrap"><span data-i18n-id="Watermark Studio (Dari Smart FG)" data-i18n-en="Studio Watermark (From Smart FG)">Watermark Studio (Dari Smart FG)</span><button type="button" class="hp" data-hp="watermarkStudio" aria-label="Info Watermark">?</button></span>
               <input type="text" id="inpBrand" placeholder="Nama Studio">
             </label>
           </div>
@@ -707,7 +740,7 @@
   <div class="grid-ov-head" style="max-width:680px;width:100%;margin:0 auto 14px;flex-direction:column;align-items:stretch;gap:10px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
       <b id="draftModalTitle" style="font-size:15px" data-i18n-id="Manajer Draf Proyek (Maks. 20)" data-i18n-en="Project Draft Manager (Max 8)">Manajer Draf Proyek (Maks. 20)</b>
-      <button type="button" class="btn sm icon-only" id="btnCloseDrafts" aria-label="Tutup" title="Tutup (Esc)" style="font-size:16px;line-height:1;width:30px;padding:0">&times;</button>
+      <button type="button" class="btn sm icon-only" id="btnCloseDrafts" aria-label="Tutup" data-i18n-aria-id="Tutup" data-i18n-aria-en="Close" title="Tutup (Esc)" data-i18n-title-id="Tutup (Esc)" data-i18n-title-en="Close (Esc)" style="font-size:16px;line-height:1;width:30px;padding:0">&times;</button>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button type="button" class="btn sm pr" id="btnSaveDraftNow" data-i18n-id="+ Simpan Draf Saat Ini" data-i18n-en="+ Save Current Draft">+ Simpan Draf Saat Ini</button>
@@ -735,6 +768,7 @@
     <div class="exp-mode-tabs" role="tablist">
       <button type="button" class="exp-mode-tab act" id="tabExpMaster" role="tab" aria-selected="true" data-i18n-id="Cetak Final (Master)" data-i18n-en="Print Master">Cetak Final (Master)</button>
       <button type="button" class="exp-mode-tab" id="tabExpProof" role="tab" aria-selected="false" data-i18n-id="Proofing Klien (WA)" data-i18n-en="Client Proof (WA)">Proofing Klien (WA)</button>
+      <button type="button" class="exp-mode-tab" id="tabExpKit" role="tab" aria-selected="false" data-i18n-id="Paket Lengkap (1-Klik)" data-i18n-en="Delivery Kit (1-Click)">Paket Lengkap (1-Klik)</button>
     </div>
     <div id="expMasterPanel">
     <label class="fld"><span data-i18n-id="Resolusi Ekspor (DPI)" data-i18n-en="Export Resolution (DPI)">Resolusi Ekspor (DPI)</span>
@@ -817,7 +851,7 @@
     </div>
     <div id="expProofPanel" style="display:none;flex-direction:column;gap:8px">
       <label class="fld"><span data-i18n-id="Nama Klien (Opsional)" data-i18n-en="Client Name (Optional)">Nama Klien (Opsional)</span>
-        <input type="text" id="inpProofClient" placeholder="Contoh: Ayu &amp; Budi">
+        <input type="text" id="inpProofClient" placeholder="Contoh: Ayu &amp; Budi" data-i18n-ph-id="Contoh: Ayu &amp; Budi" data-i18n-ph-en="e.g. Alex &amp; Sam">
       </label>
       <div style="display:grid;grid-template-columns:1fr 92px;gap:8px">
         <label class="fld"><span data-i18n-id="Teks Watermark" data-i18n-en="Watermark Text">Teks Watermark</span>
@@ -842,6 +876,26 @@
         <button type="button" class="btn sm pr" id="btnCopyProofWa" data-i18n-id="Salin Pesan Review WhatsApp" data-i18n-en="Copy WhatsApp Review Message">Salin Pesan Review WhatsApp</button>
       </div>
     </div>
+    <div id="expKitPanel" style="display:none;flex-direction:column;gap:8px">
+      <div style="font-size:12px;color:var(--mu);line-height:1.45" data-i18n-id="Kemas seluruh aset serah-terima klien dalam 1 arsip .ZIP secara berurutan &amp; ramah memori (bebas OOM di HP maupun Laptop):" data-i18n-en="Package every client delivery asset into 1 .ZIP sequentially &amp; memory-safely (OOM-free on mobile &amp; desktop):">Kemas seluruh aset serah-terima klien dalam 1 arsip .ZIP secara berurutan &amp; ramah memori (bebas OOM di HP maupun Laptop):</div>
+      <label class="chk-inline">
+        <input type="checkbox" id="chkKitFeed" checked>
+        <span data-i18n-id="01_Feed_Master.zip — Seluruh slide/spread pada DPI pilihan" data-i18n-en="01_Feed_Master.zip — All slides/spreads at selected DPI">01_Feed_Master.zip — Seluruh slide/spread pada DPI pilihan</span>
+      </label>
+      <label class="chk-inline">
+        <input type="checkbox" id="chkKitStory" checked>
+        <span data-i18n-id="02_Story_9x16.zip — Versi vertikal 1080×1920 + Safe-Zone (khusus Carousel)" data-i18n-en="02_Story_9x16.zip — Vertical 1080×1920 + Safe-Zone (Carousel only)">02_Story_9x16.zip — Versi vertikal 1080×1920 + Safe-Zone (khusus Carousel)</span>
+      </label>
+      <label class="chk-inline">
+        <input type="checkbox" id="chkKitProof" checked>
+        <span data-i18n-id="03_Proofing_Klien_WA.pdf — PDF ringan ber-watermark anti-crop" data-i18n-en="03_Proofing_Klien_WA.pdf — Light watermarked anti-crop PDF">03_Proofing_Klien_WA.pdf — PDF ringan ber-watermark anti-crop</span>
+      </label>
+      <label class="chk-inline">
+        <input type="checkbox" id="chkKitCaption" checked>
+        <span data-i18n-id="04_Caption_dan_Hashtag.txt — Caption, urutan slide, hashtag &amp; Alt-Text" data-i18n-en="04_Caption_dan_Hashtag.txt — Caption, slide order, hashtags &amp; Alt-Text">04_Caption_dan_Hashtag.txt — Caption, urutan slide, hashtag &amp; Alt-Text</span>
+      </label>
+      <div class="proof-est-box" id="kitEstimateBox">Paket Lengkap Klien (All-in-One Kit): antrean sekuensial ramah memori (jeda 60ms + pembersihan kanvas otomatis di setiap langkah).</div>
+    </div>
     <div id="exportPreFlightBox" style="display:none"></div>
     <div id="exportProgress" style="font-size:12px;color:var(--pr);font-weight:600;display:none"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap">
@@ -849,6 +903,7 @@
       <button type="button" class="btn sm" id="btnExportPsdQuick" data-i18n-id="Ekspor .PSD (Photoshop / Affinity)" data-i18n-en="Export .PSD (Photoshop / Affinity)">Ekspor .PSD (Photoshop / Affinity)</button>
       <button type="button" class="btn sm pr" id="btnRunUnifiedExport" data-i18n-id="Mulai Ekspor" data-i18n-en="Start Export">Mulai Ekspor</button>
       <button type="button" class="btn sm pr" id="btnRunProofExport" style="display:none" data-i18n-id="Unduh PDF Proofing" data-i18n-en="Download Proof PDF">Unduh PDF Proofing</button>
+      <button type="button" class="btn sm pr" id="btnRunKitExport" style="display:none" data-i18n-id="Unduh Paket Lengkap (.zip)" data-i18n-en="Download Delivery Kit (.zip)">Unduh Paket Lengkap (.zip)</button>
     </div>
   </div>
 </div>
@@ -861,7 +916,7 @@
     </div>
     <p style="margin:4px 0 8px;font-size:12px;color:var(--mu)" data-i18n-id="Buat QR Code offline langsung di perangkat untuk link galeri klien, Google Drive, atau nomor WhatsApp studio." data-i18n-en="Generate an offline QR code locally for a client gallery link, Google Drive, or studio WhatsApp number.">Buat QR Code offline langsung di perangkat untuk link galeri klien, Google Drive, atau nomor WhatsApp studio.</p>
     <label class="fld"><span data-i18n-id="Link URL atau Nomor WhatsApp" data-i18n-en="Target URL or WhatsApp Number">Link URL atau Nomor WhatsApp</span>
-      <input type="text" id="inpQrTarget" placeholder="Contoh: 081234567890 atau https://drive.google.com/...">
+      <input type="text" id="inpQrTarget" placeholder="Contoh: 081234567890 atau https://drive.google.com/..." data-i18n-ph-id="Contoh: 081234567890 atau https://drive.google.com/..." data-i18n-ph-en="e.g. +6281234567890 or https://drive.google.com/...">
     </label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <label class="fld"><span data-i18n-id="Label Bawah (Opsional)" data-i18n-en="Bottom Label (Optional)">Label Bawah (Opsional)</span>
@@ -913,7 +968,7 @@
       <b style="font-size:15px" data-i18n-id="Font Terpasang di PC/Mac" data-i18n-en="Installed PC/Mac Fonts">Font Terpasang di PC/Mac</b>
       <button type="button" class="btn sm" id="btnCloseLocalFontModal" data-i18n-id="Tutup" data-i18n-en="Close">Tutup</button>
     </div>
-    <input type="text" id="inpSearchLocalFont" placeholder="Cari nama font (mis. Poppins, Garamond)..." style="width:100%;margin:8px 0">
+    <input type="text" id="inpSearchLocalFont" placeholder="Cari nama font (mis. Poppins, Garamond)..." data-i18n-ph-id="Cari nama font (mis. Poppins, Garamond)..." data-i18n-ph-en="Search font name (e.g. Poppins, Garamond)..." style="width:100%;margin:8px 0">
     <div id="localFontList" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:52vh;padding-right:4px"></div>
   </div>
 </div>
@@ -921,7 +976,7 @@
 <div class="present-ov" id="presentModal" aria-hidden="true">
   <div class="present-top">
     <div style="display:flex;align-items:center;gap:10px;background:rgba(12,14,19,.56);padding:6px 12px;border-radius:999px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12)">
-      <b style="font-size:14px" id="presentTitle">Smart Log Studio</b>
+      <b style="font-size:14px" id="presentTitle">Smart FG Studio</b>
       <span id="presentCounter" style="font-size:12px;opacity:.82;font-weight:600">1 / 1</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
@@ -936,26 +991,35 @@
   </div>
 </div>
 
-<div class="hist-pop" id="historyPopover" role="dialog" aria-label="Daftar Riwayat" aria-hidden="true">
+<div class="hist-pop" id="historyPopover" role="dialog" aria-label="Daftar Riwayat" data-i18n-aria-id="Daftar Riwayat" data-i18n-aria-en="History List" aria-hidden="true">
   <div class="hist-pop-hd">
-    <span id="histPopTitle">Riwayat Perubahan</span>
-    <button type="button" class="btn sm" id="btnCloseHistory" style="padding:2px 7px;min-height:26px">×</button>
+    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+      <span id="histPopTitle" data-i18n-id="Riwayat Perubahan" data-i18n-en="Change History">Riwayat Perubahan</span>
+      <span class="hist-count-badge" id="histCountBadge">0</span>
+    </div>
+    <button type="button" class="btn sm" id="btnCloseHistory" aria-label="Tutup Riwayat" style="padding:0;min-width:28px;min-height:28px;justify-content:center">×</button>
+  </div>
+  <div class="hist-actions">
+    <button type="button" class="btn sm" id="btnHistUndo" data-i18n-id="↩ Undo" data-i18n-en="↩ Undo">↩ Undo</button>
+    <button type="button" class="btn sm" id="btnHistRedo" data-i18n-id="↪ Redo" data-i18n-en="↪ Redo">↪ Redo</button>
+    <button type="button" class="btn sm" id="btnHistClear" data-i18n-id="Bersihkan" data-i18n-en="Clear">Bersihkan</button>
   </div>
   <div class="hist-list" id="historyList"></div>
+  <div class="hist-pop-ft" data-i18n-id="Ketuk langkah untuk memulihkan · Ctrl+Z / Ctrl+Shift+Z" data-i18n-en="Tap any step to restore · Ctrl+Z / Ctrl+Shift+Z">Ketuk langkah untuk memulihkan · Ctrl+Z / Ctrl+Shift+Z</div>
 </div>
 
-<div class="strip-ov" id="stripPreviewModal" role="dialog" aria-label="Pratinjau Strip Panoramik" aria-hidden="true">
+<div class="strip-ov" id="stripPreviewModal" role="dialog" aria-label="Pratinjau Strip Panoramik" data-i18n-aria-id="Pratinjau Strip Panoramik" data-i18n-aria-en="Panoramic Strip Preview" aria-hidden="true">
   <div class="strip-ov-hd">
     <div style="display:flex;flex-direction:column;gap:2px">
-      <strong id="stripModalTitle" style="font-size:14px">Pratinjau Strip Panoramik</strong>
-      <span id="stripModalSub" style="font-size:11.5px;color:rgba(248,250,252,.72)">Periksa sambungan antar-slide tanpa celah. Klik slide untuk langsung mengedit.</span>
+      <strong id="stripModalTitle" style="font-size:14px" data-i18n-id="Pratinjau Strip Panoramik" data-i18n-en="Panoramic Strip Preview">Pratinjau Strip Panoramik</strong>
+      <span id="stripModalSub" style="font-size:11.5px;color:rgba(248,250,252,.72)" data-i18n-id="Periksa sambungan antar-slide tanpa celah. Klik slide untuk langsung mengedit." data-i18n-en="Inspect seamless slide joins. Click any slide to jump straight to editing.">Periksa sambungan antar-slide tanpa celah. Klik slide untuk langsung mengedit.</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px">
       <label style="font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
         <input type="checkbox" id="chkStripSeams" checked>
         <span id="lblStripSeams">Garis Batas Slide</span>
       </label>
-      <button type="button" class="btn sm" id="btnCloseStrip" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff">Tutup (Esc)</button>
+      <button type="button" class="btn sm" id="btnCloseStrip" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff" data-i18n-id="Tutup (Esc)" data-i18n-en="Close (Esc)">Tutup (Esc)</button>
     </div>
   </div>
   <div class="strip-ov-body">
@@ -963,16 +1027,98 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=5.6.6"></script>
-<script src="./js/studio-db.js?v=5.6.6"></script>
-<script src="./js/layout-templates.js?v=5.6.6"></script>
-<script src="./js/layout-engine.js?v=5.6.6"></script>
-<script src="./js/studio-io.js?v=5.6.6"></script>
-<script src="./js/studio-canvas.js?v=5.6.6"></script>
-<script src="./js/qr-mini.js?v=5.6.6"></script>
-<script src="./js/studio-ui.js?v=5.6.6"></script>
-<script src="./js/motion-engine.js?v=5.6.6"></script>
-<script src="./js/bg-remover.js?v=5.6.6"></script>
-<script src="./js/studio-app.js?v=5.6.6"></script>
+<div class="rc-modal" id="refClonerModal" role="dialog" aria-modal="true" aria-labelledby="rcModalTitle" hidden>
+  <div class="rc-backdrop" data-rc-close="1"></div>
+  <div class="rc-sheet" role="document">
+    <div class="rc-head">
+      <div class="rc-head-txt">
+        <strong id="rcModalTitle">Tiru Referensi (AI Vision)</strong>
+        <span id="rcModalSub">100% lokal di perangkat — unggah, seret, atau tempel (Ctrl+V) gambar referensi.</span>
+      </div>
+      <button type="button" class="btn sm rc-close-btn" id="btnCloseRefCloner" data-rc-close="1" aria-label="Close">×</button>
+    </div>
+
+    <div class="rc-body">
+      <div class="rc-drop" id="refClonerDrop" tabindex="0">
+        <input type="file" id="refClonerInput" accept="image/*" multiple hidden>
+        <div class="rc-drop-title" id="rcDropTitle">Tarik gambar referensi ke sini atau klik untuk memilih</div>
+        <div class="rc-drop-sub" id="rcDropSub">Mendukung JPG, PNG, WebP, HEIC · Tempel langsung dari Pinterest (Ctrl+V / Cmd+V)</div>
+        <button type="button" class="btn sm" id="btnRefClonerPick">Pilih Gambar Referensi</button>
+      </div>
+
+      <div class="rc-progress" id="refClonerProgress" hidden>
+        <div class="rc-laser-track"><div class="rc-laser-bar" id="rcLaserBar"></div></div>
+        <div class="rc-prog-txt" id="rcProgTxt">Menganalisis referensi…</div>
+      </div>
+
+      <div class="rc-cards" id="refClonerCards"></div>
+    </div>
+
+    <div class="rc-foot">
+      <div class="rc-mode-group" role="radiogroup" aria-label="Mode penerapan">
+        <label class="rc-radio">
+          <input type="radio" name="rcApplyMode" id="rcModeAppend" value="append" checked>
+          <span id="lblRcModeAppend">Tambahkan ke Slide Berikutnya (Append)</span>
+        </label>
+        <label class="rc-radio">
+          <input type="radio" name="rcApplyMode" id="rcModeReplace" value="replace">
+          <span id="lblRcModeReplace">Ganti Halaman Kosong / Mulai Baru</span>
+        </label>
+      </div>
+      <div class="rc-foot-actions">
+        <button type="button" class="btn sm" id="btnRefClonerAddMore" hidden>+ Tambah Referensi Lagi</button>
+        <button type="button" class="btn sm pri" id="btnRefClonerApply" disabled>Terapkan ke Proyek</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rc-modal" id="cutoutBrushModal" role="dialog" aria-modal="true" aria-labelledby="bgBrushTitle" hidden>
+  <div class="rc-backdrop" data-bgb-close="1"></div>
+  <div class="rc-sheet bgb-sheet" role="document">
+    <div class="rc-head">
+      <div class="rc-head-txt">
+        <strong id="bgBrushTitle" data-i18n-id="Koreksi Kuas Cutout AI" data-i18n-en="AI Cutout Brush Refine">Koreksi Kuas Cutout AI</strong>
+        <span id="bgBrushSub" data-i18n-id="Sapukan pada area yang ingin dihapus atau dipulihkan (kerudung, gaun, rambut)." data-i18n-en="Paint over areas to erase or restore (veil, dress, hair).">Sapukan pada area yang ingin dihapus atau dipulihkan (kerudung, gaun, rambut).</span>
+      </div>
+      <button type="button" class="btn sm rc-close-btn" id="btnCloseBgBrush" data-bgb-close="1" aria-label="Close">×</button>
+    </div>
+    <div class="rc-body bgb-body">
+      <div class="bgb-toolbar">
+        <button type="button" class="btn sm pri" id="btnBgbRestore" data-i18n-id="Pulihkan Area" data-i18n-en="Restore Area">Pulihkan Area</button>
+        <button type="button" class="btn sm" id="btnBgbErase" data-i18n-id="Hapus Noda" data-i18n-en="Erase Area">Hapus Noda</button>
+        <label class="bgb-size">
+          <span id="lblBgbSize" data-i18n-id="Ukuran Kuas" data-i18n-en="Brush Size">Ukuran Kuas</span>
+          <input type="range" id="rngBgbSize" min="10" max="80" step="1" value="32">
+          <b id="valBgbSize">32px</b>
+        </label>
+        <button type="button" class="btn sm" id="btnBgbUndo" disabled>Undo Goresan</button>
+        <button type="button" class="btn sm" id="btnBgbReset" data-i18n-id="Reset Mask AI" data-i18n-en="Reset AI Mask">Reset Mask AI</button>
+      </div>
+      <div class="bgb-stage">
+        <canvas id="bgbCanvas"></canvas>
+      </div>
+    </div>
+    <div class="rc-foot">
+      <div class="rc-foot-actions" style="margin-left:auto">
+        <button type="button" class="btn sm" id="btnBgbCancel" data-bgb-close="1" data-i18n-id="Batal" data-i18n-en="Cancel">Batal</button>
+        <button type="button" class="btn sm pri" id="btnBgbApply" data-i18n-id="Terapkan ke Kanvas" data-i18n-en="Apply to Canvas">Terapkan ke Kanvas</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/device-profiler.js?v=5.8.5"></script>
+<script src="./js/studio-db.js?v=5.8.5"></script>
+<script src="./js/layout-templates.js?v=5.8.5"></script>
+<script src="./js/layout-engine.js?v=5.8.5"></script>
+<script src="./js/studio-io.js?v=5.8.5"></script>
+<script src="./js/studio-canvas.js?v=5.8.5"></script>
+<script src="./js/qr-mini.js?v=5.8.5"></script>
+<script src="./js/studio-ui.js?v=5.8.5"></script>
+<script src="./js/motion-engine.js?v=5.8.5"></script>
+<script src="./js/bg-remover.js?v=5.8.5"></script>
+<script src="./js/reference-cloner.js?v=5.8.5"></script>
+<script src="./js/studio-app.js?v=5.8.5"></script>
 </body>
 </html>

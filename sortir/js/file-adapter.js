@@ -291,7 +291,7 @@ export function buildXmpContent(rating = 5, label = 'Green') {
   const safeRating = Math.max(0, Math.min(5, Number(rating) || 0));
   const safeLabel = sanitizeXml(label);
   return `<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Smart Log Sortir Foto Cerdas">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Smart FG Sortir Foto Cerdas">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:xmp="http://ns.adobe.com/xap/1.0/"
@@ -574,68 +574,138 @@ export async function writeXmpSidecarsChromium(entries, ratingResolver, onProgre
   return { written };
 }
 
+const ZIP_MAX_FILES_PER_PART = 120;
+const ZIP_MAX_BYTES_PER_PART = 450 * 1024 * 1024; // 450 MB per bagian
+
+/**
+ * Memecah rencana ekspor ZIP menjadi beberapa bagian berurutan apabila melebihi batas
+ * jumlah file (> 120) atau estimasi ukuran total (> 450 MB) agar aman dari OOM di HP & Laptop.
+ */
+function splitExportPlanIntoParts(plan, maxFiles = ZIP_MAX_FILES_PER_PART, maxBytes = ZIP_MAX_BYTES_PER_PART) {
+  if (!Array.isArray(plan) || plan.length === 0) return [];
+  const parts = [];
+  let current = [];
+  let currentBytes = 0;
+
+  for (const item of plan) {
+    const estSize = Math.max(0, Number(item?.fileEntry?.size) || 0);
+    const exceedsFiles = current.length >= maxFiles;
+    const exceedsBytes = current.length > 0 && (currentBytes + estSize) > maxBytes;
+    if (exceedsFiles || exceedsBytes) {
+      parts.push(current);
+      current = [];
+      currentBytes = 0;
+    }
+    current.push(item);
+    currentBytes += estSize;
+  }
+
+  if (current.length > 0) parts.push(current);
+  return parts;
+}
+
 /**
  * Universal Fallback: Ekspor paket foto lolos (termasuk pasangan RAW + JPG & sidecar .xmp jika ada)
  * sebagai Zero-Compression Streaming ZIP via fflate dengan anti-tabrakan nama file (`_2`, `_3`, ...).
+ * Jika jumlah file > 120 atau estimasi ukuran total > 450 MB, unduhan otomatis dipecah menjadi
+ * `..._Part1.zip`, `..._Part2.zip`, dst., sambil membebaskan buffer memori tiap bagian setelah diunduh.
  */
 export async function exportSelectedAsZip(selectedEntries, zipFilename = 'Foto_Terpilih.zip', onProgress = null, targetFolder = EXPORT_FOLDER_NAME) {
   const { Zip, ZipPassThrough } = await ensureFflate();
-  const chunks = [];
-  let doneResolve;
-  let doneReject;
-  const donePromise = new Promise((res, rej) => {
-    doneResolve = res;
-    doneReject = rej;
-  });
-
-  const zip = new Zip((err, data, final) => {
-    if (err) {
-      doneReject(err);
-      return;
-    }
-    if (data && data.length) chunks.push(data);
-    if (final) doneResolve();
-  });
 
   const usedNames = new Set();
   const plan = resolveExportPlan(selectedEntries, usedNames);
   const total = plan.length;
   const safeFolder = String(targetFolder || EXPORT_FOLDER_NAME).trim() || EXPORT_FOLDER_NAME;
 
-  for (let i = 0; i < total; i++) {
-    const { fileEntry, destName, sourceXmpName, destXmpName } = plan[i];
-    const file = await fileEntry.getFile();
-    const buf = new Uint8Array(await file.arrayBuffer());
-    const passFile = new ZipPassThrough(`${safeFolder}/${destName}`);
-    zip.add(passFile);
-    passFile.push(buf, true);
+  if (total === 0) {
+    return { total: 0, zipFilename, partCount: 0, partFilenames: [], sizeBytes: 0 };
+  }
 
-    // Ikut sertakan sidecar .xmp apabila tersedia di parentHandle dengan nama anti-tabrakan
-    if (fileEntry.parentHandle) {
-      try {
-        const srcXmpHandle = await fileEntry.parentHandle.getFileHandle(sourceXmpName, { create: false });
-        const srcXmpFile = await srcXmpHandle.getFile();
-        const xmpBytes = new Uint8Array(await srcXmpFile.arrayBuffer());
-        if (!usedNames.has(destXmpName.toLowerCase())) {
-          usedNames.add(destXmpName.toLowerCase());
-          const passXmp = new ZipPassThrough(`${safeFolder}/${destXmpName}`);
-          zip.add(passXmp);
-          passXmp.push(xmpBytes, true);
+  const parts = splitExportPlanIntoParts(plan, ZIP_MAX_FILES_PER_PART, ZIP_MAX_BYTES_PER_PART);
+  const partCount = parts.length;
+  const baseName = String(zipFilename || 'Foto_Terpilih.zip').replace(/\.zip$/i, '');
+  const partFilenames = [];
+  let totalBytes = 0;
+  let globalDone = 0;
+
+  for (let pIdx = 0; pIdx < partCount; pIdx++) {
+    const partItems = parts[pIdx];
+    const partFilename = partCount > 1 ? `${baseName}_Part${pIdx + 1}.zip` : (String(zipFilename || '').toLowerCase().endsWith('.zip') ? zipFilename : `${baseName}.zip`);
+    partFilenames.push(partFilename);
+
+    let chunks = [];
+    let doneResolve;
+    let doneReject;
+    const donePromise = new Promise((res, rej) => {
+      doneResolve = res;
+      doneReject = rej;
+    });
+
+    const zip = new Zip((err, data, final) => {
+      if (err) {
+        doneReject(err);
+        return;
+      }
+      if (data && data.length) chunks.push(data);
+      if (final) doneResolve();
+    });
+
+    for (let i = 0; i < partItems.length; i++) {
+      const { fileEntry, destName, sourceXmpName, destXmpName } = partItems[i];
+      const file = await fileEntry.getFile();
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const passFile = new ZipPassThrough(`${safeFolder}/${destName}`);
+      zip.add(passFile);
+      passFile.push(buf, true);
+
+      // Ikut sertakan sidecar .xmp apabila tersedia di parentHandle dengan nama anti-tabrakan
+      if (fileEntry.parentHandle) {
+        try {
+          const srcXmpHandle = await fileEntry.parentHandle.getFileHandle(sourceXmpName, { create: false });
+          const srcXmpFile = await srcXmpHandle.getFile();
+          const xmpBytes = new Uint8Array(await srcXmpFile.arrayBuffer());
+          if (!usedNames.has(destXmpName.toLowerCase())) {
+            usedNames.add(destXmpName.toLowerCase());
+            const passXmp = new ZipPassThrough(`${safeFolder}/${destXmpName}`);
+            zip.add(passXmp);
+            passXmp.push(xmpBytes, true);
+          }
+        } catch (_) {
+          // Sidecar .xmp belum ada di folder sumber
         }
-      } catch (_) {
-        // Sidecar .xmp belum ada di folder sumber
+      }
+
+      globalDone++;
+      if (onProgress) {
+        onProgress(globalDone, total, destName, {
+          partIndex: pIdx + 1,
+          partCount,
+          partFilename,
+          partDone: i + 1,
+          partTotal: partItems.length
+        });
       }
     }
 
-    if (onProgress) onProgress(i + 1, total, destName);
+    zip.end();
+    await donePromise;
+
+    let blob = new Blob(chunks, { type: 'application/zip' });
+    totalBytes += blob.size;
+    triggerBrowserDownload(blob, partFilename);
+
+    // Bebaskan buffer tiap bagian segera setelah diunduh untuk mencegah OOM di HP & Laptop
+    chunks.length = 0;
+    chunks = null;
+    blob = null;
+
+    if (pIdx + 1 < partCount) {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+    }
   }
 
-  zip.end();
-  await donePromise;
-
-  const blob = new Blob(chunks, { type: 'application/zip' });
-  triggerBrowserDownload(blob, zipFilename);
-  return { total, zipFilename, sizeBytes: blob.size };
+  return { total, zipFilename, partCount, partFilenames, sizeBytes: totalBytes };
 }
 
 /**

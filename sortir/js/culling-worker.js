@@ -306,6 +306,42 @@ function boxIoU(a, b) {
   return union > 0 ? inter / union : 0;
 }
 
+function computeEyeCenter(lm, box) {
+  let ex = box.x + box.w * 0.5;
+  let ey = box.y + box.h * 0.38;
+
+  if (Array.isArray(lm)) {
+    const p468 = lm[468];
+    const p473 = lm[473];
+    if (p468 && p473 && Number.isFinite(p468.x) && Number.isFinite(p468.y) && Number.isFinite(p473.x) && Number.isFinite(p473.y)) {
+      ex = (p468.x + p473.x) * 0.5;
+      ey = (p468.y + p473.y) * 0.5;
+    } else {
+      const cornerIdx = [33, 133, 362, 263];
+      let sx = 0;
+      let sy = 0;
+      let cnt = 0;
+      for (const idx of cornerIdx) {
+        const pt = lm[idx];
+        if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+          sx += pt.x;
+          sy += pt.y;
+          cnt++;
+        }
+      }
+      if (cnt > 0) {
+        ex = sx / cnt;
+        ey = sy / cnt;
+      }
+    }
+  }
+
+  return {
+    eyeCenterX: Math.round(Math.max(0, Math.min(1, ex)) * 10000) / 10000,
+    eyeCenterY: Math.round(Math.max(0, Math.min(1, ey)) * 10000) / 10000
+  };
+}
+
 function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset = null) {
   const list = [];
   if (!Array.isArray(landmarksList) || landmarksList.length === 0) return list;
@@ -332,9 +368,14 @@ function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropO
     const smileR = bs.find((c) => c.categoryName === 'mouthSmileRight')?.score || 0;
     const smile = Math.round(((smileL + smileR) / 2) * 1000) / 1000;
 
+    const eyeCenter = computeEyeCenter(lm, box);
+    const facePxHeight = Math.round(box.h * h);
+    const isSmallFace = facePxHeight < 65;
+
     const prayerOrSmile = isHeadDownOrPrayerPose(lm) || smile >= 0.45;
     const earThreshold = prayerOrSmile ? EAR_CLOSED_ADAPTIVE : EAR_CLOSED_DEFAULT;
-    const faceEyesClosed = Math.min(eL, eR) < earThreshold;
+    const faceEyesClosed = isSmallFace ? false : Math.min(eL, eR) < earThreshold;
+    const eyeUncertain = isSmallFace;
     const rankScore = (sharpness * sharpness) * yaw.frontalConfidence;
 
     list.push({
@@ -342,6 +383,11 @@ function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropO
       y: box.y,
       w: box.w,
       h: box.h,
+      eyeCenterX: eyeCenter.eyeCenterX,
+      eyeCenterY: eyeCenter.eyeCenterY,
+      facePxHeight,
+      isSmallFace,
+      eyeUncertain,
       sharpness,
       frontalConfidence: yaw.frontalConfidence,
       eyesClosed: faceEyesClosed,
@@ -632,22 +678,25 @@ function computeSaliency8x8(rgba, w, h) {
         }
       }
       const nbAvg = nbCount > 0 ? nbSum / nbCount : rawSharp;
-      // Sel yang menonjol lokal dibanding tetangganya (objek utama/cincin) mendapat bonus,
-      // sedangkan tekstur batik/baju yang tajam merata di banyak sel ditekan
+      // Sel yang menonjol lokal dibanding tetangganya (cincin/buket/produk) mendapat bonus,
+      // sedangkan pola tekstur repetitif merata di pinggir (kain kebaya/brokat/daun latar) ditekan kuat
       const localContrastRatio = rawSharp / Math.max(40, nbAvg);
-      const isolationBoost = Math.max(0.75, Math.min(1.85, localContrastRatio));
+      const isCenterZone = cx >= 0.25 && cx <= 0.75 && cy >= 0.22 && cy <= 0.65;
+      const isEdgeZone = cx < 0.20 || cx > 0.80 || cy < 0.16 || cy > 0.72;
+      const isolationBoost = Math.max(0.55, Math.min(2.2, Math.pow(Math.max(0.1, localContrastRatio), 1.25)));
+      const repetitiveEdgePenalty = (isEdgeZone && localContrastRatio < 1.25) ? 0.42 : 1.0;
 
       let weight = 1.0;
-      if (cx >= 0.24 && cx <= 0.76 && cy >= 0.22 && cy <= 0.68) {
-        weight = 2.4;
+      if (isCenterZone) {
+        weight = 2.8;
       } else if (cy > 0.74) {
-        weight = 0.38;
-      } else if (cx < 0.14 || cx > 0.86) {
-        weight = 0.65;
+        weight = 0.35;
+      } else if (cx < 0.16 || cx > 0.84) {
+        weight = 0.55;
       }
 
-      const sparkleBonus = (cellBright >= 135 && cellBright <= 235 && cx >= 0.25 && cx <= 0.75) ? 1.15 : 1.0;
-      const weightedScore = Math.round(rawSharp * weight * isolationBoost * sparkleBonus * 10) / 10;
+      const sparkleBonus = (cellBright >= 135 && cellBright <= 235 && isCenterZone) ? 1.18 : 1.0;
+      const weightedScore = Math.round(rawSharp * weight * isolationBoost * repetitiveEdgePenalty * sparkleBonus * 10) / 10;
 
       cells.push({
         x: Math.round(x * 10000) / 10000,
@@ -955,6 +1004,7 @@ async function analyzePhotoBuffer(msg) {
     let smileScore = null;
     let faceBox = null;
     let faceBoxes = [];
+    let primaryFaceIdx = 0;
     let groupBoundingBox = null;
     let focusHotspots = [];
     let eyesClosed = false;
@@ -966,25 +1016,41 @@ async function analyzePhotoBuffer(msg) {
 
     if (facesDetected > 0) {
       detectedFaces.sort((a, b) => b.rankScore - a.rankScore);
-      faceBoxes = detectedFaces.map((fc) => ({
-        x: fc.x,
-        y: fc.y,
-        w: fc.w,
-        h: fc.h,
-        sharpness: fc.sharpness,
-        frontalConfidence: fc.frontalConfidence,
-        eyesClosed: fc.eyesClosed,
-        earLeft: fc.earLeft,
-        earRight: fc.earRight,
-        rankScore: fc.rankScore
-      }));
-
       const primaryFaceBox = detectedFaces[0];
+
+      // Urutkan spasial kiri-ke-kanan untuk navigasi Tab yang alami sambil menyimpan primaryFaceIdx
+      faceBoxes = detectedFaces
+        .map((fc) => ({
+          x: fc.x,
+          y: fc.y,
+          w: fc.w,
+          h: fc.h,
+          eyeCenterX: fc.eyeCenterX,
+          eyeCenterY: fc.eyeCenterY,
+          facePxHeight: fc.facePxHeight,
+          isSmallFace: Boolean(fc.isSmallFace),
+          eyeUncertain: Boolean(fc.eyeUncertain),
+          isPrimary: fc === primaryFaceBox,
+          sharpness: fc.sharpness,
+          frontalConfidence: fc.frontalConfidence,
+          eyesClosed: fc.eyesClosed,
+          earLeft: fc.earLeft,
+          earRight: fc.earRight,
+          rankScore: fc.rankScore
+        }))
+        .sort((a, b) => a.x - b.x || a.y - b.y);
+      primaryFaceIdx = Math.max(0, faceBoxes.findIndex((fb) => fb.isPrimary));
+
       faceBox = {
         x: primaryFaceBox.x,
         y: primaryFaceBox.y,
         w: primaryFaceBox.w,
-        h: primaryFaceBox.h
+        h: primaryFaceBox.h,
+        eyeCenterX: primaryFaceBox.eyeCenterX,
+        eyeCenterY: primaryFaceBox.eyeCenterY,
+        facePxHeight: primaryFaceBox.facePxHeight,
+        isSmallFace: Boolean(primaryFaceBox.isSmallFace),
+        eyeUncertain: Boolean(primaryFaceBox.eyeUncertain)
       };
 
       if (facesDetected >= 3) {
@@ -995,9 +1061,14 @@ async function analyzePhotoBuffer(msg) {
         const coreSharpSum = corePool.reduce((acc, fc) => acc + fc.sharpness, 0);
         blurScore = Math.round(coreSharpSum / corePool.length);
 
-        const openCount = corePool.filter((fc) => !fc.eyesClosed).length;
-        const openRatio = openCount / corePool.length;
-        eyesClosed = facesDetected >= 4 ? openRatio < 0.80 : openCount < corePool.length;
+        const certainPool = corePool.filter((fc) => !fc.eyeUncertain);
+        if (certainPool.length > 0) {
+          const openCount = certainPool.filter((fc) => !fc.eyesClosed).length;
+          const openRatio = openCount / certainPool.length;
+          eyesClosed = facesDetected >= 4 ? openRatio < 0.80 : openCount < certainPool.length;
+        } else {
+          eyesClosed = false;
+        }
         groupBoundingBox = computeUnionBox(corePool);
       } else {
         blurScore = primaryFaceBox.sharpness;
@@ -1068,6 +1139,7 @@ async function analyzePhotoBuffer(msg) {
       isFallbackHotspot,
       faceBox,
       faceBoxes,
+      primaryFaceIdx,
       groupBoundingBox,
       focusHotspots,
       earLeft,

@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com blob: data:; object-src 'none'; base-uri 'self';">
 <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sortir Foto · Smart Log</title>
+  <title>Sortir Foto · Smart FG</title>
   <link id="appFavicon" rel="icon" href="data:,">
   <script>
     (function(){
@@ -30,7 +30,7 @@
           var cfg = d && d.cfg ? d.cfg : {};
           var brObj = d && (d.brand || cfg.brand) || null;
           var isDefNm = function(s) { return !s || /^smart\s*log(\s*studio)?$/i.test(String(s).trim()); };
-          var brandName = (!isDefNm(cfg.brandName) ? cfg.brandName : (!isDefNm(brObj && brObj.title) ? brObj.title : (!isDefNm(cfg.tabTitle) ? cfg.tabTitle : (cfg.brandName || (brObj && brObj.title) || cfg.tabTitle || 'Smart Log')))).trim() || 'Smart Log';
+          var brandName = (!isDefNm(cfg.brandName) ? cfg.brandName : (!isDefNm(brObj && brObj.title) ? brObj.title : (!isDefNm(cfg.tabTitle) ? cfg.tabTitle : (cfg.brandName || (brObj && brObj.title) || cfg.tabTitle || 'Smart FG')))).trim() || 'Smart FG';
           window._slBrandName = brandName;
           var tIcon = cfg.tabIcon || 'none';
           var accCol = (acc && /^#[0-9a-f]{3,8}$/i.test(acc.trim())) ? acc.trim() : '#6a47e0';
@@ -727,6 +727,28 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .zoom-focus-box.is-warn .zoom-focus-tag { background: rgba(245, 158, 11, 0.94); color: #111827; }
+
+.zoom-focus-box .eye-center-dot {
+  position: absolute; width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid #fff; background: rgba(16, 185, 129, 0.92);
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.45); transform: translate(-50%, -50%);
+  pointer-events: none; z-index: 2;
+}
+.zoom-focus-box.is-warn .eye-center-dot { background: rgba(245, 158, 11, 0.95); }
+.zoom-focus-box.is-alert .eye-center-dot { background: rgba(244, 63, 94, 0.95); }
+.zoom-detect-badge.is-uncertain {
+  background: rgba(245, 158, 11, 0.22) !important;
+  border-color: rgba(245, 158, 11, 0.65) !important;
+  color: #fde68a !important;
+}
+#btnCacheAiModel.is-ready {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+}
+#btnCacheAiModel.is-busy {
+  opacity: 0.78; cursor: wait;
+}
 .zoom-focus-box.is-alert .zoom-focus-tag { background: rgba(239, 68, 68, 0.94); }
 .zoom-face-nav {
   display: inline-flex;
@@ -878,6 +900,184 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
 .match-report { margin: 12px 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--panel-2); border: 1px solid var(--border); font-size: 12.5px; color: var(--text); }
 .match-report.hidden { display: none; }
 .match-missing { margin-top: 6px; color: #fbbf24; font-size: 12px; word-break: break-word; }
+
+/* Mode Tampilan Grid | Loupe (Photo Mechanic Style) */
+.view-mode-switch {
+  position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center;
+  padding: 2px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border-strong);
+  height: 30px; flex-shrink: 0;
+}
+.view-mode-switch .vm-pill {
+  position: absolute; top: 2px; left: 2px; bottom: 2px; width: calc(50% - 2px);
+  border-radius: 999px; background: var(--accent);
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.35);
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none; z-index: 0;
+}
+.view-mode-switch[data-mode="loupe"] .vm-pill { transform: translateX(100%); }
+.vm-btn {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center;
+  gap: 5px; height: 100%; padding: 0 11px; border: 0; background: transparent;
+  color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+  border-radius: 999px; white-space: nowrap; transition: color .18s;
+}
+.vm-btn.is-active { color: #fff; }
+.vm-btn:hover:not(.is-active) { color: var(--text); }
+
+.loupe-workspace {
+  display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%;
+  width: 100%; overflow: hidden; background: var(--bg);
+}
+.loupe-workspace.hidden { display: none; }
+.loupe-meta-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--panel);
+  font-size: 12.5px; flex-shrink: 0; flex-wrap: wrap;
+}
+.loupe-meta-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.loupe-filename {
+  font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.loupe-index-pill {
+  padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--muted); font-size: 11px; font-weight: 600; flex-shrink: 0;
+}
+.loupe-meta-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.loupe-status-pill {
+  padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+}
+.loupe-status-pill.is-picked { background: rgba(16,185,129,.16); border-color: rgba(16,185,129,.45); color: #6ee7b7; }
+.loupe-status-pill.is-rejected { background: rgba(244,63,94,.16); border-color: rgba(244,63,94,.45); color: #fda4af; }
+.loupe-status-pill.is-warn { background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.45); color: #fcd34d; }
+
+.loupe-stage {
+  position: relative; flex: 1; min-height: 180px; display: flex; align-items: center; justify-content: center;
+  padding: 10px 48px; overflow: hidden; touch-action: pan-y; user-select: none;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.03), transparent 72%);
+}
+.loupe-img-wrap {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  max-width: 100%; max-height: 100%;
+}
+.loupe-img-wrap img {
+  display: block; max-width: 100%; max-height: calc(100vh - 300px); max-height: calc(100dvh - 300px);
+  width: auto; height: auto; object-fit: contain; border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.loupe-stage-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-strong);
+  background: rgba(15, 23, 42, 0.72); color: #fff; display: inline-flex;
+  align-items: center; justify-content: center; cursor: pointer;
+  backdrop-filter: blur(8px); transition: background .15s, opacity .15s;
+}
+.loupe-stage-arrow:hover { background: var(--accent); border-color: transparent; }
+.loupe-stage-arrow.prev { left: 10px; }
+.loupe-stage-arrow.next { right: 10px; }
+.loupe-stage-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+.loupe-empty-msg { color: var(--muted); font-size: 13px; text-align: center; padding: 24px; }
+
+.loupe-action-bar {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 12px; border-top: 1px solid var(--border); background: var(--panel); flex-shrink: 0;
+}
+.loupe-act-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 0 12px; border-radius: 9px;
+  border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; touch-action: manipulation;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.loupe-act-btn:hover { border-color: var(--accent); }
+.loupe-act-btn.is-pick { border-color: rgba(16,185,129,.45); }
+.loupe-act-btn.is-pick.is-active, .loupe-act-btn.is-pick:hover { background: rgba(16,185,129,.22); border-color: #10b981; color: #a7f3d0; }
+.loupe-act-btn.is-reject { border-color: rgba(244,63,94,.45); }
+.loupe-act-btn.is-reject.is-active, .loupe-act-btn.is-reject:hover { background: rgba(244,63,94,.22); border-color: #f43f5e; color: #fecdd3; }
+.loupe-act-btn.is-neutral.is-active { background: rgba(139,92,246,.2); border-color: var(--accent); color: #ddd6fe; }
+.loupe-act-btn.is-zoom { border-color: rgba(139,92,246,.45); }
+.loupe-act-btn.is-zoom:hover { background: rgba(139,92,246,.22); border-color: var(--accent); color: #ede9fe; }
+.loupe-act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.loupe-filmstrip {
+  display: flex; align-items: center; gap: 6px; padding: 8px 12px;
+  border-top: 1px solid var(--border); background: var(--bg);
+  overflow-x: auto; overflow-y: hidden; flex-shrink: 0;
+  overscroll-behavior-x: contain; max-width: 100%; box-sizing: border-box;
+  scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.35) transparent;
+}
+.loupe-film-item {
+  position: relative; flex: 0 0 64px; height: 50px; border-radius: 6px; overflow: hidden;
+  border: 2px solid transparent; background: var(--panel-2); cursor: pointer;
+  padding: 0; transition: border-color .15s, transform .15s;
+}
+.loupe-film-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.loupe-film-item.is-active { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(139,92,246,.35); }
+.loupe-film-item::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: transparent;
+}
+.loupe-film-item.st-picked::after { background: #10b981; }
+.loupe-film-item.st-rejected::after { background: #f43f5e; }
+.loupe-film-item.st-warn::after { background: #f59e0b; }
+.loupe-film-fallback {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  font-size: 9.5px; color: var(--muted); padding: 2px; text-align: center; word-break: break-all;
+}
+
+@media (max-width: 767px) {
+  .loupe-workspace { height: auto; min-height: calc(100dvh - 150px); overflow: visible; }
+  .loupe-meta-bar { padding: 7px 10px; font-size: 11.5px; }
+  .loupe-stage { padding: 6px 8px; min-height: 240px; }
+  .loupe-stage-arrow { display: none; }
+  .loupe-img-wrap img { max-height: 52dvh; }
+  .loupe-action-bar {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+    padding: 8px 8px;
+  }
+  .loupe-act-btn { min-height: 44px; min-width: 44px; padding: 0 6px; font-size: 11.5px; gap: 3px; }
+  .loupe-act-btn.nav-btn { display: none; }
+  .loupe-filmstrip { padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); gap: 5px; }
+  .loupe-film-item { flex: 0 0 54px; height: 42px; }
+}
+[data-anim="none"] .view-mode-switch .vm-pill,
+[data-anim="none"] .loupe-film-item,
+[data-anim="none"] .vm-btn,
+[data-anim="none"] .loupe-act-btn { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .view-mode-switch .vm-pill, .loupe-film-item, .vm-btn, .loupe-act-btn { transition: none !important; }
+}
+
+.client-quota-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 12px; margin: 0 0 12px 0; padding: 10px 12px;
+  border-radius: var(--radius-sm); background: var(--panel-2); border: 1px solid var(--border);
+}
+.client-quota-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.client-quota-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.client-quota-input {
+  width: 62px; padding: 4px 8px; border-radius: 7px;
+  border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);
+  font-size: 13px; font-weight: 700; text-align: center;
+}
+.client-quota-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.quota-chip {
+  padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border-strong);
+  background: transparent; color: var(--muted); font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+}
+.quota-chip:hover { color: var(--text); border-color: var(--accent); }
+.quota-chip.is-active { background: rgba(139, 92, 246, .2); border-color: var(--accent); color: var(--text); }
+.quota-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: rgba(16, 185, 129, .14); border: 1px solid rgba(16, 185, 129, .4); color: #6ee7b7;
+}
+.quota-badge.is-addon {
+  background: rgba(245, 158, 11, .16); border-color: rgba(245, 158, 11, .5); color: #fcd34d;
+}
+.quota-badge.is-empty {
+  background: rgba(148, 163, 184, .12); border-color: var(--border); color: var(--muted);
+}
 
 .toast {
   position: fixed; right: 20px; bottom: 58px; z-index: 120;
@@ -1106,6 +1306,190 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     -webkit-backdrop-filter: blur(6px);
   }
 }
+
+    .auto-advance-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text-sub, #cbd5e1);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .auto-advance-toggle.is-active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #34d399;
+    }
+    .auto-advance-toggle .aa-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.55;
+    }
+    .auto-advance-toggle.is-active .aa-dot {
+      opacity: 1;
+      box-shadow: 0 0 6px currentColor;
+    }
+    .is-advance-flash {
+      transform: scale(0.96);
+      filter: brightness(1.18);
+    }
+  
+/* === v5.8.4 Sliding Active Pill for Filter Tabs & Tablet Ergonomics === */
+.filter-tabs {
+  position: relative;
+  isolation: isolate;
+}
+.filter-tabs .ft-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, width;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+.filter-tabs.has-ft-pill .ft-pill {
+  opacity: 1;
+}
+.filter-tabs.has-ft-pill .tab-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+.filter-tabs.has-ft-pill .tab-btn.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #ddd6fe;
+}
+.filter-tabs .ft-pill.no-anim {
+  transition: none !important;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .top-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 9px 14px;
+  }
+  .filter-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .toolbar-right {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+    gap: 7px;
+  }
+  .toolbar-right::-webkit-scrollbar { display: none; }
+  .toolbar-right .btn,
+  .toolbar-right .btn-sm,
+  .c-sel-btn,
+  .view-mode-switch {
+    min-height: 36px;
+    height: 36px;
+  }
+  .tab-btn {
+    min-height: 36px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .loupe-toolbar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  .loupe-toolbar .btn {
+    min-height: 36px;
+  }
+  .loupe-film-item {
+    flex: 0 0 64px;
+    height: 48px;
+  }
+  .compare-grid[data-count="2"],
+  .compare-grid[data-count="3"],
+  .compare-grid[data-count="4"] {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .dialog-card {
+    max-width: 620px;
+    width: 92vw;
+    max-height: 86dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .topbar {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+  .toolbar {
+    padding: 9px 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .filter-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toolbar-right {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .toolbar-right .btn-sm,
+  .c-sel-btn,
+  .view-mode-switch {
+    min-height: 34px;
+    height: 34px;
+  }
+  .dialog-card {
+    max-width: 720px;
+    max-height: 86dvh;
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-tabs .ft-pill {
+    transition: none !important;
+  }
+}
+
 </style>
 <script>
 (function(){
@@ -1140,9 +1524,9 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     <!-- Top Bar -->
     <header class="topbar">
       <div class="brand-group">
-        <a href="../index.html" class="back-btn" id="sortirBackBtn" title="Kembali ke Smart Log" onclick="try{sessionStorage.setItem('sl_skip_launch','1')}catch(e){}">
+        <a href="../index.html" class="back-btn" id="sortirBackBtn" title="Kembali ke Smart FG" onclick="try{sessionStorage.setItem('sl_skip_launch','1')}catch(e){}">
           <i data-lucide="arrow-left" width="15" height="15"></i>
-          <span id="sortirBackLabel">Smart Log</span>
+          <span id="sortirBackLabel">Smart FG</span>
         </a>
         <div class="title-wrap">
           <h1>
@@ -1186,6 +1570,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     <!-- Filter Tabs & Tool Strip -->
     <section class="toolbar">
       <nav class="filter-tabs" id="filterTabs" aria-label="Filter Hasil Sortir">
+        <span class="ft-pill" id="ftPill" aria-hidden="true"></span>
         <button type="button" class="tab-btn active" data-filter="all">
           <i data-lucide="layout-grid" width="14" height="14"></i>
           <span>Semua Foto</span>
@@ -1206,9 +1591,25 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           <span>Terpilih / Final</span>
           <span class="tab-count" id="cnt-picked">0</span>
         </button>
+        <button type="button" class="tab-btn" data-filter="undecided">
+          <i data-lucide="help-circle" width="14" height="14"></i>
+          <span>Belum Diputuskan</span>
+          <span class="tab-count" id="cnt-undecided">0</span>
+        </button>
       </nav>
 
       <div class="toolbar-right">
+        <div class="view-mode-switch" id="viewModeSwitch" data-mode="grid" role="tablist" aria-label="Mode Tampilan">
+          <span class="vm-pill" id="vmPill" aria-hidden="true"></span>
+          <button type="button" class="vm-btn is-active" id="btnViewGrid" data-view="grid" role="tab" aria-selected="true" title="Mode Grid">
+            <i data-lucide="layout-grid" width="13" height="13"></i>
+            <span>Grid</span>
+          </button>
+          <button type="button" class="vm-btn" id="btnViewLoupe" data-view="loupe" role="tab" aria-selected="false" title="Mode Loupe + Filmstrip">
+            <i data-lucide="maximize-2" width="13" height="13"></i>
+            <span>Loupe</span>
+          </button>
+        </div>
         <button type="button" class="btn btn-sm" id="btnToggleSens">
           <i data-lucide="sliders-horizontal" width="14" height="14"></i>
           <span>Sensitivitas AI</span>
@@ -1284,6 +1685,10 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           <button type="button" class="btn btn-sm" data-preset="loose">Longgar</button>
           <button type="button" class="btn btn-sm active-toggle" data-preset="standard">Standar</button>
           <button type="button" class="btn btn-sm" data-preset="strict">Ketat</button>
+          <button type="button" class="btn btn-sm" id="btnCacheAiModel" title="Unduh & simpan model wajah MediaPipe (468 titik) ke CacheStorage untuk pemakaian 100% offline">
+            <i data-lucide="download-cloud" width="13" height="13"></i>
+            <span id="lblCacheAiModel">Siapkan AI Offline</span>
+          </button>
         </div>
       </div>
       <div class="sens-grid">
@@ -1355,6 +1760,46 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           <div class="vgrid-window" id="vgridWindow"></div>
         </div>
       </div>
+
+      <section class="loupe-workspace hidden" id="loupeWorkspace" aria-label="Mode Loupe">
+        <div class="loupe-meta-bar" id="loupeMetaBar">
+          <div class="loupe-meta-left">
+            <span class="loupe-filename" id="loupeFilename">-</span>
+            <span class="loupe-index-pill" id="loupeIndexPill">0 / 0</span>
+          </div>
+          <div class="loupe-meta-right">
+            <span class="loupe-status-pill" id="loupeAiBadge">-</span>
+            <span class="loupe-status-pill" id="loupeUserBadge">Auto</span>
+          </div>
+        </div>
+        <div class="loupe-stage" id="loupeStage">
+          <button type="button" class="loupe-stage-arrow prev" id="loupeNavPrev" aria-label="Foto Sebelumnya">
+            <i data-lucide="chevron-left" width="20" height="20"></i>
+          </button>
+          <div class="loupe-img-wrap" id="loupeImgWrap">
+            <img id="loupeImg" alt="Pratinjau Loupe" src="">
+            <div class="zoom-focus-box hidden" id="loupeFocusBox">
+              <span class="zoom-focus-tag" id="loupeFocusTag"></span>
+            </div>
+          </div>
+          <button type="button" class="loupe-stage-arrow next" id="loupeNavNext" aria-label="Foto Berikutnya">
+            <i data-lucide="chevron-right" width="20" height="20"></i>
+          </button>
+        </div>
+        <div class="loupe-action-bar" id="loupeActionBar">
+          <button type="button" class="loupe-act-btn nav-btn" id="loupePrevBtn" title="Sebelumnya (←)">&larr; Sebelumnya</button>
+          <button type="button" class="loupe-act-btn is-reject" id="loupeRejectBtn" title="Tolak (X)">Tolak (X)</button>
+          <button type="button" class="loupe-act-btn is-neutral" id="loupeNeutralBtn" title="Netral (U)">Netral (U)</button>
+          <button type="button" class="loupe-act-btn is-pick" id="loupePickBtn" title="Pilih (P)">Pilih (P)</button>
+          <button type="button" class="loupe-act-btn is-zoom" id="loupeZoomBtn" title="Fokus Wajah (Z)">Fokus (Z)</button>
+          <button type="button" class="auto-advance-toggle is-active" id="loupeAutoAdvanceBtn" aria-pressed="true" title="Otomatis lanjut ke foto berikutnya setelah menekan P atau X">
+            <span class="aa-dot" aria-hidden="true"></span>
+            <span id="loupeAutoAdvanceLabel">Auto-Lanjut</span>
+          </button>
+          <button type="button" class="loupe-act-btn nav-btn" id="loupeNextBtn" title="Berikutnya (→)">Berikutnya &rarr;</button>
+        </div>
+        <div class="loupe-filmstrip" id="loupeFilmstrip" role="listbox" aria-label="Filmstrip Foto"></div>
+      </section>
     </main>
 
     <!-- Bottom Keyboard Shortcut Bar -->
@@ -1447,6 +1892,10 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
         <i data-lucide="x-circle" width="15" height="15"></i>
         <span>Tolak <span class="desktop-kbd">(X)</span></span>
       </button>
+      <button type="button" class="auto-advance-toggle is-active" id="zoomAutoAdvanceBtn" aria-pressed="true" title="Otomatis lanjut ke foto berikutnya setelah menekan P atau X">
+        <span class="aa-dot" aria-hidden="true"></span>
+        <span id="zoomAutoAdvanceLabel">Auto-Lanjut</span>
+      </button>
       <button type="button" class="btn btn-sm" id="zoomNextBtn" aria-label="Berikutnya">
         <span>Berikutnya</span>
         <i data-lucide="chevron-right" width="15" height="15"></i>
@@ -1515,12 +1964,23 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     </div>
   </div>
 
-  <!-- Modal Cocokkan Daftar Nama Foto Klien -->
+  <!-- Modal Cocokkan Daftar Klien WhatsApp & Kuota Edit -->
   <div class="modal-backdrop hidden" id="clientListModal">
     <div class="dialog-card">
-      <h3>Cocokkan Daftar Nama Foto Klien <button type="button" class="hp" data-hp="cocokNama" aria-label="Info Cocokkan Nama">?</button></h3>
-      <p>Tempel daftar nama file kiriman klien (dipisah koma, baris baru, atau titik koma). Ekstensi opsional—misal <code>IMG_0123</code> otomatis mencocokkan JPG &amp; RAW.</p>
-      <textarea id="clientListInput" class="client-ta" placeholder="Contoh:&#10;IMG_0104, IMG_0112.JPG&#10;DSC_0458&#10;DSC_0490"></textarea>
+      <h3>Daftar Klien WhatsApp <button type="button" class="hp" data-hp="cocokNama" aria-label="Info Cocokkan Nama">?</button></h3>
+      <p>Tempel langsung pesan WhatsApp klien atau salinan SOP Admin. Mendukung nama penuh (<code>ANG00031</code>), angka pendek (<code>31, 45, 120</code>), dan pemisah koma, spasi, atau baris baru tanpa salah membaca tanggal/tahun.</p>
+      <div class="client-quota-bar">
+        <div class="client-quota-controls">
+          <label class="client-quota-label" for="clientQuotaInput">Target Kuota Edit Paket:</label>
+          <input type="number" id="clientQuotaInput" class="client-quota-input" min="1" max="500" value="20" inputmode="numeric" aria-label="Target Kuota Edit Paket">
+          <button type="button" class="quota-chip is-active" data-quota="20">20</button>
+          <button type="button" class="quota-chip" data-quota="30">30</button>
+          <button type="button" class="quota-chip" data-quota="40">40</button>
+          <button type="button" class="quota-chip" data-quota="60">60</button>
+        </div>
+        <span class="quota-badge is-empty" id="clientQuotaBadge">Terpilih: 0 / 20 Foto Paket</span>
+      </div>
+      <textarea id="clientListInput" class="client-ta" placeholder="Contoh (pesan WA / SOP Admin):&#10;Halo kak, pilihan edit 23/12/2026:&#10;1. ANG00031, ANG00045&#10;2. 31, 45, 120&#10;IMG_0104.JPG"></textarea>
       <label class="check-row">
         <input type="checkbox" id="chkPairRaw" checked>
         <span>Sertakan file RAW pasangannya jika ada (JPG + RAW)</span>
@@ -1534,7 +1994,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
         <button type="button" class="btn btn-sm" id="btnClientListClose">Tutup</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnApplyClientList">
           <i data-lucide="check-circle-2" width="14" height="14"></i>
-          <span>Tandai Foto Lolos</span>
+          <span>Tandai Terpilih &amp; Siap Ekspor</span>
         </button>
       </div>
     </div>
@@ -1632,37 +2092,159 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
       function applySortirLangAndTheme() {
         try {
           var raw = localStorage.getItem('smartlog.v4.unified');
-          if (!raw) return;
-          var d = JSON.parse(raw);
-          if (typeof d === 'string') d = JSON.parse(d);
+          var d = null;
+          if (raw) {
+            var s = String(raw).trim();
+            if (s.indexOf('{}{') === 0) s = s.slice(2);
+            d = JSON.parse(s);
+            if (typeof d === 'string') d = JSON.parse(d);
+          }
           var th = (d && d.theme === 'light') ? 'light' : ((d && d.theme === 'system' && window.matchMedia && !window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'light' : 'dark');
           if (th === 'light') document.documentElement.setAttribute('data-theme', 'light');
           else document.documentElement.removeAttribute('data-theme');
-          var isEn = d && d.lang === 'en';
+          var isEn = Boolean(d && d.lang === 'en');
           document.documentElement.lang = isEn ? 'en' : 'id';
-          var map = {
-            btnPickFolder: isEn ? 'Choose Photo Folder' : 'Pilih Folder Foto',
-            btnSendToStudio: isEn ? 'Send to Studio Layout' : 'Kirim ke Studio Layout'
-          };
-          Object.keys(map).forEach(function(id){
+
+          // Helper text setters
+          var setSpan = function(id, idTxt, enTxt) {
             var el = document.getElementById(id);
-            if (el) {
-              var sp = el.querySelector('span:last-child');
-              if (sp) sp.textContent = map[id];
-            }
-          });
+            if (!el) return;
+            var sp = el.querySelector('span:last-child');
+            if (sp) sp.textContent = isEn ? enTxt : idTxt;
+            else el.textContent = isEn ? enTxt : idTxt;
+          };
+          var setTxt = function(sel, idTxt, enTxt) {
+            var el = document.querySelector(sel);
+            if (el) el.textContent = isEn ? enTxt : idTxt;
+          };
+          var setAttr = function(sel, attr, idTxt, enTxt) {
+            var el = document.querySelector(sel);
+            if (el) el.setAttribute(attr, isEn ? enTxt : idTxt);
+          };
+
+          // Header & main buttons
+          setSpan('btnPickFolder', 'Pilih Folder Foto', 'Choose Photo Folder');
+          setSpan('btnPickFolderEmpty', 'Pilih Folder Foto', 'Choose Photo Folder');
+          setSpan('btnSendToStudio', 'Kirim ke Studio Layout', 'Send to Studio Layout');
+          setAttr('#btnSendToStudio', 'title', 'Kirim foto Terpilih langsung ke Studio Layout', 'Send picked photos directly to Studio Layout');
+
+          // View switcher & toolbar
+          setSpan('btnViewGrid', 'Grid', 'Grid');
+          setSpan('btnViewLoupe', 'Loupe', 'Loupe');
+          setAttr('#viewModeSwitch', 'aria-label', 'Mode Tampilan', 'View Mode');
+          setSpan('btnToggleSens', 'Sensitivitas AI', 'AI Sensitivity');
+          setSpan('btnClockSync', 'Sinkron Jam Kamera', 'Sync Camera Clock');
+          setAttr('#btnClockSync', 'title', 'Sinkronisasi selisih jam antar kamera', 'Sync clock offset across cameras');
+          setSpan('btnClientList', 'Daftar Klien', 'Client List');
+          setSpan('btnLogSheets', 'Catat Sheets', 'Log Sheets');
+          setSpan('btnExportDiag', 'Kalibrasi', 'Calibrate');
+          setAttr('#btnExportDiag', 'title', 'Unduh Laporan Kalibrasi Akurasi JSON (tanpa file foto)', 'Download JSON Accuracy Calibration Report (no photo files)');
+
+          // Filter tabs
+          setTxt('.tab-btn[data-filter="all"] span:not(.tab-count)', 'Semua Foto', 'All Photos');
+          setTxt('.tab-btn[data-filter="ai_pass"] span:not(.tab-count)', 'Lolos AI', 'AI Pass');
+          setTxt('.tab-btn[data-filter="ai_issue"] span:not(.tab-count)', 'Blur / Terpejam', 'Blur / Blink');
+          setTxt('.tab-btn[data-filter="picked"] span:not(.tab-count)', 'Terpilih / Final', 'Picked / Final');
+          setTxt('.tab-btn[data-filter="undecided"] span:not(.tab-count)', 'Belum Diputuskan', 'Undecided');
+          setSpan('loupeAutoAdvanceLabel', 'Auto-Lanjut', 'Auto-Advance');
+          setSpan('zoomAutoAdvanceLabel', 'Auto-Lanjut', 'Auto-Advance');
+          setAttr('#loupeAutoAdvanceBtn', 'title', 'Otomatis lanjut ke foto berikutnya setelah menekan P atau X', 'Automatically advance to the next photo after pressing P or X');
+          setAttr('#zoomAutoAdvanceBtn', 'title', 'Otomatis lanjut ke foto berikutnya setelah menekan P atau X', 'Automatically advance to the next photo after pressing P or X');
+
+          // Dropdown labels (update active label without breaking values)
+          var stOpt = document.querySelector('#styleFilterSelect option[value="all"]');
+          if (stOpt) stOpt.textContent = isEn ? 'Style & Light: All' : 'Gaya & Cahaya: Semua';
+          var stSel = document.getElementById('styleFilterSelect');
+          var stLbl = document.getElementById('styleFilterLbl');
+          if (stSel && stLbl && stSel.value === 'all') stLbl.textContent = isEn ? 'Style & Light: All' : 'Gaya & Cahaya: Semua';
+
+          var exMap = {
+            Foto_Terpilih: isEn ? 'Folder: Selected_Photos' : 'Folder: Foto_Terpilih',
+            Siap_Edit: isEn ? 'Folder: Ready_To_Edit' : 'Folder: Siap_Edit (Proses Edit)',
+            Siap_Upload: isEn ? 'Folder: Ready_To_Upload' : 'Folder: Siap_Upload (Final)'
+          };
+          var exSel = document.getElementById('exportStageSelect');
+          var exLbl = document.getElementById('exportStageLbl');
+          if (exSel) {
+            Array.prototype.forEach.call(exSel.options, function(o) { if (exMap[o.value]) o.textContent = exMap[o.value]; });
+            if (exLbl && exMap[exSel.value]) exLbl.textContent = exMap[exSel.value];
+          }
+
+          // Relink banner
+          setSpan('btnDismissResume', 'Tutup', 'Dismiss');
+          setSpan('btnRelinkFolder', 'Pilih Ulang Folder Asli untuk Ekspor', 'Relink Original Folder to Export');
+          setTxt('.relink-ttl-wrap > span', 'Batas simpan:', 'Retention:');
+
+          // Sensitivity panel
+          setTxt('#sensitivityPanel strong', 'Pengaturan Sensitivitas Skor AI (Live 0ms)', 'AI Score Sensitivity Controls (Live 0ms)');
+          setTxt('#sensitivityPanel .btn[data-preset="loose"]', 'Longgar', 'Loose');
+          setTxt('#sensitivityPanel .btn[data-preset="standard"]', 'Standar', 'Standard');
+          setTxt('#sensitivityPanel .btn[data-preset="strict"]', 'Ketat', 'Strict');
+          setTxt('label.sens-field:nth-child(1) .hp-wrap > span', 'Batas Tajam Wajah Min', 'Min Face Sharpness');
+          setTxt('label.sens-field:nth-child(2) .hp-wrap > span', 'Cahaya Wajah Min', 'Min Face Brightness');
+          setTxt('label.sens-field:nth-child(3) .sens-field-head > span:first-child', 'Cahaya Wajah Max', 'Max Face Brightness');
+          setTxt('#sensitivityPanel .check-row .hp-wrap > span', 'Wajib Mata Terbuka (EAR ≥ 0.18)', 'Require Open Eyes (EAR ≥ 0.18)');
+
+          // Batch bar
+          setSpan('btnPickAllAi', 'Pilih Semua yang Lolos AI', 'Pick All AI-Passed');
+          setSpan('btnCopyFilenames', 'Salin Daftar Nama File', 'Copy Filename List');
+
+          // Empty state
+          setTxt('#emptyState h2', 'Siap Menyortir Ribuan Foto Secara Lokal', 'Ready to Cull Thousands of Photos Locally');
+          setTxt('#emptyState > p',
+            'Pilih folder hasil pemotretan (JPG, PNG, WEBP, CR2, CR3, NEF, ARW, RAF, atau DNG). AI akan menilai ketajaman wajah, kedipan mata, pencahayaan wajah, dan pose mirip langsung di perangkat Anda.',
+            'Choose a shoot folder (JPG, PNG, WEBP, CR2, CR3, NEF, ARW, RAF, or DNG). AI evaluates face sharpness, blinking, exposure, and burst similarity 100% locally on your device.'
+          );
+
+          // Loupe workspace action buttons
+          setTxt('#loupePrevBtn', '← Sebelumnya', '← Previous');
+          setTxt('#loupeNextBtn', 'Berikutnya →', 'Next →');
+          setTxt('#loupeRejectBtn', 'Tolak (X)', 'Reject (X)');
+          setTxt('#loupeNeutralBtn', 'Netral (U)', 'Neutral (U)');
+          setTxt('#loupePickBtn', 'Pilih (P)', 'Pick (P)');
+          setTxt('#loupeZoomBtn', 'Fokus (Z)', 'Focus (Z)');
+
+          // Client List Modal (WhatsApp)
+          (function(){ var h3 = document.querySelector('#clientListModal h3'); if (h3 && h3.firstChild && h3.firstChild.nodeType === 3) h3.firstChild.textContent = isEn ? 'WhatsApp Client List ' : 'Daftar Klien WhatsApp '; })();
+          setTxt('#clientQuotaLabel, .client-quota-label', 'Target Kuota Edit Paket:', 'Package Edit Quota:');
+          setSpan('btnClientListClose', 'Tutup', 'Close');
+          setSpan('btnApplyClientList', 'Tandai Terpilih & Siap Ekspor', 'Mark Picked & Ready to Export');
+          setTxt('#clientListModal .check-row:nth-of-type(1) span', 'Sertakan file RAW pasangannya jika ada (JPG + RAW)', 'Include paired RAW files if present (JPG + RAW)');
+          setTxt('#clientListModal .check-row:nth-of-type(2) span', 'Reset pilihan lain & fokuskan hanya pada daftar klien ini', 'Reset other selections & focus only on this client list');
+          setAttr('#clientListInput', 'placeholder',
+            'Contoh (pesan WA / SOP Admin):\nHalo kak, pilihan edit 23/12/2026:\n1. ANG00031, ANG00045\n2. 31, 45, 120\nIMG_0104.JPG',
+            'Example (WhatsApp / Admin SOP):\nHi, my edit picks (23/12/2026):\n1. ANG00031, ANG00045\n2. 31, 45, 120\nIMG_0104.JPG'
+          );
+
+          // Clock sync modal
+          setSpan('btnClockSyncReset', 'Reset (0m)', 'Reset (0m)');
+          setSpan('btnClockSyncClose', 'Batal', 'Cancel');
+          setSpan('btnClockSyncApply', 'Terapkan & Urutkan Ulang', 'Apply & Re-Sort');
+
+          // Fallback export modal
+          (function(){ var h3 = document.querySelector('#fallbackExportModal h3'); if (h3 && h3.firstChild && h3.firstChild.nodeType === 3) h3.firstChild.textContent = isEn ? 'Export Picked Photos ' : 'Ekspor Foto Terpilih '; })();
+          setSpan('fbBtnZip', 'Unduh Paket Foto (ZIP)', 'Download Photo Bundle (ZIP)');
+          setSpan('fbBtnBat', 'Unduh Skrip Rapikan Otomatis (Windows .BAT)', 'Download Auto-Organizer Script (Windows .BAT)');
+          setSpan('fbBtnMac', 'Unduh Skrip Rapikan Otomatis (macOS .command)', 'Download Auto-Organizer Script (macOS .command)');
+          setSpan('fbBtnXmp', 'Ekspor Label Lightroom (.XMP)', 'Export Lightroom Labels (.XMP)');
+          setSpan('fbCloseBtn', 'Tutup', 'Close');
+
+          // Brand & title sync
           var cfg = (d && d.cfg) || {};
           var brObj = (d && (d.brand || cfg.brand)) || null;
-          var isDefNm = function(s) { return !s || /^smart\s*log(\s*studio)?$/i.test(String(s).trim()); };
-          var bName = (!isDefNm(cfg.brandName) ? cfg.brandName : (!isDefNm(brObj && brObj.title) ? brObj.title : (!isDefNm(cfg.tabTitle) ? cfg.tabTitle : (cfg.brandName || (brObj && brObj.title) || cfg.tabTitle || 'Smart Log')))).trim() || 'Smart Log';
+          var isDefNm = function(val) { return !val || /^smart\s*(log|fg)(\s*studio)?$/i.test(String(val).trim()); };
+          var bName = (!isDefNm(cfg.brandName) ? cfg.brandName : (!isDefNm(brObj && brObj.title) ? brObj.title : (!isDefNm(cfg.tabTitle) ? cfg.tabTitle : (cfg.brandName || (brObj && brObj.title) || cfg.tabTitle || 'Smart FG')))).trim() || 'Smart FG';
           window._slBrandName = bName;
           var bEl = document.getElementById('sortirBackBtn');
           var bLbl = document.getElementById('sortirBackLabel');
           if (bLbl) bLbl.textContent = bName;
           if (bEl) bEl.setAttribute('title', (isEn ? 'Back to ' : 'Kembali ke ') + bName);
-          if (bName && !/^smart\s*log$/i.test(bName)) document.title = 'Sortir Foto · ' + bName;
+          document.title = (isEn ? 'Photo Culling · ' : 'Sortir Foto · ') + bName;
+
+          window.dispatchEvent(new CustomEvent('smartfg:langchange', { detail: { isEn: isEn, lang: isEn ? 'en' : 'id' } }));
         } catch (_) {}
       }
+      window.applySortirLangAndTheme = applySortirLangAndTheme;
       applySortirLangAndTheme();
       window.addEventListener('storage', function(e){
         if (e.key === 'smartlog.v4.unified' || e.key === 'SL_STUDIO_BRAND') applySortirLangAndTheme();
@@ -1689,8 +2271,8 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           en: ['Export & XMP Sidecar', 'Exports selected photos into Ready_Edit, Ready_Upload, ZIP archive, or Adobe Lightroom XMP rating sidecars.']
         },
         cocokNama: {
-          id: ['Cocokkan Daftar Klien', 'Tempel daftar nomor/nama file pilihan dari Portal Client Smart Log untuk langsung menandai dan memfilter foto yang diminta klien.'],
-          en: ['Match Client Selection', 'Paste the file list submitted from Smart Log Client Portal to automatically select and filter client picks.']
+          id: ['Cocokkan Daftar Klien', 'Tempel daftar nomor/nama file pilihan dari Portal Client Smart FG untuk langsung menandai dan memfilter foto yang diminta klien.'],
+          en: ['Match Client Selection', 'Paste the file list submitted from Smart FG Client Portal to automatically select and filter client picks.']
         },
         clockSync: {
           id: ['Sinkronisasi Jam Multi-Kamera', 'Menyelaraskan selisih jam EXIF antar kamera (misal Kamera A & Kamera B) agar urutan foto akad/resepsi tetap kronologis.'],
@@ -1719,7 +2301,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
-  <script src="../studio/js/studio-db.js?v=5.6.6"></script>
-  <script type="module" src="./js/studio-ui.js?v=5.6.6"></script>
+  <script src="../studio/js/studio-db.js?v=5.8.5"></script>
+  <script type="module" src="./js/studio-ui.js?v=5.8.5"></script>
 </body>
 </html>

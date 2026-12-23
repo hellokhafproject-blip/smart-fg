@@ -204,6 +204,42 @@ function mtComputeUnionBox(boxes) {
   };
 }
 
+function mtComputeEyeCenter(lm, box) {
+  let ex = box.x + box.w * 0.5;
+  let ey = box.y + box.h * 0.38;
+
+  if (Array.isArray(lm)) {
+    const p468 = lm[468];
+    const p473 = lm[473];
+    if (p468 && p473 && Number.isFinite(p468.x) && Number.isFinite(p468.y) && Number.isFinite(p473.x) && Number.isFinite(p473.y)) {
+      ex = (p468.x + p473.x) * 0.5;
+      ey = (p468.y + p473.y) * 0.5;
+    } else {
+      const cornerIdx = [33, 133, 362, 263];
+      let sx = 0;
+      let sy = 0;
+      let cnt = 0;
+      for (const idx of cornerIdx) {
+        const pt = lm[idx];
+        if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+          sx += pt.x;
+          sy += pt.y;
+          cnt++;
+        }
+      }
+      if (cnt > 0) {
+        ex = sx / cnt;
+        ey = sy / cnt;
+      }
+    }
+  }
+
+  return {
+    eyeCenterX: Math.round(Math.max(0, Math.min(1, ex)) * 10000) / 10000,
+    eyeCenterY: Math.round(Math.max(0, Math.min(1, ey)) * 10000) / 10000
+  };
+}
+
 function mtExtractFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset = null) {
   const list = [];
   if (!Array.isArray(landmarksList) || !landmarksList.length) return list;
@@ -229,9 +265,14 @@ function mtExtractFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset =
     const smileR = bs.find((c) => c.categoryName === 'mouthSmileRight')?.score || 0;
     const smile = Math.round(((smileL + smileR) / 2) * 1000) / 1000;
 
+    const eyeCenter = mtComputeEyeCenter(lm, box);
+    const facePxHeight = Math.round(box.h * h);
+    const isSmallFace = facePxHeight < 65;
+
     const prayerOrSmile = mtIsHeadDownOrPrayerPose(lm) || smile >= 0.45;
     const earThreshold = prayerOrSmile ? 0.135 : 0.18;
-    const faceEyesClosed = Math.min(eL, eR) < earThreshold;
+    const faceEyesClosed = isSmallFace ? false : Math.min(eL, eR) < earThreshold;
+    const eyeUncertain = isSmallFace;
     const rankScore = (sharpness * sharpness) * yaw.frontalConfidence;
 
     list.push({
@@ -239,6 +280,11 @@ function mtExtractFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset =
       y: box.y,
       w: box.w,
       h: box.h,
+      eyeCenterX: eyeCenter.eyeCenterX,
+      eyeCenterY: eyeCenter.eyeCenterY,
+      facePxHeight,
+      isSmallFace,
+      eyeUncertain,
       sharpness,
       frontalConfidence: yaw.frontalConfidence,
       eyesClosed: faceEyesClosed,
@@ -344,8 +390,13 @@ async function refineItemWithMainThreadMediaPipe(item, entry, landmarker, analys
       const coreSubjects = detectedFaces.filter((fc) => fc.h >= maxFaceH * 0.45);
       const corePool = coreSubjects.length > 0 ? coreSubjects : detectedFaces;
       blurScore = Math.round(corePool.reduce((acc, fc) => acc + fc.sharpness, 0) / corePool.length);
-      const openRatio = corePool.filter((fc) => !fc.eyesClosed).length / corePool.length;
-      eyesClosed = facesDetected >= 4 ? openRatio < 0.80 : openRatio < 1;
+      const certainPool = corePool.filter((fc) => !fc.eyeUncertain);
+      if (certainPool.length > 0) {
+        const openRatio = certainPool.filter((fc) => !fc.eyesClosed).length / certainPool.length;
+        eyesClosed = facesDetected >= 4 ? openRatio < 0.80 : openRatio < 1;
+      } else {
+        eyesClosed = false;
+      }
       groupBoundingBox = mtComputeUnionBox(corePool);
     }
 
@@ -361,16 +412,30 @@ async function refineItemWithMainThreadMediaPipe(item, entry, landmarker, analys
     item.sceneType = sceneType;
     item.isFallbackHotspot = false;
     item.focusHotspots = [];
-    item.faceBox = { x: primary.x, y: primary.y, w: primary.w, h: primary.h };
-    item.faceBoxes = detectedFaces.map((fc) => ({
-      x: fc.x, y: fc.y, w: fc.w, h: fc.h,
-      sharpness: fc.sharpness,
-      frontalConfidence: fc.frontalConfidence,
-      eyesClosed: fc.eyesClosed,
-      earLeft: fc.earLeft,
-      earRight: fc.earRight,
-      rankScore: fc.rankScore
-    }));
+    item.faceBox = {
+      x: primary.x, y: primary.y, w: primary.w, h: primary.h,
+      eyeCenterX: primary.eyeCenterX, eyeCenterY: primary.eyeCenterY,
+      facePxHeight: primary.facePxHeight, isSmallFace: Boolean(primary.isSmallFace),
+      eyeUncertain: Boolean(primary.eyeUncertain)
+    };
+    item.faceBoxes = detectedFaces
+      .map((fc) => ({
+        x: fc.x, y: fc.y, w: fc.w, h: fc.h,
+        eyeCenterX: fc.eyeCenterX,
+        eyeCenterY: fc.eyeCenterY,
+        facePxHeight: fc.facePxHeight,
+        isSmallFace: Boolean(fc.isSmallFace),
+        eyeUncertain: Boolean(fc.eyeUncertain),
+        isPrimary: fc === primary,
+        sharpness: fc.sharpness,
+        frontalConfidence: fc.frontalConfidence,
+        eyesClosed: fc.eyesClosed,
+        earLeft: fc.earLeft,
+        earRight: fc.earRight,
+        rankScore: fc.rankScore
+      }))
+      .sort((a, b) => a.x - b.x || a.y - b.y);
+    item.primaryFaceIdx = Math.max(0, item.faceBoxes.findIndex((fb) => fb.isPrimary));
     item.groupBoundingBox = groupBoundingBox;
     item.earLeft = primary.earLeft;
     item.earRight = primary.earRight;

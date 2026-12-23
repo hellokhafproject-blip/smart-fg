@@ -97,22 +97,55 @@
       );
     }
 
+    function updateKitEstimate() {
+      const chkStory = $('#chkKitStory');
+      const isCar = state.mode === 'carousel';
+      if (chkStory) {
+        chkStory.disabled = !isCar;
+        if (!isCar) chkStory.checked = false;
+      }
+      const box = $('#kitEstimateBox');
+      if (!box) return;
+      const dpi = state.exportDpi || 150;
+      const storyNote = isCar
+        ? L('Story 9:16 (1080×1920) aktif.', 'Story 9:16 (1080×1920) available.')
+        : L('Story 9:16 dilewati otomatis (khusus mode Carousel).', 'Story 9:16 auto-skipped (Carousel mode only).');
+      box.textContent = L(
+        `Paket Lengkap: ${state.pages.length} slide/spread (${dpi} DPI) · ${storyNote} Antrean sekuensial ramah memori (jeda 60ms + reset kanvas otomatis).`,
+        `Delivery Kit: ${state.pages.length} slides/spreads (${dpi} DPI) · ${storyNote} Memory-safe sequential queue (60ms breath + automatic canvas reset).`
+      );
+    }
+
     function setExportModalMode(mode) {
       const isProof = mode === 'proof';
+      const isKit = mode === 'kit';
+      const isMaster = !isProof && !isKit;
       if ($('#tabExpMaster')) {
-        $('#tabExpMaster').classList.toggle('act', !isProof);
-        $('#tabExpMaster').setAttribute('aria-selected', String(!isProof));
+        $('#tabExpMaster').classList.toggle('act', isMaster);
+        $('#tabExpMaster').setAttribute('aria-selected', String(isMaster));
       }
       if ($('#tabExpProof')) {
         $('#tabExpProof').classList.toggle('act', isProof);
         $('#tabExpProof').setAttribute('aria-selected', String(isProof));
       }
-      if ($('#expMasterPanel')) $('#expMasterPanel').style.display = isProof ? 'none' : 'block';
+      if ($('#tabExpKit')) {
+        $('#tabExpKit').classList.toggle('act', isKit);
+        $('#tabExpKit').setAttribute('aria-selected', String(isKit));
+      }
+      if ($('#expMasterPanel')) $('#expMasterPanel').style.display = isMaster ? 'block' : 'none';
       if ($('#expProofPanel')) $('#expProofPanel').style.display = isProof ? 'flex' : 'none';
-      if ($('#btnExportPsdQuick')) $('#btnExportPsdQuick').style.display = isProof ? 'none' : 'inline-flex';
-      if ($('#btnRunUnifiedExport')) $('#btnRunUnifiedExport').style.display = isProof ? 'none' : 'inline-flex';
+      if ($('#expKitPanel')) $('#expKitPanel').style.display = isKit ? 'flex' : 'none';
+      if ($('#btnExportPsdQuick')) $('#btnExportPsdQuick').style.display = isMaster ? 'inline-flex' : 'none';
+      if ($('#btnRunUnifiedExport')) $('#btnRunUnifiedExport').style.display = isMaster ? 'inline-flex' : 'none';
       if ($('#btnRunProofExport')) $('#btnRunProofExport').style.display = isProof ? 'inline-flex' : 'none';
+      if ($('#btnRunKitExport')) $('#btnRunKitExport').style.display = isKit ? 'inline-flex' : 'none';
       if (isProof) updateProofEstimate();
+      if (isKit) updateKitEstimate();
+      if (window.SmartLogStudioUI && typeof window.SmartLogStudioUI.syncSlidingPill === 'function') {
+        requestAnimationFrame(() => {
+          window.SmartLogStudioUI.syncSlidingPill(document.querySelector('.exp-mode-tabs'), '.exp-mode-tab.act');
+        });
+      }
     }
 
     function drawProofOverlays(cv, { wmText, diagonal, showTag, pageNum, totalPages, revNum, dateStr }) {
@@ -182,7 +215,7 @@
           photoMap: state.photoMap, customStickerMap: state.customStickerMap,
           brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
           pageNum: pgIndex + 1, totalPages: state.pages.length,
-          transparentBg: !!(opts && opts.transparentBg)
+          transparentBg: !!(proofOpts && proofOpts.transparentBg)
         });
         drawProofOverlays(off, { ...proofOpts, pageNum: pgIndex + 1, totalPages: state.pages.length });
         const { blob, bytes } = await canvasToJpegBlobSafe(off, 0.74);
@@ -418,7 +451,7 @@
         }
       }
       if ($('#inpProofWatermark') && !$('#inpProofWatermark').value.trim()) {
-        const b = String(state.brandTitle || 'Smart Log').trim();
+        const b = String(state.brandTitle || 'Smart FG').trim();
         $('#inpProofWatermark').value = `DRAFT REVIEW · ${b}`;
       }
       if ($('#inpProofRev')) $('#inpProofRev').value = String(Number(state.proofRev) || 1);
@@ -534,7 +567,7 @@
       const firstPg = (state.pages && state.pages[0]) || {};
       const title = String(firstPg.title || $('#inpTitle')?.value || 'Momen Spesial').trim();
       const sub = String(firstPg.subtitle || $('#inpSub')?.value || '').trim();
-      const brand = String(state.brandTitle || 'Smart Log Studio').trim();
+      const brand = String(state.brandTitle || 'Smart FG Studio').trim();
       const loc = String(state.location || '').trim();
       const slides = (state.pages || []).length || 1;
       const momentMap = {
@@ -701,12 +734,233 @@ Diproduksi oleh ${brand}.`;
         if ($('#btnRunUnifiedExport')) $('#btnRunUnifiedExport').click();
       });
     }
+    async function renderPageToStory9x16JpegBytes(pgIndex, quality = 0.90) {
+      const preset = getActivePreset();
+      const targetW = 1080;
+      const targetH = 1920;
+      const srcMaxDim = 1440;
+      const srcScale = Math.min(1.5, srcMaxDim / Math.max(preset.w, preset.h, 1));
+      const src = document.createElement('canvas');
+      const dst = document.createElement('canvas');
+      src.width = Math.max(320, Math.round(preset.w * srcScale));
+      src.height = Math.max(320, Math.round(preset.h * srcScale));
+      dst.width = targetW;
+      dst.height = targetH;
+      try {
+        E.renderPageToCanvas(src, state.pages[pgIndex], {
+          preset, themeId: state.themeId, textureId: state.textureId,
+          frameId: state.frameId, fontId: state.fontId,
+          fontMix: state.fontMix ? Object.assign({}, state.fontMix) : null,
+          photoMap: state.photoMap, customStickerMap: state.customStickerMap,
+          brandTitle: state.brandTitle, showGuides: false, selectedSlotIdx: -1,
+          pageNum: pgIndex + 1, totalPages: state.pages.length
+        });
+        const ctx = dst.getContext('2d');
+        // Ambient cover backdrop
+        ctx.fillStyle = '#141418';
+        ctx.fillRect(0, 0, targetW, targetH);
+        const covScale = Math.max(targetW / src.width, targetH / src.height);
+        const covW = src.width * covScale;
+        const covH = src.height * covScale;
+        ctx.save();
+        try { ctx.filter = 'blur(36px) saturate(1.1) brightness(0.62)'; } catch (_) {}
+        ctx.drawImage(src, (targetW - covW) / 2, (targetH - covH) / 2, covW, covH);
+        ctx.restore();
+        ctx.fillStyle = 'rgba(14,14,18,0.28)';
+        ctx.fillRect(0, 0, targetW, targetH);
+
+        // Instagram Story Safe-Zone (top/bottom 250px margin, side 36px margin)
+        const safePadX = 36;
+        const safePadY = 250;
+        const maxW = targetW - safePadX * 2;
+        const maxH = targetH - safePadY * 2;
+        const fitScale = Math.min(maxW / src.width, maxH / src.height);
+        const drawW = Math.round(src.width * fitScale);
+        const drawH = Math.round(src.height * fitScale);
+        const drawX = Math.round((targetW - drawW) / 2);
+        const drawY = Math.round((targetH - drawH) / 2);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.38)';
+        ctx.shadowBlur = 42;
+        ctx.shadowOffsetY = 16;
+        const rad = 22;
+        ctx.beginPath();
+        ctx.moveTo(drawX + rad, drawY);
+        ctx.lineTo(drawX + drawW - rad, drawY);
+        ctx.quadraticCurveTo(drawX + drawW, drawY, drawX + drawW, drawY + rad);
+        ctx.lineTo(drawX + drawW, drawY + drawH - rad);
+        ctx.quadraticCurveTo(drawX + drawW, drawY + drawH, drawX + drawW - rad, drawY + drawH);
+        ctx.lineTo(drawX + rad, drawY + drawH);
+        ctx.quadraticCurveTo(drawX, drawY + drawH, drawX, drawY + drawH - rad);
+        ctx.lineTo(drawX, drawY + rad);
+        ctx.quadraticCurveTo(drawX, drawY, drawX + rad, drawY);
+        ctx.closePath();
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(drawX + rad, drawY);
+        ctx.lineTo(drawX + drawW - rad, drawY);
+        ctx.quadraticCurveTo(drawX + drawW, drawY, drawX + drawW, drawY + rad);
+        ctx.lineTo(drawX + drawW, drawY + drawH - rad);
+        ctx.quadraticCurveTo(drawX + drawW, drawY + drawH, drawX + drawW - rad, drawY + drawH);
+        ctx.lineTo(drawX + rad, drawY + drawH);
+        ctx.quadraticCurveTo(drawX, drawY + drawH, drawX, drawY + drawH - rad);
+        ctx.lineTo(drawX, drawY + rad);
+        ctx.quadraticCurveTo(drawX, drawY, drawX + rad, drawY);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(src, drawX, drawY, drawW, drawH);
+        ctx.restore();
+
+        const { blob, bytes } = await canvasToJpegBlobSafe(dst, quality);
+        return { bytes, w: targetW, h: targetH, blob };
+      } finally {
+        src.width = 0; src.height = 0;
+        dst.width = 0; dst.height = 0;
+      }
+    }
+
+    function buildDeliveryKitCaptionTxt() {
+      const tone = ($('#selCaptionTone') && $('#selCaptionTone').value) || 'warm';
+      const brand = (state.brandTitle || 'Smart FG Studio').trim();
+      const now = new Date();
+      const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+      const captionBlock = buildCarouselCaption(tone);
+      const slideLines = (state.pages || []).map((pg, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const txt = pg && pg.texts ? pg.texts : {};
+        const title = String(txt.title || txt.headline || '').trim();
+        const sub = String(txt.subtitle || txt.sub || '').trim();
+        const quote = String(txt.quote || txt.quoteBottom || '').trim();
+        const parts = [title, sub, quote].filter(Boolean);
+        return `Slide ${num}: ${parts.length ? parts.join(' — ') : '(Visual / Photo Slide)'}`;
+      });
+      return [
+        `=== ALL-IN-ONE DELIVERY KIT ===`,
+        `Studio : ${brand}`,
+        `Tanggal: ${dateStr}`,
+        `Mode   : ${state.mode === 'carousel' ? 'Carousel' : 'Magazine'} (${state.pages.length} halaman)`,
+        `DPI    : ${state.exportDpi || 150} DPI`,
+        ``,
+        `--- CAPTION, HASHTAG & ALT-TEXT (SIAP TEMPEL) ---`,
+        captionBlock,
+        ``,
+        `--- URUTAN SLIDE / SPREAD ---`,
+        ...slideLines,
+        ``
+      ].join('\n');
+    }
+
     if ($('#tabExpMaster')) $('#tabExpMaster').addEventListener('click', () => setExportModalMode('master'));
     if ($('#tabExpProof')) $('#tabExpProof').addEventListener('click', () => setExportModalMode('proof'));
+    if ($('#tabExpKit')) $('#tabExpKit').addEventListener('click', () => setExportModalMode('kit'));
+    if ($('#btnRunKitExport')) {
+      $('#btnRunKitExport').addEventListener('click', async () => {
+        const wantFeed = $('#chkKitFeed') ? !!$('#chkKitFeed').checked : true;
+        const wantStory = state.mode === 'carousel' && $('#chkKitStory') ? !!$('#chkKitStory').checked : false;
+        const wantProof = $('#chkKitProof') ? !!$('#chkKitProof').checked : true;
+        const wantCaption = $('#chkKitCaption') ? !!$('#chkKitCaption').checked : true;
+        if (!wantFeed && !wantStory && !wantProof && !wantCaption) return;
+
+        const scale = getScaleForDpi(state.exportDpi || 150);
+        const doSplit = state.mode === 'magazine' && state.splitSpread;
+        const doCropMarks = state.mode === 'magazine' && !!state.cropMarks;
+        const userQual = $('#rngModalQuality') ? Math.max(0.4, Math.min(1, (parseFloat($('#rngModalQuality').value) || 92) / 100)) : 0.92;
+        const renderOpts = { cropMarks: doCropMarks, quality: userQual };
+        const preset = getActivePreset();
+        const clientName = ($('#inpProofClient')?.value || '').trim();
+        const wmText = ($('#inpProofWatermark')?.value || `DRAFT REVIEW · ${state.brandTitle || 'Smart FG'}`).trim();
+        const revNum = Math.max(1, parseInt($('#inpProofRev')?.value || '1', 10) || 1);
+        const now = new Date();
+        const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        const fileSlug = slugifySafe(clientName || state.brandTitle || 'delivery-kit');
+        const setProg = (msg) => { if ($('#exportProgress')) $('#exportProgress').textContent = msg; };
+
+        setBusy(true, L('Langkah 1/4: Mempersiapkan Delivery Kit...', 'Step 1/4: Preparing Delivery Kit...'));
+        try {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+          if (typeof E.ensureAssetsForPages === 'function') {
+            await E.ensureAssetsForPages(state.pages, { textureId: state.textureId, frameId: state.frameId });
+          }
+
+          const outerEntries = [];
+
+          // Step 1/4: 01_Feed_Master.zip
+          if (wantFeed) {
+            const feedEntries = [];
+            for (let i = 0; i < state.pages.length; i++) {
+              setProg(L(`Langkah 1/4: Merender Feed Master (${i + 1}/${state.pages.length})...`, `Step 1/4: Rendering Feed Master (${i + 1}/${state.pages.length})...`));
+              if (doSplit) {
+                const [left, right] = await renderPageToSplitJpegBytes(i, scale, renderOpts);
+                const pTag = String(i + 1).padStart(2, '0');
+                feedEntries.push({ name: `page-${pTag}-L.jpg`, data: left.bytes });
+                feedEntries.push({ name: `page-${pTag}-R.jpg`, data: right.bytes });
+              } else {
+                const { bytes } = await renderPageToJpegBytes(i, scale, renderOpts);
+                feedEntries.push({ name: `page-${String(i + 1).padStart(2, '0')}.jpg`, data: bytes });
+              }
+              await ensureFontsAndBreath(60);
+            }
+            const feedZipBlob = E.buildZipBlob(feedEntries);
+            outerEntries.push({ name: '01_Feed_Master.zip', data: new Uint8Array(await feedZipBlob.arrayBuffer()) });
+            await ensureFontsAndBreath(60);
+          }
+
+          // Step 2/4: 02_Story_9x16.zip (non-destructive Magic Resize + Safe-Zone, Carousel only)
+          if (wantStory) {
+            const storyEntries = [];
+            for (let i = 0; i < state.pages.length; i++) {
+              setProg(L(`Langkah 2/4: Merender Story 9:16 (${i + 1}/${state.pages.length})...`, `Step 2/4: Rendering Story 9:16 (${i + 1}/${state.pages.length})...`));
+              const { bytes } = await renderPageToStory9x16JpegBytes(i, 0.90);
+              storyEntries.push({ name: `story-9x16-${String(i + 1).padStart(2, '0')}.jpg`, data: bytes });
+              await ensureFontsAndBreath(60);
+            }
+            const storyZipBlob = E.buildZipBlob(storyEntries);
+            outerEntries.push({ name: '02_Story_9x16.zip', data: new Uint8Array(await storyZipBlob.arrayBuffer()) });
+            await ensureFontsAndBreath(60);
+          }
+
+          // Step 3/4: 03_Proofing_Klien_WA.pdf
+          if (wantProof) {
+            const proofPages = [];
+            for (let i = 0; i < state.pages.length; i++) {
+              setProg(L(`Langkah 3/4: Menyusun PDF Proofing Klien (${i + 1}/${state.pages.length})...`, `Step 3/4: Building Client Proof PDF (${i + 1}/${state.pages.length})...`));
+              proofPages.push(await renderPageToProofJpegBytes(i, { wmText, diagonal: true, showTag: true, revNum, dateStr }));
+              await ensureFontsAndBreath(60);
+            }
+            const pdfW = preset.cmW * 72 / 2.54;
+            const pdfBlob = E.buildPdfBlob(proofPages, pdfW, preset.cmH * 72 / 2.54);
+            outerEntries.push({ name: '03_Proofing_Klien_WA.pdf', data: new Uint8Array(await pdfBlob.arrayBuffer()) });
+            await ensureFontsAndBreath(60);
+          }
+
+          // Step 4/4: 04_Caption_dan_Hashtag.txt & final pack
+          if (wantCaption) {
+            setProg(L('Langkah 4/4: Mengemas Delivery Kit...', 'Step 4/4: Packaging Delivery Kit...'));
+            const txtContent = buildDeliveryKitCaptionTxt();
+            const txtBytes = new TextEncoder().encode(txtContent);
+            outerEntries.push({ name: '04_Caption_dan_Hashtag.txt', data: txtBytes });
+            await ensureFontsAndBreath(60);
+          } else {
+            setProg(L('Langkah 4/4: Mengemas Delivery Kit...', 'Step 4/4: Packaging Delivery Kit...'));
+          }
+
+          const finalZip = E.buildZipBlob(outerEntries);
+          downloadBlob(finalZip, `smartlog-delivery-kit-${fileSlug}-${state.pages.length}hal.zip`);
+          if ($('#exportSettingsModal')) $('#exportSettingsModal').classList.remove('open');
+        } finally {
+          setBusy(false);
+        }
+      });
+    }
     if ($('#btnRunProofExport')) {
       $('#btnRunProofExport').addEventListener('click', async () => {
         const clientName = ($('#inpProofClient')?.value || '').trim();
-        const wmText = ($('#inpProofWatermark')?.value || `DRAFT REVIEW · ${state.brandTitle || 'Smart Log'}`).trim();
+        const wmText = ($('#inpProofWatermark')?.value || `DRAFT REVIEW · ${state.brandTitle || 'Smart FG'}`).trim();
         const revNum = Math.max(1, parseInt($('#inpProofRev')?.value || '1', 10) || 1);
         const diagonal = $('#chkProofDiagonal') ? !!$('#chkProofDiagonal').checked : true;
         const showTag = $('#chkProofPageTag') ? !!$('#chkProofPageTag').checked : true;
@@ -748,7 +1002,7 @@ Diproduksi oleh ${brand}.`;
             `- Hal. 02 foto kanan diganti`,
             `- Semua sudah OK, lanjut cetak`,
             ``,
-            `Terima kasih — ${state.brandTitle || 'Smart Log'}`
+            `Terima kasih — ${state.brandTitle || 'Smart FG'}`
           ].join('\n');
 
           if ($('#txtProofWaMsg')) $('#txtProofWaMsg').value = waMsg;

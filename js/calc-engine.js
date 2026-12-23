@@ -296,11 +296,218 @@
     return { hasN, svc, shootHr, neededPhotog, totalHours, hppTotal, dcTotal, tiers, minImpas, matrixN };
   }
 
+  function computeBundling(S, inp, m) {
+    inp = inp || {};
+    const c = S.cfg || {};
+    const kat = Array.isArray(S.katalogLayanan) ? S.katalogLayanan : [];
+    const cliList = Array.isArray(c.clientTypes) ? c.clientTypes : [];
+    const cli = inp.client
+      ? (cliList.find((x) => x.name === inp.client) || { name: inp.client, revFactor: 1, addKont: 0, piutang: 0 })
+      : { name: '', revFactor: 1, addKont: 0, piutang: 0 };
+
+    const rawNames = Array.isArray(inp.items) ? inp.items : [];
+    const selected = rawNames
+      .map((nm) => String(nm || '').trim())
+      .filter(Boolean)
+      .slice(0, 4)
+      .map((nm) => kat.find((x) => x.name === nm))
+      .filter(Boolean);
+
+    const roundJob = Math.max(1000, Number(c.roundJob) || 50000);
+    const kontPct = (Number(c.kontingensi) || 0) + (Number(cli.addKont) || 0);
+    const cutPct = (Number(c.feePayment) || 0) + (Number(c.pajak) || 0) + (Number(cli.piutang) || 0);
+    const ohSavePct = Math.min(60, Math.max(0, Number(inp.ohSavePct != null && inp.ohSavePct !== '' ? inp.ohSavePct : 20) || 0));
+    const transportSaveRp = Math.max(0, Number(inp.transportSaveRp) || 0);
+    const discountPct = Math.min(80, Math.max(0, Number(inp.discountPct != null && inp.discountPct !== '' ? inp.discountPct : 10) || 0));
+
+    let totalNormalPrice = 0;
+    let totalNormalHpp = 0;
+    let totalNormalHours = 0;
+    let totalNormalDc = 0;
+    let sumAdm = 0, sumSurv = 0, sumTrip = 0, sumShoot = 0, sumDeliv = 0, sumRaw = 0, sumFin = 0;
+    let weightedEditMinNum = 0;
+    let weightedRevPctNum = 0;
+    let maxDiffRank = 1;
+    let maxDiffName = 'Standar';
+    const diffRank = { 'Mudah': 0, 'Standar': 1, 'Sulit': 2 };
+    let sumUpahBase = 0;
+    let sumOhBase = 0;
+    let savedSharedUpah = 0;
+    let savedSharedOh = 0;
+    let savedSharedHours = 0;
+
+    const itemDetails = selected.map((svc) => {
+      const ind = computeMandiri(S, { svc: svc.name, client: inp.client || '', mods: [], dc: { useStd: true } }, m);
+      const normPrice = Number(svc.publicPrice) > 0 ? Number(svc.publicPrice) : (ind.tiers[2] ? ind.tiers[2].finalPrice : ind.tiers[0].finalPrice);
+      const diffFactor = (c.kesulitan && c.kesulitan[svc.diff || 'Standar']) || 1.15;
+      const adm = Number(svc.adm) || 0;
+      const surv = Number(svc.surv) || 0;
+      const trip = Number(svc.trip) || 0;
+      const shoot = Number(svc.shoot) || 0;
+      const deliv = Number(svc.deliv) || 0;
+      const raw = Number(svc.raw) || 0;
+      const fin = Number(svc.fin) || 0;
+      const editMin = Number(svc.editMin) || 0;
+      const revPct = Number(svc.revPct) || 0;
+
+      totalNormalPrice += normPrice;
+      totalNormalHpp += ind.hpp;
+      totalNormalHours += ind.totalHours;
+      totalNormalDc += ind.dcHpp;
+      sumAdm += adm;
+      sumSurv += surv;
+      sumTrip += trip;
+      sumShoot += shoot;
+      sumDeliv += deliv;
+      sumRaw += raw;
+      sumFin += fin;
+      weightedEditMinNum += fin * editMin;
+      weightedRevPctNum += fin * revPct;
+
+      const rk = diffRank[svc.diff || 'Standar'];
+      if (rk != null && rk > maxDiffRank) {
+        maxDiffRank = rk;
+        maxDiffName = svc.diff;
+      }
+
+      const itemUpah = ind.totalHours * m.tarifJam * diffFactor;
+      const itemOh = ind.totalHours * m.overheadJam;
+      sumUpahBase += itemUpah;
+      sumOhBase += itemOh;
+
+      const sharedHr = (adm + surv + trip) * (ohSavePct / 100);
+      savedSharedHours += sharedHr;
+      savedSharedUpah += sharedHr * m.tarifJam * diffFactor;
+      savedSharedOh += sharedHr * m.overheadJam;
+
+      return {
+        name: svc.name,
+        category: svc.category || 'Lainnya',
+        normalPrice: normPrice,
+        hpp: ind.hpp,
+        hours: ind.totalHours,
+        dc: ind.dcHpp,
+        diff: svc.diff || 'Standar'
+      };
+    });
+
+    const isValid = selected.length >= 2;
+    const savedTransportEffective = Math.min(totalNormalDc, transportSaveRp);
+    const savedOverheadRp = savedSharedUpah + savedSharedOh;
+    const bundleHours = Math.max(0, totalNormalHours - savedSharedHours);
+    const bundleDc = Math.max(0, totalNormalDc - savedTransportEffective);
+    const bundleUpah = Math.max(0, sumUpahBase - savedSharedUpah);
+    const bundleOh = Math.max(0, sumOhBase - savedSharedOh);
+    const bundleHpp = selected.length ? (bundleUpah + bundleOh + bundleDc) * (1 + kontPct) : 0;
+    const totalSavings = Math.max(0, totalNormalHpp - bundleHpp);
+
+    const tierEntries = Object.entries(c.tiers || { 'Batas Bawah': 0, 'Aman': 0.15, 'Standar': 0.25, 'Premium': 0.38, 'Prestige': 0.50 });
+    const tiers = tierEntries.map(([name, prof]) => {
+      const denom = 1 - prof - cutPct;
+      const finalPrice = bundleHpp > 0 ? Math.ceil((denom > 0 ? bundleHpp / denom : bundleHpp) / roundJob) * roundJob : 0;
+      const netRp = finalPrice * (1 - cutPct) - bundleHpp;
+      const maxDisc = totalNormalPrice > 0 ? Math.max(0, Math.floor(((totalNormalPrice - finalPrice) / totalNormalPrice) * 1000) / 10) : 0;
+      return {
+        name,
+        targetMargin: prof,
+        finalPrice,
+        netRp,
+        profitRealPct: finalPrice > 0 ? netRp / finalPrice : 0,
+        effPerHr: bundleHours > 0 ? (finalPrice * (1 - cutPct) - bundleDc - bundleOh) / bundleHours : 0,
+        maxDiscountPct: maxDisc
+      };
+    });
+
+    const amanTier = tiers.find((t) => /aman/i.test(t.name)) || tiers[1] || tiers[0] || { finalPrice: 0, targetMargin: 0.15, maxDiscountPct: 0 };
+    const stdTier = tiers.find((t) => /standar/i.test(t.name)) || tiers[2] || amanTier;
+    const maxSafeDiscountPct = totalNormalPrice > 0
+      ? Math.max(0, Math.floor(((totalNormalPrice - amanTier.finalPrice) / totalNormalPrice) * 1000) / 10)
+      : 0;
+
+    const bundleOfferPrice = totalNormalPrice > 0
+      ? Math.ceil((totalNormalPrice * (1 - discountPct / 100)) / roundJob) * roundJob
+      : 0;
+    const bundleNetProfit = bundleOfferPrice * (1 - cutPct) - bundleHpp;
+    const bundleMarginPct = bundleOfferPrice > 0 ? bundleNetProfit / bundleOfferPrice : 0;
+    const isSafe = isValid && bundleOfferPrice >= amanTier.finalPrice && bundleMarginPct >= (amanTier.targetMargin || 0);
+    const verdict = !isValid
+      ? 'PILIH MIN. 2 PAKET'
+      : bundleNetProfit < 0
+        ? 'BONCOS (Rugi)'
+        : bundleOfferPrice < amanTier.finalPrice
+          ? 'TIPIS (< Aman)'
+          : bundleOfferPrice < stdTier.finalPrice
+            ? 'AMAN (Tier 1)'
+            : 'SEHAT';
+
+    const autoTitle = selected.map((x) => x.name).join(' + ');
+    const suggestedName = String(inp.title || '').trim() || (selected.length ? ('Bundling: ' + autoTitle) : '');
+    const suggestedDeliverables = selected.map((x) => x.name + (x.deliverables ? ' (' + x.deliverables + ')' : '')).join(' + ');
+    const avgEditMin = sumFin > 0 ? Math.round((weightedEditMinNum / sumFin) * 10) / 10 : 5;
+    const avgRevPct = sumFin > 0 ? Math.round((weightedRevPctNum / sumFin) * 100) / 100 : 0.2;
+    const scaleFactor = 1 - ohSavePct / 100;
+
+    const combinedServiceObj = {
+      category: 'Bundling',
+      name: suggestedName,
+      adm: Math.round(sumAdm * scaleFactor * 10) / 10,
+      surv: Math.round(sumSurv * scaleFactor * 10) / 10,
+      trip: Math.round(sumTrip * scaleFactor * 10) / 10,
+      shoot: Math.round(sumShoot * 10) / 10,
+      deliv: Math.round(sumDeliv * 10) / 10,
+      raw: Math.round(sumRaw),
+      fin: Math.round(sumFin),
+      editMin: avgEditMin,
+      revPct: avgRevPct,
+      dc: Math.round(bundleDc),
+      diff: maxDiffName,
+      publicPrice: bundleOfferPrice || stdTier.finalPrice,
+      mLow: amanTier.finalPrice,
+      mMid: stdTier.finalPrice,
+      mHigh: (tiers[3] || stdTier).finalPrice,
+      deliverables: suggestedDeliverables,
+      showPublic: true,
+      featuredMode: 'auto'
+    };
+
+    return {
+      isValid,
+      items: itemDetails,
+      count: selected.length,
+      totalNormalPrice,
+      totalNormalHpp,
+      totalNormalHours,
+      totalNormalDc,
+      ohSavePct,
+      transportSaveRp: savedTransportEffective,
+      savedSharedHours,
+      savedOverheadRp,
+      totalSavings,
+      bundleHours,
+      bundleDc,
+      bundleHpp,
+      tiers,
+      amanTier,
+      stdTier,
+      maxSafeDiscountPct,
+      discountPct,
+      bundleOfferPrice,
+      bundleNetProfit,
+      bundleMarginPct,
+      isSafe,
+      verdict,
+      suggestedName,
+      suggestedDeliverables,
+      combinedServiceObj
+    };
+  }
+
   global.SmartLogCalc = {
     calcGearDepr,
     getSetupMetrics,
     computeMandiri,
     computeFreelance,
-    computeVolume
+    computeVolume,
+    computeBundling
   };
 })(typeof window !== 'undefined' ? window : globalThis);

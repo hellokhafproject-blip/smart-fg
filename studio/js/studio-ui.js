@@ -935,6 +935,7 @@
       syncSlidingPill(document.querySelector('.rtabs'), '.rtab.act', { isTab: true });
       syncSlidingPill(document.querySelector('.mob-tabs'), '.btn.pr');
       syncSlidingPill(document.querySelector('.scope-seg'), '.scope-pill.act');
+      syncSlidingPill(document.querySelector('.exp-mode-tabs'), '.exp-mode-tab.act');
     }
 
     function drawPreview() {

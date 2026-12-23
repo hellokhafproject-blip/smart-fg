@@ -1,14 +1,14 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `5.6.6`
+* **App Version**: `5.8.5`
 
-* **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-log/`)
+* **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-fg/`)
 
 * **Backend**: Google Apps Script (`Code.gs.txt` → Web App `/exec`) + Google Sheets RDBMS + Gemini API (`gemini-3.8-flash`)
 
 * **RBAC Model**: 2-Role Architecture (**Owner** & **Client**) — Crew role removed to maximize core stability, bundle efficiency, and cross-device performance.
 
-* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v5.6.6`.
+* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v5.8.5`.
 
 ## 1. File Inventory (Current Production Set)
 
@@ -20,7 +20,7 @@
 | `assets/icon-192.png` & `assets/icon-512.png` | Physical PNG PWA icons (KHAF studio camera logo with 20% safe padding on `#121216`) | 26.1 KB & 118.4 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 160 lines (\~9.7 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 196 lines (\~11.5 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v5.6.6` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 312 lines (~14.1 KB) |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v5.7.9` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, & `./studio/*`; **must remain at root** on GitHub Pages due to SW scope rules) | 312 lines (~14.1 KB) |
 | `js/storage-meter.js` | Monitor kuota `localStorage` & `IndexedDB` (`SmartLogStorageMeter`) dengan peringatan kapasitas & pembersihan cache aman | 549 lines (~19.8 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`), `getProfile()`/`getTier()`, `data-device-tier`, `data-input-mode`, `data-viewport`, & `data-low-spec` | 244 lines (\~7.5 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
@@ -43,7 +43,8 @@
 | `sortir/js/studio-ui.js` | `IntersectionObserver` + 4-concurrent thumb queue, Adaptive Tier Cache (`60`–`250` / `3`–`12`), Instant Thumbnail-First + Cancelable Async Upgrade (`++navRequestId`/`++cmpRequestId`), `150ms` nav throttle, Wrapper-Locked Face Reticle, Adaptive Split-Compare (`2`–`4` slots), Multi-Camera Clock Drift Sync, Battery Saver Badge, Tier 1–2 `>1.500` RAW Folder Guard, WhatsApp Client Matcher, dynamic `beforeunload` (`isScanning`/`isExporting`) | 2,891 lines (~111.2 KB) |
 | `studio/index.html` | **Studio Layout** SPA (`Carousel Sosmed` & `Magazine Cetak`): 3-step Workflow Bar (`#wfBar`), collapsible sidebars, Contextual Quick Bar (`#ctxQuickBar`), Filmstrip + Grid Overview (`G`) drag-reorder, interactive Canvas manipulation (`pointerdown/move/up`, resize handles, Z-order Layer panel), Drag-and-Drop tray/OS files, SVG icon system (`IC`/`ic()`), 300 DPI JPG/ZIP/PDF exporter, ID/EN & `smartlog.v4.unified` theme/favicon sync | 4,676 lines (~237.7 KB) |
 | `studio/css/studio.css` | Stylesheet eksternal **Studio Layout** (tema, layout 3-kolom responsif `320px–8K`, `#pasteboardOverlay`, kontrol `36px/42px` sentuh) | 702 lines (~48.6 KB) |
-| `studio/js/layout-templates.js` | Definisi 63 template Carousel (`Semua/1/2/3/4–6/7–12`), 60 template Magazine, dan 42 `SERIES_PRESETS` (badge `eventCat`: Wedding/Wisuda/Event/Editorial) | 5,976 lines (~262.0 KB) |
+| `studio/js/reference-cloner.js` | **AI Reference-to-Layout Cloner** (`window.SmartLogReferenceCloner`, `v5.7.9`): 10 pilar vision lokal (zero-OOM `180×225`, Color/Mood DNA, Sobel + Seam-Line Splitter, Overlapping Z-Order, Shape Classifier, Font Lockup Matcher, Ornament Fingerprint, Cross-Slide Harmonizer, Semantic Photo-to-Slot & Confidence Score) | 1 file (client-side) |
+| `studio/js/layout-templates.js` | Definisi **70** template Carousel (`Semua/1/2/3/4–6/7–12`), **60** template Magazine (**130** total), dan **50** `SERIES_PRESETS` (badge `eventCat`: Wedding/Wisuda/Event/Editorial) | 5,976 lines (~262.0 KB) |
 | `studio/js/bg-remover.js` | Modul Hapus Latar AI on-demand (`SmartLogBgRemover`): tier model `fast`/`balanced`/`detail`, komposit resolusi penuh non-destructive, *Edge Feather* (`0–4 px`) & *Edge Choke* (`refineAlphaData`), plus impor PNG/WebP offline | 215 lines (~7.2 KB) |
 | `studio/js/motion-engine.js` | Mesin animasi slide Carousel (`SmartLogMotion`: 7 gaya gerak) & ekspor video WebM offline (`captureStream` + `MediaRecorder`) dengan cleanup aman | 195 lines (~6.7 KB) |
 | `studio/js/qr-mini.js` | Generator QR Code SVG mini offline untuk kebutuhan *watermark* / link portofolio di Studio Layout | 417 lines (~13.3 KB) |
@@ -51,7 +52,7 @@
 | `studio/js/studio-io.js` | Modul I/O & Ekspor **Studio Layout** (`SmartLogStudioIO.init(ctx)`): ekspor 300 DPI JPG/ZIP/PDF/PSD, `scheduleAutoSave`, `openExportModal`, impor/ekspor `.json`, & re-link foto | 559 lines (\~25.5 KB) |
 | `studio/js/studio-canvas.js` | Modul Interaksi Kanvas **Studio Layout** (`SmartLogStudioCanvas.init(ctx)`): `hitTestPoint`, `#pasteboardOverlay`, *magnetic snap*, *eyedropper*, *multi-select/distribute/scale*, `applyPanoramaSplit()`, `Alt+Drag` kloning, & *drag-and-drop* kanvas | 1,114 lines (~53.9 KB) |
 | `studio/js/studio-ui.js` | Modul Renderer UI **Studio Layout** (`SmartLogStudioUI.init(ctx)`): `refreshAll`, `drawPreview`, `renderLayerPanel`, `renderCtxQuickBar`, `renderVisualPickers`, `renderThemes`, `renderTemplates`, `renderTray`, `renderStrip`, & `syncAllCustomSelects` | 1,304 lines (~85.5 KB) |
-| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames (`11` Baroque PNG terkalibrasi `asp` & inner-hole *bleed*), `65` Font Pairings + `FONT_MIX_CATALOG` (Racik 3-Slot & Lockup `Stack/Top Accent/Overlap`), `73` Font lokal `.woff2`, `75` Stiker `.webp` terkurasi, `16` Output Presets (`5` Carousel + `11` Magazine), `50` Carousel Templates, `60` Magazine Spreads (`isPanoramic: true` tagged), `39` Art-Direction Series Presets (masing-masing 10 slide unik `carouselSeq` & 10 spread `magazineSeq`), `getSpreadMetrics()` + `bleedMm` auto-inset, geometri `Arch`/`Stamp`/`Torn` presisi | 8,762 lines (~412.1 KB) |
+| `studio/js/layout-engine.js` | Modular Studio Render & Auto-Arrange Engine (`SmartLogStudioEngine`): `22` Themes, `15` Textures, `27` Frames (`11` Baroque PNG terkalibrasi `asp` & inner-hole *bleed*), `73` Font Pairings + `FONT_MIX_CATALOG` (Racik 3-Slot & Lockup `Stack/Top Accent/Overlap`), `92` Font lokal `.woff2`, `75` Stiker `.webp` terkurasi, `16` Output Presets (`5` Carousel + `11` Magazine), `70` Carousel Templates, `60` Magazine Spreads (`isPanoramic: true` tagged), `50` Art-Direction Series Presets (masing-masing 10 slide unik `carouselSeq` & 10 spread `magazineSeq`), `getSpreadMetrics()` + `bleedMm` auto-inset, geometri `Arch`/`Stamp`/`Torn` presisi | 8,762 lines (~412.1 KB) |
 | `studio/js/studio-db.js` | IndexedDB persistence (`SmartLogStudioDB`) for Studio project auto-save, photo/custom-sticker blobs, and `/sortir/` → `/studio/` photo handoff | 595 lines (\~21.6 KB) |
 
 ## 2. State, Storage & Multi-Device Sync Contract
@@ -192,7 +193,7 @@
 
 * **PWA & Halaman Fallback**:
 
-  * `sw.js` (`smartlog-offline-v5.6.6`), `manifest.json`, `404.html` (resolusi path dinamis + `Previous Page`), dan `offline.html` (cek status live + `tryReconnect()` + bypass `?offline=1`).
+  * `sw.js` (`smartlog-offline-v5.7.9`), `manifest.json`, `404.html` (resolusi path dinamis + `Previous Page`), dan `offline.html` (cek status live + `tryReconnect()` + bypass `?offline=1`).
 
 ## 9. Design System, UI/UX & Motion Spec
 
@@ -343,3 +344,50 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 ## 12. Riwayat Versi & Pembaruan
 
 Seluruh catatan rilis kronologis (`v2.5.0` – `v4.6.1`) telah dipisahkan ke [`CHANGELOG.md`](./CHANGELOG.md) agar dokumen arsitektur ini tetap ringkas dan optimal dibaca secara utuh.
+
+
+## Sinkronisasi ID/EN Lintas Modul (`v5.7.10`)
+- **`js/app-events.js`**: `toggleLang` kini ikut menyinkronkan `SL_STUDIO_BRAND.lang` di `localStorage`; baik `toggleLang` maupun `setLang` memperbarui `document.documentElement.lang` serta memancarkan event kustom `smartfg:langchange`.
+- **`studio/index.html` & `studio/js/studio-app.js`**: `applyLanguage()` kini memproses `data-i18n-title-id/en`, `data-i18n-ph-id/en`, dan `data-i18n-aria-id/en`; 27 elemen statis/modal Studio Layout (termasuk tooltip Guides/Safe Zone/Trim/Ref Cloner, opsi kualitas AI Cutout, Lock Page, modal Strip Preview, dan modal Koreksi Kuas Cutout AI) kini tersinkron penuh ID/EN. Toast error `'Gagal impor PNG.'` dibungkus `L(...)`.
+- **`js/ai-assistant.js`**: Seluruh cabang **Owner Mode** (`compact1p`, `tone_toggle`, `profit_target`, `pricing_discount`, `audit_time_cost`, `billing_schedule`, `client_comm`, `sop_status`, `promo_sales`, `sync_storage`, `studio_export`, `client_packages`, `app_overview`, dan respons default) serta baris kuota Client Mode kini bilingual penuh mengikuti `S.lang`.
+- **`js/app-views-tools.js`**: 6 string FAQ (`hours`, `account_app`, `offline_backup`, `troubleshoot`, `privacy_sec`) kini dibungkus `L(id, en)`.
+
+
+## Peningkatan Sortir Foto v5.7.11 (RAW 12 MB, Filter Belum Diputuskan, Estimasi GB & Auto-Advance P/X)
+- **`sortir/js/raw-extractor.js`**: `FALLBACK_SCAN_SLICE` diperluas ke `12 MB` (`12582912` byte) dengan `LARGE_PREVIEW_BYTES = 204800` (`200 KB`). `scanLargestEmbeddedJpeg()` menggunakan `isValidJpegStartMarker()` dan `soiStack` untuk melacak blok `0xFFD8 ... 0xFFD9` bersarang agar thumbnail EXIF di dalam `APP1` tidak memutus preview resolusi penuh pada `.CR3`/`.ARW`/`.NEF`/`.CR2`/`.RAF`.
+- **`sortir/index.html` & `sortir/js/studio-ui.js`**:
+  - Ditambahkan tab filter **`Belum Diputuskan`** (`data-filter="undecided"`, `#cnt-undecided`, terjemahan ID/EN `Belum Diputuskan` / `Undecided`).
+  - Ditambahkan helper `formatPickedSizeEstimate()` dan `computePickedTotalBytes()` yang menjumlahkan ukuran byte foto `picked` beserta pasangan `pairedRawFile`/`rawFile`/`rawEntry` untuk ditampilkan langsung pada `#btnExportLabel` dan `#batchInfoText`.
+  - Ditambahkan sakelar kompak **`Auto-Lanjut (P/X)`** (`#loupeAutoAdvanceBtn` & `#zoomAutoAdvanceBtn`, `localStorage` `SL_SORTIR_AUTO_ADVANCE`, default aktif) dengan umpan balik visual `120ms`, proteksi klik ganda, dan berhenti rapi di foto terakhir.
+
+
+## Client Photo Picker & Album Proofing Interaktif (`v5.8.0`)
+- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `5.8.0`, Service Worker: `smartlog-offline-v5.8.0`).
+- **Isolasi RBAC Ketat**: Interactive Photo Picker Card (`#cpkRoot`) **HANYA** dirender pada Magic Link Personal (`!isBioGlobal() && !!ACTIVE_PID && !SESSION_EXPIRED`) dan tersembunyi 100% pada Link Client Global (`?role=client`).
+- **Anti-Bloat Google Sheets (`45.000` char/sel)**: Tidak menyimpan base64 gambar di sheet; hanya nama/nomor file ringkas (`sop.daftar_kandidat_foto`, dukungan rentang `ANG0001..ANG0385` / `0001-0385`, maks `1.500` entri), `sop.harga_addon_foto` (default `25000`), `sop.pilihan_foto`, `sop.pilihan_addon_foto`, dan `sop.catatan_foto` (maks `120` char/catatan, maks `200` kunci).
+- **Panel Admin Owner (`renderSopAdminPanel`)**: Input `daftar_kandidat_foto` dengan counter live, input `harga_addon_foto`, pratinjau `catatan_foto`, tombol **`Buka Kunci Pilihan Klien`** (`sopUnlockSelection`), dan tombol **`Impor Pilihan ke Sortir`** (`goSortirWithClientPicks`).
+- **Jembatan 1-Klik ke `/sortir/`**: `goSortirWithClientPicks` menyimpan gabungan `pilihan_foto + pilihan_addon_foto` ke `sessionStorage` (`sl_sortir_client_picks`), membuka `./sortir/`, dan `sortir/js/studio-ui.js` otomatis mengisi & membuka modal **Daftar Klien WhatsApp** (terhubung dengan filter `Belum Diputuskan` & estimasi `~X.XX GB`).
+- **Backend `Code.gs.txt` & `copyGasCode`**: `sop_client_action` (`submit_selection`) dan `sanitizeSopForClient_` diperbarui untuk memvalidasi kuota paket + add-on secara atomik di dalam `LockService`. `appKnowledgeGraph` diperbarui ke `v5.8.0`.
+
+## Auto-Storyboarding Prompt-to-Carousel (`v5.8.1`)
+- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `5.8.1`, Service Worker: `smartlog-offline-v5.8.1`).
+- **Panel Brief di Tab Text (`studio/index.html`)**: Kartu lipat `#storyboardAiBox` di dalam `#rp_text` berisi input topik/klien (`#inpSbTopic`), jumlah slide (`#selSbCount`: `5`/`7`/`10`), gaya narasi (`#selSbStyle`: `poetic`/`tips`/`promo`), tombol `#btnGenerateStoryboard`, dan status `#sbStatusTxt` lengkap dengan lokalisasi `data-i18n-id/en`, `data-i18n-ph-id/en`, dan `data-i18n-title-id/en`.
+- **Hybrid Storyboard Engine (`studio/js/studio-app.js`)**: Menggabungkan panggilan online `ASK_ASSISTANT` (`mode: 'storyboard'`) melalui `gasUrl` (parsing JSON ketat termasuk stripping *markdown fence*) dengan **Offline Storyboard Composer** (`buildOfflineStoryboard`) bilingual `ID/EN`. Naskah disuntikkan ke `state.pages` **tanpa menghapus foto yang sudah terpasang**, lalu memanggil `ensurePageLayers()`, `pushHistory()`, `refreshAll(true)`, dan `scheduleAutoSave()`. API uji diekspos melalui `window.SmartLogStoryboard`.
+- **Backend `Code.gs.txt` & `copyGasCode`**: Endpoint `ASK_ASSISTANT` kini mendukung `payload.mode === 'storyboard'` dengan instruksi `storyboardRule` agar mengembalikan array JSON murni `[{"title","subtitle","quote","footer"}]` dari Slide 1 (*Hook Cover*) hingga Slide N (*CTA Penutup*). `appKnowledgeGraph` diperbarui ke `v5.8.1`.
+
+## Kalkulator Paket Bundling & Proyeksi Cashflow 12 Bulan / BEP (`v5.8.2`)
+- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `5.8.2`, Service Worker: `smartlog-offline-v5.8.2`).
+- **Mesin Bundling (`js/calc-engine.js` — `SmartLogCalc.computeBundling`)**: Menggabungkan `2–4` paket dari `S.katalogLayanan`, menghitung total harga normal, penghematan efisiensi overhead/admin/trip (`ohSavePct`) serta transport/biaya langsung gabungan (`transportSaveRp`), HPP gabungan, **Batas Diskon Bundling Maksimal (%)** agar margin tetap di atas **`Tier 1 (Aman)`**, serta menyediakan `combinedServiceObj` siap simpan ke katalog.
+- **UI Sub-Tab `Bundling` (`js/app-views-core.js`, `js/app-events.js`, `index.html`)**: State `C_BND` disimpan di `saveCalcSim()`. Dilengkapi tombol **`Simpan sebagai Paket Bundling di Katalog`** (`saveBundleToCatalog`), **`Catat sebagai Job`**, dan **`Buat Invoice`**.
+- **Proyeksi Cashflow 12 Bulan & BEP (`js/app-views-tools.js` — `renderSummary`)**: Menghitung **`BEP = Overhead Tetap Bulanan + Penyusutan Alat Bulanan`**, memetakan omzet terrealisasi (`S.jobs`) + proyeksi DP/pelunasan mendatang (`S.bookings`, tanpa double-count `jobId` & mengecualikan `Batal`) untuk 12 bulan berjalan, menandai bulan di bawah BEP sebagai **`Low Season Alert`**, dan menambahkan tombol cepat **`Buat Promo Low Season di Smart Assistant`** (`askLowSeasonPromo`) dengan dukungan **Privacy Mode (`rp(..., true)`)** dan lokalisasi **ID/EN**.
+
+## All-in-One Delivery Kit & Extreme Static Auditor (`v5.8.3`)
+- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `5.8.3`, Service Worker: `smartlog-offline-v5.8.3`).
+- **Tab `Paket Lengkap (1-Klik)` (`studio/index.html` & `studio/js/studio-io.js`)**: Antrean sekuensial ramah memori (jeda `60ms` antar-langkah/halaman + pembersihan `canvas.width = 0; canvas.height = 0` di blok `finally`) yang mengemas `01_Feed_Master.zip`, `02_Story_9x16.zip` (khusus mode Carousel, `1080×1920` vertikal *Magic Resize* + *Safe-Zone* non-destruktif), `03_Proofing_Klien_WA.pdf` (ringan ber-watermark anti-crop), dan `04_Caption_dan_Hashtag.txt` (UTF-8 caption, urutan slide, hashtag, dan *Alt-Text* Instagram) dengan progres langsung pada `#exportProgress`.
+- **Perbaikan Bug Laten**: Memperbaiki `ReferenceError: opts is not defined` pada `transparentBg` di `renderPageToProofJpegBytes()` (`proofOpts.transparentBg`).
+- **Auditor Otomatis `check_web_app.py`**: Skrip audit statis lintas-lapisan di root workspace (sintaks klasik/ESM/`Code.gs.txt`, inline `<script>`, duplicate IDs, kontrak `data-a` & `data-i18n`, referensi lokal `href`/`src`/`url()`, `manifest.json`, `sw.js` `CORE_ASSETS`, konsistensi versi `?v=`/`APP_VERSION`/cache, dan pemeriksaan keamanan dasar `innerHTML` / `Code.gs.txt` token).
+
+## Tablet Ergonomics & Sliding Active Pill Parity (`v5.8.4`)
+- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `5.8.4`, Service Worker: `smartlog-offline-v5.8.4`).
+- **Studio Layout (`studio/css/studio.css`, `studio/js/studio-ui.js`, `studio/js/studio-io.js`)**: Penyelarasan toolbar tablet `768–1023px` (`justify-content: flex-start`, tinggi seragam `36px`, `.mob-tabs` pill-track terpusat `max-width: 520px`, modal scrollable `max-height: 88dvh`), ruang kanvas lebih lega di `1024–1199px` (`192px | 1fr | 268px`), serta animasi **sliding active pill** pada tab modal ekspor `.exp-mode-tabs`.
+- **Photo Culling (`sortir/index.html`, `sortir/js/studio-ui.js`)**: Penambahan indikator **sliding active pill** `#ftPill` pada `#filterTabs` (selaras dengan animasi `Carousel ↔ Magazine` & `Grid ↔ Loupe`, menghormati `prefers-reduced-motion: reduce`), serta penyelarasan breakpoint tablet `768–1023px` & `1024–1199px` (`.topbar`, `.toolbar`, tinggi seragam `36px`, `.loupe-film-item` `64×48px`, `.compare-grid` 2 kolom, dan dialog `max-height: 86dvh`).

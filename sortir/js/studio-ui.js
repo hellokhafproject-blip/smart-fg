@@ -120,6 +120,7 @@ const state = {
   resultMap: new Map(),
   filtered: [],
   activeFilter: 'all',
+  viewMode: 'grid',
   styleFilter: 'all',
   selectedId: null,
   checkedIds: new Set(),
@@ -163,6 +164,8 @@ const els = {
   btnSendToStudio: $('#btnSendToStudio'),
   btnExportLabel: $('#btnExportLabel'),
   btnToggleSens: $('#btnToggleSens'),
+  btnCacheAiModel: $('#btnCacheAiModel'),
+  lblCacheAiModel: $('#lblCacheAiModel'),
   sensitivityPanel: $('#sensitivityPanel'),
   rngMinSharp: $('#rngMinSharp'),
   rngMinBright: $('#rngMinBright'),
@@ -241,11 +244,37 @@ const els = {
   fbCloseBtn: $('#fbCloseBtn'),
   clientListModal: $('#clientListModal'),
   clientListInput: $('#clientListInput'),
+  clientQuotaInput: $('#clientQuotaInput'),
+  clientQuotaBadge: $('#clientQuotaBadge'),
   chkPairRaw: $('#chkPairRaw'),
   chkFocusOnly: $('#chkFocusOnly'),
   clientMatchReport: $('#clientMatchReport'),
   btnClientListClose: $('#btnClientListClose'),
   btnApplyClientList: $('#btnApplyClientList'),
+  viewModeSwitch: $('#viewModeSwitch'),
+  btnViewGrid: $('#btnViewGrid'),
+  btnViewLoupe: $('#btnViewLoupe'),
+  loupeWorkspace: $('#loupeWorkspace'),
+  loupeFilename: $('#loupeFilename'),
+  loupeIndexPill: $('#loupeIndexPill'),
+  loupeAiBadge: $('#loupeAiBadge'),
+  loupeUserBadge: $('#loupeUserBadge'),
+  loupeStage: $('#loupeStage'),
+  loupeImgWrap: $('#loupeImgWrap'),
+  loupeImg: $('#loupeImg'),
+  loupeFocusBox: $('#loupeFocusBox'),
+  loupeFocusTag: $('#loupeFocusTag'),
+  loupeNavPrev: $('#loupeNavPrev'),
+  loupeNavNext: $('#loupeNavNext'),
+  loupePrevBtn: $('#loupePrevBtn'),
+  loupeNextBtn: $('#loupeNextBtn'),
+  loupeRejectBtn: $('#loupeRejectBtn'),
+  loupeAutoAdvanceBtn: $('#loupeAutoAdvanceBtn'),
+  zoomAutoAdvanceBtn: $('#zoomAutoAdvanceBtn'),
+  loupeNeutralBtn: $('#loupeNeutralBtn'),
+  loupePickBtn: $('#loupePickBtn'),
+  loupeZoomBtn: $('#loupeZoomBtn'),
+  loupeFilmstrip: $('#loupeFilmstrip'),
   toastBox: $('#toastBox')
 };
 
@@ -310,7 +339,7 @@ function applySortirTabBranding() {
     const unified = JSON.parse(localStorage.getItem('smartlog.v4.unified') || '{}');
     const cfg = unified?.cfg || {};
     const vendor = unified?.vendor || {};
-    const brand = (cfg.tabTitle || cfg.brandName || 'Smart Log').trim();
+    const brand = (cfg.tabTitle || cfg.brandName || 'Smart FG').trim();
     document.title = `Sortir Foto · ${brand}`;
 
     const acc = (cfg.acc && /^#[0-9a-f]{3,8}$/i.test(cfg.acc.trim())) ? cfg.acc.trim() : '#6a47e0';
@@ -487,8 +516,52 @@ function getPickedResults() {
   return state.results.filter((r) => r.userStatus === 'picked');
 }
 
+function formatPickedSizeEstimate(totalBytes) {
+  const bytes = Math.max(0, Number(totalBytes) || 0);
+  if (bytes >= 1024 * 1024 * 1024) {
+    return `~${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  }
+  if (bytes >= 1024 * 1024) {
+    return `~${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  if (bytes > 0) {
+    return `~${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+  return '0 MB';
+}
+
+function computePickedTotalBytes() {
+  let total = 0;
+  const seenKeys = new Set();
+  for (const r of getPickedResults()) {
+    const entry = state.entryMap.get(r.photoId);
+    const primarySize = Math.max(
+      0,
+      Number(entry?.size) || Number(entry?.file?.size) || Number(r.fileSize) || Number(r.size) || 0
+    );
+    const primaryKey = `${r.photoId}:primary`;
+    if (!seenKeys.has(primaryKey)) {
+      seenKeys.add(primaryKey);
+      total += primarySize;
+    }
+    const rawCompanion = r.pairedRawFile || entry?.pairedRawFile || entry?.rawFile || entry?.rawEntry || null;
+    const rawSize = Math.max(
+      0,
+      Number(rawCompanion?.size) || Number(r.pairedRawSize) || 0
+    );
+    if (rawSize > 0) {
+      const rawKey = `${r.photoId}:raw:${rawCompanion?.name || rawSize}`;
+      if (!seenKeys.has(rawKey)) {
+        seenKeys.add(rawKey);
+        total += rawSize;
+      }
+    }
+  }
+  return total;
+}
+
 function computeCounts() {
-  const c = { all: 0, ai_pass: 0, ai_issue: 0, picked: 0, duplicates: 0, corrupt: 0 };
+  const c = { all: 0, ai_pass: 0, ai_issue: 0, picked: 0, undecided: 0, duplicates: 0, corrupt: 0 };
   for (const r of state.results) {
     if (r.isDuplicate || r.aiCategory === 'duplicate') { c.duplicates++; continue; }
     if (r.isCorrupt || r.aiCategory === 'corrupt') { c.corrupt++; continue; }
@@ -497,6 +570,7 @@ function computeCounts() {
     if (ai.pass) c.ai_pass++;
     else c.ai_issue++;
     if (r.userStatus === 'picked') c.picked++;
+    else if (r.userStatus !== 'rejected') c.undecided++;
   }
   return c;
 }
@@ -543,6 +617,7 @@ function updateCountsAndTabs() {
   els.filterTabs.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.filter === state.activeFilter);
   });
+  syncFilterPill();
 
   const hasPhotos = state.results.length > 0;
   const pickedCount = counts.picked;
@@ -574,10 +649,17 @@ function updateCountsAndTabs() {
   }
 
   const targetFolder = els.exportStageSelect?.value || 'Foto_Terpilih';
+  const pickedBytes = pickedCount > 0 ? computePickedTotalBytes() : 0;
+  const pickedSizeText = pickedBytes > 0 ? ` · ${formatPickedSizeEstimate(pickedBytes)}` : '';
+  const pickedUnitLbl = L('Foto', 'Photos');
   if (caps.hasDirectoryPicker) {
-    els.btnExportLabel.textContent = `Simpan ke '${targetFolder}' (${pickedCount})`;
+    els.btnExportLabel.textContent = pickedCount > 0
+      ? L(`Terpilih: ${pickedCount} ${pickedUnitLbl} (${formatPickedSizeEstimate(pickedBytes)})`, `Picked: ${pickedCount} ${pickedUnitLbl} (${formatPickedSizeEstimate(pickedBytes)})`)
+      : L(`Simpan ke '${targetFolder}' (0)`, `Save to '${targetFolder}' (0)`);
   } else {
-    els.btnExportLabel.textContent = `Ekspor '${targetFolder}' (${pickedCount})`;
+    els.btnExportLabel.textContent = pickedCount > 0
+      ? L(`Ekspor ${pickedCount} ${pickedUnitLbl} (${formatPickedSizeEstimate(pickedBytes)})`, `Export ${pickedCount} ${pickedUnitLbl} (${formatPickedSizeEstimate(pickedBytes)})`)
+      : L(`Ekspor '${targetFolder}' (0)`, `Export '${targetFolder}' (0)`);
   }
 
   // Bar Aksi Cepat Kontekstual per Tab
@@ -587,9 +669,15 @@ function updateCountsAndTabs() {
   els.btnCopyFilenames.classList.toggle('hidden', !showCopyList);
   els.batchBar.classList.toggle('hidden', !showPickAll && !showCopyList);
   if (showPickAll) {
-    els.batchInfoText.textContent = `${counts.ai_pass} foto memenuhi standar AI saat ini.`;
+    els.batchInfoText.textContent = L(
+      `${counts.ai_pass} foto memenuhi standar AI saat ini.`,
+      `${counts.ai_pass} photos pass the current AI threshold.`
+    );
   } else if (showCopyList) {
-    els.batchInfoText.textContent = `${counts.picked} foto siap untuk antrean edit / ekspor.`;
+    els.batchInfoText.textContent = L(
+      `Terpilih: ${counts.picked} Foto${pickedSizeText} siap untuk antrean edit / ekspor.`,
+      `Picked: ${counts.picked} Photos${pickedSizeText} ready for edit / export queue.`
+    );
   }
 
   if (hasPhotos) {
@@ -632,6 +720,8 @@ function applyFilter() {
     state.filtered = baseList.filter((r) => !evaluateAiDecision(r).pass);
   } else if (f === 'picked') {
     state.filtered = baseList.filter((r) => r.userStatus === 'picked');
+  } else if (f === 'undecided') {
+    state.filtered = baseList.filter((r) => r.userStatus !== 'picked' && r.userStatus !== 'rejected');
   }
 
   if (!state.filtered.some((r) => r.photoId === state.selectedId)) {
@@ -640,7 +730,18 @@ function applyFilter() {
 
   els.emptyState.classList.toggle('hidden', state.results.length > 0);
   updateCountsAndTabs();
-  renderVirtualGrid();
+  if (state.results.length === 0) {
+    if (els.vgridViewport) els.vgridViewport.classList.add('hidden');
+    if (els.loupeWorkspace) els.loupeWorkspace.classList.add('hidden');
+  } else if (state.viewMode === 'loupe') {
+    if (els.vgridViewport) els.vgridViewport.classList.add('hidden');
+    if (els.loupeWorkspace) els.loupeWorkspace.classList.remove('hidden');
+    renderLoupeView();
+  } else {
+    if (els.loupeWorkspace) els.loupeWorkspace.classList.add('hidden');
+    if (els.vgridViewport) els.vgridViewport.classList.remove('hidden');
+    renderVirtualGrid();
+  }
 }
 
 /**
@@ -954,6 +1055,11 @@ function selectRelative(delta) {
   if (!nextItem) return;
   state.selectedId = nextItem.photoId;
 
+  if (state.viewMode === 'loupe') {
+    renderLoupeView();
+    return;
+  }
+
   const { cols, rowHeight } = getGridMetrics();
   const targetRow = Math.floor(nextIdx / cols);
   const targetTop = targetRow * rowHeight;
@@ -1085,17 +1191,19 @@ function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
   const box = targets[safeIdx] || null;
 
   if (els.zoomDetectBadge) {
-    if (sceneType === 'group') {
-      els.zoomDetectBadge.textContent = `Fokus Grup (${detectedFaceCount} Wajah)`;
-      els.zoomDetectBadge.classList.remove('hidden', 'is-hotspot');
+    const isBoxUncertain = Boolean(box && box.eyeUncertain && !box.isHotspot && !box.isGroupFit && sceneType !== 'object');
+    els.zoomDetectBadge.classList.remove('hidden', 'is-hotspot', 'is-faces', 'is-uncertain');
+    if (isBoxUncertain) {
+      els.zoomDetectBadge.textContent = L('Wajah Jauh (Cek Manual)', 'Distant Face (Manual Check)');
+      els.zoomDetectBadge.classList.add('is-uncertain');
+    } else if (sceneType === 'group') {
+      els.zoomDetectBadge.textContent = isEnUi() ? `Group Focus (${detectedFaceCount} Faces)` : `Fokus Grup (${detectedFaceCount} Wajah)`;
       els.zoomDetectBadge.classList.add('is-faces');
     } else if (detectedFaceCount > 0) {
       els.zoomDetectBadge.textContent = detectedFaceCount > 1 ? `Fokus Wajah (${detectedFaceCount} Subjek)` : 'Fokus Wajah';
-      els.zoomDetectBadge.classList.remove('hidden', 'is-hotspot');
       els.zoomDetectBadge.classList.add('is-faces');
     } else {
-      els.zoomDetectBadge.textContent = 'Fokus Area Tajam (Objek)';
-      els.zoomDetectBadge.classList.remove('hidden', 'is-faces');
+      els.zoomDetectBadge.textContent = L('Fokus Area Tajam (Objek)', 'Sharp Area Focus (Object)');
       els.zoomDetectBadge.classList.add('is-hotspot');
     }
   }
@@ -1130,15 +1238,33 @@ function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
 
   const faceSharp = box.sharpness != null ? Number(box.sharpness) : Number(item?.blurScore || 0);
   const minSharp = Number(state?.sensitivity?.minSharp || 1500);
-  const isClosed = Boolean(box.eyesClosed) && !box.isHotspot && sceneType !== 'object';
+  const isUncertain = Boolean(box.eyeUncertain) && !box.isHotspot && !box.isGroupFit && sceneType !== 'object';
+  const isClosed = !isUncertain && Boolean(box.eyesClosed) && !box.isHotspot && sceneType !== 'object';
   const isBlurry = faceSharp < (sceneType === 'group' ? Math.round(minSharp * 0.78) : (sceneType === 'object' ? Math.round(minSharp * 0.80) : minSharp));
 
   if (isClosed) {
     els.zoomFocusBox.classList.add('is-alert');
-  } else if (isBlurry) {
+  } else if (isUncertain || isBlurry) {
     els.zoomFocusBox.classList.add('is-warn');
   } else {
     els.zoomFocusBox.classList.add('is-sharp');
+  }
+
+  // Titik bidik bola mata (iris-anchored eyeCenter) relatif terhadap kotak wajah
+  let dotEl = els.zoomFocusBox.querySelector('.eye-center-dot');
+  if (!box.isHotspot && !box.isGroupFit && sceneType !== 'object' && Number.isFinite(box.eyeCenterX) && Number.isFinite(box.eyeCenterY) && box.w > 0 && box.h > 0) {
+    if (!dotEl) {
+      dotEl = document.createElement('span');
+      dotEl.className = 'eye-center-dot';
+      els.zoomFocusBox.appendChild(dotEl);
+    }
+    const rx = Math.max(5, Math.min(95, ((box.eyeCenterX - box.x) / box.w) * 100));
+    const ry = Math.max(5, Math.min(95, ((box.eyeCenterY - box.y) / box.h) * 100));
+    dotEl.style.left = `${rx.toFixed(2)}%`;
+    dotEl.style.top = `${ry.toFixed(2)}%`;
+    dotEl.classList.remove('hidden');
+  } else if (dotEl) {
+    dotEl.classList.add('hidden');
   }
 
   if (els.zoomFocusTag) {
@@ -1148,7 +1274,9 @@ function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
       els.zoomFocusTag.textContent = `Titik Tajam ${safeIdx + 1}/${targets.length} (${Math.round(faceSharp)})`;
     } else {
       const facePrefix = box.faceTotal > 1 ? `Wajah ${box.faceIdx}/${box.faceTotal} · ` : '';
-      const statusTxt = isClosed ? 'Merem' : (isBlurry ? `Kurang Tajam (${Math.round(faceSharp)})` : `Tajam (${Math.round(faceSharp)})`);
+      const statusTxt = isUncertain
+        ? L('Wajah Jauh (Cek Manual)', 'Distant Face (Manual Check)')
+        : (isClosed ? 'Merem' : (isBlurry ? `Kurang Tajam (${Math.round(faceSharp)})` : `Tajam (${Math.round(faceSharp)})`));
       els.zoomFocusTag.textContent = `${facePrefix}${statusTxt}`;
     }
   }
@@ -1193,8 +1321,9 @@ function focusZoomOnFace(item, animate = true, faceIdx = zState.faceIndex) {
       targetScale = Math.max(1.3, Math.min(8.0, adaptiveScale));
     }
 
-    const fx = box.x + (box.w || 0) / 2;
-    const fy = box.y + (box.h || 0) / 2;
+    const useEyeAnchor = !box.isHotspot && !box.isGroupFit && sceneType !== 'object' && Number.isFinite(box.eyeCenterX) && Number.isFinite(box.eyeCenterY);
+    const fx = useEyeAnchor ? box.eyeCenterX : (box.x + (box.w || 0) / 2);
+    const fy = useEyeAnchor ? box.eyeCenterY : (box.y + (box.h || 0) / 2);
 
     zState.scale = targetScale;
     zState.tx = Math.round((0.5 - fx) * dispW * targetScale);
@@ -1921,7 +2050,7 @@ async function syncSessionLogToSheets(manual = false) {
   if (!state.results.length) return;
   const creds = readSmartLogCredentials();
   if (!creds.gasUrl) {
-    if (manual) showToast('URL Apps Script belum diatur di Pengaturan Smart Log.');
+    if (manual) showToast('URL Apps Script belum diatur di Pengaturan Smart FG.');
     return;
   }
 
@@ -2129,7 +2258,7 @@ async function handleMainExport() {
     state.isExporting = true;
     updateBeforeUnloadGuard();
     openLoadingSplash({ cancellable: false });
-    els.loadingText.textContent = `Menyalin foto ke folder '${targetFolder}'... (0 dari ${entries.length})`;
+    els.loadingText.textContent = isEnUi() ? `Copying 0 / ${entries.length} photos...` : `Menyalin 0 / ${entries.length} foto...`;
     els.loadingPct.textContent = '0%';
     els.loadingEta.textContent = '';
     els.loadingProgFill.style.width = '0%';
@@ -2138,11 +2267,11 @@ async function handleMainExport() {
         state.rootHandle,
         entries,
         (done, total, name) => {
-          const pct = Math.round((done / total) * 100);
+          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
           els.loadingProgFill.style.width = `${pct}%`;
           els.loadingPct.textContent = `${pct}%`;
-          els.loadingText.textContent = `Menyalin foto ke folder '${targetFolder}'... (${done} dari ${total})`;
-          els.loadingSub.textContent = name;
+          els.loadingText.textContent = isEnUi() ? `Copying ${done} / ${total} photos...` : `Menyalin ${done} / ${total} foto...`;
+          els.loadingSub.textContent = `${name} → '${targetFolder}'`;
         },
         targetFolder
       );
@@ -2205,74 +2334,193 @@ async function handleExportXmp() {
   }
 }
 
-function parseClientFilenameList(rawText) {
-  const tokens = String(rawText || '')
-    .split(/[\r\n,;\t\s]+/)
-    .map((t) => t.trim().replace(/^[("'*\\-]+|[)"'.,:;]+$/g, ''))
-    .filter((t) => t && !/^\d+\.?$/.test(t));
+const IMAGE_OR_RAW_EXT_RE = /\.(jpe?g|png|webp|cr2|cr3|nef|arw|raf|dng)$/i;
+const ID_MONTH_RE = /\b\d{1,2}\s+(?:jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|may|jun(?:i)?|jul(?:i)?|agu(?:stus)?|aug|sep(?:tember)?|okt(?:ober)?|oct|nov(?:ember)?|des(?:ember)?|dec)\s+(?:19|20)?\d{2}\b/gi;
+const SOP_META_PHRASE_RE = /\b(?:paket|total|kuota|maks(?:imal)?|jumlah|terpilih)\s*[:=\-]?\s*\d{1,4}(?:\s*(?:foto|file|pcs|buah|lembar|shot))?\b/gi;
+const UNIT_COUNT_RE = /\b\d{1,4}\s*(?:foto|file|pcs|buah|lembar|shot|rb|ribu|jt|juta)\b/gi;
 
-  const unique = [];
-  const seen = new Set();
-  for (const tok of tokens) {
-    const base = tok.split(/[\\/]/).pop().trim();
-    const low = base.toLowerCase();
-    if (low && !seen.has(low)) {
-      seen.add(low);
-      unique.push(base);
-    }
-  }
-  return unique;
+function getClientQuotaTarget() {
+  const raw = parseInt(els.clientQuotaInput?.value, 10);
+  if (!Number.isFinite(raw) || raw < 1) return 20;
+  return Math.min(500, raw);
 }
 
-async function applyClientFilenameList() {
-  const names = parseClientFilenameList(els.clientListInput.value);
-  if (!names.length) {
-    showToast('Tempel minimal 1 nama file dari daftar klien.');
-    return;
+function parseClientFilenameList(rawText) {
+  let text = String(rawText || '');
+
+  // Bersihkan URL, tanggal numerik/teks, jam, nomor HP, dan frasa metadata SOP Admin
+  text = text
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/\b\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2}\b/g, ' ')
+    .replace(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/g, ' ')
+    .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ')
+    .replace(ID_MONTH_RE, ' ')
+    .replace(SOP_META_PHRASE_RE, ' ')
+    .replace(UNIT_COUNT_RE, ' ')
+    .replace(/(?<![a-zA-Z_])\d{8,}(?![a-zA-Z])/g, ' ');
+
+  // Pisahkan per baris dan hapus nomor urut daftar di awal baris (mis. "1. ANG00031" atau "2) 045")
+  const lines = text.split(/\r?\n/).map((line) =>
+    line.replace(/^\s*\d{1,3}\s*[.)\-:]\s+(?=\S)/, '').trim()
+  );
+
+  const items = [];
+  const seen = new Set();
+
+  for (const line of lines) {
+    if (!line) continue;
+    const rawTokens = line.split(/[,;\t\s]+/);
+    for (let tok of rawTokens) {
+      tok = tok.trim().replace(/^[("'*•·#\-–—]+|[)"'.,:;!?]+$/g, '');
+      if (!tok) continue;
+
+      const base = tok.split(/[\\/]/).pop().trim();
+      if (!base) continue;
+
+      // Abaikan kode bulan/tahun tunggal atau simbol tanpa digit
+      if (!/\d/.test(base)) continue;
+
+      // 1) Nama file lengkap berekstensi (mis. ANG00031.JPG / IMG_0104.ARW)
+      if (IMAGE_OR_RAW_EXT_RE.test(base)) {
+        const key = `full:${base.toLowerCase()}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          items.push({ kind: 'full', raw: base, low: base.toLowerCase() });
+        }
+        continue;
+      }
+
+      // 2) Nomor urut alfanumerik kamera (mis. ANG00031, IMG_0123, DSC-0458, DSCF1234)
+      if (/^[a-zA-Z][a-zA-Z0-9_-]{1,}\d$/.test(base) || /^[a-zA-Z]{2,}\d{2,}$/.test(base)) {
+        const key = `stem:${base.toLowerCase()}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          items.push({ kind: 'stem', raw: base, low: base.toLowerCase() });
+        }
+        continue;
+      }
+
+      // 3) Angka pendek di akhir nama file (mis. 31, 45, 0120) — lewati tahun berdiri sendiri (1900–2099)
+      if (/^\d{1,6}$/.test(base)) {
+        if (base.length === 4 && /^(19|20)\d{2}$/.test(base)) continue;
+        const numVal = String(parseInt(base, 10));
+        if (!numVal || numVal === 'NaN') continue;
+        const key = `num:${numVal}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          items.push({ kind: 'num', raw: base, low: numVal });
+        }
+      }
+    }
   }
 
-  const pairRaw = els.chkPairRaw.checked;
-  const focusOnly = els.chkFocusOnly.checked;
+  return items;
+}
 
+function matchClientItemsToResults(items, pairRaw = true) {
   const wantedFull = new Set();
   const wantedStem = new Set();
-  for (const n of names) {
-    const low = n.toLowerCase();
-    const dot = low.lastIndexOf('.');
-    if (dot > 0) {
-      wantedFull.add(low);
-      if (pairRaw) wantedStem.add(low.slice(0, dot));
-    } else {
-      wantedStem.add(low);
+  const wantedNums = new Set();
+
+  for (const it of items) {
+    if (it.kind === 'full') {
+      wantedFull.add(it.low);
+      if (pairRaw) {
+        const dot = it.low.lastIndexOf('.');
+        if (dot > 0) wantedStem.add(it.low.slice(0, dot));
+      }
+    } else if (it.kind === 'stem') {
+      wantedStem.add(it.low);
+    } else if (it.kind === 'num') {
+      wantedNums.add(it.low);
     }
   }
 
   const matchedIds = new Set();
-  const matchedTokens = new Set();
+  const matchedFull = new Set();
+  const matchedStem = new Set();
+  const matchedNum = new Set();
 
   for (const r of state.results) {
     const full = String(r.name || '').toLowerCase();
     const dot = full.lastIndexOf('.');
     const stem = dot > 0 ? full.slice(0, dot) : full;
+    const numMatch = stem.match(/(\d+)$/);
+    const trailingNum = numMatch ? String(parseInt(numMatch[1], 10)) : null;
 
     const hitFull = wantedFull.has(full);
     const hitStem = wantedStem.has(stem);
-    if (hitFull || hitStem) {
+    const hitNum = trailingNum !== null && wantedNums.has(trailingNum);
+
+    if (hitFull || hitStem || hitNum) {
       matchedIds.add(r.photoId);
-      if (hitFull) matchedTokens.add(full);
-      if (hitStem) matchedTokens.add(stem);
+      if (hitFull) matchedFull.add(full);
+      if (hitStem) matchedStem.add(stem);
+      if (hitNum) matchedNum.add(trailingNum);
     }
   }
 
   const missing = [];
-  for (const n of names) {
-    const low = n.toLowerCase();
-    const dot = low.lastIndexOf('.');
-    const stem = dot > 0 ? low.slice(0, dot) : low;
-    if (!matchedTokens.has(low) && !matchedTokens.has(stem)) {
-      missing.push(n);
+  for (const it of items) {
+    if (it.kind === 'full') {
+      const dot = it.low.lastIndexOf('.');
+      const stem = dot > 0 ? it.low.slice(0, dot) : it.low;
+      if (!matchedFull.has(it.low) && !(pairRaw && matchedStem.has(stem))) missing.push(it.raw);
+    } else if (it.kind === 'stem') {
+      if (!matchedStem.has(it.low)) missing.push(it.raw);
+    } else if (it.kind === 'num') {
+      if (!matchedNum.has(it.low)) missing.push(it.raw);
     }
   }
+
+  return { matchedIds, missing };
+}
+
+function updateClientQuotaBadge(matchedCount = null) {
+  const badge = els.clientQuotaBadge;
+  if (!badge) return;
+  const quota = getClientQuotaTarget();
+
+  let count = matchedCount;
+  if (count === null) {
+    const raw = String(els.clientListInput?.value || '').trim();
+    if (!raw) {
+      count = getPickedResults().length;
+    } else {
+      const items = parseClientFilenameList(raw);
+      const pairRaw = els.chkPairRaw ? els.chkPairRaw.checked : true;
+      count = matchClientItemsToResults(items, pairRaw).matchedIds.size;
+    }
+  }
+
+  const addon = Math.max(0, count - quota);
+  badge.classList.remove('is-addon', 'is-empty');
+  if (count === 0) {
+    badge.classList.add('is-empty');
+    badge.textContent = isEnUi() ? `Selected: 0 / ${quota} Package Photos` : `Terpilih: 0 / ${quota} Foto Paket`;
+  } else if (addon > 0) {
+    badge.classList.add('is-addon');
+    badge.textContent = isEnUi() ? `Selected: ${count} / ${quota} Package Photos (+${addon} Add-on)` : `Terpilih: ${count} / ${quota} Foto Paket (+${addon} Add-on)`;
+  } else {
+    badge.textContent = isEnUi() ? `Selected: ${count} / ${quota} Package Photos` : `Terpilih: ${count} / ${quota} Foto Paket`;
+  }
+
+  document.querySelectorAll('.quota-chip[data-quota]').forEach((chip) => {
+    chip.classList.toggle('is-active', parseInt(chip.dataset.quota, 10) === quota);
+  });
+}
+
+async function applyClientFilenameList() {
+  const items = parseClientFilenameList(els.clientListInput.value);
+  if (!items.length) {
+    showToast('Tempel minimal 1 nama file atau nomor urut foto dari daftar klien.');
+    return;
+  }
+
+  const pairRaw = els.chkPairRaw.checked;
+  const focusOnly = els.chkFocusOnly.checked;
+  const quota = getClientQuotaTarget();
+  const { matchedIds, missing } = matchClientItemsToResults(items, pairRaw);
 
   for (const r of state.results) {
     if (matchedIds.has(r.photoId)) r.userStatus = 'picked';
@@ -2280,16 +2528,23 @@ async function applyClientFilenameList() {
   }
 
   await savePhotoResultsBatch(state.sessionId, state.results);
+  updateClientQuotaBadge(matchedIds.size);
+
+  const addon = Math.max(0, matchedIds.size - quota);
+  const quotaNote = addon > 0
+    ? ` <span style="color:#fcd34d;font-weight:700">(+${addon} Add-on di atas kuota ${quota})</span>`
+    : ` (Kuota paket: ${matchedIds.size} / ${quota})`;
 
   els.clientMatchReport.classList.remove('hidden');
   els.clientMatchReport.innerHTML = `
-    <div><strong>${matchedIds.size} file cocok</strong> ditandai sebagai <em>Terpilih</em> dari ${names.length} nama di daftar klien.</div>
+    <div><strong>${matchedIds.size} file cocok</strong> ditandai sebagai <em>Terpilih</em> dari ${items.length} entri di daftar klien.${quotaNote}</div>
     ${missing.length ? `<div class="match-missing">Tidak ditemukan di folder (${missing.length}): ${escapeHtml(missing.slice(0, 12).join(', '))}${missing.length > 12 ? ', ...' : ''}</div>` : ''}
   `;
 
   state.activeFilter = 'picked';
   applyFilter();
-  showToast(`${matchedIds.size} foto pilihan klien siap disalin ke '${els.exportStageSelect?.value || 'Foto_Terpilih'}'.`);
+  const suffixAddon = addon > 0 ? ` (+${addon} Add-on)` : '';
+  showToast(`${matchedIds.size} foto terpilih${suffixAddon} siap diekspor ke '${els.exportStageSelect?.value || 'Foto_Terpilih'}'.`);
 }
 
 async function triggerPickFolder(relinkOnly = false) {
@@ -2501,11 +2756,86 @@ els.zoomToggleScale.addEventListener('click', () => {
   if (zState.scale > 1.05) resetZoomToFit(true);
   else focusZoomOnFace(state.resultMap.get(state.selectedId), true);
 });
+const AUTO_ADVANCE_KEY = 'SL_SORTIR_AUTO_ADVANCE';
+let _autoAdvanceTimer = null;
+
+function getAutoAdvanceEnabled() {
+  try {
+    const raw = localStorage.getItem(AUTO_ADVANCE_KEY);
+    if (raw === null) return true; // default aktif pada mode Loupe & Fokus Wajah
+    return raw === '1' || raw === 'true';
+  } catch (_) {
+    return true;
+  }
+}
+
+function syncAutoAdvanceButtons() {
+  const enabled = getAutoAdvanceEnabled();
+  const titleTxt = L(
+    'Otomatis lanjut ke foto berikutnya setelah menekan P atau X',
+    'Automatically advance to the next photo after pressing P or X'
+  );
+  [els.loupeAutoAdvanceBtn, els.zoomAutoAdvanceBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.classList.toggle('is-active', enabled);
+    btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    btn.title = titleTxt;
+  });
+}
+
+function toggleAutoAdvance() {
+  const next = !getAutoAdvanceEnabled();
+  try {
+    localStorage.setItem(AUTO_ADVANCE_KEY, next ? '1' : '0');
+  } catch (_) {}
+  syncAutoAdvanceButtons();
+  showToast(next
+    ? L('Auto-Lanjut (P/X) aktif', 'Auto-Advance (P/X) enabled')
+    : L('Auto-Lanjut (P/X) nonaktif', 'Auto-Advance (P/X) disabled'));
+}
+
+function triggerStatusWithAutoAdvance(photoId, status) {
+  if (!photoId) return;
+  const inZoom = els.zoomModal && !els.zoomModal.classList.contains('hidden');
+  const inLoupe = state.viewMode === 'loupe';
+  const prevIdx = state.filtered.findIndex((r) => r.photoId === photoId);
+  const flashBtn = status === 'picked'
+    ? (inZoom ? els.zoomPickBtn : (inLoupe ? els.loupePickBtn : null))
+    : (inZoom ? els.zoomRejectBtn : (inLoupe ? els.loupeRejectBtn : null));
+
+  setPhotoUserStatus(photoId, status);
+
+  if (!(inZoom || inLoupe) || !getAutoAdvanceEnabled()) return;
+  if (_autoAdvanceTimer) {
+    clearTimeout(_autoAdvanceTimer);
+    _autoAdvanceTimer = null;
+  }
+  if (flashBtn) flashBtn.classList.add('is-advance-flash');
+
+  _autoAdvanceTimer = setTimeout(() => {
+    _autoAdvanceTimer = null;
+    if (flashBtn) flashBtn.classList.remove('is-advance-flash');
+    // Jika foto masih ada di daftar terfilter saat ini, maju 1 foto (berhenti rapi di foto terakhir).
+    // Jika foto keluar dari filter (mis. tab 'Belum Diputuskan'), applyFilter() sudah memindahkan seleksi.
+    const curIdx = state.filtered.findIndex((r) => r.photoId === photoId);
+    if (curIdx >= 0 && curIdx < state.filtered.length - 1) {
+      selectRelative(1);
+    } else if (curIdx === -1 && prevIdx >= 0 && state.filtered.length === 0) {
+      return;
+    }
+  }, 120);
+}
+
+if (els.zoomAutoAdvanceBtn) els.zoomAutoAdvanceBtn.addEventListener('click', toggleAutoAdvance);
+if (els.loupeAutoAdvanceBtn) els.loupeAutoAdvanceBtn.addEventListener('click', toggleAutoAdvance);
+syncAutoAdvanceButtons();
+window.addEventListener('smartfg:langchange', syncAutoAdvanceButtons);
+
 els.zoomPickBtn.addEventListener('click', () => {
-  if (state.selectedId) setPhotoUserStatus(state.selectedId, 'picked');
+  if (state.selectedId) triggerStatusWithAutoAdvance(state.selectedId, 'picked');
 });
 els.zoomRejectBtn.addEventListener('click', () => {
-  if (state.selectedId) setPhotoUserStatus(state.selectedId, 'rejected');
+  if (state.selectedId) triggerStatusWithAutoAdvance(state.selectedId, 'rejected');
 });
 els.zoomCloseBtn.addEventListener('click', closeFaceZoomModal);
 if (els.zoomFaceCycleBtn) els.zoomFaceCycleBtn.addEventListener('click', () => cycleZoomFace(1));
@@ -2737,18 +3067,28 @@ els.fbBtnZip.addEventListener('click', async () => {
   els.loadingPct.textContent = '0%';
   els.loadingEta.textContent = '';
   try {
-    await exportSelectedAsZip(
+    const res = await exportSelectedAsZip(
       entries,
       `${state.projectName || 'Sortir'}_${tf}.zip`,
-      (done, total, name) => {
-        const pct = Math.round((done / total) * 100);
+      (done, total, name, meta) => {
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         els.loadingProgFill.style.width = `${pct}%`;
         els.loadingPct.textContent = `${pct}%`;
-        els.loadingSub.textContent = name;
+        if (meta && meta.partCount > 1) {
+          els.loadingText.textContent = isEnUi() ? `Packing ZIP Part ${meta.partIndex}/${meta.partCount} (${done} / ${total} photos)...` : `Mengemas ZIP Bagian ${meta.partIndex}/${meta.partCount} (${done} / ${total} foto)...`;
+          els.loadingSub.textContent = `${meta.partFilename} — ${name}`;
+        } else {
+          els.loadingText.textContent = isEnUi() ? `Packing ${done} / ${total} photos into ZIP...` : `Mengemas ${done} / ${total} foto ke arsip ZIP...`;
+          els.loadingSub.textContent = name;
+        }
       },
       tf
     );
-    showToast('Paket Foto (ZIP) berhasil diunduh.');
+    if (res && res.partCount > 1) {
+      showToast(`Paket Foto selesai diunduh dalam ${res.partCount} bagian (${res.total} file).`);
+    } else {
+      showToast('Paket Foto (ZIP) berhasil diunduh.');
+    }
   } finally {
     state.isExporting = false;
     updateBeforeUnloadGuard();
@@ -2773,10 +3113,50 @@ els.fbBtnXmp.addEventListener('click', () => {
 els.btnClientList.addEventListener('click', () => {
   els.clientMatchReport.classList.add('hidden');
   els.clientListModal.classList.remove('hidden');
+  updateClientQuotaBadge();
   els.clientListInput.focus();
+});
+if (els.clientListInput) {
+  els.clientListInput.addEventListener('input', () => updateClientQuotaBadge());
+}
+if (els.clientQuotaInput) {
+  els.clientQuotaInput.addEventListener('input', () => updateClientQuotaBadge());
+}
+if (els.chkPairRaw) {
+  els.chkPairRaw.addEventListener('change', () => updateClientQuotaBadge());
+}
+document.querySelectorAll('.quota-chip[data-quota]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    if (els.clientQuotaInput) els.clientQuotaInput.value = chip.dataset.quota;
+    updateClientQuotaBadge();
+  });
 });
 els.btnClientListClose.addEventListener('click', () => els.clientListModal.classList.add('hidden'));
 els.btnApplyClientList.addEventListener('click', applyClientFilenameList);
+
+// v5.8.0: Jembatan 1-klik impor pilihan klien dari Portal SOP (sessionStorage: sl_sortir_client_picks)
+(function importPendingClientPicksBridge() {
+  try {
+    const raw = sessionStorage.getItem('sl_sortir_client_picks');
+    if (!raw) return;
+    const payload = JSON.parse(raw);
+    sessionStorage.removeItem('sl_sortir_client_picks');
+    const picks = Array.isArray(payload?.picks) ? payload.picks.map((x) => String(x || '').trim()).filter(Boolean) : [];
+    if (!picks.length) return;
+    if (els.clientListInput) els.clientListInput.value = picks.join('\n');
+    if (els.clientQuotaInput && Number(payload.quota) > 0) {
+      els.clientQuotaInput.value = String(Math.round(Number(payload.quota)));
+    }
+    if (els.clientMatchReport) els.clientMatchReport.classList.add('hidden');
+    if (els.clientListModal) els.clientListModal.classList.remove('hidden');
+    updateClientQuotaBadge();
+    const projTxt = payload.project ? ` (${payload.project})` : '';
+    showToast(L(
+      `${picks.length} pilihan foto klien${projTxt} dimuat. Pilih folder foto lokal lalu klik Terapkan.`,
+      `${picks.length} client picks${projTxt} loaded. Select your local photo folder then click Apply.`
+    ));
+  } catch (_) {}
+})();
 
 // Keyboard Shortcuts (Desktop)
 document.addEventListener('keydown', (ev) => {
@@ -2803,10 +3183,10 @@ document.addEventListener('keydown', (ev) => {
     selectRelative(-1);
   } else if (ev.key === 'p' || ev.key === 'P' || ev.key === '1') {
     ev.preventDefault();
-    if (state.selectedId) setPhotoUserStatus(state.selectedId, 'picked');
+    if (state.selectedId) triggerStatusWithAutoAdvance(state.selectedId, 'picked');
   } else if (ev.key === 'x' || ev.key === 'X' || ev.key === '0') {
     ev.preventDefault();
-    if (state.selectedId) setPhotoUserStatus(state.selectedId, 'rejected');
+    if (state.selectedId) triggerStatusWithAutoAdvance(state.selectedId, 'rejected');
   } else if (ev.key === 'Tab' && !els.zoomModal.classList.contains('hidden')) {
     ev.preventDefault();
     cycleZoomFace(ev.shiftKey ? -1 : 1);
@@ -2823,6 +3203,364 @@ document.addEventListener('keydown', (ev) => {
     else closeCompareModal();
   }
 });
+
+// ============================================================================
+// Mode Tampilan Grid | Loupe (Photo Mechanic Style + Filmstrip)
+// ============================================================================
+let loupeRenderSeq = 0;
+
+function isEnUi() {
+  return document.documentElement.lang === 'en';
+}
+function L(idTxt, enTxt) {
+  return isEnUi() ? enTxt : idTxt;
+}
+window.addEventListener('smartfg:langchange', () => {
+  try {
+    if (typeof updateCountsAndTabs === 'function') updateCountsAndTabs();
+    if (typeof updateClientQuotaBadge === 'function') updateClientQuotaBadge();
+    if (typeof checkAiOfflineCacheStatus === 'function') checkAiOfflineCacheStatus();
+    if (state.viewMode === 'loupe' && typeof renderLoupeView === 'function') renderLoupeView();
+    if (els.zoomModal && !els.zoomModal.classList.contains('hidden')) {
+      const it = state.resultMap.get(state.selectedId);
+      if (it && typeof updateZoomFocusOverlay === 'function') updateZoomFocusOverlay(it, zState.faceIndex);
+    }
+  } catch (_) {}
+});
+
+function isReducedMotionPreferred() {
+  try {
+    if (document.documentElement.getAttribute('data-anim') === 'none') return true;
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (_) {
+    return false;
+  }
+}
+
+function setViewMode(mode) {
+  const next = mode === 'loupe' ? 'loupe' : 'grid';
+  state.viewMode = next;
+  if (els.viewModeSwitch) els.viewModeSwitch.setAttribute('data-mode', next);
+  if (els.btnViewGrid) {
+    els.btnViewGrid.classList.toggle('is-active', next === 'grid');
+    els.btnViewGrid.setAttribute('aria-selected', next === 'grid' ? 'true' : 'false');
+  }
+  if (els.btnViewLoupe) {
+    els.btnViewLoupe.classList.toggle('is-active', next === 'loupe');
+    els.btnViewLoupe.setAttribute('aria-selected', next === 'loupe' ? 'true' : 'false');
+  }
+  applyFilter();
+}
+
+function updateLoupeFocusOverlay(item) {
+  if (!els.loupeFocusBox) return;
+  if (!item) {
+    els.loupeFocusBox.classList.add('hidden');
+    return;
+  }
+  const { sceneType, targets } = getZoomTargets(item);
+  const box = targets && targets.length ? (targets.find((t) => !t.isGroupFit) || targets[0]) : null;
+  if (!box) {
+    els.loupeFocusBox.classList.add('hidden');
+    return;
+  }
+  els.loupeFocusBox.style.left = `${(box.x * 100).toFixed(3)}%`;
+  els.loupeFocusBox.style.top = `${(box.y * 100).toFixed(3)}%`;
+  els.loupeFocusBox.style.width = `${(box.w * 100).toFixed(3)}%`;
+  els.loupeFocusBox.style.height = `${(box.h * 100).toFixed(3)}%`;
+  els.loupeFocusBox.classList.remove('hidden', 'is-sharp', 'is-warn', 'is-alert');
+
+  const faceSharp = box.sharpness != null ? Number(box.sharpness) : Number(item.blurScore || 0);
+  const minSharp = Number(state?.sensitivity?.minSharp || 1500);
+  const isUncertain = Boolean(box.eyeUncertain) && !box.isHotspot && !box.isGroupFit && sceneType !== 'object';
+  const isClosed = !isUncertain && Boolean(box.eyesClosed) && !box.isHotspot && sceneType !== 'object';
+  const isBlurry = faceSharp < (sceneType === 'group' ? Math.round(minSharp * 0.78) : (sceneType === 'object' ? Math.round(minSharp * 0.80) : minSharp));
+
+  if (isClosed) els.loupeFocusBox.classList.add('is-alert');
+  else if (isUncertain || isBlurry) els.loupeFocusBox.classList.add('is-warn');
+  else els.loupeFocusBox.classList.add('is-sharp');
+
+  let dotEl = els.loupeFocusBox.querySelector('.eye-center-dot');
+  if (!box.isHotspot && !box.isGroupFit && sceneType !== 'object' && Number.isFinite(box.eyeCenterX) && Number.isFinite(box.eyeCenterY) && box.w > 0 && box.h > 0) {
+    if (!dotEl) {
+      dotEl = document.createElement('span');
+      dotEl.className = 'eye-center-dot';
+      els.loupeFocusBox.appendChild(dotEl);
+    }
+    const rx = Math.max(5, Math.min(95, ((box.eyeCenterX - box.x) / box.w) * 100));
+    const ry = Math.max(5, Math.min(95, ((box.eyeCenterY - box.y) / box.h) * 100));
+    dotEl.style.left = `${rx.toFixed(2)}%`;
+    dotEl.style.top = `${ry.toFixed(2)}%`;
+    dotEl.classList.remove('hidden');
+  } else if (dotEl) {
+    dotEl.classList.add('hidden');
+  }
+
+  if (els.loupeFocusTag) {
+    const lbl = isUncertain
+      ? L('Wajah Jauh (Cek Manual)', 'Distant Face (Manual Check)')
+      : (isClosed ? 'Merem' : (isBlurry ? `Blur (${Math.round(faceSharp)})` : `Tajam (${Math.round(faceSharp)})`));
+    els.loupeFocusTag.textContent = box.isHotspot ? `Titik Tajam (${Math.round(faceSharp)})` : lbl;
+  }
+}
+
+function renderLoupeFilmstrip(activeIdx) {
+  const strip = els.loupeFilmstrip;
+  if (!strip) return;
+  const list = state.filtered;
+  if (!list.length) {
+    strip.innerHTML = '';
+    return;
+  }
+
+  const WINDOW_RADIUS = 40;
+  const startIdx = Math.max(0, activeIdx - WINDOW_RADIUS);
+  const endIdx = Math.min(list.length - 1, activeIdx + WINDOW_RADIUS);
+  const frag = document.createDocumentFragment();
+
+  for (let i = startIdx; i <= endIdx; i++) {
+    const item = list[i];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'loupe-film-item';
+    btn.dataset.id = item.photoId;
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', i === activeIdx ? 'true' : 'false');
+    btn.title = item.name || 'Foto';
+
+    if (i === activeIdx) btn.classList.add('is-active');
+    if (item.userStatus === 'picked') btn.classList.add('st-picked');
+    else if (item.userStatus === 'rejected') btn.classList.add('st-rejected');
+    else if (!evaluateAiDecision(item).pass) btn.classList.add('st-warn');
+
+    const cached = thumbCache.get(item.photoId);
+    if (cached) {
+      const img = document.createElement('img');
+      img.src = cached;
+      img.alt = item.name || 'Thumb';
+      img.loading = 'lazy';
+      btn.appendChild(img);
+    } else {
+      const fb = document.createElement('div');
+      fb.className = 'loupe-film-fallback';
+      fb.textContent = (item.name || '').slice(-8);
+      btn.appendChild(fb);
+      buildThumbnailUrl(item.photoId).then((url) => {
+        if (!url) return;
+        const targetBtn = strip.querySelector(`.loupe-film-item[data-id="${CSS.escape(item.photoId)}"]`);
+        if (targetBtn && targetBtn.querySelector('.loupe-film-fallback')) {
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = item.name || 'Thumb';
+          targetBtn.querySelector('.loupe-film-fallback').replaceWith(img);
+        }
+      }).catch(() => {});
+    }
+
+    btn.addEventListener('click', () => {
+      state.selectedId = item.photoId;
+      renderLoupeView();
+    });
+    frag.appendChild(btn);
+  }
+
+  strip.innerHTML = '';
+  strip.appendChild(frag);
+
+  const activeEl = strip.querySelector('.loupe-film-item.is-active');
+  if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+    activeEl.scrollIntoView({
+      behavior: isReducedMotionPreferred() ? 'auto' : 'smooth',
+      inline: 'center',
+      block: 'nearest'
+    });
+  }
+}
+
+async function renderLoupeView() {
+  if (!els.loupeWorkspace) return;
+  const list = state.filtered;
+  const seq = ++loupeRenderSeq;
+
+  if (!list.length) {
+    if (els.loupeFilename) els.loupeFilename.textContent = 'Tidak ada foto pada filter ini';
+    if (els.loupeIndexPill) els.loupeIndexPill.textContent = '0 / 0';
+    if (els.loupeAiBadge) {
+      els.loupeAiBadge.textContent = '-';
+      els.loupeAiBadge.className = 'loupe-status-pill';
+    }
+    if (els.loupeUserBadge) {
+      els.loupeUserBadge.textContent = '-';
+      els.loupeUserBadge.className = 'loupe-status-pill';
+    }
+    if (els.loupeImg) els.loupeImg.removeAttribute('src');
+    if (els.loupeFocusBox) els.loupeFocusBox.classList.add('hidden');
+    if (els.loupeFilmstrip) els.loupeFilmstrip.innerHTML = '';
+    return;
+  }
+
+  let idx = list.findIndex((r) => r.photoId === state.selectedId);
+  if (idx < 0) {
+    idx = 0;
+    state.selectedId = list[0].photoId;
+  }
+  const item = list[idx];
+  const decision = evaluateAiDecision(item);
+
+  if (els.loupeFilename) els.loupeFilename.textContent = item.name || '-';
+  if (els.loupeIndexPill) els.loupeIndexPill.textContent = `${idx + 1} / ${list.length}`;
+
+  if (els.loupeAiBadge) {
+    const scoreTxt = item.blurScore != null ? ` · Tajam ${Math.round(Number(item.blurScore))}` : '';
+    const eyeTxt = item.eyesClosed ? ' · Merem' : '';
+    els.loupeAiBadge.textContent = `${decision.label}${scoreTxt}${eyeTxt}`;
+    els.loupeAiBadge.className = `loupe-status-pill ${decision.pass ? 'is-picked' : 'is-warn'}`;
+  }
+
+  if (els.loupeUserBadge) {
+    const st = item.userStatus || 'auto';
+    els.loupeUserBadge.textContent = st === 'picked' ? L('Terpilih', 'Picked') : (st === 'rejected' ? L('Ditolak', 'Rejected') : 'Auto');
+    els.loupeUserBadge.className = `loupe-status-pill ${st === 'picked' ? 'is-picked' : (st === 'rejected' ? 'is-rejected' : '')}`;
+  }
+
+  if (els.loupePickBtn) els.loupePickBtn.classList.toggle('is-active', item.userStatus === 'picked');
+  if (els.loupeRejectBtn) els.loupeRejectBtn.classList.toggle('is-active', item.userStatus === 'rejected');
+  if (els.loupeNeutralBtn) els.loupeNeutralBtn.classList.toggle('is-active', !item.userStatus || item.userStatus === 'auto');
+
+  const atStart = idx <= 0;
+  const atEnd = idx >= list.length - 1;
+  if (els.loupeNavPrev) els.loupeNavPrev.disabled = atStart;
+  if (els.loupePrevBtn) els.loupePrevBtn.disabled = atStart;
+  if (els.loupeNavNext) els.loupeNavNext.disabled = atEnd;
+  if (els.loupeNextBtn) els.loupeNextBtn.disabled = atEnd;
+
+  // Tampilkan thumbnail cepat segera sambil memuat High-Res LRU
+  const quickUrl = thumbCache.get(item.photoId);
+  if (els.loupeImg && quickUrl) {
+    els.loupeImg.src = quickUrl;
+  }
+  updateLoupeFocusOverlay(item);
+  renderLoupeFilmstrip(idx);
+
+  if (state.entryMap.has(item.photoId)) {
+    try {
+      const hiRes = await getFullPreviewUrl(item.photoId);
+      if (seq !== loupeRenderSeq) return;
+      if (els.loupeImg && hiRes) {
+        els.loupeImg.src = hiRes;
+      }
+      updateLoupeFocusOverlay(item);
+    } catch (_) {
+      // Fallback tetap memakai thumbnail yang ada
+    }
+  }
+}
+
+if (els.btnViewGrid) els.btnViewGrid.addEventListener('click', () => setViewMode('grid'));
+if (els.btnViewLoupe) els.btnViewLoupe.addEventListener('click', () => setViewMode('loupe'));
+if (els.loupeNavPrev) els.loupeNavPrev.addEventListener('click', () => selectRelative(-1));
+if (els.loupePrevBtn) els.loupePrevBtn.addEventListener('click', () => selectRelative(-1));
+if (els.loupeNavNext) els.loupeNavNext.addEventListener('click', () => selectRelative(1));
+if (els.loupeNextBtn) els.loupeNextBtn.addEventListener('click', () => selectRelative(1));
+if (els.loupePickBtn) els.loupePickBtn.addEventListener('click', () => {
+  if (state.selectedId) triggerStatusWithAutoAdvance(state.selectedId, 'picked');
+});
+if (els.loupeRejectBtn) els.loupeRejectBtn.addEventListener('click', () => {
+  if (state.selectedId) triggerStatusWithAutoAdvance(state.selectedId, 'rejected');
+});
+if (els.loupeNeutralBtn) els.loupeNeutralBtn.addEventListener('click', () => {
+  if (state.selectedId) setPhotoUserStatus(state.selectedId, 'auto');
+});
+if (els.loupeZoomBtn) els.loupeZoomBtn.addEventListener('click', () => {
+  if (state.selectedId) openFaceZoomModal();
+});
+
+// Touch swipe kiri/kanan pada stage Loupe (Mobile & Tablet)
+if (els.loupeStage) {
+  let touchStartX = 0;
+  let touchStartY = 0;
+  els.loupeStage.addEventListener('touchstart', (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  els.loupeStage.addEventListener('touchend', (e) => {
+    if (!e.changedTouches || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      selectRelative(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+}
+
+// ============================================================================
+// Unduh & Simpan Model AI MediaPipe Permanen ke CacheStorage (Offline 100%)
+// ============================================================================
+const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v5.8.5';
+const AI_OFFLINE_ASSETS = [
+  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs',
+  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.js',
+  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.wasm',
+  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_nosimd_internal.js',
+  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_nosimd_internal.wasm',
+  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
+];
+
+async function checkAiOfflineCacheStatus() {
+  if (!els.btnCacheAiModel || !('caches' in window)) return false;
+  try {
+    const cache = await caches.open(AI_OFFLINE_CACHE_NAME);
+    const hit = await cache.match('https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task');
+    const ready = Boolean(hit);
+    els.btnCacheAiModel.classList.toggle('is-ready', ready);
+    if (els.lblCacheAiModel) {
+      els.lblCacheAiModel.textContent = ready ? L('AI Offline Siap', 'AI Offline Ready') : L('Siapkan AI Offline', 'Cache AI Offline');
+    }
+    return ready;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function cacheAiModelsForOffline() {
+  if (!('caches' in window)) {
+    showToast('Browser ini tidak mendukung CacheStorage untuk penyimpanan model AI offline.');
+    return;
+  }
+  if (!els.btnCacheAiModel) return;
+
+  els.btnCacheAiModel.disabled = true;
+  els.btnCacheAiModel.classList.add('is-busy');
+  let okCount = 0;
+  try {
+    const cache = await caches.open(AI_OFFLINE_CACHE_NAME);
+    for (let i = 0; i < AI_OFFLINE_ASSETS.length; i++) {
+      const url = AI_OFFLINE_ASSETS[i];
+      if (els.lblCacheAiModel) {
+        els.lblCacheAiModel.textContent = `Mengunduh AI ${i + 1}/${AI_OFFLINE_ASSETS.length}...`;
+      }
+      const res = await fetch(url, { mode: 'cors' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await cache.put(url, res.clone());
+      okCount++;
+    }
+    els.btnCacheAiModel.classList.add('is-ready');
+    if (els.lblCacheAiModel) els.lblCacheAiModel.textContent = L('AI Offline Siap', 'AI Offline Ready');
+    showToast(`Model AI MediaPipe (${okCount} file) tersimpan di CacheStorage untuk dipakai 100% offline.`);
+  } catch (err) {
+    if (els.lblCacheAiModel) els.lblCacheAiModel.textContent = L('Siapkan AI Offline', 'Cache AI Offline');
+    showToast(`Gagal mengunduh model AI offline (${err?.message || 'periksa koneksi internet'}).`);
+  } finally {
+    els.btnCacheAiModel.disabled = false;
+    els.btnCacheAiModel.classList.remove('is-busy');
+  }
+}
+
+if (els.btnCacheAiModel) {
+  els.btnCacheAiModel.addEventListener('click', cacheAiModelsForOffline);
+  checkAiOfflineCacheStatus();
+}
 
 // Boot
 applySortirTabBranding();
@@ -2931,3 +3669,33 @@ if (els.btnClockSyncReset) {
 if (els.btnClockSyncApply) {
   els.btnClockSyncApply.addEventListener('click', () => applyClockSyncOffsets(false));
 }
+
+// v5.8.4: Sliding active pill indicator for #filterTabs (matching Carousel <-> Magazine motion)
+function syncFilterPill(noAnim = false) {
+  const nav = els.filterTabs;
+  if (!nav) return;
+  const pill = nav.querySelector('#ftPill');
+  const activeBtn = nav.querySelector('.tab-btn.active');
+  if (!pill || !activeBtn) return;
+  const w = activeBtn.offsetWidth;
+  const h = activeBtn.offsetHeight;
+  const left = activeBtn.offsetLeft;
+  const top = activeBtn.offsetTop;
+  if (w <= 0 || h <= 0) return;
+  if (noAnim || !nav.classList.contains('has-ft-pill')) {
+    pill.classList.add('no-anim');
+    nav.classList.add('has-ft-pill');
+    pill.style.width = `${w}px`;
+    pill.style.height = `${h}px`;
+    pill.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    void pill.offsetWidth;
+    pill.classList.remove('no-anim');
+  } else {
+    pill.style.width = `${w}px`;
+    pill.style.height = `${h}px`;
+    pill.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+  }
+}
+window.addEventListener('resize', () => requestAnimationFrame(() => syncFilterPill(true)));
+window.addEventListener('orientationchange', () => setTimeout(() => syncFilterPill(true), 120));
+requestAnimationFrame(() => syncFilterPill(true));

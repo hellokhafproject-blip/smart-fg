@@ -1,3 +1,214 @@
+## [v5.8.5] — 2026-12-24
+### Perbaikan UI Mobile (`All Pages`, Header/Stepper/Context Bar, & `History Popover`) di Studio Layout
+- **All Pages Overlay (`#gridModal` & `#draftModal`, `studio/css/studio.css`)**: Memperbaiki bug pergeseran ke kanan dengan strip kosong hitam di sisi kiri pada mobile akibat `.grid-ov { align-items: flex-end; padding: 0 }`; kini `#gridModal` & `#draftModal` memakai `align-items: stretch; padding: 12px`, header 2-baris rapi (`All Pages` + hint di bawahnya, tombol `Close` tidak terpotong), dan grid `2` kolom seimbang (`1` kolom pada layar `<= 390px`).
+- **Header Mobile, Workflow Stepper & Context Bar (`studio/css/studio.css`)**:
+  - `.bar-l` & `.bar-r` diubah dari `justify-content: space-between` ke `flex-start` agar tombol kiri (`Undo`, `Drafts (0)`) tidak lagi terpotong saat scroll horizontal.
+  - `.wf-bar` diringkas menjadi 1 baris scroll horizontal rapi (panah `.wf-sep` disembunyikan di mobile) sehingga jauh lebih hemat ruang vertikal.
+  - `.ctx-bar` (`Selected Text | Center | Clone | Edit Props | Layers`) diubah menjadi strip aksi 1 baris scroll horizontal yang kompak agar area kanvas jauh lebih lega.
+- **History Popover / Bottom-Sheet (`studio/index.html`, `studio/css/studio.css`, `studio/js/studio-app.js`)**: Mengganti fallback warna rusak `var(--sf, #fff)` yang membuat latar putih & judul tidak terbaca menjadi variabel tema `var(--pn)` / `var(--pn2)` / `var(--bd)` / `var(--tx)` yang selaras di semua 5 tema, mengubahnya menjadi *bottom-sheet* rapi di mobile (`<= 767px`), serta menambahkan lencana jumlah langkah (`#histCountBadge`), tombol cepat **`Undo` / `Redo` / `Bersihkan`**, nomor langkah `#`, label status **`Aktif` / `Pulihkan` / `Redo`**, dan footer petunjuk shortcut.
+- **Sinkronisasi Versi**: `sw.js` cache & `AI_OFFLINE_CACHE_NAME` dinaikkan ke `smartlog-offline-v5.8.5`; query `?v=5.8.5` & `APP_VERSION` diperbarui di `index.html`, `sortir/index.html`, dan `studio/index.html`. (`Code.gs.txt` tidak berubah sejak `v5.8.1`).
+
+## [v5.8.4] — 2026-12-24
+### Perbaikan UI Tablet & Paritas Animasi *Sliding Active Pill* (`Studio Layout` & `Photo Culling`)
+- **Studio Layout (`/studio/`)**:
+  - **Tablet `768–1023px` (`studio/css/studio.css`)**: Memperbaiki konflik `.stage-top` (`justify-content: flex-start` agar ikon kiri tidak terpotong saat scroll horizontal), menyamakan tinggi tombol toolbar/zoom/`.guides-pill`/`.ctx-bar` ke **`36px`**, merapikan `.mob-tabs` menjadi *pill-track* terpusat (`max-width: 520px`), dan membatasi modal dengan `max-height: 88dvh` scrollable.
+  - **Tablet Landscape `1024–1199px` (`studio/css/studio.css`)**: Merampingkan panel samping menjadi `192px | 1fr | 268px` sehingga kanvas utama mendapatkan tambahan ruang horizontal.
+  - **Sliding Active Pill Modal Ekspor (`studio/css/studio.css`, `studio/js/studio-ui.js`, `studio/js/studio-io.js`)**: Menghubungkan `.exp-mode-tabs` (`Cetak Final` | `Proofing Klien` | `Paket Lengkap`) ke `syncSlidingPill()` agar bergeser mulus seperti tombol `Carousel ↔ Magazine`.
+- **Photo Culling (`/sortir/`)**:
+  - **Sliding Active Pill Filter Tabs (`sortir/index.html`, `sortir/js/studio-ui.js`)**: Menambahkan `#ftPill` (`260ms cubic-bezier(0.22, 1, 0.36, 1)`) dan `syncFilterPill()` pada `#filterTabs` (selaras dengan `Grid ↔ Loupe`, otomatis sinkron saat ganti filter, `resize`, dan `orientationchange`, serta menghormati `prefers-reduced-motion: reduce`).
+  - **Tablet `768–1023px` & `1024–1199px` (`sortir/index.html`)**: Merapikan susunan `.topbar` & `.toolbar`, menyamakan tinggi kontrol ke **`36px`** (`768–1023px`) / **`34px`** (`1024–1199px`), memperbesar thumbnail filmstrip Loupe menjadi `64×48px`, menyeimbangkan `.compare-grid` 2 kolom di tablet portrait, dan membatasi dialog ke `max-height: 86dvh`.
+- **Sinkronisasi Versi**: `sw.js` cache & `AI_OFFLINE_CACHE_NAME` dinaikkan ke `smartlog-offline-v5.8.4`; query `?v=5.8.4` & `APP_VERSION` diperbarui di `index.html`, `sortir/index.html`, dan `studio/index.html`. (`Code.gs.txt` tidak berubah sejak `v5.8.1`).
+
+## [v5.8.3] — 2026-12-24
+### Fitur #4: Ekspor Multi-Format Sekali Klik (*All-in-One Delivery Kit*) & Extreme `check_web_app.py`
+- **All-in-One Delivery Kit (`studio/index.html` & `studio/js/studio-io.js`)**: Menambahkan tab **`Paket Lengkap (1-Klik)`** di `#exportSettingsModal` yang menjalankan antrean sekuensial ramah memori (jeda `60ms` dan pembersihan kanvas `width = 0; height = 0` di blok `finally`) dengan progres langsung di `#exportProgress`:
+  1. `01_Feed_Master.zip` (seluruh slide/spread pada DPI pilihan)
+  2. `02_Story_9x16.zip` (khusus mode Carousel bila dicentang: vertikal `1080×1920` *Magic Resize* + *Safe-Zone* non-destruktif tanpa mengubah proyek asli)
+  3. `03_Proofing_Klien_WA.pdf` (PDF ringan ber-watermark anti-crop)
+  4. `04_Caption_dan_Hashtag.txt` (UTF-8 caption, urutan slide, hashtag, dan *Alt-Text* Instagram siap tempel)
+- **Bug Fix (`studio/js/studio-io.js`)**: Memperbaiki bug laten `ReferenceError: opts is not defined` pada opsi `transparentBg` di `renderPageToProofJpegBytes()`.
+- **Extreme `check_web_app.py`**: Menambahkan auditor statis komprehensif di root workspace untuk memvalidasi sintaks JS klasik/ESM/`Code.gs.txt`, blok `<script>` inline, ID duplikat HTML, pasangan `data-i18n-id/en`, kontrak aksi `data-a`, aset `href`/`src`/`url()` & case-sensitivity GitHub Pages, `manifest.json`, `sw.js` `CORE_ASSETS`, konsistensi versi, serta sanity check keamanan dasar.
+- **Sinkronisasi Versi**: `sw.js` cache & `AI_OFFLINE_CACHE_NAME` dinaikkan ke `smartlog-offline-v5.8.3`; query `?v=5.8.3` & `APP_VERSION` diperbarui di `index.html`, `sortir/index.html`, dan `studio/index.html`. (`Code.gs.txt` tidak berubah sejak `v5.8.1`).
+
+## [v5.8.2] — 2026-12-24
+### Fitur #3: Kalkulator Paket Bundling Multi-Layanan & Simulasi Cashflow 12 Bulan (Peak vs Low Season / BEP)
+- **Kalkulator Paket Bundling (`js/calc-engine.js`, `index.html`, `js/app-views-core.js`, `js/app-events.js`)**: Menambahkan sub-tab **`Bundling`** pada halaman Kalkulator (`renderCalc`) untuk menggabungkan `2–4` paket dari `S.katalogLayanan` (state `C_BND` tersimpan otomatis di `saveCalcSim`). Mesin `SmartLogCalc.computeBundling()` menghitung total harga normal, penghematan overhead/admin/trip + transport gabungan, HPP gabungan, **Batas Diskon Bundling Maksimal (%)** agar margin bersih tetap di atas **`Tier 1 (Aman)`**, serta tombol **`Simpan sebagai Paket Bundling di Katalog`** (`saveBundleToCatalog`), **`Catat sebagai Job`**, dan **`Buat Invoice`**.
+- **Proyeksi Cashflow 12 Bulan & BEP (`js/app-views-tools.js` — `renderSummary`)**: Menambahkan kartu visual **`Proyeksi Cashflow 12 Bulan (Peak vs Low Season) & BEP`** yang menghitung **Target Impas Bulanan (`BEP = Overhead Tetap Bulanan + Penyusutan Alat Bulanan`)**, memetakan omzet terrealisasi (`S.jobs`) dan proyeksi pemasukan mendatang (`S.bookings` tanpa double-count `jobId`) selama 12 bulan berjalan dengan grafik batang + garis BEP offline-ready, menandai bulan di bawah BEP sebagai **`Low Season Alert`**, dan menyertakan tombol cepat **`Buat Promo Low Season di Smart Assistant`** (`askLowSeasonPromo`). Seluruh nominal menghormati **Privacy Mode (`rp(..., true)`)** dan lokalisasi **ID/EN**.
+- **Sinkronisasi Versi**: `sw.js` cache & `AI_OFFLINE_CACHE_NAME` dinaikkan ke `smartlog-offline-v5.8.2`; query `?v=5.8.2` & `APP_VERSION` diperbarui di `index.html`, `sortir/index.html`, dan `studio/index.html`. (`Code.gs.txt` **tidak berubah** pada `v5.8.2` — namun tetap wajib deploy ulang jika belum menerapkan perubahan `v5.8.0` / `v5.8.1`).
+
+## [v5.8.1] — 2026-12-23
+### Fitur #2: Auto-Storyboarding dari Teks / Brief Klien (*Prompt-to-Carousel*)
+- **Panel Brief Storyboard di Tab Text (`studio/index.html`)**: Menambahkan kartu lipat **`Buat Naskah Slide Otomatis (AI)`** (`#storyboardAiBox`) pada `#rp_text` dengan input topik/klien (`#inpSbTopic`), pilihan jumlah slide (`5`, `7`, atau `10` slide), gaya narasi (`Editorial Puitis`, `Edukasi & Tips`, `Promo / Booking CTA`), tombol **`Racik Naskah Slide`** (`#btnGenerateStoryboard`), dan indikator status (`#sbStatusTxt`). Seluruh label, placeholder, dan tooltip dilengkapi atribut `data-i18n-id/en`, `data-i18n-ph-id/en`, dan `data-i18n-title-id/en`.
+- **Hybrid Storyboard Engine (`studio/js/studio-app.js`)**: Jika `gasUrl` & internet tersedia, memanggil `ASK_ASSISTANT` (`mode: 'storyboard'`) untuk memperoleh array JSON terstruktur (`title`, `subtitle`, `quote`, `footer`) dari Slide 1 (*Hook Cover*) hingga Slide terakhir (*CTA Penutup*). Saat offline atau tanpa API Key, otomatis menjalankan **Offline Storyboard Composer** (`buildOfflineStoryboard`) bilingual ID/EN sesuai gaya dan jumlah slide. Naskah disuntikkan ke `state.pages` tanpa menghapus foto yang sudah terpasang, lalu memicu `ensurePageLayers()`, `pushHistory()`, `refreshAll(true)`, dan `scheduleAutoSave()`.
+- **Backend Apps Script (`Code.gs.txt` & sinkron verbatim `copyGasCode`)**: Menambahkan dukungan `payload.mode === 'storyboard'` (`storyboardRule` JSON-only) di dalam `ASK_ASSISTANT` serta memperbarui `appKnowledgeGraph` ke `v5.8.1`.
+- **Sinkronisasi Versi**: `sw.js` cache & `AI_OFFLINE_CACHE_NAME` dinaikkan ke `smartlog-offline-v5.8.1`; query `?v=5.8.1` diperbarui di `index.html`, `sortir/index.html`, dan `studio/index.html`. **Wajib deploy ulang `Code.gs.txt` ke Google Apps Script untuk mengaktifkan `mode: 'storyboard'` di server (dan penyimpanan `catatan_foto` / `pilihan_addon_foto` dari `v5.8.0`).**
+
+## [v5.8.0] — 2026-12-23
+### Fitur #1: Client Photo Picker & Album Proofing Interaktif (Ala Pilihin / Pixieset)
+- **Panel Owner SOP (`js/app-views-core.js` & `js/app-events.js`)**: Menambahkan input `sop.daftar_kandidat_foto` (dukungan daftar koma/baris baru serta rentang `ANG0001..ANG0385` / `0001-0385`, maks `1.500` entri), input `sop.harga_addon_foto` (default `Rp 25.000`), pratinjau `catatan_foto`, tombol **`Buka Kunci Pilihan Klien`** (`sopUnlockSelection`), dan **`Impor Pilihan ke Sortir`** (`goSortirWithClientPicks`).
+- **Client Photo Picker Interaktif (`js/app-views-core.js`, `js/app-events.js`, `css/app.css`)**: Hanya aktif pada Magic Link Personal (`?pid=...&key=...`), tersembunyi 100% di `?role=client`. Dilengkapi filter pill (`Semua`, `Dipilih Paket`, `Add-On`, `Belum Dipilih`), pencarian live (`#cpkSearch`), grid sentuh `>= 44×44px`, auto-routing jatah paket vs `+ Add-On`, catatan revisi opsional per foto (`<= 120` char), sticky summary + kalkulator biaya Add-On real-time, serta dialog konfirmasi sebelum mengunci pilihan.
+- **Backend Apps Script (`Code.gs.txt` & sinkron verbatim `copyGasCode`)**: Memperbarui `sanitizeSopForClient_` dan `sop_client_action` (`submit_selection`) untuk menyimpan `pilihan_foto`, `pilihan_addon_foto`, dan `catatan_foto` (tervalidasi batas kuota di dalam `LockService`), serta menaikkan `appKnowledgeGraph` ke `v5.8.0`.
+- **Jembatan 1-Klik ke `/sortir/` (`sortir/js/studio-ui.js`)**: Mengimpor `sessionStorage` (`sl_sortir_client_picks`) secara otomatis ke modal **Daftar Klien WhatsApp** saat dibuka dari SOP Admin.
+- **Sinkronisasi Versi**: `sw.js` cache & `AI_OFFLINE_CACHE_NAME` dinaikkan ke `smartlog-offline-v5.8.0`; query `?v=5.8.0` diperbarui di `index.html`, `sortir/index.html`, dan `studio/index.html`. **Wajib deploy ulang `Code.gs.txt` ke Google Apps Script untuk mengaktifkan penyimpanan server `catatan_foto` & `pilihan_addon_foto`.**
+
+## [v5.7.11] — 2026-12-23
+### Peningkatan Sortir Foto: RAW Preview 12 MB, Filter Belum Diputuskan, Estimasi Ukuran GB & Auto-Advance (P/X)
+- **Ekstraktor Pratinjau RAW Resolusi Penuh (`sortir/js/raw-extractor.js`)**: Rentang scan biner diperluas dari `8 MB` menjadi **`12 MB`**, ditambah `isValidJpegStartMarker()` dan `soiStack` untuk melacak blok JPEG bersarang (`0xFFD8 ... 0xFFD9`) sehingga thumbnail EXIF di `APP1` tidak memutus preview utama; `.RAF` dan RAW TIFF yang preview header-nya `< 200 KB` otomatis dipindai ulang untuk kandidat terbesar.
+- **Filter `Belum Diputuskan` (`sortir/index.html` & `sortir/js/studio-ui.js`)**: Menambahkan tab filter `undecided` dengan counter `#cnt-undecided` serta terjemahan ID/EN (`Belum Diputuskan` / `Undecided`).
+- **Estimasi Ukuran Total Terpilih (`sortir/js/studio-ui.js`)**: Menambahkan `formatPickedSizeEstimate()` dan `computePickedTotalBytes()` (termasuk pasangan `pairedRawFile`/`rawFile`/`rawEntry` dengan deduplikasi) yang ditampilkan langsung di `#btnExportLabel` dan `#batchInfoText`.
+- **Mode Auto-Lanjut (`P/X`) (`sortir/index.html` & `sortir/js/studio-ui.js`)**: Menambahkan sakelar kompak `#loupeAutoAdvanceBtn` dan `#zoomAutoAdvanceBtn` (`SL_SORTIR_AUTO_ADVANCE`, default aktif) yang memberikan umpan balik visual `120ms` lalu otomatis maju ke foto berikutnya saat menekan `P`/`X` (berhenti rapi di foto terakhir).
+- **Sinkronisasi Versi**: `sw.js` cache & `AI_OFFLINE_CACHE_NAME` dinaikkan ke `smartlog-offline-v5.7.11`; query `?v=5.7.11` diperbarui di `index.html`, `sortir/index.html`, dan `studio/index.html`. (`Code.gs.txt` tidak berubah sejak `v5.7.0`).
+
+## [v5.7.10] — 2026-12-23
+### Audit & Sinkronisasi ID/EN Menyeluruh (Studio Layout, Smart Assistant, FAQ & Event Global)
+- **`js/app-events.js`**: Memperbaiki `toggleLang` agar ikut menyinkronkan `SL_STUDIO_BRAND.lang` ke `localStorage`, serta menambahkan pembaruan `document.documentElement.lang` dan dispatch event `smartfg:langchange` pada `toggleLang` & `setLang`.
+- **`studio/index.html` & `studio/js/studio-app.js`**: Memperluas `applyLanguage()` untuk mendukung `data-i18n-title-id/en`, `data-i18n-ph-id/en`, dan `data-i18n-aria-id/en`; menandai 27 elemen statis/modal yang sebelumnya hanya berbahasa Indonesia (tooltip toolbar, Lock Page, opsi AI Cutout, modal Strip Preview, placeholder pencarian font/QR/proofing, dan seluruh modal Koreksi Kuas Cutout AI); melokalisasi toast `'Gagal impor PNG.'`.
+- **`js/ai-assistant.js`**: Melokalisasi penuh seluruh cabang respons **Owner Mode** dan baris kuota **Client Mode** ke Bahasa Inggris saat `S.lang === 'en'` tanpa mengubah perbandingan status internal.
+- **`js/app-views-tools.js`**: Melokalisasi 6 blok teks FAQ (`hours`, `account_app`, `offline_backup`, `troubleshoot`, `privacy_sec`) dengan `L(id, en)`.
+- **Sinkronisasi Versi**: `sw.js` cache & `AI_OFFLINE_CACHE_NAME` dinaikkan ke `smartlog-offline-v5.7.10`; query `?v=5.7.10` diperbarui di `index.html`, `sortir/index.html`, dan `studio/index.html`. (`Code.gs.txt` tidak berubah sejak `v5.7.0`).
+
+## v5.7.9 (2026-12-23)
+- **Sinkronisasi Penuh ID/EN pada Photo Culling (`sortir/index.html`, `sortir/js/studio-ui.js`)**:
+  - Memperluas `applySortirLangAndTheme()` untuk menerjemahkan **seluruh** antarmuka statis saat berpindah mode `ID ↔ EN` (header, tab filter, switcher `Grid | Loupe`, toolbar, dropdown, panel sensitivitas AI, banner relink, batch bar, empty state, bilah aksi Loupe, modal Daftar Klien WhatsApp, modal Ekspor Fallback, dan modal Sinkron Jam Kamera), sambil tetap mempertahankan tombol bantuan `?` di dalam heading modal.
+  - Menambahkan event sinkronisasi langsung **`smartfg:langchange`** + helper `isEnUi()` / `L(id, en)` di `sortir/js/studio-ui.js` sehingga label dinamis (kuota paket/add-on, status AI offline, badge `Wajah Jauh (Cek Manual)`, badge Loupe `Picked/Rejected/Auto`, dan progres salin/ZIP) ikut berubah real-time saat mode ID/EN berganti.
+- Sinkronisasi `sw.js` (`smartlog-offline-v5.7.9`), `AI_OFFLINE_CACHE_NAME` di `sortir/js/studio-ui.js`, `?v=5.7.9` di `index.html`, `sortir/index.html`, & `studio/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.7.8 (2026-12-23)
+- **Audit & Peningkatan Extreme `offline.html`, `manifest.json`, dan `404.html`**:
+  - **`offline.html`**: probe konektivitas nyata anti captive-portal & anti fake-200 cache (`manifest.json` JSON validation + `AbortController` timeout `4500ms`), auto-retry *exponential backoff* (`15s → 30s → 60s`, jeda saat tab tersembunyi), *return URL* pintar (`?from=` / `document.referrer` same-origin), deteksi otomatis modul lokal yang benar-benar ada di `CacheStorage` (`Beranda`, `Studio Layout`, `Sortir Foto`), validasi hex `cfg.acc`, serta guard timer klik `#illusOffline`.
+  - **`manifest.json`**: penambahan `id: "./index.html"`, `lang: "id"`, `dir: "ltr"`, `categories`, `display_override`, `prefer_related_applications: false`, pemisahan entri ikon `purpose: "any"` vs `purpose: "maskable"`, dan penambahan shortcut **`Studio Layout` (`./studio/`)**.
+  - **`404.html`**: guard `history.back()` hanya bila `document.referrer` same-origin, pemulihan rute pintar sesuai salah ketik URL (`Beranda`, `Catat Job`, `Invoice`, `Studio Layout`, `Sortir Foto`) dengan auto-highlight & tombol utama adaptif, `safeDecodePath()` + `title` penuh, validasi hex `cfg.acc`, serta guard timer klik `#illus404`.
+- Sinkronisasi `sw.js` (`smartlog-offline-v5.7.8`), `AI_OFFLINE_CACHE_NAME` di `sortir/js/studio-ui.js`, `?v=5.7.8` di `index.html`, `sortir/index.html`, & `studio/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.7.7 (2026-12-23)
+- **Pembersihan Total Branding UI (`Smart Log` → `Smart FG`) & Nama Arsip (`smart-fg-repository.zip`)**:
+  - Mengganti seluruh sisa teks tampilan & fallback runtime `'Smart Log'` / `'SMART LOG'` di `js/defaults.js`, `js/canvas-export.js`, `js/app-views-core.js`, `js/app-views-tools.js`, `js/app-events.js`, `js/app-diag.js`, `studio/js/studio-io.js`, `studio/js/studio-app.js`, `sortir/js/file-adapter.js`, `sortir/js/studio-ui.js`, `index.html`, dan `sortir/index.html`.
+  - Mengganti nama paket distribusi dari `smart-log-repository.zip` menjadi **`smart-fg-repository.zip`**.
+  - Nama global JS (`SmartLog*`), key `localStorage`/`IndexedDB`, dan cache `smartlog-offline-*` tetap dipertahankan agar tidak memutus kompatibilitas data lama maupun kontrak antar modul.
+- Sinkronisasi `sw.js` (`smartlog-offline-v5.7.7`), `AI_OFFLINE_CACHE_NAME` di `sortir/js/studio-ui.js`, `?v=5.7.7` di `index.html`, `sortir/index.html`, & `studio/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.7.6 (2026-12-23)
+- **Rebrand Teks Tampilan UI (`Smart Log` → `Smart FG`)**:
+  - Memperbarui nama tampilan pengguna di `manifest.json`, `index.html`, `studio/index.html`, `sortir/index.html`, `404.html`, dan `offline.html` tanpa mengubah nama global JS, key `localStorage`/`IndexedDB`, maupun skema penyimpanan internal agar data lama tetap utuh.
+- Sinkronisasi `sw.js` (`smartlog-offline-v5.7.6`), `AI_OFFLINE_CACHE_NAME` di `sortir/js/studio-ui.js`, `?v=5.7.6` di `index.html`, `sortir/index.html`, & `studio/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.7.5 (2026-12-23)
+- **Migrasi Path Repositori GitHub (`smart-log` → `smart-fg`)**:
+  - **`404.html`**: mengganti pengecekan hardcoded `/smart-log/` menjadi resolusi dinamis (`/smart-fg/index.html` atau otomatis mengikuti segmen pertama `location.pathname` di domain `*.github.io`, fallback `./index.html`).
+  - **`js/app-events.js`**: memperbarui 3 URL fallback (`copyClientLink`, `copyBioLink`, `copyPairUrl`) dari `.../smart-log/` menjadi `https://hellokhafproject-blip.github.io/smart-fg/`.
+- Sinkronisasi `sw.js` (`smartlog-offline-v5.7.5`), `AI_OFFLINE_CACHE_NAME` di `sortir/js/studio-ui.js`, `?v=5.7.5` di `index.html`, `sortir/index.html`, & `studio/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.7.4 (2026-12-23)
+- **Tahap 1 — Akurasi Deteksi Wajah & Saliency Objek (`sortir/js/culling-worker.js`, `sortir/js/worker-pool.js`)**:
+  - **Iris-Anchored Eye Target (`computeEyeCenter` / `mtComputeEyeCenter`)**: menghitung `eyeCenterX` & `eyeCenterY` dari landmark iris MediaPipe `#468` & `#473` (fallback `#33, #133, #362, #263`), disimpan bersama `facePxHeight` di setiap `faceBoxes[i]` & `faceBox`.
+  - **Urutan Spasial Kiri-ke-Kanan (`X-Sorted`) + `primaryFaceIdx`**: tetap memilih wajah utama paling tajam (`rankScore`) dan menandainya `isPrimary: true`, namun mengurutkan `faceBoxes` berdasarkan `a.x - b.x || a.y - b.y` agar navigasi `Tab` berpindah alami dari kiri ke kanan.
+  - **Guard Wajah Jauh (`facePxHeight < 65px`)**: menandai `isSmallFace: true`, `eyeUncertain: true`, dan menahan `eyesClosed = false` (serta kuorum grup hanya mengevaluasi wajah `!eyeUncertain`) untuk menghapus alarm merah palsu "Mata Merem".
+  - **Perbaikan Saliency Objek (`computeSaliency8x8`)**: menekan tekstur repetitif pinggir frame (`0.42×`) dan memprioritaskan kluster kontras terisolasi di zona tengah-atas (`x: 0.25..0.75, y: 0.22..0.65`, bobot `2.8`).
+- **Tahap 2 — Kunci Zoom `eyeCenter`, Badge `Wajah Jauh` & Cache AI Offline (`sortir/js/studio-ui.js`, `sortir/index.html`)**:
+  - `focusZoomOnFace()` kini mengunci pusat zoom 100% langsung ke `eyeCenterX` / `eyeCenterY` (fallback ke pusat `faceBox` untuk sesi lama) lengkap dengan titik bidik `.eye-center-dot` di modal **Fokus Wajah** dan mode **Loupe**.
+  - Wajah `eyeUncertain === true` menampilkan lencana kuning-netral **`Wajah Jauh (Cek Manual)`** di `#zoomDetectBadge` serta bingkai reticle kuning lembut (`is-warn`), bukan merah "Mata Merem".
+  - Menambahkan tombol **`Siapkan AI Offline`** (`#btnCacheAiModel`) yang menyimpan bundel MediaPipe Vision WASM + `face_landmarker.task` (6 file) ke `CacheStorage` **`smartlog-offline-v5.7.4`** dalam 1 klik untuk pemakaian 100% offline.
+- Sinkronisasi `sw.js` (`smartlog-offline-v5.7.4`), `?v=5.7.4` di `index.html`, `sortir/index.html`, & `studio/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.7.3 (2026-12-23)
+- **Tahap 1 — Ekspor Batch Anti-OOM (`> 350` Foto) & Smart WhatsApp Client Picker (`sortir/js/file-adapter.js`, `sortir/index.html`, `sortir/js/studio-ui.js`)**:
+  - **Multi-Part ZIP Otomatis (`exportSelectedAsZip`)**: `splitExportPlanIntoParts()` memecah unduhan ZIP otomatis bila `> 120` file atau estimasi ukuran total `> 450 MB` menjadi `..._Part1.zip`, `..._Part2.zip`, dst., sambil membebaskan buffer memori tiap bagian (`chunks.length = 0; blob = null`) dan jeda `450ms` antar bagian agar aman dari OOM di HP & Laptop.
+  - **Progres Nyata Per-File (`copySelectedToFolderChromium`)**: menampilkan penghitung langsung **`Menyalin X / Y foto...`** pada modal progres selama penyalinan ratusan file.
+  - **Smart WhatsApp Client Picker Matcher + Penghitung Kuota Edit (`20+` Foto)**: mendukung nama file penuh (`ANG00031`), angka pendek di akhir nama file (`31, 45, 120`), pemisah koma/spasi/baris baru, serta salinan langsung dari SOP Admin tanpa salah mencocokkan tanggal/tahun/jam/nomor HP. Dilengkapi input **Target Kuota Edit Paket** (default `20`, tombol cepat `20 / 30 / 40 / 60`), lencana langsung **`Terpilih: X / Y Foto Paket`** (otomatis menampilkan **`+N Add-on`** bila melebihi kuota), dan tombol **`Tandai Terpilih & Siap Ekspor`**.
+- **Tahap 2 — Mode Tampilan `Grid | Loupe` + Filmstrip (`sortir/index.html`, `sortir/js/studio-ui.js`)**:
+  - Switcher kompak **`Grid` | `Loupe`** dengan *sliding pill* halus (patuh pada `[data-anim="none"]` & `prefers-reduced-motion`).
+  - Pratinjau besar beresolusi tinggi (`getFullPreviewUrl` LRU Cache) lengkap dengan *face reticle* (`getZoomTargets`), status ketajaman/mata langsung terlihat, filmstrip horizontal berjendela (`±40` item) yang auto-scroll mengikuti foto aktif, serta bilah aksi ergonomis (`Tolak (X)`, `Netral (U)`, `Pilih (P)`, `Fokus (Z)`, `← Sebelumnya` / `Berikutnya →`).
+  - Pada mobile portrait (`<= 767px`), mendukung gestur *swipe* kiri/kanan (`>= 48px`) dan tombol aksi ibu jari `>= 44×44px`.
+- Sinkronisasi `sw.js` (`smartlog-offline-v5.7.3`), `?v=5.7.3` di `index.html`, `sortir/index.html`, & `studio/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.7.2 (2026-12-23)
+- **Optimasi Hapus Latar AI + Kuas Koreksi Manual (`studio/js/bg-remover.js`, `studio/index.html`, `studio/css/studio.css`, `studio/js/studio-app.js`)**:
+  - **Downscale Inference `1600px` + Full-Res Alpha Upsample**: `downscaleForInference()` mengecilkan kanvas input ke maksimal `1600px` (menjaga rasio aspek) sebelum masuk `@imgly/background-removal`, lalu `compositeFullRes()` meng-*upsample* halus *alpha mask* ke resolusi asli (`naturalWidth × naturalHeight`).
+  - **Mini Brush Koreksi (`#cutoutBrushModal`, tombol buka ulang `#btnOpenCutoutBrush` di `#cutoutAiBox`, **`Undo Goresan`** 12-step, **`Reset Mask AI`**)**: modal cepat setelah proses AI selesai dengan 2 mode kuas (`Pulihkan Area` / `Hapus Noda`), ukuran kuas `10–80 px`, `Reset Mask`, `Batal`, dan `Terapkan ke Kanvas` melalui `buildRefinedCutoutBlob()`.
+- **Deterministic 30 FPS Frame-Stepping (`studio/js/motion-engine.js`)**:
+  - `exportWebm()` kini melangkah deterministik `t = frameIdx / 30` dengan `captureStream(0)` + `videoTrack.requestFrame()` saat didukung browser (fallback `captureStream(30)` + jeda *frame* sinkron) untuk mencegah *dropped frames*.
+- Sinkronisasi `sw.js` (`smartlog-offline-v5.7.2`), `?v=5.7.2` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.7.1 (2026-12-23)
+- **Audit Kesiapan GitHub Pages & Perbaikan 404 Aset (`studio/js/layout-engine.js`)**:
+  - Memperbaiki path aset hilang `heart_stamp`: `'stickers/heart-stamp.webp'` → `'stickers/heart-var-1.webp'` (satu-satunya file gambar hilang dari seluruh referensi `studio/js/layout-engine.js` & `studio/css/studio.css`).
+  - Terverifikasi untuk subpath GitHub Pages: `GHP_ABS_PATH_ISSUES=0`, `CSS_FONTS=92 missing=0`, `ENGINE_ASSET_REFS=16 missing=0`, `RC_DOM_IDS=20 missing=0`, `STUDIO_REAL_DUP_IDS=0`, `carousel_svg_bad=0` (`70/70`), `mag_svg_bad=0` (`60/60`), serta `ensurePageLayers()` & `renderTemplateSvg()` sukses pada objek hasil `SmartLogReferenceCloner`.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.7.1`) dan `?v=5.7.1` di `index.html`, `studio/index.html`, & `sortir/index.html`.
+
+## v5.7.0 (2026-12-23)
+  - **Tahap 2 (Final `v5.7.0`) — UI Modal Wireframe, Paste `Ctrl+V`, Append Slide & Sync**:
+    - Tombol **`Tiru Referensi (AI)`** (`#btnOpenRefCloner`) di tab **Layout** (`#rp_layout`) membuka modal responsif **`#refClonerModal`** (centered dialog desktop/tablet, bottom-sheet `safe-area-inset-bottom` di mobile `<= 767px`) dengan dukungan **multi-upload**, **drag-and-drop**, **clipboard paste (`Ctrl+V` / `Cmd+V`)**, serta progress bar laser.
+    - **Interactive SVG Wireframe Inspector**: biru = slot foto (geser/drag & hapus `×`), hijau = zona teks, kuning = ornamen, skor **`XX% Match`**, swatch HEX, badge `Color`/`B&W`, toggle teks/ornamen, **`+ Tambah Referensi Lagi`**, dan **`Simpan Layout`** (`blueprintToCustomTemplate()` + `persistPresetLibrary()`).
+    - **Mode Penerapan Cerdas**: **`Append`** (otomatis terpilih bila proyek sudah berisi foto/editan) vs **`Mulai Baru`**, memanggil `buildClonedPages()` (foto klien belum terpakai), `ensurePageLayers()`, `pushHistory()`, animasi *staggered reveal* `#pageStrip`, `refreshAll(true)`, dan `scheduleAutoSave()`.
+    - Lokalisasi penuh **ID/EN**, `Esc` & backdrop close, aksesibilitas sentuh `>= 38px`, serta kepatuhan `[data-anim="none"]` & `prefers-reduced-motion`.
+    - Sinkronisasi **`Code.gs.txt`** (`appKnowledgeGraph` `v5.7.0`, `130` template / `50` preset seri / AI Reference Cloner) dan **`ARCHITECTURE.md`** (`92` font `.woff2`, `75` stiker `.webp`, `studio/js/reference-cloner.js`).
+- **Tahap 1 — Extreme Local Vision Reference Cloner (`studio/js/reference-cloner.js`, `v5.7.0-step1`)**:
+  - Modul mandiri baru `window.SmartLogReferenceCloner` (zero-server, zero-OOM `180×225 px` + `cv.width = 0; cv.height = 0` + `URL.revokeObjectURL()` di `try/finally`, serta antrean `analyzeBatch` sekuensial jeda `16ms`).
+  - Mengimplementasikan seluruh 10 pilar: **Color & Mood DNA** (`THEMES` 22 / `TEXTURES` 19), **Sobel Edge & Seam-Line Splitter** (memecah kolase rapat `gap 0–4px` + filter otomatis `bw`/`noir` saat saturasi `< 0.12`), **Overlapping Z-Order** (`shadow: 'editorial'`), **Geometric Shape Classifier** (`rect`/`rounded`/`circle`/`oval`/`arch`/`pill`/`polaroid`), **Text Zone & 3-Slot Font Lockup Matcher** (`FONT_PAIRINGS` 73 / `FONT_MIX_CATALOG` 47), **Ornament & Frame Fingerprinting** (`magazine` dikunci `clean` + `none`), **Cross-Slide Harmonizer (`harmonizeBatchDNA`)**, serta **Semantic Photo-to-Slot Assignment (`buildClonedPages`)** + **`blueprintToCustomTemplate`**.
+  - Terdaftar di `studio/index.html` (`?v=5.7.0`, sebelum `studio-app.js`) dan `sw.js` (`smartlog-offline-v5.7.0`). Tanpa mengubah alur UI modal besar (menunggu persetujuan **Tahap 2**).
+
+## v5.6.13 (2026-12-23)
+- **Ekspansi Arsitektural Carousel: `63 → 70` Page Layout & `42 → 50` Series Presets (`studio/js/layout-templates.js`)**:
+  - **7 Page Layout Carousel baru** (seluruhnya lolos render preview SVG `7/7`):
+    `c_swiss_offset_1` (*Swiss Offset Portrait*), `c_horizon_duo_bleed` (*Horizon Bleed + Floating Detail*), `c_diptych_uneven_2` (*Golden Ratio Diptych 62/38*), `c_pillar_triptych_3` (*Architectural Pillar Trio*), `c_gallery_cross_4` (*Gallery Crosshair 4*), `c_film_l_shape_4` (*L-Shape Editorial Spread 4*), `c_cinema_pan_window_1` (*Anamorphic Window + Margin*).
+  - **8 Series Presets 1-Klik baru** memanfaatkan seluruh **5 tema belum terpakai** (`kyoto`, `parisian`, `velvet_gold`, `amalfi`, `nordic`), **5 tekstur belum terpakai** (`img:white-drape`, `img:cream-drape`, `img:charcoal-silk`, `img:peach-gauze`, `gradient`), dan **8 pairing font belum terpakai** (`gambarino_switzer`, `didot_chic`, `melodrama_telma`, `editorial_new`, `satoshi_clean`, `basteleur_satoshi`, `makcasa_space`, `playfair_black`):
+    `kyoto_stone_silence`, `parisian_limestone_drape`, `silk_obsidian_opera`, `amalfi_sun_bleached`, `nordic_fjord_archive`, `peach_gauze_dream`, `atelier_monograph_no9`, `sunset_horizon_gradient`.
+  - Normalisasi `textureId: 'none'` → `'solid'` di `terracotta_boho` & `editorial_white_gallery`.
+  - **Audit akhir seluruh katalog**: `CAROUSEL=70 PRESETS=50 BAD=0 FLAGGED=0 SVG_OK=7/7`.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.13`), `?v=5.6.13` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.6.12 (2026-12-23)
+- **Batch 5 (Final Cleanup) — 42/42 Preset Seri Bersih (`studio/js/layout-templates.js`)**:
+  - Merapikan seluruh **18** preset tersisa (`cotton_watercolor`, `baroque_ivory_crest`, `baroque_silver_navy`, `kodachrome_cinema`, `dusty_blue_corduroy`, `espresso_corduroy`, `linen_natural_boho`, `ivory_peony_romance`, `hydrangea_garden`, `magnolia_minimal`, `cerita_senja_warm`, `washi_torn_journal`, `postcard_wax_vintage`, `midnight_classic`, `dusty_romance`, `ivory_minimal`, `zine_newsprint`, `tuscan_olive_archive`) dengan tetap mempertahankan identitas tema, font, tekstur, dan **1–2** aksen utama masing-masing.
+  - Menghapus duplikat `c_quote_slide` di `linen_natural_boho` → `c_breather_landscape`.
+  - **Audit akhir 42/42 preset**: `FLAGGED=0`, `BAD_REFS=0` (`0` template duplikat, `≤ 2` stiker, `≤ 2` frame ornamen di seluruh katalog).
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.12`), `?v=5.6.12` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.6.11 (2026-12-23)
+- **Batch 4 Art Direction Preset Seri Heritage, Botanical & Polaroid (`studio/js/layout-templates.js`)**:
+  - `batik_stamp_heritage` (acuan **REF 20** maroon velvet & kontras putih galeri): ganti pengulangan stempel dengan **1** `oval_ivory` fokus + **1** `wax_seal`, `c_scatter_5` (`split_horizon`), `c_top1_3mini_4`, `c_grid_8_monogram`, `c_grid_9_clean`, `c_split_panel_4`, `c_grid_4`, `c_strip_float_3`, `c_vstrip_center_3` B&W, dan `c_edge_title_bot`.
+  - `swarna_heritage` (acuan **REF 18** espresso sinematik bersih): pangkas `double_rule` & `oval_bronze` berlebih; ritme `c_hero_1` hairline, `c_scatter_5`, `c_edge_full`, `c_bleed_split_v`, `c_grid_12_contact`, `c_breather_portrait`, `c_overlap_inset_1`, `c_edge_title_bot`, `c_breather_landscape`, dan `c_quote_slide`.
+  - `sage_botanical` (acuan **REF 19** sage tenang): pangkas 9 stiker & 8 frame ornamen menjadi **1** `oval_ivory` + maks **2** aksen lembut (`png:wax-seal-sage`, `png:floral-babybreath`), 0 `double_rule`.
+  - `sage_corduroy_bot`: pangkas 9 stiker & duplikat `c_quote_slide` menjadi **0** duplikat dan maks **2** stiker (`png:wax-seal-sage`, `png:env-sage`).
+  - `polaroid_memory`: pangkas `polaroid` menjadi tepat **2** slide (`c_polaroid_2` + `c_scrapbook_3` `polaroid_wide`) agar nostalgia terasa seimbang.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.11`), `?v=5.6.11` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.6.10 (2026-12-23)
+- **Batch 3 Art Direction Preset Seri Modern, Magazine, Noir & Zine (`studio/js/layout-templates.js`)**:
+  - `bold_engagement_mag` (acuan **REF 15** burgundy/kinetic): pindah dari `dark` ke `velvet` agar berbeda jelas dari Noir/Vogue; urutan tegas `c_magazine_cover` → `c_wide_top_bot` → `c_edge_title_bot` → `c_asym_3_air` → `c_grid_4` → `c_diag_duo_clean` → `c_split_panel_4` → `c_bleed_split_v` B&W → `c_top1_3mini_4` → `c_matte_1`.
+  - `bold_magazine_cover` (acuan **REF 16** fashion putih/hitam): pindah dari `newsprint` ke `minimal` putih bersih; `c_magazine_cover`, `c_grid_9_clean`, `c_grid_4`, `c_bleed_split_v` B&W, `c_cinema_stack_4` B&W, `c_overlap_inset_1`, dan `c_grid_12_contact`.
+  - `noir_high_contrast` (acuan **REF 13** noir dramatis): hapus `film35` ganda & `wax-black-blank`, susun `c_edge_title_bot`, `c_magazine_cover` B&W, `c_scatter_5`, `c_sidebar_thumb_4` noir, `c_matte_1` (`matte` putih di latar gelap), `c_split_2h`, `c_cinema_4` B&W, `c_bleed_split_v`, `c_breather_portrait`, dan `c_edge_full` B&W.
+  - `vogue_noir_editorial` (acuan **REF 13/16** monokrom high-fashion): 0 stiker clutter (`editorial_rule` maks 2 slide), `c_magazine_cover` noir, `c_letterbox_239`, `c_asym_3_air`, `c_overlap_inset_1`, `c_bleed_split_v`, `c_cinema_stack_4`, `c_top1_3mini_4`, `c_grid_9_clean`, `c_hero_1` hairline, dan `c_quote_slide`.
+  - `typewriter_zine_log` (acuan **REF 14** zine krem bersih): pangkas seluruh stiker clutter (`postmark-circle` ganda, `paper-post`, `stamp-wildflower`, `date_badge` ganda, `polaroid_2`, `scrapbook_3`), diganti ritme bersih `c_edge_title_bot`, `c_breather_landscape`, `c_top_bleed_quote`, `c_sidebar_thumb_4` B&W, `c_stair_4`, `c_top1_3mini_4`, `c_grid_12_contact`, `c_scatter_5`, `c_strip_float_3`, dan `c_quote_slide`.
+  - Seluruh 5 preset lolos validasi: **0** template duplikat, **0** ID invalid, **0** frame ornamen, dan **0** stiker clutter.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.10`), `?v=5.6.10` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.6.9 (2026-12-23)
+- **Batch 2 Art Direction Preset Seri Wedding & Heritage (`studio/js/layout-templates.js`)**:
+  - `royal_baroque_gold` (acuan **REF 06** hitam/emas): pangkas frame ornamen dari 8 menjadi **1** `oval_gold` fokus + **1** `wax_seal`, pindah ke tema `dark` solid dengan ritme pita sinema (`c_cinema_4`), ruang bernapas (`c_asym_3_air`), `c_top1_3mini_4`, dan potret penuh tanpa tepi.
+  - `baroque_rosegold` (acuan **REF 05** hijau hutan/krem): pindah dari `champagne` ke `sage` + `split_horizon` agar rose gold terasa editorial (bukan norak), dengan **2** `oval_rosegold`, **1** `wax_seal` di garis horizon `c_split_2h`, `c_grid_8_monogram`, dan `c_sidebar_thumb_4`.
+  - `akad_heritage_gold` (acuan **REF 10** navy/krem segel lilin): pisahkan dari `velvet` ke `navy` + `split_horizon`, **1** `oval_gold` sampul, **1** potret `stamp` B&W, `c_diag_duo_clean`, `c_overlap_inset_1` B&W, `c_grid_6`, `c_stamp_pair_2`, `c_vstrip_center_3`, dan maks **2** `wax_seal`.
+  - `champagne_signature` (acuan **REF 09** editorial hangat): ganti sampul baroque dengan full-bleed whisper signature (`c_edge_title_bot`), `c_stair_4` hairline, `c_overlap_inset_1` B&W (**1** `wax_seal`), `c_split_2v`, `c_vstrip_3`, `c_sidebar_thumb_4`, `c_vstrip_center_3`, dan penutup B&W bersih.
+  - Seluruh 4 preset lolos validasi: **0** template duplikat, **0** ID invalid, **≤ 2** frame ornamen, dan **≤ 2** stiker.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.9`), `?v=5.6.9` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+
+## v5.6.8 (2026-12-23)
+- **Studio Layout (Batch 1 Art Direction) — Rebuild 4 Preset Seri Langsung dari Visual Asli `REF 01`, `REF 02`, `REF 03`, & `REF 12`**:
+  - `editorial_white_gallery` (`REF 12`): ritme galeri *borderless* murni (`0` stiker, `0` bingkai norak) dengan kombinasi *full-bleed hero*, *breather*, *split B&W*, *2-stack horizontal*, dan penutup B&W tenang.
+  - `kinfolk_alabaster` (`REF 02`): krem hangat editorial (`1` jangkar `stamp`, `0` spam stiker) dengan *detail bands*, *3-strip mengambang* di ruang kosong, *top1 + 3 mini*, dan penutup B&W.
+  - `terracotta_boho` (`REF 01`): disiplin monokrom terracotta bersih (tanpa *polaroid/torn/stiker*) menggunakan garis *hairline* halus, `c_top1_3mini_4`, dan penutup B&W.
+  - `velvet_editorial` (`REF 03`): sinema burgundy tajam dengan kontras tinggi, *sidebar 3 mini*, `split horizontal`, dan penutup B&W tanpa dekorasi berlebih.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.8`), `?v=5.6.8` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+- **Apps Script**: Tidak ada perubahan pada `Code.gs.txt` (tetap sejak `v5.6.2`).
+
+## v5.6.7 (2026-12-23)
+- **Studio Layout — Perbaikan Stiker `Gold Wax Seal`, Proporsi `c_filmstrip_3`/`c_vstrip_3`, & Desain Ulang 12 Preset Seri**:
+  - `studio/js/layout-engine.js`: memperbaiki path aset **`wax_seal` (*Gold Wax Seal / Stempel Lilin Emas*)** yang hilang (`stickers/wax-seal.webp` → `stickers/wax-cream-gold.webp`).
+  - `studio/js/layout-templates.js`: meredesain proporsi slot **`c_filmstrip_3`** (lebar `0.72` dengan gap vertikal rapi) dan **`c_vstrip_3`** (lebar `0.64`, tidak lagi terjepit `0.34`).
+  - `studio/js/layout-templates.js`: meredesain **12 Preset Seri** yang dilaporkan norak/monoton/terlalu penuh bingkai (`batik_stamp_heritage`, `editorial_white_gallery`, `bold_engagement_mag`, `kinfolk_alabaster`, `baroque_rosegold`, `antique_love_letter`, `champagne_signature`, `swarna_heritage`, `botanical_press`, `polaroid_memory`, `akad_heritage_gold`, `terracotta_boho`) — membatasi bingkai dekoratif maksimal **2–3 slide** (mayoritas `clean`/`hairline`/`matte`), memangkas stiker berlebih menjadi maksimal **2 slide aksen**, dan meniadakan pengulangan template `c_stamp_pair_2 × 4`.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.6.7`), `?v=5.6.7` di `index.html`, `studio/index.html`, & `sortir/index.html`, serta `ARCHITECTURE.md`.
+- **Apps Script**: Tidak ada perubahan pada `Code.gs.txt` (tetap sejak `v5.6.2`).
+
 ## v5.6.6 (2026-12-23)
 - **Studio Layout — Fix Bug Selector Accordion `.r-pane` → `.rpanel` & Dukungan Dynamic `#layerPropBox`**:
   - Memperbaiki akar penyebab kenapa **9 bagian sidebar** (`Output & Print Size`, `Page Layout`, `Series Presets`, `Theme Palette & Background`, `Main Title & Subtitle`, `Editorial Font Pairing`, `Typography & Position`, `Layer Stack`, dan `Selected Layer`) tidak bisa di-*collapse*: selector sebelumnya menarget `.r-pane` (tidak ada di HTML), padahal kelas aktual di `studio/index.html` adalah **`.rpanel`**.

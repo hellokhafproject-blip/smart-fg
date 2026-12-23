@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
 <meta name="theme-color" id="metaThemeColor" content="#121218">
-<title>404 · Halaman Tidak Ditemukan — Smart Log Studio</title>
+<title>404 · Halaman Tidak Ditemukan — Smart FG Studio</title>
 <style>
   :root{--bg:#121218;--p2:#1b1b26;--tx:#f4f4f8;--mu:#9e9eb5;--ln:rgba(255,255,255,.14);--pr:#6a47e0;--pr2:#8b6ff5;--btn-tx:#ffffff}
   [data-theme="light"]{--bg:#f5f4fb;--p2:#ffffff;--tx:#181826;--mu:#5c5c75;--ln:rgba(24,24,38,.14);--pr:#5b3de0;--pr2:#7c5dfa}
   *{box-sizing:border-box}
   body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) clamp(16px,4vw,32px) calc(24px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--pr) 15%,transparent),transparent 62%),var(--bg);color:var(--tx);font:clamp(14px,1.2vw,16.5px)/1.6 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
-  .scene{width:min(100%,560px);padding:16px 8px;text-align:center;animation:fadeIn .24s ease both}
-  .illus{width:clamp(185px,40vw,340px);height:auto;margin:0 auto clamp(14px,2.2vw,24px);display:block;overflow:visible;cursor:pointer;transition:transform .2s ease;touch-action:manipulation}
+  .scene{width:min(100%,580px);padding:16px 8px;text-align:center;animation:fadeIn .24s ease both}
+  .illus{width:clamp(180px,38vw,320px);height:auto;margin:0 auto clamp(12px,2vw,22px);display:block;overflow:visible;cursor:pointer;transition:transform .2s ease;touch-action:manipulation}
   .zap-plug-l,.zap-plug-r,.zap-spark{transform-box:fill-box;transform-origin:center;transition:transform .2s cubic-bezier(.2,1.4,.4,1),filter .2s ease}
   .illus.is-zap .zap-plug-l{transform:translate(16px,-5px) rotate(6deg)}
   .illus.is-zap .zap-plug-r{transform:translate(-16px,5px) rotate(-6deg)}
@@ -24,17 +25,21 @@
   .anim-plug-l{animation:plugL 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   .anim-plug-r{animation:plugR 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   .anim-spark{animation:sparkPulse 1.25s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  .code{font-size:clamp(54px,10vw,108px);font-weight:900;letter-spacing:-.04em;line-height:1;margin:0;background:linear-gradient(135deg,var(--tx) 40%,var(--pr2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  h1{margin:10px 0 8px;font-size:clamp(20px,3vw,34px);font-weight:800;letter-spacing:-.02em}
+  .code{font-size:clamp(54px,10vw,104px);font-weight:900;letter-spacing:-.04em;line-height:1;margin:0;background:linear-gradient(135deg,var(--tx) 40%,var(--pr2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{margin:10px 0 8px;font-size:clamp(20px,3vw,32px);font-weight:800;letter-spacing:-.02em}
   .path-chip{display:inline-block;max-width:100%;margin:0 auto 14px;padding:4px 12px;border-radius:999px;background:var(--p2);border:1px solid var(--ln);color:var(--mu);font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  p{margin:0 auto clamp(22px,2.8vw,32px);max-width:46ch;color:var(--mu);font-size:clamp(13.5px,1.3vw,17px);line-height:1.65}
-  .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:168px;min-height:46px;padding:0 24px;border-radius:999px;font-weight:700;font-size:14.5px;text-decoration:none;cursor:pointer;border:1px solid transparent;background:var(--pr);color:var(--btn-tx);box-shadow:0 10px 24px color-mix(in srgb,var(--pr) 34%,transparent);transition:transform .16s ease,filter .16s ease,border-color .16s ease}
+  p{margin:0 auto clamp(18px,2.4vw,26px);max-width:46ch;color:var(--mu);font-size:clamp(13.5px,1.25vw,16.5px);line-height:1.65}
+  .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:162px;min-height:46px;padding:0 22px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;border:1px solid transparent;background:var(--pr);color:var(--btn-tx);box-shadow:0 10px 24px color-mix(in srgb,var(--pr) 34%,transparent);transition:transform .16s ease,filter .16s ease,border-color .16s ease}
   .btn.ghost{background:var(--p2);color:var(--tx);border-color:var(--ln);box-shadow:none}
   .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
   .btn.ghost:hover{border-color:var(--pr);filter:none}
   .btn:active{transform:scale(.97)}
   .btn:focus-visible{outline:2px solid var(--pr2);outline-offset:3px}
+  .quick-links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .chip-link{display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;background:var(--p2);border:1px solid var(--ln);color:var(--tx);font-size:12.5px;font-weight:600;text-decoration:none;transition:border-color .15s ease,transform .15s ease}
+  .chip-link:hover{border-color:var(--pr);transform:translateY(-1px)}
+  .chip-link.is-match{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 16%,var(--p2))}
   @media(max-width:639px){.acts{flex-direction:column;align-items:center}.btn{width:min(100%,290px)}}
   @media(prefers-reduced-motion:reduce){
     .scene,.anim-plug-l,.anim-plug-r{animation:none!important}
@@ -77,9 +82,12 @@
     <a class="btn" id="tHome" href="./index.html">Kembali ke Beranda</a>
     <button class="btn ghost" id="tBack" type="button">Halaman Sebelumnya</button>
   </div>
+  <nav class="quick-links" id="quickLinks" aria-label="Pintasan Modul"></nav>
 </main>
 <script>
 (function(){
+  const HEX_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
   function readSavedState() {
     try {
       let str = String(localStorage.getItem('smartlog.v4.unified') || '').trim();
@@ -90,51 +98,107 @@
       return parsed && typeof parsed === 'object' ? parsed : null;
     } catch (_) { return null; }
   }
+
   function isLightColor(hex) {
     const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(String(hex || ''));
     if (!m) return false;
     const lum = (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255;
     return lum > 0.68;
   }
+
+  function getAppBasePath() {
+    if (location.protocol === 'file:') return './';
+    const firstSeg = (location.pathname.split('/').filter(Boolean)[0] || '');
+    if (location.pathname.startsWith('/smart-fg/')) return '/smart-fg/';
+    if (location.hostname.endsWith('.github.io') && firstSeg && !firstSeg.includes('.')) {
+      return '/' + firstSeg + '/';
+    }
+    return './';
+  }
+
+  function safeDecodePath(rawPath) {
+    try { return decodeURIComponent(rawPath); } catch (_) { return rawPath; }
+  }
+
   const raw = readSavedState();
   const root = document.documentElement;
+  const isEn = !!(raw && raw.lang === 'en');
   const isLight = (raw && raw.theme === 'light') || ((!raw || raw.theme === 'system') && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
   if (isLight) {
     root.setAttribute('data-theme', 'light');
     const mt = document.getElementById('metaThemeColor');
     if (mt) mt.setAttribute('content', '#f5f4fb');
   }
-  if (raw && raw.cfg && raw.cfg.acc) {
-    root.style.setProperty('--pr', raw.cfg.acc);
-    root.style.setProperty('--pr2', raw.cfg.acc);
-    if (isLightColor(raw.cfg.acc)) root.style.setProperty('--btn-tx', '#121218');
+  if (raw && raw.cfg && HEX_RE.test(String(raw.cfg.acc || '').trim())) {
+    const acc = String(raw.cfg.acc).trim();
+    root.style.setProperty('--pr', acc);
+    root.style.setProperty('--pr2', acc);
+    if (isLightColor(acc)) root.style.setProperty('--btn-tx', '#121218');
   }
-  const pathEl = document.getElementById('tPath');
-  if (pathEl) pathEl.textContent = location.pathname + location.search;
 
-  const homeUrl = location.pathname.startsWith('/smart-log/')
-    ? '/smart-log/index.html'
-    : (location.protocol === 'file:' ? './index.html' : './index.html');
+  const basePath = getAppBasePath();
+  const homeUrl = basePath + 'index.html';
+  const rawFullPath = location.pathname + location.search;
+  const decodedPath = safeDecodePath(rawFullPath);
+  const pathEl = document.getElementById('tPath');
+  if (pathEl) {
+    pathEl.textContent = decodedPath;
+    pathEl.setAttribute('title', decodedPath);
+  }
+
   const homeEl = document.getElementById('tHome');
   if (homeEl) homeEl.setAttribute('href', homeUrl);
 
+  // Guard history.back() agar tidak keluar ke situs luar
+  let hasSameOriginReferrer = false;
+  try {
+    hasSameOriginReferrer = Boolean(document.referrer && new URL(document.referrer).origin === location.origin);
+  } catch (_) {}
   const backBtn = document.getElementById('tBack');
   if (backBtn) {
-    if (history.length <= 1) backBtn.style.display = 'none';
+    if (!hasSameOriginReferrer || history.length <= 1) backBtn.style.display = 'none';
     backBtn.addEventListener('click', () => {
-      if (history.length > 1) history.back();
+      if (hasSameOriginReferrer && history.length > 1) history.back();
       else location.href = homeUrl;
     });
   }
 
-  if (raw && raw.lang === 'en') {
+  // Pintasan pemulihan rute pintar sesuai salah ketik path
+  const lowPath = decodedPath.toLowerCase();
+  const routes = [
+    { href: homeUrl, label: isEn ? 'Dashboard' : 'Beranda', match: /index|home|dash/i.test(lowPath) },
+    { href: basePath + 'index.html?view=catat', label: isEn ? 'New Job' : 'Catat Job', match: /catat|job|book/i.test(lowPath) },
+    { href: basePath + 'index.html?view=inv', label: 'Invoice', match: /inv|nota|bill/i.test(lowPath) },
+    { href: basePath + 'studio/', label: 'Studio Layout', match: /studio|layout|carousel|mag/i.test(lowPath) },
+    { href: basePath + 'sortir/', label: isEn ? 'Photo Culling' : 'Sortir Foto', match: /sortir|cull|foto|photo/i.test(lowPath) }
+  ];
+  const quickEl = document.getElementById('quickLinks');
+  if (quickEl) {
+    let bestRoute = null;
+    routes.forEach((rt) => {
+      const a = document.createElement('a');
+      a.className = 'chip-link' + (rt.match ? ' is-match' : '');
+      a.href = rt.href;
+      a.textContent = rt.label;
+      quickEl.appendChild(a);
+      if (rt.match && !bestRoute) bestRoute = rt;
+    });
+    if (bestRoute && homeEl && bestRoute.href !== homeUrl) {
+      homeEl.setAttribute('href', bestRoute.href);
+      homeEl.textContent = (isEn ? 'Open ' : 'Buka ') + bestRoute.label;
+    }
+  }
+
+  if (isEn) {
     root.lang = 'en';
-    document.title = '404 · Page Not Found — Smart Log Studio';
+    document.title = '404 · Page Not Found — Smart FG Studio';
     document.getElementById('tTitle').textContent = 'Page Not Found';
     document.getElementById('tDesc').textContent = 'The page or link you followed may be mistyped, moved, or no longer available.';
-    if (homeEl) homeEl.textContent = 'Go Back Home';
+    if (homeEl && homeEl.getAttribute('href') === homeUrl) homeEl.textContent = 'Go Back Home';
     if (backBtn) backBtn.textContent = 'Previous Page';
   }
+
+  let zapTimer = null;
   const illus = document.getElementById('illus404');
   if (illus) {
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,10 +212,11 @@
       illus.addEventListener('pointerleave', () => { illus.style.transform = ''; });
     }
     illus.addEventListener('click', () => {
+      if (zapTimer) clearTimeout(zapTimer);
       illus.classList.remove('is-zap');
       void illus.getBoundingClientRect();
       illus.classList.add('is-zap');
-      setTimeout(() => illus.classList.remove('is-zap'), 320);
+      zapTimer = setTimeout(() => illus.classList.remove('is-zap'), 320);
     });
   }
 })();

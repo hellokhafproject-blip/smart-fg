@@ -450,7 +450,7 @@ window.SmartLogAppDiag = {
     if (fixId === 'contact_admin') {
       ctx.AI_FALLBACK_MODE = true; resolveDiagByFix(fixId); save('heal_fallback');
       showConfirm(L('Kuota Gemini AI Habis (429)', 'Gemini AI Quota Exhausted (429)'), L(`Asisten dialihkan ke Mode FAQ Lokal. Hubungi Admin (${ctx.S.vendor.email || ctx.S.vendor.ig}) untuk memperbarui kuota API Key?`, `Assistant switched to Local FAQ Mode. Contact Admin (${ctx.S.vendor.email || ctx.S.vendor.ig})?`), () => {
-        if (ctx.S.vendor.email) window.open(`mailto:${ctx.S.vendor.email}?subject=${encodeURIComponent('Kuota Gemini API Smart Log (429)')}`, '_blank');
+        if (ctx.S.vendor.email) window.open(`mailto:${ctx.S.vendor.email}?subject=${encodeURIComponent('Kuota Gemini API Smart FG (429)')}`, '_blank');
         else { ctx.V = 'help'; render(); }
       });
       return;
@@ -509,7 +509,7 @@ window.SmartLogAppDiag = {
       } catch (_) {}
     }
     const md = [
-      `# Smart Log & Studio Suite — Laporan Diagnostik (v${APP_VERSION})`,
+      `# Smart FG & Studio Suite — Laporan Diagnostik (v${APP_VERSION})`,
       `- Waktu: ${new Date().toISOString()}`,
       `- Skor Kesehatan: ${sum.score}% (${sum.ok} OK · ${sum.warn} Warn · ${sum.er} Crit)`,
       `- Online: ${navigator.onLine} | Role: ${ctx.S.roleMode} | AI Fallback: ${ctx.AI_FALLBACK_MODE}`,

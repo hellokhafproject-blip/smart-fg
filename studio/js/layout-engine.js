@@ -91,9 +91,9 @@
       : './assets/';
     BUNDLED_ASSETS._base = base;
     const files = {
-      wax_seal: 'stickers/wax-seal.webp',
+      wax_seal: 'stickers/wax-cream-gold.webp',
       floral_peony: 'stickers/floral-peony.webp',
-      heart_stamp: 'stickers/heart-stamp.webp',
+      heart_stamp: 'stickers/heart-var-1.webp',
       velvet_tex: 'velvet-texture.jpg'
     };
     Object.keys(files).forEach(key => {
