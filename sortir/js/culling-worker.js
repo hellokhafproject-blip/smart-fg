@@ -1,0 +1,1114 @@
+/**
+ * culling-worker.js
+ * Module Web Worker untuk Computer Vision Culling 100% Lokal (v4.7.0 — Accuracy-First):
+ * 1. 3-Layer Hybrid Face Detection + Gamma-Lift + 2-Pass Wide-Group Crop:
+ *    - Layer 1: MediaPipe Face Landmarker WASM (numFaces: 24, conf: 0.34, 2-pass upper-band crop)
+ *    - Layer 2: Native Browser FaceDetector API (bila tersedia)
+ *    - Layer 3: Multi-Scale Integral-Image YCbCr + Adaptive Flash Skin & Ocular/Feature Detector
+ *      (tahan terhadap direct-flash, low-light, hijab, kebaya, batik, tangan, dan foto grup lebar)
+ * 2. 7-Pilar Logika Fotografi Kompleks:
+ *    - Ocular Band Laplacian (pita mata & alis 24%-52% tinggi wajah)
+ *    - Foreground Occlusion Guard (sharpness^2 * frontalConfidence)
+ *    - Group Quorum & Role Weighting (>= 3 wajah, Core Subjects >= 45%, toleransi kedip >= 80%, groupBoundingBox)
+ *    - Candid / Prayer Pose Guard (EAR adaptif 0.18 -> 0.135 saat menunduk / senyum lebar)
+ *    - Still-Life & Ring Object Saliency (8x8 lokal-kontras + sorotan cincin, top 3 focusHotspots)
+ *    - Klasifikasi sceneType ('solo' | 'couple' | 'group' | 'object') + analysisVersion: 2
+ * 3. Histogram Kecerahan + Artistic Exposure & Lighting Guard + 64-bit dHash
+ *
+ * Menggunakan Standard Transferable ArrayBuffer (tanpa SharedArrayBuffer).
+ */
+
+const ANALYSIS_MAX_DIM = 1280;
+const EAR_CLOSED_DEFAULT = 0.18;
+const EAR_CLOSED_ADAPTIVE = 0.135;
+const DECODE_TIMEOUT_MS = 15000;
+const ANALYSIS_VERSION = 2;
+
+const LEFT_EYE_IDX = [33, 160, 158, 133, 153, 144];
+const RIGHT_EYE_IDX = [362, 385, 387, 263, 373, 380];
+
+let faceLandmarker = null;
+let landmarkerInitPromise = null;
+let landmarkerUnavailable = false;
+let nativeDetector = null;
+let nativeDetectorChecked = false;
+
+async function ensureFaceLandmarker() {
+  if (faceLandmarker) return faceLandmarker;
+  if (landmarkerUnavailable) return null;
+  if (landmarkerInitPromise) return landmarkerInitPromise;
+
+  landmarkerInitPromise = (async () => {
+    try {
+      const visionMod = await import(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs'
+      );
+      const { FilesetResolver, FaceLandmarker } = visionMod;
+      const vision = await FilesetResolver.forVisionTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm'
+      );
+      faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath:
+            'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+          delegate: 'CPU'
+        },
+        outputFaceBlendshapes: true,
+        runningMode: 'IMAGE',
+        numFaces: 24,
+        minFaceDetectionConfidence: 0.34,
+        minFacePresenceConfidence: 0.34
+      });
+      return faceLandmarker;
+    } catch (_) {
+      landmarkerUnavailable = true;
+      return null;
+    }
+  })();
+
+  return landmarkerInitPromise;
+}
+
+function getNativeFaceDetector() {
+  if (nativeDetectorChecked) return nativeDetector;
+  nativeDetectorChecked = true;
+  try {
+    if (typeof self.FaceDetector === 'function') {
+      nativeDetector = new self.FaceDetector({ fastMode: false, maxDetectedFaces: 20 });
+    }
+  } catch (_) {
+    nativeDetector = null;
+  }
+  return nativeDetector;
+}
+
+function dist2D(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.hypot(dx, dy);
+}
+
+function computeEAR(landmarks, indices) {
+  const p1 = landmarks[indices[0]];
+  const p2 = landmarks[indices[1]];
+  const p3 = landmarks[indices[2]];
+  const p4 = landmarks[indices[3]];
+  const p5 = landmarks[indices[4]];
+  const p6 = landmarks[indices[5]];
+  if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6) return 0.3;
+
+  const horiz = dist2D(p1, p4);
+  if (horiz < 1e-5) return 0.3;
+  const vert = dist2D(p2, p6) + dist2D(p3, p5);
+  return vert / (2.0 * horiz);
+}
+
+function computeFaceBox(landmarks) {
+  let minX = 1;
+  let minY = 1;
+  let maxX = 0;
+  let maxY = 0;
+
+  for (let i = 0; i < landmarks.length; i++) {
+    const pt = landmarks[i];
+    if (pt.x < minX) minX = pt.x;
+    if (pt.y < minY) minY = pt.y;
+    if (pt.x > maxX) maxX = pt.x;
+    if (pt.y > maxY) maxY = pt.y;
+  }
+
+  minX = Math.max(0, minX);
+  minY = Math.max(0, minY);
+  maxX = Math.min(1, maxX);
+  maxY = Math.min(1, maxY);
+
+  return {
+    x: minX,
+    y: minY,
+    w: Math.max(0.01, maxX - minX),
+    h: Math.max(0.01, maxY - minY)
+  };
+}
+
+function computeYawMetrics(landmarks) {
+  const nose = landmarks[1];
+  const leftCheek = landmarks[234];
+  const rightCheek = landmarks[454];
+  if (!nose || !leftCheek || !rightCheek) {
+    return { isCandid: false, frontalConfidence: 0.85 };
+  }
+
+  const span = Math.abs(rightCheek.x - leftCheek.x);
+  if (span < 0.02) {
+    return { isCandid: true, frontalConfidence: 0.45 };
+  }
+  const dLeft = Math.abs(nose.x - leftCheek.x);
+  const dRight = Math.abs(rightCheek.x - nose.x);
+  const yawAsym = Math.abs(dLeft - dRight) / span;
+  const frontalConfidence = Math.max(0.35, Math.min(1.0, 1.0 - yawAsym * 0.85));
+  return {
+    isCandid: yawAsym > 0.36,
+    frontalConfidence: Math.round(frontalConfidence * 1000) / 1000
+  };
+}
+
+function isHeadDownOrPrayerPose(landmarks) {
+  const leftEye = landmarks[33];
+  const rightEye = landmarks[263];
+  const nose = landmarks[1];
+  const chin = landmarks[152];
+  if (!leftEye || !rightEye || !nose || !chin) return false;
+
+  const eyeMidY = (leftEye.y + rightEye.y) * 0.5;
+  const faceSpanY = Math.max(0.02, chin.y - eyeMidY);
+  const noseOffsetRatio = (nose.y - eyeMidY) / faceSpanY;
+  return noseOffsetRatio > 0.58 || noseOffsetRatio < 0.18;
+}
+
+function getOcularBandBox(box) {
+  return {
+    x: Math.max(0, box.x + box.w * 0.1),
+    y: Math.max(0, box.y + box.h * 0.24),
+    w: Math.min(1 - Math.max(0, box.x + box.w * 0.1), Math.max(0.01, box.w * 0.8)),
+    h: Math.min(1 - Math.max(0, box.y + box.h * 0.24), Math.max(0.01, box.h * 0.28))
+  };
+}
+
+function analyzeExposure(rgba, width, height) {
+  const totalPixels = width * height;
+  if (!totalPixels) {
+    return { meanBrightness: 128, darkClipRatio: 0, brightClipRatio: 0, exposureIssue: null };
+  }
+
+  let sumLuma = 0;
+  let darkCount = 0;
+  let brightCount = 0;
+
+  for (let i = 0; i < rgba.length; i += 4) {
+    const luma = 0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2];
+    sumLuma += luma;
+    if (luma < 14) darkCount++;
+    else if (luma > 244) brightCount++;
+  }
+
+  const meanBrightness = sumLuma / totalPixels;
+  const darkClipRatio = darkCount / totalPixels;
+  const brightClipRatio = brightCount / totalPixels;
+
+  let exposureIssue = null;
+  if (meanBrightness < 18 && darkClipRatio > 0.82) {
+    exposureIssue = 'underexposed';
+  } else if (meanBrightness > 228 && brightClipRatio > 0.58) {
+    exposureIssue = 'overexposed';
+  }
+
+  return {
+    meanBrightness: Math.round(meanBrightness * 10) / 10,
+    darkClipRatio: Math.round(darkClipRatio * 1000) / 1000,
+    brightClipRatio: Math.round(brightClipRatio * 1000) / 1000,
+    exposureIssue
+  };
+}
+
+function computeRegionStats(rgba, width, height, roiNorm) {
+  const x0 = Math.max(0, Math.floor(roiNorm.x * width));
+  const y0 = Math.max(0, Math.floor(roiNorm.y * height));
+  const x1 = Math.min(width - 1, Math.ceil((roiNorm.x + roiNorm.w) * width));
+  const y1 = Math.min(height - 1, Math.ceil((roiNorm.y + roiNorm.h) * height));
+  let sum = 0;
+  let clippedHigh = 0;
+  let count = 0;
+
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const idx = (y * width + x) * 4;
+      const luma = 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
+      sum += luma;
+      if (luma > 246) clippedHigh++;
+      count++;
+    }
+  }
+  return {
+    brightness: count ? Math.round((sum / count) * 10) / 10 : 128,
+    clipRatio: count ? Math.round((clippedHigh / count) * 1000) / 1000 : 0
+  };
+}
+
+function computeRegionLaplacianVariance(rgba, width, height, roiNorm) {
+  const x0 = Math.max(1, Math.floor(roiNorm.x * width));
+  const y0 = Math.max(1, Math.floor(roiNorm.y * height));
+  const x1 = Math.min(width - 2, Math.ceil((roiNorm.x + roiNorm.w) * width));
+  const y1 = Math.min(height - 2, Math.ceil((roiNorm.y + roiNorm.h) * height));
+
+  if (x1 <= x0 + 2 || y1 <= y0 + 2) return 0;
+
+  const lumaAt = (px, py) => {
+    const idx = (py * width + px) * 4;
+    return 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
+  };
+
+  let sum = 0;
+  let sumSq = 0;
+  let count = 0;
+
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const center = lumaAt(x, y);
+      const lap =
+        lumaAt(x, y - 1) +
+        lumaAt(x - 1, y) +
+        lumaAt(x + 1, y) +
+        lumaAt(x, y + 1) -
+        4 * center;
+      sum += lap;
+      sumSq += lap * lap;
+      count++;
+    }
+  }
+
+  if (!count) return 0;
+  const mean = sum / count;
+  const variance = sumSq / count - mean * mean;
+  return Math.round(Math.max(0, variance) * 10) / 10;
+}
+
+/**
+ * Buat salinan ImageData dengan angkat bayangan ringan (Gamma Lift) khusus deteksi wajah
+ * pada foto malam / direct-flash kontras tinggi.
+ */
+function buildGammaLiftedCanvas(srcRgba, w, h, gammaInv = 0.72) {
+  const lut = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) {
+    lut[i] = Math.min(255, Math.round(255 * Math.pow(i / 255, gammaInv)));
+  }
+  const c = new OffscreenCanvas(w, h);
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  const imgData = ctx.createImageData(w, h);
+  const dst = imgData.data;
+  for (let i = 0; i < srcRgba.length; i += 4) {
+    dst[i] = lut[srcRgba[i]];
+    dst[i + 1] = lut[srcRgba[i + 1]];
+    dst[i + 2] = lut[srcRgba[i + 2]];
+    dst[i + 3] = srcRgba[i + 3];
+  }
+  ctx.putImageData(imgData, 0, 0);
+  return { canvas: c, imageData: imgData };
+}
+
+function boxIoU(a, b) {
+  const x0 = Math.max(a.x, b.x);
+  const y0 = Math.max(a.y, b.y);
+  const x1 = Math.min(a.x + a.w, b.x + b.w);
+  const y1 = Math.min(a.y + a.h, b.y + b.h);
+  if (x1 <= x0 || y1 <= y0) return 0;
+  const inter = (x1 - x0) * (y1 - y0);
+  const union = a.w * a.h + b.w * b.h - inter;
+  return union > 0 ? inter / union : 0;
+}
+
+function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset = null) {
+  const list = [];
+  if (!Array.isArray(landmarksList) || landmarksList.length === 0) return list;
+
+  for (let f = 0; f < landmarksList.length; f++) {
+    let lm = landmarksList[f];
+    if (cropOffset) {
+      lm = lm.map((pt) => ({
+        x: cropOffset.x + pt.x * cropOffset.w,
+        y: cropOffset.y + pt.y * cropOffset.h,
+        z: pt.z
+      }));
+    }
+    const box = computeFaceBox(lm);
+    const ocularBox = getOcularBandBox(box);
+    const eL = computeEAR(lm, LEFT_EYE_IDX);
+    const eR = computeEAR(lm, RIGHT_EYE_IDX);
+    const sharpness = Math.round(computeRegionLaplacianVariance(rgba, w, h, ocularBox) * 1.8);
+    const roiStats = computeRegionStats(rgba, w, h, box);
+    const yaw = computeYawMetrics(lm);
+
+    const bs = blendshapesList?.[f]?.categories || [];
+    const smileL = bs.find((c) => c.categoryName === 'mouthSmileLeft')?.score || 0;
+    const smileR = bs.find((c) => c.categoryName === 'mouthSmileRight')?.score || 0;
+    const smile = Math.round(((smileL + smileR) / 2) * 1000) / 1000;
+
+    const prayerOrSmile = isHeadDownOrPrayerPose(lm) || smile >= 0.45;
+    const earThreshold = prayerOrSmile ? EAR_CLOSED_ADAPTIVE : EAR_CLOSED_DEFAULT;
+    const faceEyesClosed = Math.min(eL, eR) < earThreshold;
+    const rankScore = (sharpness * sharpness) * yaw.frontalConfidence;
+
+    list.push({
+      x: box.x,
+      y: box.y,
+      w: box.w,
+      h: box.h,
+      sharpness,
+      frontalConfidence: yaw.frontalConfidence,
+      eyesClosed: faceEyesClosed,
+      earLeft: Math.round(eL * 1000) / 1000,
+      earRight: Math.round(eR * 1000) / 1000,
+      brightness: roiStats.brightness,
+      clipRatio: roiStats.clipRatio,
+      isCandid: yaw.isCandid,
+      smileScore: smile,
+      rankScore: Math.round(rankScore * 100) / 100
+    });
+  }
+  return list;
+}
+
+function runLandmarkerOnSurface(landmarker, surfaceCanvas, surfaceImgData) {
+  try {
+    return landmarker.detect(surfaceCanvas);
+  } catch (_) {
+    try {
+      return landmarker.detect(surfaceImgData);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/**
+ * Layer 3 Offline Fallback: Multi-Scale Integral Image Skin-Tone & Ocular/Feature Detector.
+ * Menggantikan flood-fill 96x96 agar tahan terhadap:
+ * - Wajah kecil di foto grup lebar (4%..45% frame)
+ * - Direct Flash highlight & low-light malam
+ * - Wajah yang bersentuhan dengan tangan/leher/hijab/kebaya/batik
+ */
+function detectFacesMultiScaleIntegral(rgba, w, h) {
+  const maxDim = 192;
+  const scale = Math.min(1, maxDim / Math.max(w, h));
+  const gw = Math.max(48, Math.round(w * scale));
+  const gh = Math.max(48, Math.round(h * scale));
+
+  const lumaGrid = new Float32Array(gw * gh);
+  const skinSat = new Int32Array((gw + 1) * (gh + 1));
+  const lumaSat = new Float64Array((gw + 1) * (gh + 1));
+  const gradSat = new Float64Array((gw + 1) * (gh + 1));
+
+  for (let gy = 0; gy < gh; gy++) {
+    const py = Math.min(h - 1, Math.floor(((gy + 0.5) / gh) * h));
+    for (let gx = 0; gx < gw; gx++) {
+      const px = Math.min(w - 1, Math.floor(((gx + 0.5) / gw) * w));
+      const idx = (py * w + px) * 4;
+      const r = rgba[idx];
+      const g = rgba[idx + 1];
+      const b = rgba[idx + 2];
+
+      const yVal = 0.299 * r + 0.587 * g + 0.114 * b;
+      const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+      const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+
+      const isClassicSkin = cb >= 73 && cb <= 132 && cr >= 130 && cr <= 180 && yVal >= 24 && yVal <= 250;
+      const isFlashSkin =
+        yVal >= 120 &&
+        r > 125 &&
+        g > 85 &&
+        b > 55 &&
+        r >= g &&
+        g >= b * 0.92 &&
+        (r - b) >= 12 &&
+        (r - b) <= 105 &&
+        cb >= 70 &&
+        cb <= 134 &&
+        cr >= 126 &&
+        cr <= 182;
+
+      const isSkin = (isClassicSkin || isFlashSkin) ? 1 : 0;
+      lumaGrid[gy * gw + gx] = yVal;
+
+      let grad = 0;
+      if (gx > 0 && gy > 0) {
+        const leftL = lumaGrid[gy * gw + (gx - 1)];
+        const topL = lumaGrid[(gy - 1) * gw + gx];
+        grad = Math.abs(yVal - leftL) + Math.abs(yVal - topL);
+      }
+
+      const satIdx = (gy + 1) * (gw + 1) + (gx + 1);
+      const topSat = gy * (gw + 1) + (gx + 1);
+      const leftSat = (gy + 1) * (gw + 1) + gx;
+      const diagSat = gy * (gw + 1) + gx;
+
+      skinSat[satIdx] = isSkin + skinSat[topSat] + skinSat[leftSat] - skinSat[diagSat];
+      lumaSat[satIdx] = yVal + lumaSat[topSat] + lumaSat[leftSat] - lumaSat[diagSat];
+      gradSat[satIdx] = grad + gradSat[topSat] + gradSat[leftSat] - gradSat[diagSat];
+    }
+  }
+
+  const querySat = (sat, x0, y0, x1, y1) => {
+    const cx0 = Math.max(0, Math.min(gw, x0));
+    const cy0 = Math.max(0, Math.min(gh, y0));
+    const cx1 = Math.max(cx0, Math.min(gw, x1));
+    const cy1 = Math.max(cy0, Math.min(gh, y1));
+    const stride = gw + 1;
+    return (
+      sat[cy1 * stride + cx1] -
+      sat[cy0 * stride + cx1] -
+      sat[cy1 * stride + cx0] +
+      sat[cy0 * stride + cx0]
+    );
+  };
+
+  const rawCandidates = [];
+  const scalesH = [0.055, 0.08, 0.115, 0.16, 0.22, 0.30, 0.40, 0.50];
+  const aspectRatios = [0.76, 0.90];
+
+  for (const normH of scalesH) {
+    const winH = Math.max(7, Math.round(normH * gh));
+    if (winH >= gh - 2) continue;
+
+    for (const ar of aspectRatios) {
+      const winW = Math.max(6, Math.round(winH * (w >= h ? ar * (h / w) : ar)));
+      const pixW = Math.max(6, Math.round((normH * gh * ar) * (gw / gh) * (h / w)));
+      const boxW = Math.max(6, Math.min(gw - 2, pixW));
+      const stepX = Math.max(2, Math.floor(boxW * 0.25));
+      const stepY = Math.max(2, Math.floor(winH * 0.25));
+
+      for (let y = 1; y + winH < gh * 0.90; y += stepY) {
+        const cyNorm = (y + winH * 0.5) / gh;
+        if (cyNorm > 0.84) continue;
+
+        for (let x = 1; x + boxW < gw - 1; x += stepX) {
+          // Area inti wajah (hindari tepi rambut/hijab)
+          const coreX0 = x + Math.floor(boxW * 0.18);
+          const coreX1 = x + Math.ceil(boxW * 0.82);
+          const coreY0 = y + Math.floor(winH * 0.14);
+          const coreY1 = y + Math.ceil(winH * 0.88);
+          const coreArea = Math.max(1, (coreX1 - coreX0) * (coreY1 - coreY0));
+          const coreSkin = querySat(skinSat, coreX0, coreY0, coreX1, coreY1) / coreArea;
+          if (coreSkin < 0.38) continue;
+
+          // Cek bagian tengah hidung/pipi harus lebih dominan kulit daripada tepi luar (pemisah dari leher/background)
+          const midX0 = x + Math.floor(boxW * 0.25);
+          const midX1 = x + Math.ceil(boxW * 0.75);
+          const midY0 = y + Math.floor(winH * 0.30);
+          const midY1 = y + Math.ceil(winH * 0.72);
+          const midArea = Math.max(1, (midX1 - midX0) * (midY1 - midY0));
+          const midSkin = querySat(skinSat, midX0, midY0, midX1, midY1) / midArea;
+          if (midSkin < 0.45) continue;
+
+          // Zona dahi, mata, pipi
+          const fhY0 = y + Math.floor(winH * 0.08);
+          const fhY1 = y + Math.max(fhY0 + 1, Math.floor(winH * 0.24));
+          const eyeY0 = y + Math.floor(winH * 0.24);
+          const eyeY1 = y + Math.max(eyeY0 + 1, Math.floor(winH * 0.48));
+          const chkY0 = y + Math.floor(winH * 0.52);
+          const chkY1 = y + Math.max(chkY0 + 1, Math.floor(winH * 0.74));
+
+          const bandX0 = x + Math.floor(boxW * 0.15);
+          const bandX1 = x + Math.ceil(boxW * 0.85);
+          const fhArea = Math.max(1, (bandX1 - bandX0) * (fhY1 - fhY0));
+          const eyeArea = Math.max(1, (bandX1 - bandX0) * (eyeY1 - eyeY0));
+          const chkArea = Math.max(1, (bandX1 - bandX0) * (chkY1 - chkY0));
+
+          const fhLuma = querySat(lumaSat, bandX0, fhY0, bandX1, fhY1) / fhArea;
+          const eyeLuma = querySat(lumaSat, bandX0, eyeY0, bandX1, eyeY1) / eyeArea;
+          const chkLuma = querySat(lumaSat, bandX0, chkY0, bandX1, chkY1) / chkArea;
+
+          const eyeGrad = querySat(gradSat, bandX0, eyeY0, bandX1, eyeY1) / eyeArea;
+          const chkGrad = querySat(gradSat, bandX0, chkY0, bandX1, chkY1) / chkArea;
+
+          const ocularDip = ((fhLuma + chkLuma) * 0.5) - eyeLuma;
+          // Tolak tekstur kain/brokat yang terlalu kasar merata di pipi tanpa fitur mata
+          if (chkGrad > eyeGrad * 1.48 && ocularDip < 2.0) continue;
+
+          const hasFacialFeature =
+            ocularDip >= 1.2 ||
+            (eyeGrad >= 5.5 && eyeGrad >= chkGrad * 0.88);
+          if (!hasFacialFeature) continue;
+
+          // Penalti jika seluruh kotak menyambung dengan area kulit sangat luas di bawahnya (tangan/dada)
+          const belowY0 = y + winH;
+          const belowY1 = Math.min(gh, belowY0 + Math.max(2, Math.floor(winH * 0.35)));
+          let nonSkinBelowBonus = 1.0;
+          if (belowY1 > belowY0) {
+            const belowArea = Math.max(1, (bandX1 - bandX0) * (belowY1 - belowY0));
+            const belowSkin = querySat(skinSat, bandX0, belowY0, bandX1, belowY1) / belowArea;
+            if (belowSkin > 0.78 && ocularDip < 2.5) {
+              nonSkinBelowBonus = 0.65;
+            }
+          }
+
+          const centerBonus = cyNorm >= 0.10 && cyNorm <= 0.68 ? 1.15 : 0.92;
+          const score =
+            (coreSkin * 40 + midSkin * 35 + Math.max(0, ocularDip) * 2.2 + Math.min(25, eyeGrad * 0.8)) *
+            nonSkinBelowBonus *
+            centerBonus;
+
+          rawCandidates.push({
+            x: x / gw,
+            y: y / gh,
+            w: boxW / gw,
+            h: winH / gh,
+            score
+          });
+        }
+      }
+    }
+  }
+
+  rawCandidates.sort((a, b) => b.score - a.score);
+  const picked = [];
+  for (const cand of rawCandidates) {
+    if (picked.length >= 16) break;
+    let overlaps = false;
+    for (const kept of picked) {
+      if (boxIoU(cand, kept) > 0.30) {
+        overlaps = true;
+        break;
+      }
+    }
+    if (!overlaps) {
+      const ocularBox = getOcularBandBox(cand);
+      const ocularSharp = Math.round(computeRegionLaplacianVariance(rgba, w, h, ocularBox) * 1.8);
+      const cheekSharp = Math.round(computeRegionLaplacianVariance(rgba, w, h, {
+        x: cand.x + cand.w * 0.2,
+        y: cand.y + cand.h * 0.55,
+        w: cand.w * 0.6,
+        h: cand.h * 0.22
+      }) * 1.8);
+
+      // Verifikasi resolusi penuh: pastikan area mata bukan kebaya/brokat datar atau noise acak
+      if (ocularSharp > 0 || cheekSharp > 0) {
+        picked.push({
+          x: Math.round(cand.x * 10000) / 10000,
+          y: Math.round(cand.y * 10000) / 10000,
+          w: Math.round(cand.w * 10000) / 10000,
+          h: Math.round(cand.h * 10000) / 10000,
+          sharpness: ocularSharp,
+          frontalConfidence: 0.72
+        });
+      }
+    }
+  }
+
+  return picked;
+}
+
+/**
+ * Still-Life & Ring Object Saliency (8x8 Grid):
+ * Menggabungkan ketajaman lokal, prioritas zona tengah-atas, kontras terhadap sel tetangga
+ * (menekan latar baju/batik yang bising merata), serta sorotan kilau cincin/perhiasan.
+ */
+function computeSaliency8x8(rgba, w, h) {
+  const cols = 8;
+  const rows = 8;
+  const cellW = 1 / cols;
+  const cellH = 1 / rows;
+  const sharpGrid = new Float64Array(cols * rows);
+  const brightGrid = new Float64Array(cols * rows);
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = { x: c * cellW, y: r * cellH, w: cellW, h: cellH };
+      sharpGrid[r * cols + c] = Math.round(computeRegionLaplacianVariance(rgba, w, h, cell) * 1.8);
+      const st = computeRegionStats(rgba, w, h, cell);
+      brightGrid[r * cols + c] = st.brightness;
+    }
+  }
+
+  const cells = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = c * cellW;
+      const y = r * cellH;
+      const cx = x + cellW * 0.5;
+      const cy = y + cellH * 0.5;
+      const rawSharp = sharpGrid[r * cols + c];
+      const cellBright = brightGrid[r * cols + c];
+
+      let nbSum = 0;
+      let nbCount = 0;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+            nbSum += sharpGrid[nr * cols + nc];
+            nbCount++;
+          }
+        }
+      }
+      const nbAvg = nbCount > 0 ? nbSum / nbCount : rawSharp;
+      // Sel yang menonjol lokal dibanding tetangganya (objek utama/cincin) mendapat bonus,
+      // sedangkan tekstur batik/baju yang tajam merata di banyak sel ditekan
+      const localContrastRatio = rawSharp / Math.max(40, nbAvg);
+      const isolationBoost = Math.max(0.75, Math.min(1.85, localContrastRatio));
+
+      let weight = 1.0;
+      if (cx >= 0.24 && cx <= 0.76 && cy >= 0.22 && cy <= 0.68) {
+        weight = 2.4;
+      } else if (cy > 0.74) {
+        weight = 0.38;
+      } else if (cx < 0.14 || cx > 0.86) {
+        weight = 0.65;
+      }
+
+      const sparkleBonus = (cellBright >= 135 && cellBright <= 235 && cx >= 0.25 && cx <= 0.75) ? 1.15 : 1.0;
+      const weightedScore = Math.round(rawSharp * weight * isolationBoost * sparkleBonus * 10) / 10;
+
+      cells.push({
+        x: Math.round(x * 10000) / 10000,
+        y: Math.round(y * 10000) / 10000,
+        w: Math.round(cellW * 10000) / 10000,
+        h: Math.round(cellH * 10000) / 10000,
+        sharpness: rawSharp,
+        score: weightedScore
+      });
+    }
+  }
+
+  cells.sort((a, b) => b.score - a.score);
+  return cells.slice(0, 3);
+}
+
+function computeDHash64(bitmap) {
+  const w = 9;
+  const h = 8;
+  const canvas = new OffscreenCanvas(w, h);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  const { data } = ctx.getImageData(0, 0, w, h);
+
+  let hex = '';
+  let nibble = 0;
+  let bitCount = 0;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w - 1; x++) {
+      const i1 = (y * w + x) * 4;
+      const i2 = (y * w + x + 1) * 4;
+      const l1 = 0.299 * data[i1] + 0.587 * data[i1 + 1] + 0.114 * data[i1 + 2];
+      const l2 = 0.299 * data[i2] + 0.587 * data[i2 + 1] + 0.114 * data[i2 + 2];
+
+      nibble = (nibble << 1) | (l1 > l2 ? 1 : 0);
+      bitCount++;
+      if (bitCount === 4) {
+        hex += nibble.toString(16);
+        nibble = 0;
+        bitCount = 0;
+      }
+    }
+  }
+  return hex;
+}
+
+function evaluateExposureAndStyle({ exposure, faceBrightness, faceClipRatio, facesDetected, isCandid, exifMeta }) {
+  const frameB = exposure.meanBrightness;
+  let finalIssue = exposure.exposureIssue;
+  let lightingTag = 'Natural Light';
+
+  if (frameB < 42 && faceBrightness >= 70 && faceBrightness <= 190) {
+    finalIssue = null;
+    lightingTag = 'Low-Key / Strobist';
+  } else if (frameB > 215 && faceBrightness <= 220 && faceClipRatio < 0.22) {
+    finalIssue = null;
+    lightingTag = 'High-Key / Studio';
+  } else if (exifMeta?.flashFired || (frameB < 90 && faceBrightness > frameB + 28)) {
+    lightingTag = 'Direct Flash';
+  }
+
+  if (facesDetected > 0 && !finalIssue) {
+    if (faceBrightness < 32) finalIssue = 'underexposed';
+    else if (faceBrightness > 236 && faceClipRatio > 0.35) finalIssue = 'overexposed';
+  }
+
+  const sw = String(exifMeta?.software || '').toLowerCase();
+  const isEditedVersion = /(lightroom|photoshop|snapseed|capture one|luminar|darktable|vsco|affinity)/i.test(sw);
+
+  let sceneTag = 'Scene / Detail';
+  if (isEditedVersion) {
+    sceneTag = 'Versi Edit';
+  } else if (facesDetected >= 3) {
+    sceneTag = 'Group / Event';
+  } else if (facesDetected === 1 || facesDetected === 2) {
+    sceneTag = isCandid ? 'Candid' : 'Portrait / Couple';
+  }
+
+  return {
+    exposureIssue: finalIssue,
+    lightingTag,
+    sceneTag,
+    isEditedVersion
+  };
+}
+
+function computeUnionBox(boxes) {
+  if (!boxes || !boxes.length) return null;
+  let minX = 1, minY = 1, maxX = 0, maxY = 0;
+  for (const b of boxes) {
+    if (b.x < minX) minX = b.x;
+    if (b.y < minY) minY = b.y;
+    if (b.x + b.w > maxX) maxX = b.x + b.w;
+    if (b.y + b.h > maxY) maxY = b.y + b.h;
+  }
+  const padX = Math.max(0.02, (maxX - minX) * 0.06);
+  const padY = Math.max(0.02, (maxY - minY) * 0.06);
+  const x = Math.max(0, minX - padX);
+  const y = Math.max(0, minY - padY);
+  const rx = Math.min(1, maxX + padX);
+  const ry = Math.min(1, maxY + padY);
+  return {
+    x: Math.round(x * 10000) / 10000,
+    y: Math.round(y * 10000) / 10000,
+    w: Math.round(Math.max(0.01, rx - x) * 10000) / 10000,
+    h: Math.round(Math.max(0.01, ry - y) * 10000) / 10000
+  };
+}
+
+async function decodeOrientedBitmap(blob) {
+  const opts = { imageOrientation: 'from-image' };
+  const decodeTask = (async () => {
+    try {
+      return await createImageBitmap(blob, opts);
+    } catch (_) {
+      try {
+        return await createImageBitmap(blob);
+      } catch (decodeErr) {
+        const err = new Error(decodeErr?.message || 'Browser gagal merender gambar');
+        err.isDecodeFailure = true;
+        throw err;
+      }
+    }
+  })();
+
+  const timeoutTask = new Promise((_, reject) => {
+    setTimeout(() => {
+      const err = new Error('Decode timeout > 15000ms');
+      err.isTimeout = true;
+      reject(err);
+    }, DECODE_TIMEOUT_MS);
+  });
+
+  return Promise.race([decodeTask, timeoutTask]);
+}
+
+async function analyzePhotoBuffer(msg) {
+  const { photoId, buffer, mimeType, exifMeta, isDuplicate } = msg;
+  const blob = new Blob([buffer], { type: mimeType || 'image/jpeg' });
+  const bitmap = await decodeOrientedBitmap(blob);
+
+  try {
+    const requestedDim = Math.max(768, Number(msg.aiAnalysisDim) || ANALYSIS_MAX_DIM);
+    const analysisMaxDim = Math.max(requestedDim, 1024);
+    const srcW = bitmap.width;
+    const srcH = bitmap.height;
+    const scale = Math.min(1, analysisMaxDim / Math.max(srcW, srcH));
+    const w = Math.max(16, Math.round(srcW * scale));
+    const h = Math.max(16, Math.round(srcH * scale));
+
+    const canvas = new OffscreenCanvas(w, h);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    const imageData = ctx.getImageData(0, 0, w, h);
+    const rgba = imageData.data;
+
+    const exposure = analyzeExposure(rgba, w, h);
+    const dHash = computeDHash64(bitmap);
+
+    const needsGammaLift =
+      exposure.meanBrightness < 96 ||
+      (exposure.meanBrightness < 130 && exposure.darkClipRatio > 0.24);
+    const gammaSurface = needsGammaLift ? buildGammaLiftedCanvas(rgba, w, h, 0.70) : null;
+    const detectRgba = gammaSurface ? gammaSurface.imageData.data : rgba;
+
+    let detectedFaces = [];
+    let detectionSource = 'none';
+
+    // Layer 1: MediaPipe Face Landmarker WASM (dengan Gamma-Lift & 2-Pass Wide-Group Crop)
+    const landmarker = await ensureFaceLandmarker();
+    if (landmarker) {
+      const primarySurface = gammaSurface || { canvas, imageData };
+      const res1 = runLandmarkerOnSurface(landmarker, primarySurface.canvas, primarySurface.imageData);
+      detectedFaces = extractMediaPipeFaces(
+        res1?.faceLandmarks,
+        res1?.faceBlendshapes,
+        rgba,
+        w,
+        h,
+        null
+      );
+
+      // Pass 2: Jika masih 0 wajah (atau foto landscape berpotensi grup jauh), pindai pita atas-tengah
+      if (detectedFaces.length === 0 || (w > h * 1.15 && detectedFaces.length <= 2)) {
+        const cropRect = { x: 0.02, y: 0.03, w: 0.96, h: 0.68 };
+        const cw = Math.max(320, Math.round(w * 1.25));
+        const ch = Math.max(240, Math.round(h * cropRect.h * 1.25));
+        const cropCanvas = new OffscreenCanvas(cw, ch);
+        const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
+        cropCtx.drawImage(
+          primarySurface.canvas,
+          cropRect.x * w,
+          cropRect.y * h,
+          cropRect.w * w,
+          cropRect.h * h,
+          0,
+          0,
+          cw,
+          ch
+        );
+        const cropImgData = cropCtx.getImageData(0, 0, cw, ch);
+        const res2 = runLandmarkerOnSurface(landmarker, cropCanvas, cropImgData);
+        const pass2Faces = extractMediaPipeFaces(
+          res2?.faceLandmarks,
+          res2?.faceBlendshapes,
+          rgba,
+          w,
+          h,
+          cropRect
+        );
+        for (const pf of pass2Faces) {
+          const dup = detectedFaces.some((ef) => boxIoU(ef, pf) > 0.35);
+          if (!dup) detectedFaces.push(pf);
+        }
+      }
+
+      if (detectedFaces.length > 0) {
+        detectionSource = 'mediapipe';
+      }
+    }
+
+    // Layer 2: Native Browser FaceDetector API (bila MediaPipe gagal / 0 wajah)
+    if (detectedFaces.length === 0) {
+      const nativeDet = getNativeFaceDetector();
+      if (nativeDet) {
+        try {
+          const nativeRes = await nativeDet.detect(gammaSurface ? gammaSurface.canvas : canvas);
+          if (Array.isArray(nativeRes) && nativeRes.length > 0) {
+            detectionSource = 'native';
+            for (const nf of nativeRes) {
+              const bb = nf.boundingBox;
+              if (!bb || bb.width <= 0 || bb.height <= 0) continue;
+              const box = {
+                x: Math.max(0, bb.x / w),
+                y: Math.max(0, bb.y / h),
+                w: Math.min(1, bb.width / w),
+                h: Math.min(1, bb.height / h)
+              };
+              const ocularBox = getOcularBandBox(box);
+              const sharpness = Math.round(computeRegionLaplacianVariance(rgba, w, h, ocularBox) * 1.8);
+              const roiStats = computeRegionStats(rgba, w, h, box);
+              const frontalConfidence = 0.85;
+              const rankScore = (sharpness * sharpness) * frontalConfidence;
+              detectedFaces.push({
+                x: box.x,
+                y: box.y,
+                w: box.w,
+                h: box.h,
+                sharpness,
+                frontalConfidence,
+                eyesClosed: false,
+                earLeft: null,
+                earRight: null,
+                brightness: roiStats.brightness,
+                clipRatio: roiStats.clipRatio,
+                isCandid: false,
+                smileScore: null,
+                rankScore: Math.round(rankScore * 100) / 100
+              });
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    // Layer 3: Multi-Scale Integral Image Skin-Tone & Ocular/Feature Finder murni JS offline
+    if (detectedFaces.length === 0) {
+      const ycbcrFaces = detectFacesMultiScaleIntegral(detectRgba, w, h);
+      if (ycbcrFaces.length > 0) {
+        detectionSource = 'ycbcr';
+        for (const yf of ycbcrFaces) {
+          const ocularBox = getOcularBandBox(yf);
+          const realSharpness = Math.round(computeRegionLaplacianVariance(rgba, w, h, ocularBox) * 1.8);
+          const roiStats = computeRegionStats(rgba, w, h, yf);
+          const rankScore = (realSharpness * realSharpness) * yf.frontalConfidence;
+          detectedFaces.push({
+            x: yf.x,
+            y: yf.y,
+            w: yf.w,
+            h: yf.h,
+            sharpness: realSharpness,
+            frontalConfidence: yf.frontalConfidence,
+            eyesClosed: false,
+            earLeft: null,
+            earRight: null,
+            brightness: roiStats.brightness,
+            clipRatio: roiStats.clipRatio,
+            isCandid: false,
+            smileScore: null,
+            rankScore: Math.round(rankScore * 100) / 100
+          });
+        }
+      }
+    }
+
+    const facesDetected = detectedFaces.length;
+    let sceneType = 'object';
+    if (facesDetected === 1) sceneType = 'solo';
+    else if (facesDetected === 2) sceneType = 'couple';
+    else if (facesDetected >= 3) sceneType = 'group';
+
+    let earLeft = null;
+    let earRight = null;
+    let smileScore = null;
+    let faceBox = null;
+    let faceBoxes = [];
+    let groupBoundingBox = null;
+    let focusHotspots = [];
+    let eyesClosed = false;
+    let isCandid = false;
+    let blurScore = 0;
+    let faceBrightness = exposure.meanBrightness;
+    let faceClipRatio = exposure.brightClipRatio;
+    let isFallbackHotspot = false;
+
+    if (facesDetected > 0) {
+      detectedFaces.sort((a, b) => b.rankScore - a.rankScore);
+      faceBoxes = detectedFaces.map((fc) => ({
+        x: fc.x,
+        y: fc.y,
+        w: fc.w,
+        h: fc.h,
+        sharpness: fc.sharpness,
+        frontalConfidence: fc.frontalConfidence,
+        eyesClosed: fc.eyesClosed,
+        earLeft: fc.earLeft,
+        earRight: fc.earRight,
+        rankScore: fc.rankScore
+      }));
+
+      const primaryFaceBox = detectedFaces[0];
+      faceBox = {
+        x: primaryFaceBox.x,
+        y: primaryFaceBox.y,
+        w: primaryFaceBox.w,
+        h: primaryFaceBox.h
+      };
+
+      if (facesDetected >= 3) {
+        const maxFaceH = Math.max(...detectedFaces.map((fc) => fc.h));
+        const coreSubjects = detectedFaces.filter((fc) => fc.h >= maxFaceH * 0.45);
+        const corePool = coreSubjects.length > 0 ? coreSubjects : detectedFaces;
+
+        const coreSharpSum = corePool.reduce((acc, fc) => acc + fc.sharpness, 0);
+        blurScore = Math.round(coreSharpSum / corePool.length);
+
+        const openCount = corePool.filter((fc) => !fc.eyesClosed).length;
+        const openRatio = openCount / corePool.length;
+        eyesClosed = facesDetected >= 4 ? openRatio < 0.80 : openCount < corePool.length;
+        groupBoundingBox = computeUnionBox(corePool);
+      } else {
+        blurScore = primaryFaceBox.sharpness;
+        eyesClosed = primaryFaceBox.eyesClosed;
+        if (facesDetected === 2) {
+          groupBoundingBox = computeUnionBox(detectedFaces);
+        }
+      }
+
+      faceBrightness = primaryFaceBox.brightness;
+      faceClipRatio = primaryFaceBox.clipRatio;
+      earLeft = primaryFaceBox.earLeft;
+      earRight = primaryFaceBox.earRight;
+      isCandid = primaryFaceBox.isCandid;
+      smileScore = primaryFaceBox.smileScore;
+    } else {
+      isFallbackHotspot = true;
+      focusHotspots = computeSaliency8x8(rgba, w, h);
+      const topSpot = focusHotspots[0] || { x: 0.25, y: 0.25, w: 0.125, h: 0.125, sharpness: 0, score: 0 };
+      faceBox = { x: topSpot.x, y: topSpot.y, w: topSpot.w, h: topSpot.h, isFallbackHotspot: true };
+      faceBoxes = focusHotspots.map((spot) => ({
+        x: spot.x,
+        y: spot.y,
+        w: spot.w,
+        h: spot.h,
+        sharpness: spot.sharpness,
+        eyesClosed: false,
+        earLeft: null,
+        earRight: null,
+        rankScore: spot.score,
+        isFallbackHotspot: true
+      }));
+      blurScore = topSpot.sharpness;
+      const hotspotStats = computeRegionStats(rgba, w, h, topSpot);
+      faceBrightness = hotspotStats.brightness;
+      faceClipRatio = hotspotStats.clipRatio;
+    }
+
+    const styleEval = evaluateExposureAndStyle({
+      exposure,
+      faceBrightness,
+      faceClipRatio,
+      facesDetected,
+      isCandid,
+      exifMeta
+    });
+
+    const effectiveBlurThreshold = sceneType === 'group' ? 1170 : (sceneType === 'object' ? 1200 : 1500);
+    const isBlurry = blurScore < effectiveBlurThreshold;
+    let aiCategory = 'passed';
+    if (eyesClosed) {
+      aiCategory = 'eyes_closed';
+    } else if (isBlurry) {
+      aiCategory = 'blurry';
+    } else if (styleEval.exposureIssue) {
+      aiCategory = 'exposure';
+    }
+
+    return {
+      photoId,
+      analysisVersion: ANALYSIS_VERSION,
+      width: srcW,
+      height: srcH,
+      facesDetected,
+      detectionSource,
+      needsMainThreadVerify: !landmarker && facesDetected === 0,
+      sceneType,
+      isFallbackHotspot,
+      faceBox,
+      faceBoxes,
+      groupBoundingBox,
+      focusHotspots,
+      earLeft,
+      earRight,
+      smileScore,
+      blurScore,
+      brightness: faceBrightness,
+      frameBrightness: exposure.meanBrightness,
+      faceClipRatio,
+      eyesClosed,
+      exposureIssue: styleEval.exposureIssue,
+      lightingTag: styleEval.lightingTag,
+      sceneTag: styleEval.sceneTag,
+      isEditedVersion: styleEval.isEditedVersion,
+      exifMeta: exifMeta || {},
+      isCorrupt: false,
+      isDuplicate: Boolean(isDuplicate),
+      dHash,
+      aiCategory
+    };
+  } finally {
+    bitmap.close();
+  }
+}
+
+self.onmessage = async (ev) => {
+  const msg = ev.data;
+  if (!msg || msg.type !== 'ANALYZE') return;
+
+  try {
+    const analysis = await analyzePhotoBuffer(msg);
+    self.postMessage({ type: 'RESULT', ok: true, result: analysis });
+  } catch (err) {
+    const genuineCorrupt = Boolean(err?.isDecodeFailure);
+    self.postMessage({
+      type: 'RESULT',
+      ok: false,
+      photoId: msg.photoId,
+      isCorrupt: genuineCorrupt,
+      isTimeout: Boolean(err?.isTimeout),
+      error: err?.message || 'Analisis AI dilewati'
+    });
+  }
+};

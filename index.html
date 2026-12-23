@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com blob: data:; object-src 'none'; base-uri 'self';">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,8 +14,8 @@
 <link rel="apple-touch-icon" id="appTouchIcon" href="./assets/icon-192.png">
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart Log &amp; Studio Suite V2</title>
-<script src="./vendor/chart.umd.min.js?v=5.2.15"></script>
-<link rel="stylesheet" href="./css/app.css?v=5.2.15">
+<script src="./vendor/chart.umd.min.js?v=5.4.9"></script>
+<link rel="stylesheet" href="./css/app.css?v=5.4.9">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -101,15 +103,16 @@ window.goSortirSmooth = function(e) {
 <div class="notif-stack" id="nstack" aria-live="polite"></div>
 
 <script src="./js/device-profiler.js"></script>
+<script src="./js/storage-meter.js?v=5.4.9"></script>
 <script src="./js/defaults.js"></script>
 <script src="./js/calc-engine.js"></script>
 <script src="./js/canvas-export.js"></script>
-<script src="./js/ai-assistant.js?v=5.2.15"></script>
-<script src="./js/app-sync.js?v=5.2.15"></script>
-<script src="./js/app-views-core.js?v=5.2.15"></script>
-<script src="./js/app-views-tools.js?v=5.2.15"></script>
-<script src="./js/app-events.js?v=5.2.15"></script>
-<script src="./js/app-diag.js?v=5.2.15"></script>
+<script src="./js/ai-assistant.js?v=5.4.9"></script>
+<script src="./js/app-sync.js?v=5.4.9"></script>
+<script src="./js/app-views-core.js?v=5.4.9"></script>
+<script src="./js/app-views-tools.js?v=5.4.9"></script>
+<script src="./js/app-events.js?v=5.4.9"></script>
+<script src="./js/app-diag.js?v=5.4.9"></script>
 <script>
 (()=>{
 'use strict';
@@ -117,9 +120,10 @@ const Validate = {
   num(v, min=0, max=1e12, def=0) { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; },
   str(v, max=300) { return String(v == null ? '' : v).replace(/[\u0000-\u001F]/g, '').trim().slice(0, max); },
   url(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\//i.test(s) ? s : ''; },
+  gasUrl(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '5.2.15';
+const APP_VERSION = '5.4.9';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -269,7 +273,7 @@ const parseRp = s => {
   return parseInt(str.replace(/[^0-9]/g, ''), 10) || 0;
 };
 const pct = n => ((+n || 0) * 100).toFixed(1).replace(/\.0$/, '') + '%';
-const tm = (t, lang='id') => new Date(t).toLocaleString(lang==='en'?'en-US':'id-ID', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
+const tm = (t, lang='id') => new Date(t).toLocaleString(lang==='en'?'en-US':'id-ID', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12: (typeof S !== 'undefined' && S.cfg && S.cfg.timeFormat === '12h')});
 
 const IC = {
   home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -499,7 +503,8 @@ let AI_MSGS = [{ role:'bot', text:'Halo! Saya Smart Assistant berbasis data bisn
 const kpFromDate = iso => { const [y,m,d] = (iso || localDateStr()).split('-'); const pfx = ((typeof S !== 'undefined' && S.cfg && S.cfg.invPrefix) ? String(S.cfg.invPrefix).trim() : 'KP-') || 'KP-'; return `${pfx}${d}${m}${y.slice(2)}`; };
 const fmtInvDate = iso => { if(!iso) return '-'; const dt = new Date(iso + 'T00:00:00'); return isNaN(dt) ? iso : dt.toLocaleDateString(S.lang==='en'?'en-US':'id-ID',{day:'2-digit',month:'short',year:'numeric'}); };
 function defaultInv() {
-  const today = localDateStr(), due = localDateStr(new Date(Date.now()+86400000*3));
+  const _dd = (typeof S !== 'undefined' && S.cfg && S.cfg.dueDays != null) ? Math.min(90, Math.max(0, Math.round(+S.cfg.dueDays))) : 7;
+  const today = localDateStr(), due = localDateStr(new Date(Date.now()+86400000*_dd));
   const customQ = (typeof S !== 'undefined' && S.cfg && S.cfg.invQuote) ? String(S.cfg.invQuote).trim() : '';
   return { no:kpFromDate(today), date:today, due, clientName:'', clientWa:'', clientIg:'', clientAddr:'', discount:0, dp:0, items:[], quote: customQ || `Terima kasih atas kepercayaan Anda kepada ${S.vendor.name} untuk mengabadikan momen berharga ini. Salam hangat, Tim ${S.vendor.name}.` };
 }
@@ -557,7 +562,7 @@ let LAST_SAVED_AT = Date.now();
 function updateSaveBadge(saving=false) {
   const b = $('#saveBadge'); if (!b) return;
   b.classList.toggle('saving', saving);
-  const tStr = new Date(LAST_SAVED_AT).toLocaleTimeString(S.lang==='en'?'en-US':'id-ID',{hour:'2-digit',minute:'2-digit'});
+  const tStr = new Date(LAST_SAVED_AT).toLocaleTimeString(S.lang==='en'?'en-US':'id-ID',{hour:'2-digit',minute:'2-digit',hour12:(S.cfg && S.cfg.timeFormat === '12h')});
   b.textContent = saving ? L('Menyimpan...','Saving...') : `● ${L('Tersimpan','Saved')} ${tStr}`;
 
   syncMobileIslandState(saving);
@@ -960,7 +965,7 @@ function syncLaunchScreenVisuals() {
 }
 function firePreWarmPing() {
   try {
-    const gu = S && S.cfg && Validate.url(S.cfg.gasUrl);
+    const gu = S && S.cfg && Validate.gasUrl(S.cfg.gasUrl);
     if (gu && navigator.onLine && !isCanvasSandbox()) {
       fetch(gu + (gu.includes('?') ? '&' : '?') + 'action=PING', { method: 'GET', mode: 'no-cors' }).catch(() => {});
     }
@@ -1626,34 +1631,55 @@ function copyDiagReport(...args) { return diagApi.copyDiagReport(...args); }
 load();
 try {
   const usp = new URLSearchParams(location.search);
-  const gParam = Validate.url(usp.get('gas'));
+  const gParam = Validate.gasUrl(usp.get('gas'));
   const rParam = (usp.get('role') || '').toLowerCase();
   const pParam = (usp.get('sessionId') || usp.get('pid') || '').trim();
   const kParam = (usp.get('key') || '').trim();
   const cParam = (usp.get('client') || '').trim();
-  if (pParam) { ACTIVE_PID = pParam; ACTIVE_KEY = kParam; if (!rParam) S.roleMode = 'client'; }
   const vParam = (usp.get('view') || usp.get('v') || '').trim();
-  if (cParam) { ACTIVE_CLIENT_ID = cParam; if (!rParam) S.roleMode = 'client'; }
+  const CLIENT_ALLOWED_BOOT = new Set(['home', 'catalog', 'sched', 'inv', 'ai', 'help']);
+  if (pParam) { ACTIVE_PID = pParam; ACTIVE_KEY = kParam; if (!rParam || rParam !== 'owner') S.roleMode = 'client'; }
+  if (cParam) { ACTIVE_CLIENT_ID = cParam; if (!rParam || rParam !== 'owner') S.roleMode = 'client'; }
   const hasOwnerAuth = sessionStorage.getItem('sl_owner_authed') === '1';
-  if (rParam === 'client') {
-    S.roleMode = 'client';
-    if (!hasOwnerAuth) {
+  const hasOwnerPinLock = !!(S.ownerPin || S.ownerPinHash);
+  // Anti-privilege escalation: ?role=owner never unlocks Owner without an authenticated session
+  if (rParam === 'client' || pParam || cParam || (rParam === 'owner' && !hasOwnerAuth && hasOwnerPinLock)) {
+    if (!hasOwnerAuth || rParam === 'client' || pParam || cParam) {
+      S.roleMode = 'client';
       IS_PUBLIC_BIO_MODE = true;
+      try { sessionStorage.setItem('sl_bio_mode', '1'); sessionStorage.removeItem('sl_last_view'); sessionStorage.removeItem('sl_owner_authed'); } catch (_) {}
       S.jobs = []; S.logs = []; S.tasks = []; S.invoices = []; S.gearOwned = []; S.overhead = []; S.trash = []; S.ownerPin = ''; S.ownerPinHash = '';
       if (S.cfg) { S.cfg.appToken = ''; S.cfg.geminiKey = ''; }
+      S.lang = (S.cfg && S.cfg.clientLang === 'en') ? 'en' : 'id';
       try {
         const bui = JSON.parse(sessionStorage.getItem('sl_bio_ui') || 'null');
         if (bui) { if (bui.theme) S.theme = bui.theme; if (bui.lang) S.lang = bui.lang; }
       } catch (_) {}
     }
   } else if (!isClient()) {
-    sessionStorage.setItem('sl_owner_authed', '1');
+    try { sessionStorage.removeItem('sl_bio_mode'); sessionStorage.setItem('sl_owner_authed', '1'); } catch (_) {}
   }
-  if (vParam) V = vParam;
-  else { try { const lv = JSON.parse(sessionStorage.getItem('sl_last_view') || 'null'); if (lv && lv.V) { V = lv.V; if (lv.CALC_TAB) CALC_TAB = lv.CALC_TAB; if (lv.SET_TAB) SET_TAB = lv.SET_TAB; if (typeof lv.SET_MOB_OPEN === 'boolean') SET_MOB_OPEN = lv.SET_MOB_OPEN; } } catch (e) {} }
-  const tParam = (usp.get('tok') || '').trim();
-  if (tParam && !IS_PUBLIC_BIO_MODE) { S.cfg.appToken = tParam; save(); }
+  if (isClient() || IS_PUBLIC_BIO_MODE) {
+    try { sessionStorage.removeItem('sl_last_view'); } catch (_) {}
+    const candV = CLIENT_ALLOWED_BOOT.has(vParam) ? vParam : 'home';
+    V = (candV === 'inv' && !ACTIVE_PID) ? 'home' : candV;
+  } else {
+    if (vParam) V = vParam;
+    else { try { const lv = JSON.parse(sessionStorage.getItem('sl_last_view') || 'null'); if (lv && lv.V) { V = lv.V; if (lv.CALC_TAB) CALC_TAB = lv.CALC_TAB; if (lv.SET_TAB) SET_TAB = lv.SET_TAB; if (typeof lv.SET_MOB_OPEN === 'boolean') SET_MOB_OPEN = lv.SET_MOB_OPEN; } } catch (e) {} }
+  }
+  // ?tok= is permanently blocked from URL for security (never persisted to S.cfg.appToken)
   if (gParam) { S.cfg.gasUrl = gParam; if (!IS_PUBLIC_BIO_MODE) save(rParam==='client' ? '' : 'pair_url'); }
+  // Clean sensitive query params from address bar while keeping ACTIVE_PID/ACTIVE_KEY in memory
+  try {
+    if (/^https?:$/i.test(location.protocol) && window.history && history.replaceState) {
+      let dirtyUrl = false;
+      ['tok', 'gas', 'key', 'role'].forEach(pk => { if (usp.has(pk)) { usp.delete(pk); dirtyUrl = true; } });
+      if (dirtyUrl) {
+        const cleanQs = usp.toString();
+        history.replaceState(null, '', location.pathname + (cleanQs ? '?' + cleanQs : '') + location.hash);
+      }
+    }
+  } catch (_) {}
   // gasUrl configured privately by owner in Settings -> Data & Cloud (never hardcoded in public repo)
 } catch (e) {}
 if (!S.seeded && !S.jobs.length && !S.logs.length) seedInitialData();

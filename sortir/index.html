@@ -1,0 +1,1725 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com blob: data:; object-src 'none'; base-uri 'self';">
+<meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sortir Foto · Smart Log</title>
+  <link id="appFavicon" rel="icon" href="data:,">
+  <script>
+    (function(){
+      try {
+        var raw = localStorage.getItem('smartlog.v4.unified');
+        if (raw) {
+          var d = JSON.parse(raw);
+          if (typeof d === 'string') d = JSON.parse(d);
+          var acc = d && d.cfg && d.cfg.acc;
+          if (acc && /^#[0-9a-f]{3,8}$/i.test(acc.trim())) {
+            var h = acc.trim().slice(1);
+            if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+            var r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+            var root = document.documentElement.style;
+            root.setProperty('--accent', acc.trim());
+            root.setProperty('--accent-soft', 'rgba(' + r + ',' + g + ',' + b + ',0.18)');
+          }
+          var th = (d && d.theme === 'light') ? 'light' : ((d && d.theme === 'system' && window.matchMedia && !window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'light' : 'dark');
+          if (th === 'light') document.documentElement.setAttribute('data-theme', 'light');
+          else document.documentElement.removeAttribute('data-theme');
+          if (d && (d.lang === 'en' || d.lang === 'id')) document.documentElement.lang = d.lang;
+          var cfg = d && d.cfg ? d.cfg : {};
+          var brObj = d && (d.brand || cfg.brand) || null;
+          var isDefNm = function(s) { return !s || /^smart\s*log(\s*studio)?$/i.test(String(s).trim()); };
+          var brandName = (!isDefNm(cfg.brandName) ? cfg.brandName : (!isDefNm(brObj && brObj.title) ? brObj.title : (!isDefNm(cfg.tabTitle) ? cfg.tabTitle : (cfg.brandName || (brObj && brObj.title) || cfg.tabTitle || 'Smart Log')))).trim() || 'Smart Log';
+          window._slBrandName = brandName;
+          var tIcon = cfg.tabIcon || 'none';
+          var accCol = (acc && /^#[0-9a-f]{3,8}$/i.test(acc.trim())) ? acc.trim() : '#6a47e0';
+          var ini = brandName.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase() || 'SL';
+          var favEl = document.getElementById('appFavicon');
+          if (favEl && tIcon !== 'none') {
+            var svgCam = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="'+accCol+'"/><path d="M18 23h7l3-4h8l3 4h7a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V27a4 4 0 0 1 4-4z" fill="none" stroke="#fff" stroke-width="3.5"/><circle cx="32" cy="36" r="7" fill="none" stroke="#fff" stroke-width="3.5"/></svg>');
+            var svgIni = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="'+accCol+'"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-weight="800" font-size="26">'+ini+'</text></svg>');
+            var br = cfg.brand || {};
+            var logoSrc = (br.mode === 'upload' && br.customDataUrl) ? br.customDataUrl : '';
+            if (tIcon === 'cam') favEl.setAttribute('href', svgCam);
+            else if (tIcon === 'initials') favEl.setAttribute('href', svgIni);
+            else if (tIcon === 'logo') {
+              if (!logoSrc) favEl.setAttribute('href', svgCam);
+              else {
+                var fim = new Image();
+                fim.onload = function() {
+                  try {
+                    var smp = document.createElement('canvas'); smp.width = 16; smp.height = 16;
+                    var sctx = smp.getContext('2d'); sctx.drawImage(fim, 0, 0, 16, 16);
+                    var px = sctx.getImageData(0, 0, 16, 16).data;
+                    var lumSum = 0, opq = 0;
+                    for (var i = 0; i < px.length; i += 4) {
+                      if (px[i + 3] > 32) { lumSum += (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]); opq++; }
+                    }
+                    var avgLum = opq ? (lumSum / opq) : 200;
+                    var cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+                    var ctx = cv.getContext('2d');
+                    ctx.save();
+                    if (typeof ctx.roundRect === 'function') { ctx.beginPath(); ctx.roundRect(2, 2, 60, 60, 14); ctx.clip(); }
+                    ctx.fillStyle = avgLum < 105 ? '#f8fafc' : '#18181f';
+                    ctx.fillRect(0, 0, 64, 64);
+                    var pad = 7, box = 64 - pad * 2;
+                    var sc = Math.min(box / Math.max(1, fim.width), box / Math.max(1, fim.height));
+                    var dw = Math.max(1, Math.round(fim.width * sc)), dh = Math.max(1, Math.round(fim.height * sc));
+                    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(fim, Math.round((64 - dw) / 2), Math.round((64 - dh) / 2), dw, dh);
+                    ctx.restore();
+                    var favPng = cv.toDataURL('image/png');
+                    window._favIconKey = logoSrc;
+                    window._favIconPng = favPng;
+                    favEl.setAttribute('href', favPng);
+                  } catch (e2) {}
+                };
+                fim.src = logoSrc;
+              }
+            }
+          }
+          if (brandName && !/^smart\s*log$/i.test(brandName)) document.title = 'Sortir Foto · ' + brandName;
+          document.addEventListener('DOMContentLoaded', function() {
+            var bEl = document.getElementById('sortirBackBtn');
+            var bLbl = document.getElementById('sortirBackLabel');
+            if (bLbl) bLbl.textContent = brandName;
+            if (bEl) bEl.setAttribute('title', 'Kembali ke ' + brandName);
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #181a20;
+  --panel: #21242c;
+  --panel-2: #2a2e38;
+  --panel-hover: #323744;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #7c3aed;
+  --accent-soft: rgba(124, 58, 237, 0.18);
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.16);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --rose: #f43f5e;
+  --rose-soft: rgba(244, 63, 94, 0.16);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f4f6;
+  --panel: #ffffff;
+  --panel-2: #f0f1f5;
+  --panel-hover: #e5e7eb;
+  --border: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text: #111827;
+  --muted: #525866;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+select option { background: var(--panel); color: var(--text); }
+button { cursor: pointer; border: 0; background: none; }
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  animation: pageEnter .24s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* Topbar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color .16s, color .16s, background .16s;
+}
+.back-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--panel-hover); }
+
+.title-wrap { min-width: 0; }
+.title-wrap h1 {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.title-wrap p {
+  margin: 1px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 460px;
+}
+
+.trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #6ee7b7;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  transition: background .15s, border-color .15s, transform .12s;
+  white-space: nowrap;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+.btn:hover:not(:disabled) { background: var(--panel-hover); border-color: var(--border-strong); }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); border-color: transparent; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #6d28d9; }
+.btn-emerald { background: var(--emerald); border-color: transparent; color: #042f2e; font-weight: 700; }
+.btn-emerald:hover:not(:disabled) { background: #059669; color: #fff; }
+.btn-danger { background: var(--rose-soft); border-color: rgba(244, 63, 94, 0.35); color: #fda4af; }
+.btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.26); color: #fff; }
+.btn-sm { min-height: 33px; padding: 0 11px; font-size: 12px; }
+.btn.active-toggle { background: var(--accent-soft); border-color: var(--accent); color: #ddd6fe; }
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.filter-tabs::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: transform .15s cubic-bezier(0.22,1,0.36,1), opacity .15s ease, background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.tab-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #ddd6fe; }
+.tab-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.tab-btn.active .tab-count { background: var(--accent); color: #fff; }
+
+.toolbar-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+.stage-select {
+  color-scheme: dark;
+  min-height: 33px;
+  padding: 0 32px 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #202024 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23d4d4d8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center / 13px 13px !important;
+  color: #f4f4f5 !important;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+}
+.stage-select:hover { border-color: var(--accent); }
+.stage-select option { background-color: #18181b; color: #f4f4f5; }
+
+/* Session Resume Re-Link Banner */
+.relink-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(124, 58, 237, 0.12));
+  border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.relink-banner.hidden { display: none; }
+.relink-banner-msg {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  color: #fde68a;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+.relink-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.relink-ttl-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--mu, #cbd5e1);
+}
+.relink-ttl-select {
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(15, 23, 42, 0.65);
+  color: #f8fafc;
+  font: 600 11.5px/1 inherit;
+  cursor: pointer;
+}
+
+/* Batch Bar & Sensitivity Panel */
+.sub-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 20px;
+  background: #121216;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.sub-bar.hidden { display: none; }
+
+.sensitivity-panel {
+  padding: 12px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sensitivity-panel.hidden { display: none; }
+.sens-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+}
+.sens-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sens-field-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text);
+  font-weight: 600;
+}
+.sens-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.preset-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* Workspace */
+.workspace {
+  position: relative;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px 20px 80px;
+}
+
+.empty-state {
+  max-width: 640px;
+  margin: 28px auto;
+  padding: 28px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+.empty-state.hidden { display: none; }
+.empty-icon-wrap {
+  width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 14px;
+  background: var(--accent-soft); border: 1px solid rgba(124, 58, 237, 0.35);
+  color: #c4b5fd; display: grid; place-items: center;
+}
+.empty-state h2 { margin: 0 0 8px; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 19px; font-weight: 800; }
+.empty-state p { margin: 0 auto 20px; max-width: 460px; color: var(--muted); font-size: 13px; }
+.empty-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 20px; text-align: left; }
+.spec-card { padding: 12px 13px; border-radius: var(--radius-md); background: var(--panel-2); border: 1px solid var(--border); }
+.spec-card strong { display: flex; align-items: center; gap: 6px; font-size: 12.5px; margin-bottom: 4px; }
+.spec-card span { display: block; font-size: 11.5px; color: var(--muted); }
+
+/* Virtualized Grid */
+.vgrid-viewport { position: relative; width: 100%; }
+.vgrid-viewport.hidden { display: none; }
+.vgrid-canvas { position: relative; width: 100%; }
+.vgrid-window { position: absolute; left: 0; right: 0; display: grid; gap: 14px; }
+
+.photo-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  transition: border-color .15s, box-shadow .15s, opacity .15s;
+}
+.photo-card.stagger-in {
+  animation: cardReveal .26s cubic-bezier(.22, 1, .36, 1) both;
+}
+.photo-card:hover { border-color: var(--border-strong); }
+.photo-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 10px 24px rgba(124, 58, 237, 0.28); }
+.photo-card.is-picked { border-color: rgba(16, 185, 129, 0.58); }
+.photo-card.is-rejected { opacity: 0.5; }
+
+/* Wadah Preview Proporsional untuk Portrait & Landscape tanpa terpotong */
+.photo-thumb-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #0d0d10;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.photo-thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.thumb-skeleton {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.12); border-top-color: var(--accent);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.badge-top-left {
+  position: absolute; top: 8px; left: 8px;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+.badge-pass { background: rgba(16, 185, 129, 0.9); color: #042f2e; }
+.badge-picked { background: rgba(16, 185, 129, 0.95); color: #042f2e; }
+.badge-best { background: rgba(124, 58, 237, 0.92); color: #fff; }
+.badge-warn { background: rgba(245, 158, 11, 0.92); color: #1c1917; }
+.badge-rej { background: rgba(244, 63, 94, 0.9); color: #fff; }
+
+.badge-raw {
+  position: absolute; top: 8px; right: 8px;
+  padding: 2px 6px; border-radius: 6px;
+  background: rgba(9, 9, 11, 0.82); border: 1px solid var(--border-strong);
+  font-size: 10px; font-weight: 700; color: #d4d4d8; text-transform: uppercase;
+}
+
+.card-check-btn {
+  position: absolute; bottom: 8px; right: 8px; z-index: 3;
+  width: 26px; height: 26px; border-radius: 8px;
+  background: rgba(9, 9, 11, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: transparent;
+  display: grid; place-items: center;
+  backdrop-filter: blur(6px);
+  transition: transform .14s cubic-bezier(0.22,1,0.36,1), opacity .14s ease, background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.card-check-btn:hover { border-color: var(--accent); background: rgba(24, 24, 27, 0.92); }
+.card-check-btn.checked {
+  background: var(--accent);
+  border-color: #ddd6fe;
+  color: #fff;
+}
+.card-check-btn > svg { pointer-events: none; }
+
+.photo-meta { padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; }
+.photo-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.photo-metrics {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.photo-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.act-btn {
+  flex: 1; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel-2); color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  font-size: 11.5px; font-weight: 600; touch-action: manipulation; transition: transform .14s cubic-bezier(0.22,1,0.36,1), opacity .14s ease, background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.act-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.act-btn.on-pick { background: var(--emerald-soft); border-color: var(--emerald); color: #6ee7b7; }
+.act-btn.on-reject { background: var(--rose-soft); border-color: var(--rose); color: #fda4af; }
+
+/* Shortcut Bar */
+.shortcut-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 20px; background: rgba(24, 24, 27, 0.94); backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);
+}
+.kbd-list { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.kbd-item { display: inline-flex; align-items: center; gap: 5px; }
+kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 1px solid var(--border-strong); color: var(--text); font-size: 11px; font-weight: 700; }
+
+/* 5-Dot Splash Loader + Smooth 250ms Fade-Scale Out */
+.splash-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(9, 9, 11, 0.9); backdrop-filter: blur(8px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; padding: 24px;
+  opacity: 1; transform: scale(1);
+  transition: opacity .25s ease, transform .25s ease;
+}
+.splash-overlay.closing { opacity: 0; transform: scale(0.97); pointer-events: none; }
+.splash-overlay.hidden { display: none; }
+
+.dots-stage { width: 112px; height: 28px; display: flex; align-items: center; justify-content: space-between; }
+.dots-stage .dot { width: 12px; height: 12px; border-radius: 50%; background: #8b5cf6; box-shadow: 0 0 14px rgba(124, 58, 237, 0.75); animation: waveMerge 1.6s cubic-bezier(.45, .05, .55, .95) infinite; }
+.dots-stage .dot:nth-child(2) { animation-delay: .12s; }
+.dots-stage .dot:nth-child(3) { animation-delay: .24s; background: #a78bfa; }
+.dots-stage .dot:nth-child(4) { animation-delay: .36s; }
+.dots-stage .dot:nth-child(5) { animation-delay: .48s; }
+@keyframes waveMerge {
+  0%, 100% { transform: translateY(0) scale(0.85); opacity: 0.65; }
+  35% { transform: translateY(-9px) scale(1.18); opacity: 1; }
+  65% { transform: translateY(4px) scale(0.95); opacity: 0.9; }
+}
+.splash-text { font-size: 14px; font-weight: 600; color: var(--text); text-align: center; }
+.splash-stats {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 12.5px; font-weight: 700; color: #c4b5fd; font-variant-numeric: tabular-nums;
+}
+.splash-sub { font-size: 12px; color: var(--muted); max-width: 90vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prog-track { width: min(380px, 86vw); height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #a78bfa); transition: width .18s ease; }
+
+/* Overhauled Full-Screen Preview Modal ("Fokus Wajah") */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(9, 9, 11, 0.95); backdrop-filter: blur(8px);
+  display: flex; flex-direction: column;
+  padding: 0;
+}
+.modal-backdrop.hidden { display: none; }
+
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  background: rgba(24, 24, 27, 0.9);
+  flex-wrap: wrap;
+}
+.modal-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+  min-width: 0; flex: 1;
+}
+.modal-title span {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.modal-body {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px; overflow: hidden;
+}
+
+.zoom-stage {
+  position: relative;
+  width: 100%; height: 100%;
+  border-radius: var(--radius-md);
+  background: #09090b;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: none;
+  user-select: none;
+}
+.zoom-canvas-wrap {
+  position: relative;
+  display: inline-block;
+  transform-origin: center center;
+  will-change: transform;
+  flex-shrink: 0;
+}
+.zoom-canvas-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.zoom-detect-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.zoom-detect-badge.is-faces {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #a7f3d0;
+}
+.zoom-detect-badge.is-hotspot {
+  background: rgba(139, 92, 246, 0.24);
+  border-color: rgba(167, 139, 250, 0.55);
+  color: #ddd6fe;
+}
+.zoom-detect-badge.hidden { display: none; }
+.zoom-focus-box {
+  position: absolute;
+  pointer-events: none;
+  border-style: solid;
+  border-width: calc(2px / var(--z-scale, 1));
+  border-radius: calc(6px / var(--z-scale, 1));
+  transition: left .24s cubic-bezier(.22, 1, .36, 1), top .24s cubic-bezier(.22, 1, .36, 1), width .24s cubic-bezier(.22, 1, .36, 1), height .24s cubic-bezier(.22, 1, .36, 1), border-color .18s ease, box-shadow .18s ease;
+}
+.zoom-focus-box.hidden { display: none; }
+.zoom-focus-box.is-sharp {
+  border-color: rgba(16, 185, 129, 0.92);
+  box-shadow: 0 0 0 calc(1px / var(--z-scale, 1)) rgba(16, 185, 129, 0.35), 0 0 calc(14px / var(--z-scale, 1)) rgba(16, 185, 129, 0.25);
+}
+.zoom-focus-box.is-warn {
+  border-color: rgba(245, 158, 11, 0.95);
+  box-shadow: 0 0 0 calc(1px / var(--z-scale, 1)) rgba(245, 158, 11, 0.35), 0 0 calc(14px / var(--z-scale, 1)) rgba(245, 158, 11, 0.25);
+}
+.zoom-focus-box.is-alert {
+  border-color: rgba(239, 68, 68, 0.96);
+  box-shadow: 0 0 0 calc(1px / var(--z-scale, 1)) rgba(239, 68, 68, 0.4), 0 0 calc(14px / var(--z-scale, 1)) rgba(239, 68, 68, 0.3);
+}
+.zoom-focus-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(calc(-100% - 4px / var(--z-scale, 1))) scale(calc(1 / var(--z-scale, 1)));
+  transform-origin: bottom left;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #fff;
+  background: rgba(16, 185, 129, 0.92);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.zoom-focus-box.is-warn .zoom-focus-tag { background: rgba(245, 158, 11, 0.94); color: #111827; }
+.zoom-focus-box.is-alert .zoom-focus-tag { background: rgba(239, 68, 68, 0.94); }
+.zoom-face-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.zoom-face-nav.hidden { display: none; }
+.zoom-face-arrow {
+  min-width: 34px;
+  padding-left: 7px;
+  padding-right: 7px;
+}
+.zoom-face-pill {
+  background: rgba(139, 92, 246, 0.16);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #ddd6fe;
+}
+.zoom-face-pill:hover {
+  background: rgba(139, 92, 246, 0.28);
+  border-color: rgba(167, 139, 250, 0.75);
+}
+
+.zoom-bottom-bar {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(24, 24, 27, 0.94);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.zoom-bottom-bar .btn, .modal-header .btn, .compare-pane-foot .btn { touch-action: manipulation; }
+
+.desktop-kbd { display: inline; }
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .desktop-kbd { display: none !important; }
+}
+
+/* Synchronized Split-Screen Compare */
+.compare-grid {
+  width: 100%; height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  overflow-y: auto;
+}
+.compare-grid[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
+.compare-grid[data-count="4"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+@media (orientation: portrait), (max-width: 767px) {
+  .compare-grid,
+  .compare-grid[data-count="2"],
+  .compare-grid[data-count="3"],
+  .compare-grid[data-count="4"] {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(220px, 1fr);
+  }
+}
+@media (orientation: landscape) and (min-width: 768px) {
+  .compare-grid[data-count="2"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  .compare-grid[data-count="3"] { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr; }
+  .compare-grid[data-count="4"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+}
+
+.compare-pane {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius-md); overflow: hidden;
+}
+.compare-pane.is-picked { border-color: rgba(16, 185, 129, 0.65); }
+.compare-pane.is-rejected { opacity: 0.6; }
+.compare-pane-head {
+  padding: 8px 11px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; font-weight: 600; flex-wrap: wrap;
+}
+.compare-pane-title {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;
+}
+.compare-pane-badges {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+}
+.cmp-pill {
+  padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cmp-pill.cmp-score-best {
+  background: var(--emerald-soft); border-color: var(--emerald); color: #6ee7b7;
+}
+.cmp-pill.cmp-eye-ok { color: #93c5fd; border-color: rgba(147, 197, 253, 0.3); }
+.cmp-pill.cmp-eye-closed { background: var(--amber-soft); border-color: var(--amber); color: #fcd34d; }
+
+.compare-pane-img {
+  position: relative; flex: 1; min-height: 0; background: #0d0d10;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; touch-action: none; user-select: none; cursor: grab;
+}
+.compare-pane-img:active { cursor: grabbing; }
+.compare-pane-img img {
+  max-width: 100%; max-height: 100%; object-fit: contain;
+  transform-origin: center center; will-change: transform; pointer-events: none;
+}
+.compare-pane-foot {
+  padding: 7px 10px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  background: rgba(24, 24, 27, 0.92);
+}
+
+.cmp-picker-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px; max-height: 50dvh; overflow-y: auto; margin: 10px 0 14px;
+}
+.cmp-pick-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--panel-2);
+  font-size: 12px; text-align: left; cursor: pointer;
+}
+.cmp-pick-item.active { border-color: var(--accent); background: var(--accent-soft); }
+
+.dialog-card {
+  width: min(560px, 94vw);
+  max-height: 88dvh;
+  overflow-y: auto;
+  margin: auto;
+  padding: clamp(16px, 2.5vw, 26px);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.dialog-card h3 { margin: 0 0 6px; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 16px; }
+.dialog-card p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+.export-stack { display: flex; flex-direction: column; gap: 10px; }
+
+.client-ta {
+  display: block; width: 100% !important; min-height: 136px;
+  padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+  background: var(--bg) !important; color: var(--text) !important;
+  font-size: 14px; line-height: 1.5; resize: vertical; margin: 0 0 14px 0;
+}
+.client-ta:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+.check-row {
+  display: flex !important; align-items: flex-start; gap: 10px; width: 100%;
+  font-size: 13px; line-height: 1.4; color: var(--text); margin-bottom: 10px; cursor: pointer; user-select: none;
+}
+.check-row input[type="checkbox"] { flex: 0 0 auto; width: 17px; height: 17px; margin: 2px 0 0 0; accent-color: var(--accent); cursor: pointer; }
+.match-report { margin: 12px 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--panel-2); border: 1px solid var(--border); font-size: 12.5px; color: var(--text); }
+.match-report.hidden { display: none; }
+.match-missing { margin-top: 6px; color: #fbbf24; font-size: 12px; word-break: break-word; }
+
+.toast {
+  position: fixed; right: 20px; bottom: 58px; z-index: 120;
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  background: var(--panel); border: 1px solid var(--border-strong); color: var(--text);
+  font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.toast.hidden { display: none; }
+
+/* 4K & Ultrawide */
+@media (min-width: 1920px) {
+  body { font-size: 15px; }
+  .app-shell { max-width: 100%; width: 100%; margin: 0; }
+  .topbar, .toolbar, .sub-bar, .sensitivity-panel, .relink-banner { padding-left: clamp(24px, 2.5vw, 48px); padding-right: clamp(24px, 2.5vw, 48px); }
+  .workspace { padding: 20px clamp(24px, 2.5vw, 48px) 96px; }
+  .shortcut-bar { padding: 11px clamp(24px, 2.5vw, 48px); font-size: 13px; }
+}
+
+@media (max-width: 1199px) {
+  .trust-pill { display: none; }
+  .title-wrap p { display: none; }
+}
+
+/* Mobile & Small Phones (4" 320px -> 768px) */
+@media (max-width: 767px) {
+  .app-shell { height: auto; min-height: 100dvh; overflow: visible; }
+  .topbar { position: sticky; top: 0; z-index: 30; padding: 9px 12px; gap: 8px; }
+  .title-wrap h1 { font-size: 14.5px; }
+  .top-actions { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; padding-bottom: 2px; }
+  .top-actions::-webkit-scrollbar { display: none; }
+  .toolbar { padding: 8px 12px; gap: 8px; }
+  .toolbar-right { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+  .toolbar-right::-webkit-scrollbar { display: none; }
+  .sub-bar, .sensitivity-panel, .relink-banner { padding: 8px 12px; }
+  .btn { min-height: 38px; padding: 0 11px; font-size: 12px; }
+  .stage-select { min-height: 36px; font-size: 13px; }
+  .client-ta { font-size: 16px; min-height: 120px; }
+  .workspace { overflow-y: visible; padding: 10px 10px calc(68px + env(safe-area-inset-bottom)); }
+  .empty-state { margin: 14px auto; padding: 20px 14px; }
+  .photo-meta { padding: 8px 9px; gap: 4px; }
+  .photo-metrics { font-size: 10.5px; }
+  .compare-grid,
+  .compare-grid[data-count="2"],
+  .compare-grid[data-count="3"],
+  .compare-grid[data-count="4"] {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-auto-rows: minmax(45%, 1fr);
+  }
+  .dialog-card { width: 100%; max-height: 86dvh; border-radius: 18px 18px 0 0; margin-top: auto; margin-bottom: 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .shortcut-bar { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); justify-content: center; }
+  .kbd-list { display: none; }
+  #sessionMetaText { width: 100%; text-align: center; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+@media (max-width: 380px) {
+  .back-btn span { display: none; }
+  .btn { padding: 0 9px; font-size: 11.5px; }
+  .tab-btn { padding: 5px 9px; font-size: 11px; }
+}
+/* Custom Theme-Matched Dropdown */
+.c-sel-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:12.5px;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:border-color .14s ease,background-color .14s ease}
+.toolbar-right .btn{white-space:nowrap;flex-shrink:0}
+.c-sel-btn:hover{border-color:var(--accent);background:var(--panel-hover)}
+.c-sel-btn > span,.c-sel-btn > svg{pointer-events:none}
+.c-sel-btn svg{color:var(--muted);transition:transform .16s ease;flex-shrink:0}
+.c-sel-btn[aria-expanded="true"] svg{transform:rotate(180deg);color:var(--accent)}
+.c-sel-ov{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+.c-sel-menu{width:100%;max-width:480px;background:var(--panel);border:1px solid var(--border-strong);border-radius:20px 20px 0 0;padding:10px 12px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 36px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:4px}
+.c-sel-handle{width:38px;height:4px;border-radius:99px;background:var(--border-strong);margin:2px auto 8px}
+.c-sel-opt{width:100%;min-height:44px;padding:0 12px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:500;color:var(--text);text-align:left;transition:background-color .12s ease}
+.c-sel-opt:hover{background:var(--panel-hover)}
+.c-sel-opt.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.badge-pair{position:absolute;top:8px;right:8px;padding:3px 7px;border-radius:7px;font-size:10px;font-weight:700;letter-spacing:.03em;background:var(--accent-soft);color:var(--text);border:1px solid var(--accent);backdrop-filter:blur(4px)}
+.photo-style-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px}
+.style-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;font-size:10.5px;font-weight:600;background:var(--panel-2);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.style-pill.accent{color:var(--text);border-color:var(--accent);background:var(--accent-soft)}
+.zoom-exif-bar{font-size:11.5px;color:var(--muted);margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+@media(min-width:768px){
+  .c-sel-ov{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;display:block}
+  .c-sel-menu{position:fixed;border-radius:14px;padding:6px;max-width:300px;box-shadow:0 14px 34px rgba(0,0,0,.48)}
+  .c-sel-handle{display:none}
+  .c-sel-opt{min-height:38px;font-size:13px}
+}
+  
+/* v2.8.16 Tablet Responsive & Universal Tactile Parity */
+.tab-btn:active,
+.photo-card:active,
+.btn:active:not(:disabled) {
+  transform: scale(0.975);
+  transition: transform 110ms cubic-bezier(0.2, 0, 0, 1);
+}
+.filter-tabs, .toolbar { -webkit-overflow-scrolling: touch; }
+
+@media (min-width: 768px) and (max-width: 900px) {
+  .vgrid-window { gap: 10px; }
+  .dialog-card { max-width: 560px; width: 90vw; }
+}
+@media (min-width: 901px) and (max-width: 1199px) {
+  .dialog-card { max-width: 680px; width: 90vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.battery-saver-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  margin-top: 6px;
+}
+.battery-saver-badge.hidden { display: none; }
+.clock-sync-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .topbar { padding: 6px 12px; min-height: 46px; }
+  .toolbar { padding: 6px 12px; }
+  .dialog-card { max-height: 92dvh; overflow-y: auto; }
+  .modal-backdrop { overflow-y: auto; }
+  .modal-header { padding: 6px 12px; min-height: 44px; }
+  .zoom-stage, .compare-grid { max-height: calc(92dvh - 54px); }
+}
+    .hp{position:relative;display:inline-grid;place-items:center;flex-shrink:0;width:18px;height:18px;min-width:18px;min-height:18px;margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--bd,rgba(255,255,255,.14));background:var(--pn2,#2A2E38);color:var(--mu,#A1A7B3);font-size:11px;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle;white-space:nowrap;transition:color .15s,border-color .15s}
+    .hp:hover,.hp:focus-visible{color:var(--pr,#7C3AED);border-color:var(--pr,#7C3AED)}
+    .hp-wrap{display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap}
+    .hp-wrap .hp{margin-left:0}
+    .hp-toast{position:fixed;right:16px;bottom:16px;z-index:9999;max-width:340px;padding:12px 14px;border-radius:12px;border:1px solid var(--bd,rgba(255,255,255,.14));background:var(--pn,#21242C);color:var(--tx,#F4F4F6);box-shadow:0 12px 32px rgba(0,0,0,.38);font-size:12.5px;line-height:1.45;display:flex;align-items:flex-start;gap:10px}
+    .hp-toast b{display:block;margin-bottom:2px;font-size:13px}
+    .hp-toast button{border:0;background:none;color:var(--mu,#A1A7B3);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+
+@keyframes sortirModalIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes cardStatusPop {
+  0% { transform: scale(.985); }
+  60% { transform: scale(1.012); }
+  100% { transform: scale(1); }
+}
+.modal-backdrop:not(.hidden) > .modal-card,
+.modal-backdrop:not(.hidden) > .zoom-modal-inner,
+.modal-backdrop:not(.hidden) > .compare-modal-inner {
+  animation: sortirModalIn .2s cubic-bezier(.22, 1, .36, 1) both;
+}
+.zoom-focus-box {
+  transition: left .18s cubic-bezier(.22, 1, .36, 1), top .18s cubic-bezier(.22, 1, .36, 1), width .18s cubic-bezier(.22, 1, .36, 1), height .18s cubic-bezier(.22, 1, .36, 1), opacity .18s ease, border-color .18s ease;
+}
+.photo-card.is-picked, .photo-card.is-rejected {
+  animation: cardStatusPop .22s cubic-bezier(.22, 1, .36, 1);
+}
+.tab-btn {
+  transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.tab-btn:active { transform: scale(.96); }
+[data-anim="none"] *, [data-anim="none"] *::before, [data-anim="none"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop:not(.hidden) > .modal-card,
+  .modal-backdrop:not(.hidden) > .zoom-modal-inner,
+  .modal-backdrop:not(.hidden) > .compare-modal-inner,
+  .photo-card.is-picked, .photo-card.is-rejected, .zoom-focus-box, .tab-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.badge-engine {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(148,163,184,0.14);
+  color: #cbd5e1;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.badge-engine.eng-mp { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+.badge-engine.eng-mt { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.4); color: #7dd3fc; }
+.badge-engine.eng-off { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+.badge-engine.eng-nat { background: rgba(167,139,250,0.18); border-color: rgba(167,139,250,0.4); color: #c4b5fd; }
+.badge-engine.eng-br { box-shadow: inset 0 0 0 1px rgba(244,114,182,0.45); }
+
+
+/* v5.3.7 Motion, Accessibility & GPU Polish (Sortir Foto) */
+button, .btn, .pill, .chip, .card, select, input { touch-action: manipulation; }
+.modal-body, .grid-scroll, .list-scroll { overscroll-behavior: contain; }
+button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent, #8b5cf6);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, .modal-back, .modal, .floating-bar, header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .modal-back, .floating-bar {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+}
+</style>
+<script>
+(function(){
+  try {
+    var usp = new URLSearchParams(location.search);
+    var urlClient = (usp.get('role') || '').toLowerCase() === 'client' || usp.has('pid') || usp.has('sessionId');
+    var bioFlag = false;
+    try { bioFlag = sessionStorage.getItem('sl_bio_mode') === '1'; } catch(_){}
+    var stateClient = false;
+    try {
+      var raw = localStorage.getItem('smartlog.v4.unified');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+        if (parsed && parsed.roleMode && parsed.roleMode !== 'owner') stateClient = true;
+      }
+    } catch(_){}
+    if (urlClient || bioFlag || stateClient) {
+      window.__SL_ACCESS_DENIED = true;
+      var renderLock = function(){
+        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#121318;color:#f4f4f6;font-family:system-ui,-apple-system,sans-serif;padding:24px;box-sizing:border-box;"><div style="max-width:420px;width:100%;background:#1b1d25;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);"><div style="font-size:36px;margin-bottom:10px;">&#128274;</div><h2 style="margin:0 0 8px;font-size:20px;">Akses Terbatas</h2><p style="margin:0 0 20px;font-size:14px;line-height:1.55;color:#b4b7c5;">Akses Terbatas &mdash; Khusus Studio Owner. Modul ini tidak dapat dibuka pada mode Client atau tautan publik.</p><a href="../?role=client" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#6366f1;color:#fff;text-decoration:none;font-weight:600;font-size:14px;">Kembali ke Portal Client</a></div></div>';
+      };
+      if (document.body) renderLock();
+      else document.addEventListener('DOMContentLoaded', renderLock);
+    }
+  } catch(_){}
+})();
+</script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <a href="../index.html" class="back-btn" id="sortirBackBtn" title="Kembali ke Smart Log" onclick="try{sessionStorage.setItem('sl_skip_launch','1')}catch(e){}">
+          <i data-lucide="arrow-left" width="15" height="15"></i>
+          <span id="sortirBackLabel">Smart Log</span>
+        </a>
+        <div class="title-wrap">
+          <h1>
+            <i data-lucide="aperture" width="18" height="18" style="color:#a78bfa"></i>
+            <span>Sortir Foto Cerdas</span>
+          </h1>
+          <p>Kurasi foto terbaik dari ribuan jepretan dalam hitungan menit. File asli tetap aman di perangkat Anda.</p>
+        </div>
+      </div>
+
+      <div class="trust-pill">
+        <i data-lucide="lock" width="13" height="13"></i>
+        <span>100% Privat &amp; Lokal — Foto tidak diunggah ke server dan folder asli tidak diubah.</span>
+      </div>
+
+      <div class="top-actions">
+        <input id="fallbackFolderInput" type="file" webkitdirectory directory multiple hidden>
+        <button type="button" class="btn btn-primary" id="btnPickFolder">
+          <i data-lucide="folder-open" width="16" height="16"></i>
+          <span>Pilih Folder Foto</span>
+        </button>
+        <button type="button" class="btn" id="btnFaceZoom" disabled>
+          <i data-lucide="scan-search" width="16" height="16"></i>
+          <span>Fokus Wajah <span class="desktop-kbd">(Spasi)</span></span>
+        </button>
+        <button type="button" class="btn" id="btnCompare" disabled>
+          <i data-lucide="columns-2" width="16" height="16"></i>
+          <span>Bandingkan <span class="desktop-kbd">(C)</span></span>
+        </button>
+        <button type="button" class="btn btn-emerald" id="btnExportMain" disabled>
+          <i data-lucide="folder-check" width="16" height="16"></i>
+          <span id="btnExportLabel">Simpan ke Folder 'Foto_Terpilih'</span>
+        </button>
+        <button type="button" class="btn" id="btnSendToStudio" disabled title="Kirim foto Terpilih langsung ke Studio Layout">
+          <i data-lucide="layout-grid" width="16" height="16"></i>
+          <span>Kirim ke Studio Layout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Filter Tabs & Tool Strip -->
+    <section class="toolbar">
+      <nav class="filter-tabs" id="filterTabs" aria-label="Filter Hasil Sortir">
+        <button type="button" class="tab-btn active" data-filter="all">
+          <i data-lucide="layout-grid" width="14" height="14"></i>
+          <span>Semua Foto</span>
+          <span class="tab-count" id="cnt-all">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-filter="ai_pass">
+          <i data-lucide="sparkles" width="14" height="14"></i>
+          <span>Lolos AI</span>
+          <span class="tab-count" id="cnt-ai_pass">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-filter="ai_issue">
+          <i data-lucide="eye-off" width="14" height="14"></i>
+          <span>Blur / Terpejam</span>
+          <span class="tab-count" id="cnt-ai_issue">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-filter="picked">
+          <i data-lucide="check-circle-2" width="14" height="14"></i>
+          <span>Terpilih / Final</span>
+          <span class="tab-count" id="cnt-picked">0</span>
+        </button>
+      </nav>
+
+      <div class="toolbar-right">
+        <button type="button" class="btn btn-sm" id="btnToggleSens">
+          <i data-lucide="sliders-horizontal" width="14" height="14"></i>
+          <span>Sensitivitas AI</span>
+        </button>
+        <button type="button" class="btn btn-sm hidden" id="btnClockSync" title="Sinkronisasi selisih jam antar kamera">
+          <i data-lucide="clock" width="14" height="14"></i>
+          <span>Sinkron Jam Kamera</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="btnClientList" disabled>
+          <i data-lucide="list-checks" width="14" height="14"></i>
+          <span>Daftar Klien</span>
+        </button>
+        <select id="styleFilterSelect" hidden aria-hidden="true">
+          <option value="all">Gaya &amp; Cahaya: Semua</option>
+        </select>
+        <button type="button" id="styleFilterBtn" class="c-sel-btn" aria-expanded="false" title="Filter Gaya &amp; Pencahayaan">
+          <span id="styleFilterLbl">Gaya &amp; Cahaya: Semua</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <select id="exportStageSelect" class="stage-select" hidden aria-hidden="true" title="Folder Tujuan Salin / Ekspor">
+          <option value="Foto_Terpilih">Folder: Foto_Terpilih</option>
+          <option value="Siap_Edit">Folder: Siap_Edit (Proses Edit)</option>
+          <option value="Siap_Upload">Folder: Siap_Upload (Final)</option>
+        </select>
+        <button type="button" id="exportStageBtn" class="c-sel-btn" aria-expanded="false" title="Folder Tujuan Salin / Ekspor">
+          <span id="exportStageLbl">Folder: Foto_Terpilih</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button type="button" class="btn btn-sm" id="btnExportXmp" disabled>
+          <i data-lucide="tag" width="14" height="14"></i>
+          <span>.XMP</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="btnLogSheets" disabled>
+          <i data-lucide="cloud-upload" width="14" height="14"></i>
+          <span>Catat Sheets</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="btnExportDiag" disabled title="Unduh Laporan Kalibrasi Akurasi JSON (tanpa file foto)">
+          <i data-lucide="activity" width="14" height="14"></i>
+          <span>Kalibrasi</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Session Resume Re-Link Banner -->
+    <section class="relink-banner hidden" id="relinkBanner">
+      <div class="relink-banner-msg">
+        <i data-lucide="alert-triangle" width="16" height="16" style="flex-shrink:0"></i>
+        <span id="relinkBannerText">Sesi dipulihkan dari penyimpanan lokal. Hubungkan ulang folder asli untuk mengaktifkan pratinjau penuh &amp; ekspor.</span>
+      </div>
+      <div class="relink-banner-actions">
+        <label class="relink-ttl-wrap">
+          <span>Batas simpan:</span>
+          <select id="selResumeTtl" class="relink-ttl-select" aria-label="Batas waktu pemulihan sesi">
+            <option value="3">3 Jam</option>
+            <option value="6">6 Jam</option>
+            <option value="12" selected>12 Jam</option>
+            <option value="24">24 Jam</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-sm" id="btnDismissResume" title="Hapus sesi lokal dan kembali ke tampilan awal">Tutup</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnRelinkFolder">
+          <i data-lucide="folder-open" width="14" height="14"></i>
+          <span>Pilih Ulang Folder Asli untuk Ekspor</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Live Sensitivity Control Panel -->
+    <section class="sensitivity-panel hidden" id="sensitivityPanel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <strong style="font-size:13px">Pengaturan Sensitivitas Skor AI (Live 0ms)</strong>
+        <div class="preset-pills">
+          <button type="button" class="btn btn-sm" data-preset="loose">Longgar</button>
+          <button type="button" class="btn btn-sm active-toggle" data-preset="standard">Standar</button>
+          <button type="button" class="btn btn-sm" data-preset="strict">Ketat</button>
+        </div>
+      </div>
+      <div class="sens-grid">
+        <label class="sens-field">
+          <span class="sens-field-head"><span class="hp-wrap"><span>Batas Tajam Wajah Min</span><button type="button" class="hp" data-hp="batasTajam" aria-label="Info Batas Tajam">?</button></span><span id="valMinSharp">1500</span></span>
+          <input type="range" id="rngMinSharp" min="300" max="3500" step="50" value="1500">
+        </label>
+        <label class="sens-field">
+          <span class="sens-field-head"><span class="hp-wrap"><span>Cahaya Wajah Min</span><button type="button" class="hp" data-hp="batasCahaya" aria-label="Info Cahaya">?</button></span><span id="valMinBright">70</span></span>
+          <input type="range" id="rngMinBright" min="20" max="130" step="5" value="70">
+        </label>
+        <label class="sens-field">
+          <span class="sens-field-head"><span>Cahaya Wajah Max</span><span id="valMaxBright">210</span></span>
+          <input type="range" id="rngMaxBright" min="150" max="250" step="5" value="210">
+        </label>
+        <label class="check-row" style="margin:0">
+          <input type="checkbox" id="chkRequireEyes" checked>
+          <span class="hp-wrap"><span>Wajib Mata Terbuka (EAR &ge; 0.18)</span><button type="button" class="hp" data-hp="mataTerbuka" aria-label="Info EAR">?</button></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Contextual Batch Actions Bar -->
+    <section class="sub-bar hidden" id="batchBar">
+      <span id="batchInfoText" style="font-size:12.5px;color:var(--muted)">Aksi Cepat</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary btn-sm hidden" id="btnPickAllAi">
+          <i data-lucide="check-check" width="14" height="14"></i>
+          <span>Pilih Semua yang Lolos AI</span>
+        </button>
+        <button type="button" class="btn btn-sm hidden" id="btnCopyFilenames">
+          <i data-lucide="copy" width="14" height="14"></i>
+          <span>Salin Daftar Nama File</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Virtualized Workspace -->
+    <main class="workspace" id="workspace">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon-wrap">
+          <i data-lucide="images" width="26" height="26"></i>
+        </div>
+        <h2>Siap Menyortir Ribuan Foto Secara Lokal</h2>
+        <p>Pilih folder hasil pemotretan (JPG, PNG, WEBP, CR2, CR3, NEF, ARW, RAF, atau DNG). AI akan menilai ketajaman wajah, kedipan mata, pencahayaan wajah, dan pose mirip langsung di perangkat Anda.</p>
+        <button type="button" class="btn btn-primary" id="btnPickFolderEmpty">
+          <i data-lucide="folder-open" width="16" height="16"></i>
+          <span>Pilih Folder Foto</span>
+        </button>
+
+        <div class="empty-specs">
+          <div class="spec-card">
+            <strong><i data-lucide="cpu" width="14" height="14" style="color:#a78bfa"></i> Pemrosesan Paralel</strong>
+            <span>Ekstraksi pratinjau RAW cepat dan analisis wajah MediaPipe langsung di Web Worker.</span>
+          </div>
+          <div class="spec-card">
+            <strong><i data-lucide="shield-check" width="14" height="14" style="color:#10b981"></i> Folder Asli Utuh</strong>
+            <span>Mode salin default menjaga file asli tetap aman tanpa modifikasi atau unggah ke cloud.</span>
+          </div>
+          <div class="spec-card">
+            <strong><i data-lucide="hard-drive" width="14" height="14" style="color:#a78bfa"></i> Hemat Memori</strong>
+            <span>Lazy loading, antrean 4-foto, dan LRU Cache 150 thumbnail + 6 High-Res slot aman untuk 1.000–5.000 foto.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="vgrid-viewport hidden" id="vgridViewport">
+        <div class="vgrid-canvas" id="vgridCanvas">
+          <div class="vgrid-window" id="vgridWindow"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Keyboard Shortcut Bar -->
+    <footer class="shortcut-bar">
+      <div class="kbd-list">
+        <span class="kbd-item"><kbd>&larr;</kbd><kbd>&rarr;</kbd> Navigasi</span>
+        <span class="kbd-item"><kbd>P</kbd> / <kbd>1</kbd> Lolos</span>
+        <span class="kbd-item"><kbd>X</kbd> / <kbd>0</kbd> Tolak</span>
+        <span class="kbd-item"><kbd>Spasi</kbd> Fokus Wajah</span>
+        <span class="kbd-item"><kbd>C</kbd> Bandingkan</span>
+      </div>
+      <div id="sessionMetaText">Menunggu folder foto...</div>
+    </footer>
+  </div>
+
+  <!-- 5-Dot Seamless Wave Loading Splash -->
+  <div class="splash-overlay hidden" id="loadingSplash">
+    <div class="dots-stage" aria-hidden="true">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+    <div class="splash-text" id="loadingText">Memeriksa ketajaman dan ekspresi foto... (0 dari 0 foto)</div>
+    <div class="splash-stats">
+      <span id="loadingPct">0%</span>
+      <span>&middot;</span>
+      <span id="loadingEta">Menghitung sisa waktu...</span>
+    </div>
+    <div class="prog-track">
+      <div class="prog-fill" id="loadingProgFill"></div>
+    </div>
+    <div class="splash-sub" id="loadingSub">Menyiapkan pratinjau lokal &amp; analisis wajah</div>
+    <div class="battery-saver-badge hidden" id="batterySaverBadge">⚡ Mode Hemat Baterai Aktif</div>
+    <button type="button" class="btn btn-danger btn-sm hidden" id="btnCancelScan" style="margin-top:6px">
+      <i data-lucide="square" width="13" height="13"></i>
+      <span>Batalkan / Hentikan Pemindaian</span>
+    </button>
+  </div>
+
+  <!-- Overhauled Modal Cek Fokus Wajah (100% Eye-Zoom + Touch Gestures + Thumb-Zone Bar) -->
+  <div class="modal-backdrop hidden" id="zoomModal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <i data-lucide="scan-search" width="18" height="18" style="color:#a78bfa;flex-shrink:0"></i>
+        <span id="zoomTitle">Cek Fokus Wajah</span>
+        <span id="zoomExifInfo" class="zoom-exif-bar"></span>
+      </div>
+      <button type="button" class="btn btn-sm" id="zoomCloseBtn" aria-label="Tutup">
+        <i data-lucide="x" width="16" height="16"></i>
+        <span>Tutup <span class="desktop-kbd">(Esc)</span></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="zoom-stage" id="zoomStage">
+        <div class="zoom-detect-badge hidden" id="zoomDetectBadge"></div>
+        <div class="zoom-canvas-wrap" id="zoomCanvasWrap">
+          <img id="zoomImg" alt="Pratinjau Fokus Wajah">
+          <div class="zoom-focus-box face-reticle hidden" id="zoomFocusBox" aria-hidden="true">
+            <span class="zoom-focus-tag" id="zoomFocusTag"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="zoom-bottom-bar">
+      <button type="button" class="btn btn-sm" id="zoomPrevBtn" aria-label="Sebelumnya">
+        <i data-lucide="chevron-left" width="15" height="15"></i>
+        <span>Sebelumnya</span>
+      </button>
+      <div class="zoom-face-nav hidden" id="zoomFaceNav">
+        <button type="button" class="btn btn-sm zoom-face-arrow" id="zoomFacePrevBtn" title="Wajah Sebelumnya" aria-label="Wajah Sebelumnya">
+          <i data-lucide="chevron-left" width="14" height="14"></i>
+        </button>
+        <button type="button" class="btn btn-sm zoom-face-pill" id="zoomFaceCycleBtn" title="Ganti Target Fokus (Tab)">
+          <i data-lucide="scan-face" width="14" height="14"></i>
+          <span id="zoomFaceCycleLabel">Wajah 1/1</span>
+          <span class="desktop-kbd">(Tab)</span>
+        </button>
+        <button type="button" class="btn btn-sm zoom-face-arrow" id="zoomFaceNextBtn" title="Wajah Berikutnya" aria-label="Wajah Berikutnya">
+          <i data-lucide="chevron-right" width="14" height="14"></i>
+        </button>
+      </div>
+      <button type="button" class="btn btn-sm" id="zoomToggleScale">Lihat Penuh (Fit)</button>
+      <button type="button" class="btn btn-emerald btn-sm" id="zoomPickBtn">
+        <i data-lucide="check-circle-2" width="15" height="15"></i>
+        <span>Lolos <span class="desktop-kbd">(P)</span></span>
+      </button>
+      <button type="button" class="btn btn-danger btn-sm" id="zoomRejectBtn">
+        <i data-lucide="x-circle" width="15" height="15"></i>
+        <span>Tolak <span class="desktop-kbd">(X)</span></span>
+      </button>
+      <button type="button" class="btn btn-sm" id="zoomNextBtn" aria-label="Berikutnya">
+        <span>Berikutnya</span>
+        <i data-lucide="chevron-right" width="15" height="15"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Overhauled Modal Bandingkan Foto (2-4 Panel Synchronized Split-Screen Compare) -->
+  <div class="modal-backdrop hidden" id="compareModal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <i data-lucide="columns-2" width="18" height="18" style="color:#a78bfa;flex-shrink:0"></i>
+        <span id="compareHeaderTitle">Bandingkan Foto (2–4 Panel)</span>
+      </div>
+      <div class="top-actions" style="gap:6px">
+        <button type="button" class="btn btn-sm active-toggle" id="cmpSyncToggle" aria-pressed="true">Sync Zoom: ON</button>
+        <button type="button" class="btn btn-sm" id="cmpAddSwapBtn">+ Tambah / Ganti Foto</button>
+        <button type="button" class="btn btn-sm" id="compareCloseBtn">
+          <i data-lucide="x" width="15" height="15"></i>
+          <span>Tutup <span class="desktop-kbd">(Esc)</span></span>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body" style="padding:10px">
+      <div class="compare-grid" id="compareGrid" data-count="2"></div>
+    </div>
+  </div>
+
+  <!-- Sub-Modal Pilih / Ganti Foto untuk Bandingkan -->
+  <div class="modal-backdrop hidden" id="cmpPickerModal" style="z-index:95">
+    <div class="dialog-card">
+      <h3>Pilih 2–4 Foto untuk Dibandingkan</h3>
+      <p>Centang minimal 2 dan maksimal 4 foto dari tab aktif untuk dibandingkan secara paralel.</p>
+      <div class="cmp-picker-list" id="cmpPickerList"></div>
+      <div class="top-actions" style="justify-content:flex-end">
+        <button type="button" class="btn btn-sm" id="cmpPickerCancelBtn">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="cmpPickerApplyBtn">Terapkan Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Opsi Ekspor Universal Fallback (Safari/Firefox) -->
+  <div class="modal-backdrop hidden" id="fallbackExportModal">
+    <div class="dialog-card">
+      <h3>Ekspor Foto Terpilih <button type="button" class="hp" data-hp="eksporSortir" aria-label="Info Ekspor">?</button></h3>
+      <p>Browser ini menggunakan mode kompatibilitas universal. Pilih metode penyimpanan yang paling nyaman (file asli di komputer tetap aman):</p>
+      <div class="export-stack">
+        <button type="button" class="btn btn-emerald" id="fbBtnZip">
+          <i data-lucide="archive" width="16" height="16"></i>
+          <span>Unduh Paket Foto (ZIP)</span>
+        </button>
+        <button type="button" class="btn" id="fbBtnBat">
+          <i data-lucide="file-code-2" width="16" height="16"></i>
+          <span>Unduh Skrip Rapikan Otomatis (Windows .BAT)</span>
+        </button>
+        <button type="button" class="btn" id="fbBtnMac">
+          <i data-lucide="terminal" width="16" height="16"></i>
+          <span>Unduh Skrip Rapikan Otomatis (macOS .command)</span>
+        </button>
+        <button type="button" class="btn" id="fbBtnXmp">
+          <i data-lucide="tag" width="16" height="16"></i>
+          <span>Ekspor Label Lightroom (.XMP)</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="fbCloseBtn" style="margin-top:6px">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cocokkan Daftar Nama Foto Klien -->
+  <div class="modal-backdrop hidden" id="clientListModal">
+    <div class="dialog-card">
+      <h3>Cocokkan Daftar Nama Foto Klien <button type="button" class="hp" data-hp="cocokNama" aria-label="Info Cocokkan Nama">?</button></h3>
+      <p>Tempel daftar nama file kiriman klien (dipisah koma, baris baru, atau titik koma). Ekstensi opsional—misal <code>IMG_0123</code> otomatis mencocokkan JPG &amp; RAW.</p>
+      <textarea id="clientListInput" class="client-ta" placeholder="Contoh:&#10;IMG_0104, IMG_0112.JPG&#10;DSC_0458&#10;DSC_0490"></textarea>
+      <label class="check-row">
+        <input type="checkbox" id="chkPairRaw" checked>
+        <span>Sertakan file RAW pasangannya jika ada (JPG + RAW)</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="chkFocusOnly" checked>
+        <span>Reset pilihan lain &amp; fokuskan hanya pada daftar klien ini</span>
+      </label>
+      <div class="match-report hidden" id="clientMatchReport"></div>
+      <div class="top-actions" style="justify-content:flex-end;margin-top:14px">
+        <button type="button" class="btn btn-sm" id="btnClientListClose">Tutup</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnApplyClientList">
+          <i data-lucide="check-circle-2" width="14" height="14"></i>
+          <span>Tandai Foto Lolos</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="clockSyncModal" role="dialog" aria-modal="true" aria-labelledby="clockSyncTitle" style="justify-content:center;align-items:center;padding:20px">
+    <div class="modal-card">
+      <h3 class="modal-title" id="clockSyncTitle">Sinkronisasi Jam Kamera <button type="button" class="hp" data-hp="clockSync" aria-label="Info Sinkronisasi Jam">?</button></h3>
+      <p class="modal-desc">Sesuaikan selisih waktu (&plusmn; menit) per model kamera agar urutan kronologis dan pengelompokan <strong>Pose Mirip</strong> antar-kamera akurat 100%.</p>
+      <div class="clock-sync-list" id="clockSyncList"></div>
+      <div class="top-actions" style="justify-content:flex-end;margin-top:16px">
+        <button type="button" class="btn btn-sm" id="btnClockSyncReset">Reset (0m)</button>
+        <button type="button" class="btn btn-sm" id="btnClockSyncClose">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnClockSyncApply">
+          <i data-lucide="check" width="14" height="14"></i>
+          <span>Terapkan &amp; Urutkan Ulang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toastBox"></div>
+
+  <script>
+    (function(){
+      var ov = null, activeBtn = null;
+      var dropdownMap = {
+        exportStageBtn: { selId: 'exportStageSelect', lblId: 'exportStageLbl' },
+        styleFilterBtn: { selId: 'styleFilterSelect', lblId: 'styleFilterLbl' }
+      };
+      function closeMenu() {
+        if (ov) { ov.remove(); ov = null; }
+        if (activeBtn) { activeBtn.setAttribute('aria-expanded', 'false'); activeBtn = null; }
+      }
+      function syncOne(selId, lblId) {
+        var sel = document.getElementById(selId), lbl = document.getElementById(lblId);
+        if (!sel || !lbl) return;
+        var o = sel.options[sel.selectedIndex] || sel.options[0];
+        if (o) lbl.textContent = o.textContent;
+      }
+      Object.keys(dropdownMap).forEach(function(btnId) {
+        var cfg = dropdownMap[btnId];
+        var sel = document.getElementById(cfg.selId);
+        if (sel) {
+          sel.addEventListener('change', function() { syncOne(cfg.selId, cfg.lblId); });
+          sel._syncCustomLbl = function() { syncOne(cfg.selId, cfg.lblId); };
+          syncOne(cfg.selId, cfg.lblId);
+        }
+      });
+      document.addEventListener('click', function(ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('#styleFilterBtn, #exportStageBtn') : null;
+        if (btn) {
+          ev.stopPropagation();
+          if (btn.disabled) return;
+          var cfg = dropdownMap[btn.id];
+          var sel = cfg ? document.getElementById(cfg.selId) : null;
+          if (!sel) return;
+          if (ov && activeBtn === btn) { closeMenu(); return; }
+          closeMenu();
+          activeBtn = btn;
+          btn.setAttribute('aria-expanded', 'true');
+          ov = document.createElement('div'); ov.className = 'c-sel-ov';
+          var menu = document.createElement('div'); menu.className = 'c-sel-menu';
+          var h = document.createElement('div'); h.className = 'c-sel-handle'; menu.appendChild(h);
+          Array.from(sel.options).forEach(function(opt) {
+            var ob = document.createElement('button'); ob.type = 'button';
+            ob.className = 'c-sel-opt' + (opt.value === sel.value ? ' on' : '');
+            ob.innerHTML = '<span>' + opt.textContent + '</span>' + (opt.value === sel.value ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '');
+            ob.addEventListener('click', function(e) {
+              e.stopPropagation(); sel.value = opt.value; syncOne(cfg.selId, cfg.lblId);
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              closeMenu();
+            });
+            menu.appendChild(ob);
+          });
+          ov.appendChild(menu);
+          ov.addEventListener('click', function(e) { if (e.target === ov) closeMenu(); });
+          document.body.appendChild(ov);
+          if (window.innerWidth >= 768) {
+            var r = btn.getBoundingClientRect();
+            var mw = Math.max(r.width, 240);
+            menu.style.width = mw + 'px';
+            menu.style.left = Math.min(window.innerWidth - mw - 12, Math.max(12, r.left)) + 'px';
+            menu.style.top = Math.min(window.innerHeight - 260, r.bottom + 6) + 'px';
+          }
+          return;
+        }
+        if (ov && !ev.target.closest('.c-sel-menu')) closeMenu();
+      });
+      window.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeMenu(); });
+    })();
+  </script>
+  <script>
+    (function(){
+      function applySortirLangAndTheme() {
+        try {
+          var raw = localStorage.getItem('smartlog.v4.unified');
+          if (!raw) return;
+          var d = JSON.parse(raw);
+          if (typeof d === 'string') d = JSON.parse(d);
+          var th = (d && d.theme === 'light') ? 'light' : ((d && d.theme === 'system' && window.matchMedia && !window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'light' : 'dark');
+          if (th === 'light') document.documentElement.setAttribute('data-theme', 'light');
+          else document.documentElement.removeAttribute('data-theme');
+          var isEn = d && d.lang === 'en';
+          document.documentElement.lang = isEn ? 'en' : 'id';
+          var map = {
+            btnPickFolder: isEn ? 'Choose Photo Folder' : 'Pilih Folder Foto',
+            btnSendToStudio: isEn ? 'Send to Studio Layout' : 'Kirim ke Studio Layout'
+          };
+          Object.keys(map).forEach(function(id){
+            var el = document.getElementById(id);
+            if (el) {
+              var sp = el.querySelector('span:last-child');
+              if (sp) sp.textContent = map[id];
+            }
+          });
+          var cfg = (d && d.cfg) || {};
+          var brObj = (d && (d.brand || cfg.brand)) || null;
+          var isDefNm = function(s) { return !s || /^smart\s*log(\s*studio)?$/i.test(String(s).trim()); };
+          var bName = (!isDefNm(cfg.brandName) ? cfg.brandName : (!isDefNm(brObj && brObj.title) ? brObj.title : (!isDefNm(cfg.tabTitle) ? cfg.tabTitle : (cfg.brandName || (brObj && brObj.title) || cfg.tabTitle || 'Smart Log')))).trim() || 'Smart Log';
+          window._slBrandName = bName;
+          var bEl = document.getElementById('sortirBackBtn');
+          var bLbl = document.getElementById('sortirBackLabel');
+          if (bLbl) bLbl.textContent = bName;
+          if (bEl) bEl.setAttribute('title', (isEn ? 'Back to ' : 'Kembali ke ') + bName);
+          if (bName && !/^smart\s*log$/i.test(bName)) document.title = 'Sortir Foto · ' + bName;
+        } catch (_) {}
+      }
+      applySortirLangAndTheme();
+      window.addEventListener('storage', function(e){
+        if (e.key === 'smartlog.v4.unified' || e.key === 'SL_STUDIO_BRAND') applySortirLangAndTheme();
+      });
+    })();
+  </script>
+  <script>
+    (function(){
+      var TIPS = {
+        batasTajam: {
+          id: ['Batas Tajam Wajah (Laplacian)', 'Mengukur ketajaman detail pada pita mata & alis (24%–52% area wajah). Naikkan angka untuk seleksi lebih ketat, atau turunkan untuk foto low-light.'],
+          en: ['Min Face Sharpness (Laplacian)', 'Measures ocular-band sharpness (eyes & brows). Raise for stricter culling or lower for soft low-light shots.']
+        },
+        batasCahaya: {
+          id: ['Rentang Cahaya Wajah', 'Menjaga wajah tidak terlalu gelap (underexposed) atau terlalu terang/gosong (overexposed) sebelum lolos ke Siap Edit.'],
+          en: ['Face Brightness Range', 'Filters out severely underexposed or blown-out faces before marking them Ready to Edit.']
+        },
+        mataTerbuka: {
+          id: ['Wajib Mata Terbuka (EAR)', 'Mendeteksi kedipan lewat Eye Aspect Ratio (EAR). Pada foto grup >= 4 orang, toleransi kuorum otomatis menjaga momen tetap lolos bila >= 80% mata terbuka.'],
+          en: ['Require Open Eyes (EAR)', 'Detects blinks via Eye Aspect Ratio. For groups >= 4 people, group quorum passes shots if >= 80% have open eyes.']
+        },
+        eksporSortir: {
+          id: ['Ekspor & Sidecar XMP', 'Menyalin/memaketkan foto lolos ke folder Siap_Edit, Siap_Upload, arsip ZIP, atau sidecar XMP Rating untuk Adobe Lightroom.'],
+          en: ['Export & XMP Sidecar', 'Exports selected photos into Ready_Edit, Ready_Upload, ZIP archive, or Adobe Lightroom XMP rating sidecars.']
+        },
+        cocokNama: {
+          id: ['Cocokkan Daftar Klien', 'Tempel daftar nomor/nama file pilihan dari Portal Client Smart Log untuk langsung menandai dan memfilter foto yang diminta klien.'],
+          en: ['Match Client Selection', 'Paste the file list submitted from Smart Log Client Portal to automatically select and filter client picks.']
+        },
+        clockSync: {
+          id: ['Sinkronisasi Jam Multi-Kamera', 'Menyelaraskan selisih jam EXIF antar kamera (misal Kamera A & Kamera B) agar urutan foto akad/resepsi tetap kronologis.'],
+          en: ['Multi-Camera Clock Sync', 'Offsets EXIF timestamps across camera bodies so multi-shooter event timelines stay in chronological order.']
+        }
+      };
+      var tmr = null;
+      document.addEventListener('click', function(e){
+        var btn = e.target.closest('[data-hp]');
+        if (!btn) return;
+        e.preventDefault(); e.stopPropagation();
+        var k = btn.getAttribute('data-hp'), item = TIPS[k];
+        if (!item) return;
+        var isEn = document.documentElement.lang === 'en';
+        var pair = isEn ? item.en : item.id;
+        var old = document.getElementById('hpToast');
+        if (old) old.remove();
+        clearTimeout(tmr);
+        var box = document.createElement('div');
+        box.id = 'hpToast'; box.className = 'hp-toast';
+        box.innerHTML = '<div style="flex:1"><b>' + pair[0] + '</b><span>' + pair[1] + '</span></div><button type="button" aria-label="Close">&times;</button>';
+        box.querySelector('button').onclick = function(){ box.remove(); };
+        document.body.appendChild(box);
+        tmr = setTimeout(function(){ if (box.parentNode) box.remove(); }, 7500);
+      });
+    })();
+  </script>
+  <script src="../js/device-profiler.js"></script>
+  <script src="../studio/js/studio-db.js?v=5.4.3"></script>
+  <script type="module" src="./js/studio-ui.js?v=5.4.3"></script>
+</body>
+</html>

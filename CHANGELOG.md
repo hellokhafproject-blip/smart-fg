@@ -1,3 +1,212 @@
+## v5.4.9 (2026-12-23)
+- **Studio Layout — Kontinuitas Visual (Seamless Flow) Carousel**:
+  - **Panduan Garis Sambung Antar-Slide (`studio/js/studio-canvas.js`)**: menambahkan overlay SVG `showSeamlessFlow` khusus mode Carousel (garis tepi sambung kiri/kanan `← Slide N` / `Slide N+2 →`, dua garis horizon kontinuitas atas & footer/swipe, serta badge peran slide **COVER / ISI / PENUTUP**).
+  - **Preset Pasangan Elemen (`studio/index.html`, `studio/js/studio-app.js`)**: menambahkan panel lipat `#seamlessFlowBox` di bawah Animasi Gerak dengan 3 preset narasi (**Editorial Ribbon**, **Story Arc**, **Minimal Folio**), tombol **Terapkan Semua Slide** (otomatis mengisi footer konsisten & elemen jembatan bertanda `_seamlessTag` tanpa duplikasi, lengkap dengan Undo/Redo + auto-save), dan tombol **Hapus**.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.4.9`) dan `?v=5.4.9` di `studio/index.html` serta `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.4.8 (2026-12-23)
+- **Studio Layout — Animasi Gerak Slide Carousel & Ekspor Video WebM Offline**:
+  - **Engine Animasi (`studio/js/motion-engine.js`)**: menambahkan `window.SmartLogMotion` dengan 7 gaya animasi (`none`, `fade`, `rise`, `zoom`, `pop`, `slide`, `breathe`), pratinjau langsung via `requestAnimationFrame` (`previewOnCanvas` / `stopPreview`), dan perekaman video `.webm` sisi klien 100% offline via `captureStream(30)` + `MediaRecorder` (`vp9`/`vp8`).
+  - **Panel Kontrol Animasi (`studio/index.html`, `studio/js/studio-app.js`)**: menambahkan panel lipat `#motionPanelBox` di bawah Magic Resize (mode Carousel) berisi pemilih gaya per-slide (`pg.motionStyle`), durasi (`3 / 4 / 5 detik`), tombol **Terapkan Semua** (Undo/Redo + auto-save), **Putar Preview**, dan **Unduh .webm** dengan indikator progres `%` serta pesan fallback ramah bila browser tidak mendukung `captureStream`/`MediaRecorder`.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.4.8`, tambah `./studio/js/motion-engine.js` ke `CORE_ASSETS`) dan `?v=5.4.8` di `studio/index.html` serta `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.4.7 (2026-12-23)
+- **Studio Layout — Magic Resize & Out-of-Canvas Editing Visual Ghosting**:
+  - **Magic Resize (`studio/index.html`, `studio/js/studio-app.js`)**: menambahkan tombol rasio cepat **Feed 4:5**, **Square 1:1**, dan **Story 9:16** tepat di bawah pemilih Ukuran Output (mode Carousel). Saat diklik, seluruh halaman otomatis di-reflow proporsional (posisi & tinggi slot + offset vertikal teks/stiker dengan batas aman *Safe-Zone* untuk `9:16`) lengkap dengan Undo/Redo dan auto-save.
+  - **Out-of-Canvas Visual Ghosting (`studio/js/studio-canvas.js`)**: menambahkan SVG mask redup otomatis untuk bagian objek terpilih yang keluar melewati batas trim/bleed kanvas, label indikator *Di luar kanvas (terpotong)*, serta outline dashed samar untuk objek non-terpilih yang menjorok keluar agar penyusunan panoramic carousel & bleed presisi.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.4.7`) dan `?v=5.4.7` di `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.4.6 (2026-12-23)
+- **Studio Layout Tahap Cepat — Transform Terpadu, Drop Shadow, Rasio Cepat & Ekspor Transparan/Kompresi**:
+  - **Unified Transform Panel (`studio/js/studio-ui.js`, `studio/js/studio-app.js`, `studio/js/layout-engine.js`)**: menambahkan slider **Rotasi (`-180°` s.d. `+180°`)** dengan tombol cepat `-90° / 0° / +90°` (`slot`, `sticker`, `xtext`, `xsticker`), preset **Bayangan / Drop Shadow** (`Mati / Lembut / Tegas`) di semua layer, serta tombol **Rasio Potong Cepat** (`4:5`, `1:1`, `3:2`, `16:9`) untuk slot foto — langsung terintegrasi di panel Transform & Z-Order yang sudah ada (`#layerList` drag reorder, lock/hide, opacity, flip H/V, align).
+  - **Ekspor Kompresi & PNG Transparan (`studio/index.html`, `studio/js/studio-io.js`, `studio/js/layout-engine.js`)**: menambahkan slider **Kualitas Kompresi (`40–100%`)** untuk ekspor `JPG`, `WEBP`, & `ZIP`, serta opsi **Latar Belakang Transparan** (`#chkModalTransparentBg`, `opts.transparentBg`) khusus `PNG`.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.4.6`) dan `?v=5.4.6` di `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.4.5 (2026-12-23)
+- **Self-Check Menyeluruh & Scorecard Kesehatan (lanjutan v5.4.4)**:
+  - Menambahkan pemeriksaan baru di `js/app-diag.js`: status kuota browser & IndexedDB via `SmartLogStorageMeter` (`SmartLogSortirDB` & `SmartLogStudioDB`), validitas JSON `Brand Kit` (`smartlog.studio.brandkit.v1`), verifikasi cache offline 5 aset modular kritis (`storage-meter.js`, `layout-templates.js`, `layout-engine.js`, `qr-mini.js`, `studio-app.js`), serta deteksi dukungan ekspor `WEBP`, `OffscreenCanvas`, `EyeDropper`, dan `BroadcastChannel`.
+  - Memperluas **Auto-Heal** dengan `repair_brandkit`, `prune_studio_db`, dan `prune_sortir_db`, plus label tombol Auto-Fix yang spesifik sesuai masalah.
+  - Menambahkan **Scorecard Kesehatan** (`0–100%`, bar progres `scaleX`, ringkasan `OK · Warn · Critical`, dan waktu pemeriksaan terakhir), angka jumlah pada setiap pill filter, animasi staggered hasil (`diagFadeIn`) yang menghormati `data-anim="none"` & `prefers-reduced-motion`, serta laporan Markdown `copyDiagReport()` yang kini menyertakan skor kesehatan & snapshot IndexedDB/SW/Brand Kit.
+  - Sinkronisasi `sw.js` (`smartlog-offline-v5.4.5`) dan `?v=5.4.5` di `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.4.4 (2026-12-23)
+- **Pembersihan Cache & SmartLogStorageMeter 100% Fungsional**:
+  - Menambahkan modul `js/storage-meter.js` (`window.SmartLogStorageMeter`) yang sebelumnya hilang sehingga panel `#idbQuotaBox` di Pengaturan → Data & Backup kini aktif menampilkan estimasi kuota browser, jumlah cache & aset Service Worker, ukuran `localStorage`, serta statistik aktual `SmartLogSortirDB` dan `SmartLogStudioDB`.
+  - Mengimplementasikan `pruneSortirSessions()` dan `pruneStudioDrafts()` lengkap dengan deteksi & pembersihan *orphaned media blobs* serta `repairCorruptBrandKit()` untuk memperbaiki JSON `smartlog.studio.brandkit.v1` yang korup tanpa menyentuh data proyek.
+  - Meningkatkan UX pembersihan cache (`clearSwCachesOnly` & `forceClearCacheReload`): spinner halus pada tombol dengan laporan jumlah cache & aset terhapus, dialog konfirmasi jelas sebelum muat ulang penuh, dan overlay progres animasi halus (`scaleX` + checkmark selesai) yang otomatis mengikuti `data-anim="none"` & `prefers-reduced-motion`.
+  - Menambahkan `./js/storage-meter.js` ke precache `sw.js` (`smartlog-offline-v5.4.4`) dan menyinkronkan `?v=5.4.4` di `index.html`.
+- `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah sejak `v5.3.13`).
+
+## v5.4.3 — 2026-12-23 (Hardening Konflik Ekspor, Validasi Brand Kit & UX Modal QR)
+- **Kunci Perpindahan Mode Saat Ekspor (`studio/js/studio-io.js`, `studio/js/studio-app.js`)**: Mengekspor `isExporting()` dari `ioApi` dan memblokir `setMode()` dengan notifikasi toast bila pengguna mencoba berpindah Carousel ↔ Magazine saat render PDF/ZIP/JPG masih berjalan.
+- **Validasi Brand Kit (`studio/js/studio-app.js`)**: `#btnApplyBrandKit` kini memvalidasi `textureId` terhadap `E.TEXTURES` dan `frameId` terhadap `E.FRAMES` agar file `.json` impor lama/rusak tidak meninggalkan state tekstur/bingkai kosong.
+- **UX Modal `#qrModal` (`studio/js/studio-app.js`)**: Menambahkan penutupan modal dengan tombol **`Esc`** dan klik area *backdrop* (`e.target === modal`).
+- **Sinkronisasi Versi**: Diperbarui ke **`5.4.3`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `sw.js` (`smartlog-offline-v5.4.3`), `ARCHITECTURE.md`, dan `CHANGELOG.md`. **`Code.gs.txt` tidak berubah**.
+
+## v5.4.2 — 2026-12-23 (Sinkronisasi Label Draf Maks. 20 & i18n EN Spine/Caption)
+- **Sinkronisasi Batas Draf (`studio/index.html`, `studio/js/studio-app.js`)**: Memperbarui teks modal `#draftModalTitle` dan *tooltip* `#btnDrafts` dari `Maks. 8` / `up to 8` menjadi **`Maks. 20`** / **`up to 20`** sesuai kapasitas aktual `MAX_DRAFTS = 20` di `studio/js/studio-db.js`.
+- **Terjemahan EN/ID Opsi Kalkulator Spine & Caption Generator (`studio/js/studio-app.js`)**: Menambahkan sinkronisasi label `<option>` berdasarkan `opt.value` untuk `#selSpinePaper` dan `#selCaptionTone` saat pengguna mengganti bahasa ID/EN.
+- **Sinkronisasi Versi**: Diperbarui ke **`5.4.2`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `sw.js` (`smartlog-offline-v5.4.2`), `ARCHITECTURE.md`, dan `CHANGELOG.md`. **`Code.gs.txt` tidak berubah**.
+
+## v5.4.1 — 2026-12-23 (Penyempurnaan 100% Fungsional Studio Layout Tahap 1–3)
+- **Pre-flight Seluruh Wajah Grup (`studio/js/layout-engine.js`)**: `face_gutter` kini memindai seluruh wajah pada `photo.faceBoxes` (dengan *fallback* ke `primaryFaceBox`), sehingga wajah sekunder pada foto grup yang jatuh di lipatan tengah Magazine ikut tertandai (mis. `Slot 1 (wajah #2)`).
+- **Kalkulator Spine Custom (`studio/index.html`, `studio/js/studio-io.js`)**: Menambahkan mode `custom` (`#inpSpineCustomMm` & `#inpSpineCustomBoard`) agar ketebalan kertas per lembar dan board cover dapat disesuaikan persis dengan spesifikasi lab cetak.
+- **Alt-Text Otomatis di Caption Generator (`studio/js/studio-io.js`)**: `buildCarouselCaption()` kini menyertakan baris `Alt-Text` siap tempel untuk aksesibilitas Instagram di bawah hashtag.
+- **Brand Kit Portabel Lintas Perangkat (`studio/js/studio-io.js`)**: Ekspor/impor proyek `.json` kini otomatis menyertakan dan memulihkan `brandKit` (`smartlog.studio.brandkit.v1`) tanpa perlu perubahan backend.
+- **Sinkronisasi Versi**: Diperbarui ke **`5.4.1`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `sw.js` (`smartlog-offline-v5.4.1`), `ARCHITECTURE.md`, dan `CHANGELOG.md`. **`Code.gs.txt` tidak berubah**.
+
+## v5.4.0 — 2026-12-23 (Studio Layout Peningkatan Tahap 3: Caption Generator & Brand Kit Studio)
+- **Generator Caption & Hashtag Carousel (`studio/index.html`, `studio/js/studio-io.js`)**: Panel lipat `#captionGenBox` pada modal ekspor mode **Carousel** yang otomatis menyusun draf caption, urutan slide, dan hashtag berdasarkan judul, subjudul, lokasi, `momentType`, serta `brandTitle` dengan 3 gaya (*Editorial Hangat*, *Singkat & Elegan*, *Promo / Booking CTA*) dan tombol salin 1-klik (`#btnCopyCaption`).
+- **Brand Kit Studio Terpusat (`studio/index.html`, `studio/js/studio-app.js`)**: Tombol **Simpan Brand Kit** (`#btnSaveBrandKit`) dan **Pakai Brand Kit** (`#btnApplyBrandKit`) yang menyimpan paket identitas studio (`themeId`, `textureId`, `frameId`, `fontId`, `fontMix`, `brandTitle`) di `localStorage` (`smartlog.studio.brandkit.v1`) dan menerapkannya kembali dalam 1 klik dengan dukungan Undo/Redo serta auto-save.
+- **Rollover Versi (`Z > 20 → Y+1, Z=0`)**: Diperbarui dari **`5.3.20`** ke **`5.4.0`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `sw.js` (`smartlog-offline-v5.4.0`), `ARCHITECTURE.md`, dan `CHANGELOG.md`. **`Code.gs.txt` tidak berubah**.
+
+## v5.3.20 — 2026-12-23 (Studio Layout Peningkatan Tahap 2: Kalkulator Spine & Pre-flight Wajah/Judul)
+- **Kalkulator Ketebalan Punggung Cover / Spine Width (`studio/index.html`, `studio/js/studio-io.js`)**: Menambahkan panel lipat `#spineCalcBox` di modal ekspor mode **Magazine** dengan 4 preset kertas/jilid (*Art Paper 150gsm*, *Matte 190gsm*, *Ivory 230gsm*, *Hardcover Lay-Flat*), sinkronisasi otomatis jumlah halaman (`pages × 2`), serta keluaran lebar *spine* (`mm`/`cm`) dan ukuran bentang cover total termasuk *bleed*.
+- **Perluasan Pre-flight Cetak Magazine (`studio/js/layout-engine.js`, `studio/js/studio-io.js`)**: `runPreFlight()` kini juga mendeteksi **judul utama** (`title_gutter`) yang berada tepat di lipatan tengah serta **wajah utama** (`face_gutter` dari `primaryFaceBox`) yang terpotong lipatan *spine*. Klik *chip* langsung membuka tab yang sesuai (`text` untuk judul utama, `layer` untuk teks tambahan, `slot` untuk foto wajah).
+- **Sinkronisasi Versi**: Diperbarui ke **`5.3.20`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `sw.js` (`smartlog-offline-v5.3.20`), `ARCHITECTURE.md`, dan `CHANGELOG.md`. **`Code.gs.txt` tidak berubah**.
+
+## v5.3.19 — 2026-12-23 (Studio Layout Peningkatan Tahap 1: Safe-Zone Carousel & Fix Label Ekspor)
+- **Overlay Safe-Zone Instagram / TikTok (`studio/index.html`, `studio/js/studio-canvas.js`, `studio/js/studio-app.js`)**: Menambahkan toggle `#chkSafeZone` (**Safe-Zone**) khusus mode **Carousel** yang menampilkan overlay SVG non-destruktif (tidak ikut terekspor) untuk area *Header*, *Caption / Dots / CTA* bawah, dan kolom *Ikon* kanan. Dapat diaktifkan terpisah dari `Guides`.
+- **Perbaikan Label Dropdown `#expModalFormat` (`studio/js/studio-app.js`)**: Memperbaiki bug i18n yang menimpa label opsi `png` dan `webp` karena memakai indeks array (`options[0..2]`). Kini dicocokkan berdasarkan `opt.value` (`jpg`, `png`, `webp`, `zip`, `pdf`, `psd`).
+- **Sinkronisasi Versi**: Diperbarui ke **`5.3.19`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `sw.js` (`smartlog-offline-v5.3.19`), `ARCHITECTURE.md`, dan `CHANGELOG.md`. **`Code.gs.txt` tidak berubah**.
+
+## v5.3.18 — 2026-12-23 (Audit Runtime Studio Layout: 3 Perbaikan UX/Offline)
+- **Pre-flight `gutter` Jump Fix (`studio/js/studio-io.js`)**: Memperbaiki klik *chip* peringatan teks dekat lipatan (`xtext:...`) agar membuka tab **`'layer'`** (tempat editor `#xtText` berada), bukan tab `'text'` (yang khusus judul/kutipan utama).
+- **QR Code 100% Offline (`studio/js/studio-app.js`)**: Mengganti `fetch(out.dataUrl)` dengan konversi langsung `atob()` + `Uint8Array` → `Blob` agar pembuatan stiker QR bebas ketergantungan CSP/fetch di semua browser & konteks offline.
+- **Ekstensi Ekspor Sesuai MIME (`studio/js/studio-io.js`)**: Menambahkan `resolveExt(blob, fmt)` pada ekspor JPG/PNG/WEBP sehingga bila browser lama diam-diam melakukan fallback dari `image/webp` ke `image/png`, ekstensi file yang diunduh otomatis mengikuti MIME aslinya.
+- **Sinkronisasi Versi**: Diperbarui ke **`5.3.18`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `sw.js` (`smartlog-offline-v5.3.18`), `ARCHITECTURE.md`, dan `CHANGELOG.md`. **`Code.gs.txt` tidak berubah**.
+
+## v5.3.17 — 2026-12-23 (Studio Layout Tahap 3: Modularisasi Inline JS & Data Template)
+- **Modularisasi `studio/index.html` → `studio/js/studio-app.js`**: Memisahkan blok inline `<script>` utama (`4,317` baris) ke file eksternal `studio/js/studio-app.js` tanpa mengubah urutan eksekusi maupun logika bisnis. Ukuran `studio/index.html` turun drastis dari `5,140` baris menjadi **`~823` baris (`-84%`)**, sementara penjaga akses keamanan (`27` baris) di `<head>` tetap inline agar berjalan sebelum skrip eksternal dimuat.
+- **Pemisahan Data Template `studio/js/layout-engine.js` → `studio/js/layout-templates.js`**: Memisahkan konstanta statis `TEMPLATES` dan `SERIES_PRESETS` (`5,505` baris) ke `studio/js/layout-templates.js` (`window.SmartLogStudioTemplates`), sehingga `studio/js/layout-engine.js` menyusut dari `8,926` baris menjadi **`~3,425` baris (`-61.6%`)**.
+- **Sinkronisasi Offline & Versi**: Menambahkan `./studio/js/layout-templates.js` dan `./studio/js/studio-app.js` ke daftar precache `sw.js` (`smartlog-offline-v5.3.17`) dan menyinkronkan versi **`5.3.17`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `ARCHITECTURE.md`, dan `CHANGELOG.md`. **`Code.gs.txt` tidak berubah** (tidak perlu redeploy Apps Script untuk rilis ini).
+
+## v5.3.16 — 2026-12-23 (Studio Layout Tahap 2: Auto-Fill Orientasi & QR Code Offline)
+- **Auto-Fill Orientasi Cerdas (`studio/index.html`)**: Memperbarui tombol **Isi Slot Kosong** (`#btnFillEmptySlots`) agar mencocokkan orientasi foto (**portrait → portrait**, **landscape → landscape**) serta rasio aspek & bonus deteksi wajah ke slot kosong, lengkap dengan notifikasi jumlah slot yang cocok orientasi dan entri Undo/Redo.
+- **QR Code Dinamis Offline (`studio/js/qr-mini.js`, `studio/index.html`)**: Menambahkan generator QR Code murni client-side tanpa CDN (mode Byte, EC Level L, Versi 1–10, hingga ~271 byte) lengkap dengan modal `#qrModal` (tombol **+ QR Code** di panel *Ornamen & Stiker*), konversi otomatis nomor WA (`08...` → `https://wa.me/628...`), label bawah opsional, pilihan warna, pratinjau langsung, dan penempatan default ke **halaman terakhir (closing slide)** sebagai `extraSticker` yang bisa digeser, diubah ukuran, dirotasi, disimpan di IndexedDB, serta ikut terekspor ke JPG/PNG/WEBP/ZIP/PDF/PSD.
+- **Sinkronisasi Offline & Versi**: Menambahkan `./studio/js/qr-mini.js` ke daftar precache `sw.js` (`smartlog-offline-v5.3.16`) dan menyinkronkan versi **`5.3.16`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `ARCHITECTURE.md`, dan `CHANGELOG.md`. **`Code.gs.txt` tidak berubah** (tidak perlu redeploy Apps Script untuk rilis ini).
+
+## v5.3.15 — 2026-12-22 (Studio Layout Tahap 1: Pre-flight, Crop Marks & PNG/WEBP)
+- **Pre-flight Print Checker (`studio/js/layout-engine.js`, `studio/js/studio-io.js`)**: Diperluas untuk memisahkan tingkat keparahan resolusi (`<150 DPI` **Kritis**, `150–250 DPI` **Peringatan** untuk Magazine; setara rasio untuk Carousel), mendeteksi slot kosong, serta mendeteksi teks tambahan (`extraTexts`) yang terlalu dekat atau melintasi garis lipatan tengah (*gutter*) pada mode Magazine. Klik chip langsung melompat ke halaman & layer yang bermasalah. Jika 0 masalah, tampil indikator hijau **Pre-flight Cetak OK**.
+- **Tanda Potong / Crop Marks (`studio/index.html`, `studio/js/studio-io.js`)**: Menambahkan opsi `#chkModalCropMarks` (aktif pada mode Magazine bila `bleedMm > 0`) yang menggambar garis *trim/crop marks* hitam-putih tipis di 4 sudut plus *tick* tengah (*spine/fold*) murni di area *bleed* pada ekspor JPG/PNG/WEBP/ZIP/PDF. Properti `cropMarks` ikut tersimpan di auto-save, draf, dan ekspor/impor JSON.
+- **Ekspor PNG & WEBP (`studio/index.html`, `studio/js/studio-io.js`)**: Menambahkan format **PNG (Lossless)** dan **WEBP (Ringan & Tajam)** pada `#expModalFormat` lengkap dengan dukungan *split-spread* (L/R) dan pembersihan memori kanvas (`canvas.width = 0; canvas.height = 0`) di blok `finally`.
+- **Sinkronisasi Versi**: Diperbarui ke **`5.3.15`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `sw.js` (`smartlog-offline-v5.3.15`), `ARCHITECTURE.md`, dan `CHANGELOG.md`. **`Code.gs.txt` tidak berubah** (tidak perlu redeploy Apps Script untuk rilis ini).
+
+## v5.3.14 — 2026-12-22 (Hotfix Kritis: ReferenceError PIN_LOCK_UNTIL)
+- **Bug Fix (`js/app-views-tools.js`)**: Memperbaiki `Uncaught ReferenceError: PIN_LOCK_UNTIL is not defined` (beserta `PIN_LOCK_TMR` dan `PIN_FAILS` yang belum memakai prefiks `ctx.`) di `syncPinLockUi()` dan `showPinModal()`.
+- **Sinkronisasi Versi**: Diperbarui ke **`5.3.14`** di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `sw.js` (`smartlog-offline-v5.3.14`), `ARCHITECTURE.md`, dan `CHANGELOG.md`. (Perubahan `Code.gs.txt` hanya label versi di `appKnowledgeGraph`.)
+
+## v5.3.13 — 2026-12-22 (Universal Extreme Deep-Audit v2 Fixes)
+- **Backend Revisi SOP (`Code.gs.txt` & `js/app-events.js` `copyGasCode`)**: `submit_revision` kini membaca batas `state.cfg.maxRevision` (`0–20`, fallback `2`) dan menaikkan `jumlah_revisi` secara inkremental (sinkron dengan frontend `v5.3.10`). Referensi versi `appKnowledgeGraph` diperbarui ke `v5.3.13`. **Perlu redeploy Apps Script versi baru.**
+- **Halt Boot Terkunci (`/sortir/` & `/studio/`)**: `sortir/js/studio-ui.js` dan `studio/js/studio-io.js` kini menghentikan eksekusi bila `window.__SL_ACCESS_DENIED` aktif (mencegah `TypeError` background & akses data lokal saat mode Client).
+- **Lifecycle `BroadcastChannel` (`js/app-sync.js`, `studio/js/studio-io.js`)**: Menutup `SL_BUS` dan `studioBus` pada event `pagehide` untuk menjaga kompatibilitas *bfcache* dan mencegah kebocoran listener.
+- **Pelepasan Memori Canvas (`sortir/js/raw-extractor.js`)**: `<canvas>` fallback kini mengosongkan `canvas.width = 0; canvas.height = 0;` di blok `finally` setelah `toBlob()`.
+- **Sinkronisasi Dokumentasi & Versi**: `ARCHITECTURE.md` diperbarui (`sw.js` `312` baris / `~14.1 KB`, hapus referensi lama `smartlog-offline-v2.9.12`); seluruh `?v=5.3.13`, `sw.js` (`smartlog-offline-v5.3.13`), dan `CHANGELOG.md` disinkronkan.
+
+## v5.3.12 — 2026-12-22 (Security & URL Access Control Deep-Audit)
+- **Strict GAS URL Whitelist (`index.html`, `js/app-sync.js`, `js/app-views-tools.js`, `js/app-events.js`)**: Menambahkan `Validate.gasUrl()` dengan pola eksak `^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$` dan mengganti seluruh validasi endpoint GAS dari `Validate.url()` untuk menutup celah Open Endpoint / Phishing Backend Injection.
+- **Blokir Total `?tok=` & Pembersihan URL (`index.html`, `js/app-events.js`)**: Parameter `?tok=` dari URL tidak pernah dibaca atau disimpan ke `S.cfg.appToken`; `copyPairUrl` kini bebas `&tok=`; parameter sensitif (`tok`, `gas`, `key`, `role`) dihapus otomatis dari address bar via `history.replaceState` sambil menjaga `ACTIVE_PID`/`ACTIVE_KEY` hanya di memori sesi.
+- **Anti-Privilege Escalation & Client Route/Action Firewall (`index.html`, `js/app-views-tools.js`, `js/app-events.js`)**: `?role=owner` ditolak tanpa sesi Owner sah; `sessionStorage.sl_last_view` dihapus saat masuk mode Client & tidak ditulis saat mode Client; `render()` dan `go()` menerapkan whitelist rute Client (`home`, `catalog`, `sched`, `inv` [hanya bila `?pid=` valid], `ai`, `help`); `OWNER_ONLY_ACTIONS` memblokir seluruh aksi sensitif Owner (`delJob`, `saveActual`, `sync_push`, `quickSync`, `goSortirSmooth`, `goStudioSmooth`, `exportData`, `resetAll`, dll.).
+- **Penguncian Akses Langsung `/sortir/` & `/studio/` (`sortir/index.html`, `studio/index.html`)**: Menambahkan skrip pengunci awal yang menampilkan layar **"Akses Terbatas — Khusus Studio Owner"** dengan tombol kembali ke Portal Client saat terdeteksi mode Client (`?role=client`, `?pid=`, `sl_bio_mode`, atau `smartlog.v4.unified` non-owner).
+- **Verifikasi `Code.gs.txt`**: `SUDAH BERES` — `verifyAppToken()`, `verifyOwner()`, `timingSafeEqual_()`, `ownerActions`, dan isolasi `handlePublicPortal_()` telah terverifikasi tanpa perubahan backend (tidak perlu redeploy jika sudah pada `v5.2.18`).
+- **Sinkronisasi Versi & Dokumentasi**: Diperbarui ke **`5.3.12`** di `sw.js` (`smartlog-offline-v5.3.12`), seluruh query `?v=5.3.12`, `ARCHITECTURE.md`, `CHANGELOG.md`, dan `SECURITY_CHECKLIST.md`.
+
+## v5.3.11 — 2026-12-22 (Hotfix Uji Smoke Runtime: AI Financial Mask & Length Hint)
+- **Bug Caught by Runtime Smoke Test (`js/ai-assistant.js`)**: Memindahkan penyensoran `aiAllowFinancial` (`Rp***`) dan penyisipan panduan `aiMaxLength` (`concise` / `balanced` / `detailed`) di `buildAiLiveContext()` ke output **Owner** (sebelumnya hanya menempel di dalam loop booking **Client**). Output **Client** kini juga menyertakan `_lenHint`.
+- **Sinkronisasi Versi**: Diperbarui ke `5.3.11` di `index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`, `sw.js` (`smartlog-offline-v5.3.11`), `ARCHITECTURE.md`, dan `CHANGELOG.md`. `Code.gs.txt` tidak berubah.
+
+## v5.3.10 — 2026-12-22 (Cross-Module Wiring Gelombang B)
+- **Sortir Foto (`sortir/js/studio-ui.js`)**: Membaca `smartlog.v4.unified` via `readMainAppCfg()` untuk menerapkan `sortirLruLimit` (`30–500`) pada `ThumbnailLRUCache` (termasuk saat `onProfileChange`) dan `sortirMaxFilesWarn` (`50–5000`) sebagai peringatan konfirmasi pemindaian massal di `startCullingSession()`.
+- **Kalkulator Freelance (`js/calc-engine.js`)**: Tier `Wajar Pasaran` dan `Ideal / Premium` kini memakai `S.cfg.freelancePremiumMult` (`1–5×`, default `1.25×`).
+- **Gemini AI Timeout (`js/app-views-tools.js`)**: Kedua jalur fetch AI (Apps Script `ASK_ASSISTANT` dan direct Gemini API) kini memakai `AbortController` dengan batas waktu `S.cfg.aiTimeoutSec` (`10–60` detik) + pesan error timeout yang jelas.
+- **Invoice, SOP & Portal Klien (`index.html`, `js/app-events.js`, `js/app-views-core.js`)**: `defaultInv()` & `jobToInv` kini memakai `S.cfg.dueDays`; `jobToInv` mengisi otomatis `dp` berdasarkan `S.cfg.defaultDpPct`; `computeSopState()` & `sopClientAction()` memakai `S.cfg.maxRevision` (inkremental hingga batas maksimal); boot Portal Klien Publik memakai `S.cfg.clientLang`; `tm()` & cap waktu `LAST_SAVED_AT` menghormati `S.cfg.timeFormat` (`24h`/`12h`).
+- **Sinkronisasi Versi**: Seluruh `?v=5.3.10`, `sw.js` (`smartlog-offline-v5.3.10`), `studio/js/studio-io.js`, `ARCHITECTURE.md`, dan `CHANGELOG.md` diperbarui. `Code.gs.txt` tidak berubah (tidak perlu redeploy jika sudah pada `v5.2.18`).
+
+## v5.3.9 (2026-12-22) — Cross-Module Wiring Gelombang A (Sync, AI Privacy, Backup Alert & Trash Auto-Purge)
+- **`autoSyncMode` Aktif (`js/app-sync.js`):** Ketika diset ke `manual`, `enqueue()`, `triggerAutoPull()`, dan `pollCloudIfChanged()` kini otomatis berhenti menarik/mendorong di latar belakang (sinkronisasi manual tetap berjalan).
+- **`aiAllowFinancial` & `aiMaxLength` Aktif (`js/ai-assistant.js`):** `buildAiLiveContext()` kini otomatis menyamarkan nominal Rupiah (`Rp***`) bila akses finansial diblokir di Settings dan menyisipkan preferensi panjang jawaban (`concise`/`balanced`/`detailed`).
+- **`backupReminderDays` & `trashAutoPurgeDays` Aktif (`js/app-events.js`, `js/app-views-tools.js`):** Ekspor `.json` mencatat `sl_last_backup_at`, kartu **Audit & Alerts** menampilkan badge peringatan bila backup melewati batas hari, dan item `S.trash` yang melewati umur `trashAutoPurgeDays` otomatis dibersihkan saat boot.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.3.9` dan query `?v=5.3.9`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.3.8 (2026-12-22) — Motion & GPU Polish Tahap 3 (Final): Core SPA
+- **Touch, Scroll & Fallback GPU Rendah (`css/app.css`):** Menambahkan `touch-action: manipulation` pada kontrol interaktif, `overscroll-behavior: contain` pada modal/tabel/sidebar/drawer, fallback `@media (prefers-reduced-transparency: reduce)`, dan pembatasan `blur(6px)` pada mobile untuk performa 60 FPS di perangkat spek rendah.
+- **Verifikasi Lintas Modul:** `transition: all = 0` di seluruh `css/app.css`, `studio/css/studio.css`, dan `sortir/index.html`, serta kurung kurawal CSS seimbang.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.3.8` dan query `?v=5.3.8`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.3.7 (2026-12-22) — Motion & GPU Polish Tahap 2: Sortir Foto
+- **Hapus `transition: all` (`sortir/index.html`):** Mengganti seluruh `3` aturan `transition: all` menjadi properti spesifik GPU (`transform`, `opacity`, `background-color`, `border-color`, `color`) dengan kurva `cubic-bezier(0.22, 1, 0.36, 1)`.
+- **Aksesibilitas Fokus & Performa GPU Rendah (`sortir/index.html`):** Menambahkan ring `:focus-visible` lengkap untuk tombol/input/select/card, `touch-action: manipulation`, `overscroll-behavior: contain`, fallback `@media (prefers-reduced-transparency: reduce)`, dan `blur(6px)` di layar mobile.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.3.7` dan query `?v=5.3.7`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.3.6 (2026-12-22) — Motion & GPU Polish Tahap 1: Studio Layout
+- **Hapus `transition: all` (`studio/css/studio.css`):** Mengganti seluruh `transition: all` pada `.fm-prev-accent` dan `.fm-prev-title` ke properti spesifik GPU (`opacity`, `transform`, `color`) dengan kurva `cubic-bezier(0.22, 1, 0.36, 1)`.
+- **Touch & Scroll Feel + Fallback GPU Rendah (`studio/css/studio.css`):** Menambahkan `touch-action: manipulation` pada kontrol interaktif, `overscroll-behavior: contain` pada panel scroll/modal, fallback `@media (prefers-reduced-transparency: reduce)`, serta pembatasan `blur(6px)` di layar mobile agar lebih mulus di perangkat spek rendah.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.3.6` dan query `?v=5.3.6`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.3.5 (2026-12-22) — Help Center Tahap 3 (Final): Interactive 5-Step Onboarding Checklist
+- **Checklist Onboarding Interaktif (`js/app-views-tools.js` — `renderHelp()`, `js/app-events.js`):** Menambahkan kartu **Checklist Onboarding Studio Baru** (`5` langkah dengan penyimpanan lokal `sl_onboard_chk`, indikator progres `X/5`, dan tombol pintasan **Buka** langsung ke `settings`, `calc`, `log`, dan `invoice`).
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.3.5` dan query `?v=5.3.5`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.3.4 (2026-12-22) — Audit & Alerts Tahap 2: Filter Severity & Quick-Jump Shortcuts
+- **Filter Tingkat Keparahan (`js/app-views-tools.js`, `js/app-events.js`):** Menambahkan pill filter **Semua / Kritis / Peringatan / Info** dengan hitungan live pada daftar `Audit Bisnis & Saran Prosedural` (`setAlertLvl`).
+- **Quick-Jump Shortcuts:** Menambahkan pintasan langsung ke **Settings**, **Log Job**, **Tugas**, dan **Laporan** pada kartu **Status Keamanan, Sesi & Backup**.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.3.4` dan query `?v=5.3.4`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.3.3 (2026-12-22) — Reports & Analytics Tahap 1: Run-Rate Projection, MoM Trend & Safe CSV Export
+- **Proyeksi Akhir Bulan & Tren MoM (`js/app-views-tools.js` — `renderSummary()`):** Menambahkan kartu proyeksi *run-rate* akhir bulan (`(curRev / dayNow) * daysInMo`) beserta `%` terhadap `goalRevenue`, dan perbandingan *Month-over-Month* (MoM) otomatis terhadap bulan sebelumnya.
+- **Ekspor Laporan CSV Aman (`js/app-events.js` — `exportReportCsv`):** Tombol ekspor CSV UTF-8 BOM sekali klik yang otomatis memblokir akses Guest & `Privacy Mode`, menetralkan *formula injection* (`=`, `+`, `-`, `@`), dan melepas `URL.revokeObjectURL()`.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.3.3` dan query `?v=5.3.3`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.3.2 (2026-12-22) — Sync Help Center, Audit & Alerts, Reports & Analytics
+- **Help Center (`js/defaults.js` — `GL_DATA` & `GL_LABELS`):** Menambahkan `6` topik bilingual (`ID/EN`) terbaru: `studioMultiWorkspace`, `magazineGutterSafe`, `securityPinReset`, `sessionPrivacy`, `settingsDefaults`, dan `cacheClearSafe`.
+- **Audit & Alerts (`js/app-views-tools.js` — `renderNotif()`):** Menambahkan kartu **Status Keamanan, Sesi & Backup** live yang menampilkan `autoLockMin`, `defaultPrivacyBoot`, `aiAllowFinancial`, `backupReminderDays`, `autoSyncMode`, dan `studioConfirmPreset`, serta pengingat `resetOwnerPinHash()`.
+- **Reports & Analytics (`js/app-views-tools.js` — `renderSummary()`):** Menampilkan kapasitas jam kerja bulanan riil (`hariKerja × jamHari`), persentase `kontingensi`, dan indikator aktif `Privacy Mode` langsung pada banner laporan.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.3.2` dan query `?v=5.3.2`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.3.1 (2026-12-22) — Settings Tahap 4 (Final): Sinkronisasi, Backup, Format Jam, Asisten AI & Cache Terpilih
+- **Kartu Sinkronisasi, Backup, Format & Asisten AI (`js/defaults.js`, `js/app-views-tools.js`, `js/app-events.js`):** Menambahkan `autoSyncMode` (`auto`/`manual`), `backupReminderDays` (`0/3/7/14/30`), `timeFormat` (`24h`/`12h`), `aiMaxLength` (`concise`/`balanced`/`detailed`), `aiTimeoutSec` (`10–60`), dan toggle privasi `aiAllowFinancial`.
+- **Pembersihan Cache Aset Terpilih (`clearSwCachesOnly`):** Tombol di Settings untuk menghapus cache aset Service Worker saja **tanpa** menyentuh `localStorage`, `IndexedDB`, proyek klien, atau draf Studio.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.3.1` dan query `?v=5.3.1`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.3.0 (2026-12-22) — Settings Tahap 3: Default Studio Layout & Sortir Foto (Rollover `v5.2.20` → `v5.3.0`)
+- **Kartu Default Studio Layout & Sortir Foto (`js/defaults.js`, `js/app-views-tools.js`, `js/app-events.js`):** Menambahkan `studioDefaultMode`, `studioDefaultDpi` (`150`/`300`), `studioDefaultBleedMm` (`0–15`), `studioDefaultFooter` (`Khaf Project`), `studioConfirmPreset`, `sortirLruLimit` (`30–500`), dan `sortirMaxFilesWarn` (`50–5000`) lengkap dengan validasi clamp.
+- **Integrasi Langsung ke Studio (`studio/index.html`):** Saat boot tanpa workspace tersimpan, Studio otomatis membaca default mode, DPI, bleed, dan footer dari konfigurasi Core SPA, serta menghormati toggle `studioConfirmPreset` sebelum menimpa halaman dengan Series Preset.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.3.0` dan query `?v=5.3.0`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.2.20 (2026-12-22) — Settings Tahap 2: Keamanan Sesi, Privasi & Standar Portal Klien/SOP
+- **Standar Revisi, Pembayaran & Retensi Trash (`js/defaults.js`, `js/app-views-tools.js`):** Menambahkan pengaturan `maxRevision` (`2`), `defaultDpPct` (`30%`), `dueDays` (`7`), `clientLang` (`id`/`en`), dan `trashAutoPurgeDays` (`60`) di tab Pengaturan Portal Klien.
+- **Keamanan & Privasi Sesi Owner (`js/app-views-tools.js`, `js/app-events.js`):** Menambahkan `autoLockMin` (Off/15/30/60 menit) dan `defaultPrivacyBoot`, lengkap dengan *idle privacy watcher* ringan (cek tiap 30 detik), *boot privacy guard*, validasi clamp `data-cfg`, dan petunjuk cepat `resetOwnerPinHash()`.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.2.20` dan query `?v=5.2.20`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.2.19 (2026-12-22) — Settings Tahap 1: Parameter Operasional, Lapangan & Pembulatan Kalkulator
+- **Kartu D Kalkulator di Settings (`js/app-views-tools.js`):** Membuka seluruh `12` parameter operasional yang sebelumnya ter-hardcode di `js/defaults.js`: `hariKerja`, `jamHari`, `detikCulling`, `kontingensi`, `handlingPassThrough`, `freelancePremiumMult`, `tarifTransportKm`, `tarifAsistenJam`, `makanFreelance`, `roundJob`, `roundVolume`, dan `roundFreelance`.
+- **Validasi Clamp Anti-Divide-by-Zero (`js/app-events.js`):** Menambahkan pembatasan nilai aman (`hariKerja` 1–31, `jamHari` 1–24, `detikCulling >= 0`, `kontingensi`/`handlingPassThrough` 0–1, `freelancePremiumMult` 1–5) pada handler `data-cfg`.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.2.19` dan query `?v=5.2.19`. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
+## v5.2.18 (2026-12-22) — Emergency PIN Hash Reset Helper & Weekly Security Checklist
+- **Helper Reset PIN Darurat (`Code.gs.txt`, disinkronkan ke `copyGasCode` di `js/app-events.js`):** Menambahkan fungsi Editor-only `resetOwnerPinHash(newPin)` (tidak diekspos via `doGet`/`doPost`) untuk mereset `OWNER_PIN` langsung ke format aman `sha256:<hex>` dan membersihkan cache percobaan gagal (`pin_fail`/`pin_lock`).
+- **Dokumentasi SOP Keamanan (`SECURITY_CHECKLIST.md`):** Menambahkan panduan pemulihan PIN darurat, checklist keamanan mingguan 5 menit, prosedur rotasi saat pergantian tim, dan kebiasaan anti-*human error* di Studio Layout.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.2.18` dan menyeragamkan query `?v=5.2.18`. (**`Code.gs.txt` berubah — lakukan redeploy Apps Script** untuk memunculkan helper `resetOwnerPinHash()` di Editor.)
+
+## v5.2.17 (2026-12-22) — Security Hardening (CSP, Referrer Policy, SHA-256 & Timing-Safe PIN/Token Auth)
+- **Browser Security Headers (`index.html`, `sortir/index.html`, `studio/index.html`):** Menambahkan `<meta name="referrer" content="no-referrer">` dan `<meta http-equiv="Content-Security-Policy">` (membatasi `script-src` ke `'self' 'unsafe-inline' blob:`, `object-src 'none'`, `base-uri 'self'`, serta `connect-src` khusus ke domain Apps Script, Gemini API, dan Google Fonts).
+- **Timing-Safe & SHA-256 Auth (`Code.gs.txt`, disinkronkan ke `copyGasCode` di `js/app-events.js`):** Menambahkan `timingSafeEqual_()` dan `sha256Hex_()` (`Utilities.computeDigest` SHA-256) pada `verifyOwner()` dan pengecekan `appToken`. Tetap kompatibel mundur dengan `OWNER_PIN` polos maupun format `sha256:<hex>` di `PropertiesService`.
+- **Verifikasi Sanitasi Formula (`Code.gs.txt`):** Dikonfirmasi `sanitizeCellText_()` telah aktif di `20+` titik tulis spreadsheet.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.2.17` dan menyeragamkan query `?v=5.2.17`. (**`Code.gs.txt` berubah — lakukan redeploy Apps Script** untuk mengaktifkan `timingSafeEqual_` & `sha256Hex_` di server.)
+
+## v5.2.16 (2026-12-22) — Studio Multi-Workspace Isolation, Tab Conflict Guard & Preset Overwrite Protection
+- **Workspace Terpisah per Mode (`studio/index.html`, `studio/js/studio-io.js`):** Auto-save kini disimpan terpisah ke `active_carousel` dan `active_magazine` di IndexedDB (dengan fallback otomatis ke kunci lama `active`). Saat berpindah mode, `setMode()` mem-flush mode aktif terlebih dahulu lalu memuat workspace mode tujuan tanpa merusak desain asli mode sebelumnya.
+- **Isolasi Tab & Deteksi Konflik Multi-Tab (`studio/js/studio-io.js`):** Menambahkan `sl_studio_tab_id` + `sl_studio_active_mode` di `sessionStorage` dan `BroadcastChannel('smartlog_studio_bus')` untuk memperingatkan pengguna jika dua tab mengedit mode yang sama agar tidak saling menimpa.
+- **Proteksi `isDirty` saat Tutup Tab (`studio/js/studio-io.js`):** `beforeunload` kini memperingatkan bila masih ada perubahan belum tersimpan (`isDirty === true`) sebelum debounce auto-save selesai.
+- **Konfirmasi Timpa `Series Presets` (`studio/index.html`):** Menambahkan dialog konfirmasi sebelum `Series Presets (1-Click All)` menyusun ulang halaman yang belum dikunci bila sudah ada editan manual.
+- **Batas Draf Naik & Konfirmasi Hapus Tertua (`studio/js/studio-db.js`, `studio/js/studio-io.js`):** Menaikkan `MAX_DRAFTS` dari `8` ke `20` dan meminta konfirmasi pengguna sebelum menyimpan draf baru yang akan menghapus draf tertua.
+- **Cache Offline:** Menaikkan `sw.js` ke `smartlog-offline-v5.2.16` dan menyeragamkan query string `?v=5.2.16` di seluruh modul. (`Code.gs.txt` tidak berubah — tidak perlu redeploy Apps Script.)
+
 ## v5.2.15 (2026-12-22) — Universal Deep-Audit Hardening (Quota Guard, Version & Cache-Busting Sync)
 - **Proteksi `QuotaExceededError` Core SPA (`js/app-sync.js`):** Menambahkan helper `warnQuotaError_(err)` (terintegrasi ke `safeStorageSet` dan 4 jalur simpan `localStorage` utama) dengan pencatatan `logDiag` dan toast peringatan ter-*throttle* (15 detik) agar kondisi penyimpanan lokal penuh tidak lagi gagal diam-diam.
 - **Sinkronisasi Versi & Cache-Busting (`index.html`, `sortir/index.html`, `studio/index.html`, `studio/js/studio-io.js`):** Menyeragamkan seluruh query string `?v=5.2.15` lintas Core SPA, Sortir, dan Studio, menaikkan `APP_VERSION` ke `5.2.15`, serta memperbarui versi payload Export Project JSON di `studio/js/studio-io.js` (`5.2.11` → `5.2.15`).

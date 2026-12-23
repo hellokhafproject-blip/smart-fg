@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v5.2.15';
+const OFFLINE_CACHE = 'smartlog-offline-v5.4.9';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
 const SORTIR_SHELL_URL = './sortir/index.html';
@@ -21,7 +21,11 @@ const CORE_ASSETS = [
   './studio/js/studio-io.js',
   './studio/js/studio-canvas.js',
   './studio/js/studio-ui.js',
+  './studio/js/layout-templates.js',
   './studio/js/layout-engine.js',
+  './studio/js/motion-engine.js',
+  './studio/js/studio-app.js',
+  './studio/js/qr-mini.js',
   './studio/assets/velvet-texture.jpg',
   './studio/assets/textures/paper-plaster.jpg',
   './studio/assets/textures/cream-drape.jpg',
@@ -196,6 +200,7 @@ const CORE_ASSETS = [
   './studio/assets/stickers/lineart-dove.webp',
   './css/app.css',
   './js/device-profiler.js',
+  './js/storage-meter.js',
   './js/defaults.js',
   './js/calc-engine.js',
   './js/canvas-export.js',
