@@ -200,7 +200,7 @@
         const previewItems = Array.from({ length: 10 }, (_, idx) => seq[Math.min(idx, Math.max(0, seq.length - 1))] || {});
         const miniHtml = previewItems.map((item, idx) => {
           const tpl = item && item.tplId ? E.getTemplate(state.mode, item.tplId) : null;
-          const svg = tpl ? E.renderTemplateSvg(tpl, _isSp, _prAr, _prBleed) : '';
+          const svg = tpl ? E.renderTemplateSvg(tpl, _isSp, _prAr, _prBleed, thBg) : '';
           const hasOrn = !_isSp && item && item.stickerId && item.stickerId !== 'none';
           const hasTxt = !!(tpl && (tpl.hasTitle || tpl.hasQuote || tpl.bottomTitle));
           const hasTex = !_isSp && !!(item && typeof item.textureId === 'string' && item.textureId.startsWith('img:'));
@@ -211,7 +211,7 @@
           const miniStyle = ` style="background:${thBg};color:${thInk};border-color:color-mix(in srgb,${thInk} 28%,transparent)"`;
           return `<span class="sp-mini${_isSp ? ' is-spread' : ''}${isBw ? ' is-bw' : ''}"${miniStyle} title="${tipParts.join(' · ')}">
             ${svg}
-            ${(hasOrn || hasTxt || hasTex) ? `<span class="sp-dots">${hasOrn ? '<i class="sp-dot-orn"></i>' : ''}${hasTxt ? '<i class="sp-dot-txt"></i>' : ''}${hasTex ? '<i class="sp-dot-tex"></i>' : ''}</span>` : ''}
+            ${(hasOrn || hasTxt || hasTex || isBw) ? `<span class="sp-dots">${isBw ? '<i class="sp-dot-bw" title="B&W"></i>' : ''}${hasOrn ? '<i class="sp-dot-orn"></i>' : ''}${hasTxt ? '<i class="sp-dot-txt"></i>' : ''}${hasTex ? '<i class="sp-dot-tex"></i>' : ''}</span>` : ''}
           </span>`;
         }).join('');
         return `<div role="button" tabindex="0" class="sp-card ${sp.id === state.seriesId ? 'act' : ''}" data-series="${sp.id}">
@@ -595,9 +595,13 @@
         $('#tplGrid').innerHTML = `<div style="grid-column:1/-1;font-size:11px;color:var(--mu);padding:8px 4px">${L('Tidak ada layout pada kategori ini.','No layouts in this category.')}</div>`;
         return;
       }
+      const _actTh = (E.THEMES && E.THEMES[state.themeId]) || (E.THEMES && E.THEMES.ivory) || {};
+      const _tBg = _actTh.bg || '#22242c';
+      const _tInk = _actTh.text || _actTh.ink || '#f1f5f9';
+      const _tBleed = (activePr && activePr.bleedMm) || state.bleedMm || 0;
       $('#tplGrid').innerHTML = list.map(t =>
         `<div role="button" tabindex="0" class="tpl-btn${state.mode === 'magazine' ? ' is-mag' : ''}${pg && pg.tplId === t.id ? ' act' : ''}" data-tpl="${t.id}">
-          <div class="tpl-btn-main">${E.renderTemplateSvg(t, isSpread, prAspect, (activePr && activePr.bleedMm) || state.bleedMm || 0)}<span>${escHtml(ctx.EN ? (t.nameEn || t.name) : t.name)}${state.mode === 'magazine' && t.isPanoramic ? ' <em class="tpl-pano-badge" title="Melintasi lipatan tengah — khusus album layflat">PANO</em>' : ''}</span></div>
+          <div class="tpl-btn-main"><span class="tpl-svg-wrap${isSpread ? ' is-spread' : ''}" style="background:${_tBg};color:${_tInk};--tpl-bg:${_tBg};border-color:color-mix(in srgb,${_tInk} 26%,transparent)">${E.renderTemplateSvg(t, isSpread, prAspect, _tBleed, _tBg)}</span><span class="tpl-lbl">${escHtml(ctx.EN ? (t.nameEn || t.name) : t.name)}${state.mode === 'magazine' && t.isPanoramic ? ' <em class="tpl-pano-badge" title="Melintasi lipatan tengah — khusus album layflat">PANO</em>' : ''}</span></div>
           <div class="preset-acts">
             <button type="button" class="p-act-btn" data-tpl-overwrite="${t.id}" title="${tOver}" aria-label="${tOver}">${PRESET_ICONS.overwrite}</button>
             <button type="button" class="p-act-btn" data-tpl-rename="${t.id}" title="${tRen}" aria-label="${tRen}">${PRESET_ICONS.rename}</button>
@@ -650,11 +654,19 @@
 
     function triggerCanvasAnim(cls) {
       const box = $('#canvasBox');
-      if (!box || document.documentElement.dataset.anim === 'none') return;
+      if (!box || !cls || document.documentElement.dataset.anim === 'none') return;
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       box.classList.remove('pg-anim-next', 'pg-anim-prev', 'canvas-drop-spring');
       void box.offsetWidth;
       box.classList.add(cls);
+      if (box._animEndHandler) box.removeEventListener('animationend', box._animEndHandler);
+      box._animEndHandler = (ev) => {
+        if (ev.target !== box) return;
+        box.classList.remove('pg-anim-next', 'pg-anim-prev', 'canvas-drop-spring');
+        box.removeEventListener('animationend', box._animEndHandler);
+        box._animEndHandler = null;
+      };
+      box.addEventListener('animationend', box._animEndHandler);
     }
 
     function renderStrip(stagger = false) {
@@ -977,7 +989,7 @@
 
     if (E.onAssetsReady) E.onAssetsReady(() => { drawPreview(); renderStrip(); });
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { drawPreview(); renderStrip(); });
+      document.fonts.ready.then(() => { drawPreview(); renderStrip(); requestAnimationFrame(() => syncAllSlidingPills()); });
     }
 
     // ==================== Layer Panel & Direct Canvas Manipulation ====================

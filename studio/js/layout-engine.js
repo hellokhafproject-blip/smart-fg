@@ -1518,7 +1518,7 @@
   }
 
   // ==================== SVG Template Thumbnail Generator ====================
-  function renderTemplateSvg(tpl, isSpread, aspectRatio, bleedMm = 0) {
+  function renderTemplateSvg(tpl, isSpread, aspectRatio, bleedMm = 0, bgColor = '') {
     const ar = Math.max(0.45, Math.min(3.2, Number(aspectRatio) || (isSpread ? 1.6 : 0.8)));
     const vbW = isSpread ? 120 : 80;
     const vbH = Math.max(36, Math.round(vbW / ar));
@@ -1544,8 +1544,9 @@
         if (ix * iy > 0.005) { overlapsPrev = true; break; }
       }
       const rx = (isArchTpl && idx === 0) ? Math.min(w, h) * 0.44 : 2;
+      const _backFill = bgColor || 'var(--tpl-bg, var(--pn, #18181b))';
       const back = overlapsPrev
-        ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx.toFixed(1)}" fill="var(--pn, #18181b)" fill-opacity="0.88"${tf}/>`
+        ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx.toFixed(1)}" fill="${_backFill}" fill-opacity="0.96"${tf}/>`
         : '';
       return back + `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx.toFixed(1)}" fill="currentColor" fill-opacity="${overlapsPrev ? '0.32' : '0.22'}" stroke="currentColor" stroke-opacity="${overlapsPrev ? '0.95' : '0.82'}" stroke-width="${overlapsPrev ? '1.5' : '1.3'}"${tf}/>`;
     }).join('');

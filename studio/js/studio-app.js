@@ -483,7 +483,7 @@
   function renderCtxQuickBar() { if (uiApi) uiApi.renderCtxQuickBar(); }
   function drawPreview() { if (uiApi) uiApi.drawPreview(); }
   function refreshAll(skipHistory) { if (uiApi) uiApi.refreshAll(skipHistory); }
-  function openRightTab(tabName) { if (uiApi) uiApi.openRightTab(tabName); }
+  function openRightTab(tabName) { if (uiApi) { uiApi.openRightTab(tabName); requestAnimationFrame(() => { if (uiApi.syncAllSlidingPills) uiApi.syncAllSlidingPills(); }); } }
   function getLayerLabel(pg, layer) { return uiApi ? uiApi.getLayerLabel(pg, layer) : ''; }
   function renderLayerPanel() { if (uiApi) uiApi.renderLayerPanel(); }
 
@@ -2057,6 +2057,84 @@
     if (e.code === 'Space') resetSpacePanState();
   });
   window.addEventListener('blur', resetSpacePanState);
+  let _slPillResizeTm = 0;
+  window.addEventListener('resize', () => {
+    if (_slPillResizeTm) clearTimeout(_slPillResizeTm);
+    _slPillResizeTm = setTimeout(() => {
+      if (uiApi && typeof uiApi.syncAllSlidingPills === 'function') uiApi.syncAllSlidingPills();
+    }, 80);
+  });
+
+  // v5.6.4: Uniform collapsible sidebar sections (.grp + details.r-acc) with localStorage persistence
+  (function initSidebarAccordions() {
+    const ACC_KEY = 'SL_STUDIO_ACC_STATE';
+    let saved = {};
+    try {
+      const raw = localStorage.getItem(ACC_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') saved = parsed;
+      }
+    } catch (_) {}
+    const persist = () => {
+      try { localStorage.setItem(ACC_KEY, JSON.stringify(saved)); } catch (_) {}
+    };
+    const keyOf = (el, fallbackIdx) => {
+      const sum = el.tagName === 'DETAILS' ? el.querySelector(':scope > summary') : el;
+      const i18n = sum && (sum.getAttribute('data-i18n-en') || (sum.querySelector && sum.querySelector('[data-i18n-en]') && sum.querySelector('[data-i18n-en]').getAttribute('data-i18n-en')));
+      const txt = i18n || (sum && sum.textContent ? sum.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) : '');
+      return txt || ('sec_' + fallbackIdx);
+    };
+
+    document.querySelectorAll('.r-pane details.r-acc').forEach((det, idx) => {
+      const k = 'acc:' + keyOf(det, idx);
+      if (typeof saved[k] === 'boolean') det.open = saved[k];
+      det.addEventListener('toggle', () => {
+        saved[k] = !!det.open;
+        persist();
+      });
+    });
+
+    document.querySelectorAll('.r-pane .grp').forEach((grp, idx) => {
+      if (grp.id === 'layerPropBox') return;
+      let hd = grp.querySelector(':scope > h4');
+      if (!hd) {
+        const firstChild = grp.firstElementChild;
+        if (firstChild && firstChild.tagName === 'DIV' && firstChild.querySelector(':scope > h4')) {
+          firstChild.classList.add('grp-hd-row');
+          hd = firstChild;
+        }
+      }
+      if (!hd) return;
+      grp.classList.add('is-collapsible');
+      hd.setAttribute('role', 'button');
+      hd.setAttribute('tabindex', '0');
+      const k = 'grp:' + keyOf(hd, idx);
+      const syncAria = () => hd.setAttribute('aria-expanded', grp.classList.contains('is-collapsed') ? 'false' : 'true');
+      if (saved[k] === true) grp.classList.add('is-collapsed');
+      syncAria();
+      const toggle = (ev) => {
+        if (ev.target && ev.target.closest('button:not([role="button"]), .hp, input, select, textarea, a')) return;
+        grp.classList.toggle('is-collapsed');
+        saved[k] = grp.classList.contains('is-collapsed');
+        syncAria();
+        persist();
+      };
+      hd.addEventListener('click', (ev) => {
+        toggle(ev);
+        if (!grp.classList.contains('is-collapsed') && uiApi && typeof uiApi.syncAllSlidingPills === 'function') {
+          requestAnimationFrame(() => uiApi.syncAllSlidingPills());
+        }
+      });
+      hd.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          toggle(ev);
+        }
+      });
+    });
+  })();
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) resetSpacePanState();
   });
