@@ -18,7 +18,8 @@
         ]
       ],
       "hasTitle": false,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "cleanZero": true
     },
     {
       "id": "c_edge_title_bot",
@@ -35,6 +36,7 @@
       "hasTitle": true,
       "bottomTitle": true,
       "bottomScrim": true,
+      "bottomAlign": "center",
       "forceFrame": "clean"
     },
     {
@@ -61,13 +63,14 @@
       "slots": [
         [
           0.2,
-          0.22,
+          0.21,
           0.6,
           0.56
         ]
       ],
       "hasTitle": true,
-      "footer3": true
+      "footer3": true,
+      "editorialStamp": true
     },
     {
       "id": "c_magazine_cover",
@@ -76,9 +79,9 @@
       "slots": [
         [
           0.06,
-          0.16,
+          0.17,
           0.88,
-          0.74
+          0.72
         ]
       ],
       "hasTitle": true,
@@ -92,9 +95,9 @@
       "slots": [
         [
           0.08,
-          0.16,
+          0.17,
           0.84,
-          0.7
+          0.68
         ]
       ],
       "hasTitle": true
@@ -111,7 +114,8 @@
           0.92
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_matte_1",
@@ -119,10 +123,10 @@
       "nameEn": "Matte Passpartout",
       "slots": [
         [
-          0.14,
-          0.14,
-          0.72,
-          0.68
+          0.15,
+          0.16,
+          0.7,
+          0.64
         ]
       ],
       "hasTitle": true,
@@ -135,9 +139,9 @@
       "slots": [
         [
           0.15,
-          0.17,
+          0.2,
           0.7,
-          0.73
+          0.69
         ]
       ],
       "hasTitle": true,
@@ -150,13 +154,14 @@
       "slots": [
         [
           0.18,
-          0.13,
+          0.12,
           0.74,
           0.62
         ]
       ],
       "hasTitle": true,
-      "bottomTitle": true
+      "bottomTitle": true,
+      "bottomAlign": "right"
     },
     {
       "id": "c_quote_slide",
@@ -164,10 +169,10 @@
       "nameEn": "Quote / Chapter",
       "slots": [
         [
-          0.26,
-          0.15,
-          0.48,
-          0.34
+          0.25,
+          0.13,
+          0.5,
+          0.35
         ]
       ],
       "hasTitle": true,
@@ -181,7 +186,7 @@
       "slots": [
         [
           0.08,
-          0.11,
+          0.1,
           0.84,
           0.48
         ]
@@ -209,7 +214,8 @@
         ]
       ],
       "hasTitle": false,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "cleanZero": true
     },
     {
       "id": "c_bleed_split_h",
@@ -230,7 +236,8 @@
         ]
       ],
       "hasTitle": false,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "cleanZero": true
     },
     {
       "id": "c_edge_pip",
@@ -250,7 +257,8 @@
           0.34
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_split_2v",
@@ -270,7 +278,8 @@
           0.41
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_split_2h",
@@ -279,15 +288,15 @@
       "slots": [
         [
           0.06,
-          0.15,
+          0.17,
           0.42,
-          0.7
+          0.68
         ],
         [
           0.52,
-          0.15,
+          0.17,
           0.42,
-          0.7
+          0.68
         ]
       ],
       "hasTitle": true
@@ -310,7 +319,8 @@
           0.52
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_wide_top_bot",
@@ -319,13 +329,13 @@
       "slots": [
         [
           0.06,
-          0.15,
+          0.17,
           0.88,
           0.34
         ],
         [
           0.06,
-          0.53,
+          0.54,
           0.88,
           0.34
         ]
@@ -350,7 +360,8 @@
           0.5
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_overlap_2",
@@ -359,15 +370,15 @@
       "slots": [
         [
           0.36,
-          0.15,
+          0.16,
           0.54,
-          0.41
+          0.4
         ],
         [
           0.1,
-          0.48,
+          0.47,
           0.54,
-          0.42
+          0.41
         ]
       ],
       "hasTitle": true,
@@ -380,16 +391,16 @@
       "slots": [
         [
           0.1,
-          0.14,
+          0.16,
           0.52,
-          0.44,
+          0.42,
           -5
         ],
         [
           0.38,
-          0.44,
+          0.45,
           0.52,
-          0.44,
+          0.42,
           4
         ]
       ],
@@ -421,7 +432,8 @@
         ]
       ],
       "hasTitle": false,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "cleanZero": true
     },
     {
       "id": "c_bleed_top1_bot2",
@@ -448,7 +460,8 @@
         ]
       ],
       "hasTitle": false,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "cleanZero": true
     },
     {
       "id": "c_hero_inset_3",
@@ -474,7 +487,8 @@
           0.22
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_cols_3_clean",
@@ -500,7 +514,8 @@
           0.84
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_asym_3_air",
@@ -526,7 +541,8 @@
           0.36
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_trio_3",
@@ -552,7 +568,8 @@
           0.405
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_scrapbook_3",
@@ -668,7 +685,8 @@
         ]
       ],
       "hasTitle": false,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "cleanZero": true
     },
     {
       "id": "c_grid_4",
@@ -700,7 +718,8 @@
           0.39
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_hero1_3strip",
@@ -732,7 +751,8 @@
           0.275
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_top1_3bot",
@@ -764,7 +784,8 @@
           0.31
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_cinema_4",
@@ -796,7 +817,8 @@
           0.215
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_mosaic_5",
@@ -834,7 +856,8 @@
           0.33
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_bleed_grid_6",
@@ -879,7 +902,8 @@
         ]
       ],
       "hasTitle": false,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "cleanZero": true
     },
     {
       "id": "c_hero1_5grid",
@@ -923,7 +947,8 @@
           0.27
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_grid_6",
@@ -968,7 +993,8 @@
         ]
       ],
       "hasTitle": true,
-      "bottomTitle": true
+      "bottomTitle": true,
+      "bottomAlign": "center"
     },
     {
       "id": "c_grid_8_clean",
@@ -1024,7 +1050,8 @@
           0.205
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_grid_9_clean",
@@ -1086,7 +1113,8 @@
           0.26
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_book_card_2",
@@ -1095,19 +1123,20 @@
       "slots": [
         [
           0.09,
-          0.24,
+          0.19,
           0.39,
-          0.5
+          0.52
         ],
         [
           0.52,
-          0.24,
+          0.19,
           0.39,
-          0.5
+          0.52
         ]
       ],
       "hasTitle": true,
-      "bottomTitle": true
+      "bottomTitle": true,
+      "bottomAlign": "center"
     },
     {
       "id": "c_vstrip_center_3",
@@ -1133,7 +1162,8 @@
           0.265
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_split_panel_4",
@@ -1165,7 +1195,8 @@
           0.26
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_stair_4",
@@ -1197,7 +1228,8 @@
           0.25
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_cinema_stack_4",
@@ -1230,7 +1262,8 @@
         ]
       ],
       "hasTitle": false,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "cleanZero": true
     },
     {
       "id": "c_top1_3mini_4",
@@ -1241,29 +1274,30 @@
           0.04,
           0.06,
           0.92,
-          0.46
+          0.45
         ],
         [
           0.08,
-          0.59,
+          0.56,
           0.26,
-          0.26
+          0.25
         ],
         [
           0.37,
-          0.59,
+          0.56,
           0.26,
-          0.26
+          0.25
         ],
         [
           0.66,
-          0.59,
+          0.56,
           0.26,
-          0.26
+          0.25
         ]
       ],
       "hasTitle": true,
-      "bottomTitle": true
+      "bottomTitle": true,
+      "bottomAlign": "center"
     },
     {
       "id": "c_grid_7_checker",
@@ -1315,7 +1349,8 @@
       ],
       "hasTitle": true,
       "hasQuote": true,
-      "quoteBottom": false
+      "quoteBottom": false,
+      "checkerCells": true
     },
     {
       "id": "c_stamp_pair_2",
@@ -1324,19 +1359,19 @@
       "slots": [
         [
           0.09,
-          0.06,
+          0.05,
           0.82,
           0.39
         ],
         [
           0.09,
-          0.55,
+          0.56,
           0.82,
           0.39
         ]
       ],
       "hasTitle": true,
-      "bottomTitle": false
+      "middleTitle": true
     },
     {
       "id": "c_strip_float_3",
@@ -1396,7 +1431,8 @@
           0.19
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_scatter_5",
@@ -1434,7 +1470,8 @@
           0.24
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_grid_8_monogram",
@@ -1491,7 +1528,8 @@
         ]
       ],
       "hasTitle": true,
-      "hasQuote": false
+      "hasQuote": false,
+      "middleTitle": true
     },
     {
       "id": "c_grid_12_contact",
@@ -1571,7 +1609,8 @@
           0.212
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_overlap_inset_1",
@@ -1580,9 +1619,9 @@
       "slots": [
         [
           0.04,
-          0.05,
+          0.06,
           0.76,
-          0.72
+          0.7
         ],
         [
           0.54,
@@ -1593,6 +1632,7 @@
       ],
       "hasTitle": true,
       "bottomTitle": true,
+      "bottomAlign": "left",
       "overlapInset": true
     },
     {
@@ -1614,7 +1654,8 @@
         ]
       ],
       "hasTitle": false,
-      "overlapInset": true
+      "overlapInset": true,
+      "cleanZero": true
     },
     {
       "id": "c_breather_portrait",
@@ -1623,13 +1664,14 @@
       "slots": [
         [
           0.32,
-          0.12,
+          0.11,
           0.58,
           0.62
         ]
       ],
       "hasTitle": true,
       "bottomTitle": true,
+      "bottomAlign": "left",
       "breather": true
     },
     {
@@ -1656,7 +1698,7 @@
       "slots": [
         [
           0.04,
-          0.31,
+          0.27,
           0.92,
           0.31
         ]
@@ -1688,7 +1730,8 @@
       "hasTitle": false,
       "letterbox": true,
       "contactStrip": true,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "cleanZero": true
     },
     {
       "id": "c_contact_strip_3",
@@ -1697,19 +1740,19 @@
       "slots": [
         [
           0.06,
-          0.18,
+          0.16,
           0.27,
           0.62
         ],
         [
           0.365,
-          0.18,
+          0.16,
           0.27,
           0.62
         ],
         [
           0.67,
-          0.18,
+          0.16,
           0.27,
           0.62
         ]
@@ -1717,7 +1760,8 @@
       "hasTitle": true,
       "bottomTitle": true,
       "contactStrip": true,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "bottomAlign": "center"
     },
     {
       "id": "c_asym_inset_3",
@@ -1744,7 +1788,8 @@
         ]
       ],
       "hasTitle": false,
-      "overlapInset": true
+      "overlapInset": true,
+      "cleanZero": true
     },
     {
       "id": "c_swiss_offset_1",
@@ -1752,14 +1797,14 @@
       "nameEn": "Swiss Offset Portrait",
       "slots": [
         [
-          0.34,
+          0.35,
           0.08,
-          0.6,
+          0.59,
           0.84
         ]
       ],
       "hasTitle": true,
-      "bottomTitle": false,
+      "titleLeft": true,
       "forceFrame": "clean"
     },
     {
@@ -1782,7 +1827,8 @@
       ],
       "hasTitle": false,
       "overlapInset": true,
-      "forceFrame": "clean"
+      "forceFrame": "clean",
+      "cleanZero": true
     },
     {
       "id": "c_diptych_uneven_2",
@@ -1791,19 +1837,20 @@
       "slots": [
         [
           0.05,
-          0.11,
+          0.09,
           0.54,
-          0.78
+          0.71
         ],
         [
           0.62,
-          0.24,
+          0.21,
           0.33,
-          0.65
+          0.59
         ]
       ],
       "hasTitle": true,
-      "bottomTitle": true
+      "bottomTitle": true,
+      "bottomAlign": "right"
     },
     {
       "id": "c_pillar_triptych_3",
@@ -1812,25 +1859,26 @@
       "slots": [
         [
           0.06,
-          0.18,
+          0.16,
           0.27,
-          0.66
+          0.65
         ],
         [
           0.365,
-          0.08,
+          0.06,
           0.27,
-          0.76
+          0.75
         ],
         [
           0.67,
-          0.22,
+          0.2,
           0.27,
-          0.62
+          0.61
         ]
       ],
       "hasTitle": true,
-      "bottomTitle": true
+      "bottomTitle": true,
+      "bottomAlign": "center"
     },
     {
       "id": "c_gallery_cross_4",
@@ -1862,7 +1910,8 @@
           0.34
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_film_l_shape_4",
@@ -1894,7 +1943,8 @@
           0.26
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "c_cinema_pan_window_1",
@@ -1903,13 +1953,14 @@
       "slots": [
         [
           0.06,
-          0.24,
+          0.22,
           0.88,
           0.39
         ]
       ],
       "hasTitle": true,
       "bottomTitle": true,
+      "bottomAlign": "center",
       "forceFrame": "clean"
     }
   ],

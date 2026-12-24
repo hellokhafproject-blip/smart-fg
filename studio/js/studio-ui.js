@@ -303,7 +303,7 @@
           } else if (s.id === 'none') {
             thumbHtml = `<div class="vpick-thumb">${ic('close', 16)}</div>`;
           } else if (s.id === 'wax_seal') {
-            thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/wax-cream-gold.webp" loading="lazy" alt=""></div>`;
+            thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/wax-seal.webp" loading="lazy" alt=""></div>`;
           } else if (s.id === 'washi_tape') {
             thumbHtml = `<div class="vpick-thumb"><svg width="30" height="22" viewBox="0 0 30 22"><rect x="2" y="6" width="26" height="9" rx="1" transform="rotate(-8 15 11)" fill="#EFE6D5" stroke="#C8B99E"/></svg></div>`;
           } else if (s.id === 'stamp_heart') {

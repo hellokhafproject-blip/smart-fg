@@ -1,3 +1,37 @@
+## v5.9.9 (2026-12-24)
+- **Restore Gold Wax Seal (`wax-seal.webp`)**:
+  - Mengonversi aset `gold wax seal.jpg` menjadi stiker transparan `studio/assets/stickers/wax-seal.webp` (`636×610` RGBA, `89,920` bytes) dengan flood-fill tepi hitam dan feathering halus agar bayangan emas bagian dalam tetap pekat.
+  - Mengembalikan referensi `wax_seal` di `studio/js/layout-engine.js` dan thumbnail di `studio/js/studio-ui.js` dari fallback `wax-cream-gold.webp` ke `wax-seal.webp` (kini `wax_seal`, `png:wax-seal`, dan `png:wax-cream-gold` tampil terpisah sesuai aslinya).
+
+## v5.9.8 (2026-12-24)
+- **Carousel 4–12 Slot Sync & Redesign (22 layout — 70/70 Carousel selesai)**:
+  - Menambahkan `cleanZero: true` pada seluruh 18 layout clean tersisa (4–12 slot) sehingga bebas teks/footer bocor.
+  - Memperbaiki `c_grid_8_monogram` (`middleTitle: true` khusus monogram) agar judul tepat di tengah sel kosong 3×3 (`x=0.353..0.646, y=0.37..0.63`).
+  - Menambahkan flag `checkerCells: true` pada `c_grid_7_checker` agar `title` mengisi sel kosong kiri atas dan `quote` mengisi sel kosong kanan tengah (identik di canvas & sidebar).
+  - Menyelaraskan `bottomAlign: 'center'` pada `c_grid_6` dan `c_top1_3mini_4` (ruang bawah diperlebar).
+
+## v5.9.7 (2026-12-24)
+- **Carousel 3-Slot Sync & Redesign (14 layout)**:
+  - Menambahkan `cleanZero: true` pada 8 layout clean (`c_bleed_trio`, `c_bleed_top1_bot2`, `c_hero_inset_3`, `c_cols_3_clean`, `c_asym_3_air`, `c_trio_3`, `c_vstrip_center_3`, `c_asym_inset_3`).
+  - Menambahkan sprocket lubang film 35mm pada preview SVG sidebar untuk `c_filmstrip_3` (`forceFrame: 'film35'`) dan tick marker atas pada `contactStrip` (`c_contact_strip_3`).
+  - Menyelaraskan `bottomAlign: 'center'` dan ruang bawah pada `c_contact_strip_3` & `c_pillar_triptych_3`.
+
+## v5.9.6 (2026-12-24)
+- **Carousel 2-Slot Sync & Redesign (17 layout)**:
+  - Menambahkan `cleanZero: true` pada 9 layout clean (`c_bleed_split_v`, `c_bleed_split_h`, `c_edge_pip`, `c_split_2v`, `c_asym_2_tall`, `c_diag_duo_clean`, `c_overlap_duo_top`, `c_letterbox_duo`, `c_horizon_duo_bleed`) agar teks/footer lama otomatis tersembunyi sesuai preview sidebar.
+  - Memperbaiki `c_stamp_pair_2` dengan flag baru `middleTitle: true` sehingga judul duduk rapi di celah tengah (`y=0.505`) antara dua foto prangko (sebelumnya menimpa foto atas).
+  - Menambahkan rendering visual `microCorners` (`c_overlap_2`), frame dagu bawah Polaroid (`c_polaroid_2`), dan pita `letterbox` pada seluruh slot (`c_letterbox_duo`) di preview SVG sidebar.
+  - Menyelaraskan `bottomAlign` & proporsi slot pada `c_book_card_2` (`center`), `c_overlap_inset_1` (`left`), dan `c_diptych_uneven_2` (`right`, margin bawah diperlebar agar teks tidak menimpa foto).
+
+## v5.9.5 (2026-12-24)
+- **Carousel 1-Slot Sync & Redesign (17 layout)**:
+  - Menambahkan flag `cleanZero` pada `c_edge_full` & `c_full_1` sehingga otomatis menyembunyikan teks utama, quote, dan footer default agar 100% clean sesuai preview sidebar.
+  - Menambahkan dukungan `bottomAlign` (`left` / `center` / `right`) dan `bottomScrim` gradasi gelap pada SVG sidebar sehingga `c_edge_title_bot`, `c_asym_float_1`, `c_breather_portrait`, dan `c_cinema_pan_window_1` selaras penuh antara sidebar & canvas.
+  - Membedakan visual sidebar & canvas untuk `c_cover_stamp` (`editorialStamp` inner frame + `footer3`), `c_magazine_cover` (blok masthead penuh + `footer3`), `c_hero_1` (lockup solid atas), dan `c_matte_1` (outer hairline passpartout border).
+  - Menyamakan radius kubah `c_arch_hero` (`0.50`) dan memberi ruang atas ekstra (`y=0.20`).
+  - Memperbaiki `c_swiss_offset_1` dengan `titleLeft: true` kolom kiri sempit (`x=0.05..0.31`) + garis aksen Swiss grid.
+  - Memosisikan teks `quoteBottom` dinamis berdasarkan batas bawah slot (`c_top_bleed_quote`, `c_story_split`, `c_breather_landscape`, `c_letterbox_239`) serta menambah garis pembatas `quoteHero` (`c_quote_slide`) dan pita sinematik `letterbox` pada sidebar SVG.
+
 ## v5.9.4 (2026-12-24) — Auto-Seed Template Text & Canvas Double-Click Edit
 - **Studio Layout (`studio/js/layout-engine.js`)**: `changePageTemplate()` now auto-seeds starter placeholder text (`TITLE HERE`, `Subtitle • <year>`, or quote) whenever switching to a `hasTitle` / `hasQuote` layout whose text field is currently empty, so text immediately appears on canvas, matches sidebar previews, and becomes selectable/draggable/rotatable.
 - **Studio Layout (`studio/js/studio-canvas.js`)**: Added a `dblclick` handler on `#previewCanvas` so double-clicking any title, quote, or extra text element immediately opens the **Text** tab and focuses/selects its input field for fast editing.

@@ -91,7 +91,7 @@
       : './assets/';
     BUNDLED_ASSETS._base = base;
     const files = {
-      wax_seal: 'stickers/wax-cream-gold.webp',
+      wax_seal: 'stickers/wax-seal.webp',
       floral_peony: 'stickers/floral-peony.webp',
       heart_stamp: 'stickers/heart-var-1.webp',
       velvet_tex: 'velvet-texture.jpg'
@@ -689,8 +689,9 @@
     };
     if (slotMeta.some(mObj => Object.keys(mObj).length > 0)) out.slotMeta = slotMeta;
     if (m === 'magazine') out.cat = inferMagCat(slots.length);
-    const boolFlags = ['bottomTitle', 'bottomScrim', 'titleLeft', 'titleRight', 'hasQuote', 'quoteBottom', 'quoteHero', 'footer3', 'magMasthead', 'matteBg', 'microCorners', 'breather', 'overlapInset', 'letterbox', 'contactStrip'];
+    const boolFlags = ['bottomTitle', 'bottomScrim', 'titleLeft', 'titleRight', 'hasQuote', 'quoteBottom', 'quoteHero', 'footer3', 'magMasthead', 'matteBg', 'microCorners', 'breather', 'overlapInset', 'letterbox', 'contactStrip', 'cleanZero', 'editorialStamp', 'middleTitle', 'checkerCells'];
     boolFlags.forEach(k => { if (baseTpl[k]) out[k] = true; });
+    if (baseTpl.bottomAlign) out.bottomAlign = baseTpl.bottomAlign;
     if (page && page.quote && String(page.quote).trim()) out.hasQuote = true;
     if (m === 'magazine') {
       out.forceFrame = (page && page.frameId) ? page.frameId : 'clean';
@@ -858,9 +859,19 @@
     page.frameId = tpl.forceFrame || (mode === 'magazine' ? 'clean' : null);
     delete page.slotCount;
     delete page.slotBoxes;
-    delete page.hideMainText;
-    delete page.hideFooter;
-    delete page.hideQuote;
+    delete page.titleAlign;
+    delete page.quoteAlign;
+    if (tpl.cleanZero || (!tpl.hasTitle && !tpl.hasQuote && !tpl.footer3 && !tpl.microCorners)) {
+      page.hideMainText = true;
+      page.hideQuote = true;
+      page.hideFooter = true;
+    } else {
+      if (tpl.hasTitle) delete page.hideMainText;
+      else page.hideMainText = true;
+      if (tpl.hasQuote) delete page.hideQuote;
+      else page.hideQuote = true;
+      delete page.hideFooter;
+    }
     if (tpl.hasTitle && !String(page.title || '').trim()) {
       page.title = 'TITLE HERE';
       if (!String(page.subtitle || '').trim()) page.subtitle = 'Subtitle • ' + new Date().getFullYear();
@@ -902,7 +913,7 @@
       if (xs && xs.id) validMap.set('xsticker:' + xs.id, { uid: 'xsticker:' + xs.id, kind: 'xsticker', refId: xs.id, visible: xs.visible !== false, locked: !!xs.locked, opacity: xs.opacity != null ? xs.opacity : 1 });
     });
     const hasMainText = !!((page.title && String(page.title).trim()) || (page.subtitle && String(page.subtitle).trim()));
-    if (!page.hideMainText || hasMainText) {
+    if (!page.hideMainText && (hasMainText || (tpl && tpl.hasTitle))) {
       validMap.set('text:main', { uid: 'text:main', kind: 'text', key: 'main', visible: true, locked: false, opacity: 1 });
     }
     const hasQuote = !!(page.quote && String(page.quote).trim());
@@ -1543,7 +1554,7 @@
     const isOvalTpl = !isArchTpl && (tplFrame === 'oval' || tplFrame === 'circle' || /oval/i.test(String(tpl.id || '')));
     const shapeEl = (x, y, w, h, idx, attrs) => {
       if (isArchTpl && idx === 0) {
-        const rTop = Math.min(w / 2, h * 0.52);
+        const rTop = Math.min(w / 2, h * 0.50);
         const d = `M ${x.toFixed(1)} ${(y + h).toFixed(1)} L ${x.toFixed(1)} ${(y + rTop).toFixed(1)} A ${(w / 2).toFixed(1)} ${rTop.toFixed(1)} 0 0 1 ${(x + w).toFixed(1)} ${(y + rTop).toFixed(1)} L ${(x + w).toFixed(1)} ${(y + h).toFixed(1)} Z`;
         return `<path d="${d}"${attrs}/>`;
       }
@@ -1575,28 +1586,91 @@
       const back = overlapsPrev
         ? shapeEl(x, y, w, h, idx, ` fill="${_backFill}" fill-opacity="0.96"${tf}`)
         : '';
-      return back + shapeEl(x, y, w, h, idx, ` fill="currentColor" fill-opacity="${overlapsPrev ? '0.32' : '0.22'}" stroke="currentColor" stroke-opacity="${overlapsPrev ? '0.95' : '0.82'}" stroke-width="${overlapsPrev ? '1.5' : '1.3'}"${tf}`);
+      const polaroidChin = tplFrame === 'polaroid' ? `<rect x="${(x + 1.2).toFixed(1)}" y="${(y + 1.2).toFixed(1)}" width="${Math.max(1, w - 2.4).toFixed(1)}" height="${Math.max(1, h - Math.max(3.6, h * 0.16)).toFixed(1)}" rx="1" fill="currentColor" fill-opacity="0.24" stroke="none"${tf}/>` : '';
+      return back + shapeEl(x, y, w, h, idx, ` fill="currentColor" fill-opacity="${tplFrame === 'polaroid' ? '0.08' : (overlapsPrev ? '0.32' : '0.22')}" stroke="currentColor" stroke-opacity="${overlapsPrev ? '0.95' : '0.82'}" stroke-width="${overlapsPrev ? '1.5' : '1.3'}"${tf}`) + polaroidChin;
     }).join('');
-    let txt = '';
+    let extra = '';
+    if (tpl.matteBg && adapted[0]) {
+      const mPad = 3.2;
+      extra += `<rect x="${mPad}" y="${mPad}" width="${(vbW - mPad * 2).toFixed(1)}" height="${(vbH - mPad * 2).toFixed(1)}" rx="1.5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.34" stroke-width="0.9" stroke-dasharray="2 1.8"/>`;
+    }
+    if (tpl.editorialStamp && adapted[0]) {
+      const r0 = adapted[0];
+      const sx = (r0[0] * vbW - 3.2).toFixed(1), sy = (r0[1] * vbH - 3.2).toFixed(1);
+      const sw = (r0[2] * vbW + 6.4).toFixed(1), sh = (r0[3] * vbH + 6.4).toFixed(1);
+      extra += `<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="none" stroke="currentColor" stroke-opacity="0.46" stroke-width="0.9"/>`;
+    }
+    if (tpl.letterbox && adapted.length) {
+      adapted.forEach(rn => {
+        const lyTop = (rn[1] * vbH).toFixed(1), lyBot = ((rn[1] + rn[3]) * vbH).toFixed(1);
+        extra += `<line x1="${(vbW * 0.04).toFixed(1)}" y1="${lyTop}" x2="${(vbW * 0.96).toFixed(1)}" y2="${lyTop}" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.72"/><line x1="${(vbW * 0.04).toFixed(1)}" y1="${lyBot}" x2="${(vbW * 0.96).toFixed(1)}" y2="${lyBot}" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.72"/>`;
+      });
+    }
+    if (tpl.microCorners) {
+      const my = (vbH * 0.93).toFixed(1);
+      extra += `<line x1="${(vbW * 0.08).toFixed(1)}" y1="${my}" x2="${(vbW * 0.28).toFixed(1)}" y2="${my}" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".56"/><line x1="${(vbW * 0.72).toFixed(1)}" y1="${my}" x2="${(vbW * 0.92).toFixed(1)}" y2="${my}" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".56"/>`;
+    }
+    if (tplFrame === 'film35' && adapted.length) {
+      adapted.forEach(rn => {
+        const fxL = (rn[0] * vbW - 3.0).toFixed(1), fxR = ((rn[0] + rn[2]) * vbW + 1.2).toFixed(1);
+        const yA = (rn[1] * vbH + rn[3] * vbH * 0.22).toFixed(1), yB = (rn[1] * vbH + rn[3] * vbH * 0.62).toFixed(1);
+        extra += `<rect x="${fxL}" y="${yA}" width="1.8" height="2.2" rx="0.4" fill="currentColor" opacity=".52"/><rect x="${fxL}" y="${yB}" width="1.8" height="2.2" rx="0.4" fill="currentColor" opacity=".52"/><rect x="${fxR}" y="${yA}" width="1.8" height="2.2" rx="0.4" fill="currentColor" opacity=".52"/><rect x="${fxR}" y="${yB}" width="1.8" height="2.2" rx="0.4" fill="currentColor" opacity=".52"/>`;
+      });
+    }
+    if (tpl.contactStrip && adapted.length) {
+      adapted.forEach((rn, i) => {
+        const cy = (rn[1] * vbH - 2.4).toFixed(1), cx = (rn[0] * vbW + rn[2] * vbW * 0.5).toFixed(1);
+        extra += `<line x1="${(Number(cx) - 3).toFixed(1)}" y1="${cy}" x2="${(Number(cx) + 3).toFixed(1)}" y2="${cy}" stroke="currentColor" stroke-width="0.9" opacity=".48"/>`;
+      });
+    }
+    if (tpl.bottomScrim) {
+      extra += `<defs><linearGradient id="scrim_${tpl.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.58"/></linearGradient></defs><rect x="0.9" y="${(vbH * 0.64).toFixed(1)}" width="${(vbW - 1.8).toFixed(1)}" height="${(vbH * 0.36 - 0.9).toFixed(1)}" rx="2" fill="url(#scrim_${tpl.id})"/>`;
+    }
+    if (tpl.footer3) {
+      const fy = (vbH * 0.94).toFixed(1);
+      extra += `<line x1="${(vbW * 0.08).toFixed(1)}" y1="${fy}" x2="${(vbW * 0.26).toFixed(1)}" y2="${fy}" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".62"/><circle cx="${(vbW * 0.50).toFixed(1)}" cy="${fy}" r="1.4" fill="currentColor" opacity=".82"/><line x1="${(vbW * 0.74).toFixed(1)}" y1="${fy}" x2="${(vbW * 0.92).toFixed(1)}" y2="${fy}" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".62"/>`;
+    }
+    let txt = extra;
     if (tpl.hasTitle || tpl.hasQuote) {
       if (tpl.titleLeft) {
-        const y1 = (vbH * 0.42).toFixed(1), y2 = (vbH * 0.54).toFixed(1), y3 = (vbH * 0.64).toFixed(1);
-        txt = `<line x1="${(vbW * 0.08).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.40).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="${(vbW * 0.11).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.37).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".68"/>${tpl.hasQuote ? `<line x1="${(vbW * 0.14).toFixed(1)}" y1="${y3}" x2="${(vbW * 0.34).toFixed(1)}" y2="${y3}" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".48"/>` : ''}`;
+        const isNarrowLeft = !isSpread && adapted[0] && adapted[0][0] >= 0.30;
+        const x1 = (vbW * (isNarrowLeft ? 0.06 : 0.08)).toFixed(1);
+        const x2 = (vbW * (isNarrowLeft ? 0.29 : 0.40)).toFixed(1);
+        const x2s = (vbW * (isNarrowLeft ? 0.24 : 0.37)).toFixed(1);
+        const y1 = (vbH * 0.44).toFixed(1), y2 = (vbH * 0.52).toFixed(1), y3 = (vbH * 0.60).toFixed(1);
+        txt += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y1}" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="${x1}" y1="${y2}" x2="${x2s}" y2="${y2}" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".66"/>${isNarrowLeft ? `<line x1="${x1}" y1="${(vbH * 0.37).toFixed(1)}" x2="${(vbW * 0.16).toFixed(1)}" y2="${(vbH * 0.37).toFixed(1)}" stroke="currentColor" stroke-width="0.9" opacity=".48"/>` : ''}${tpl.hasQuote ? `<line x1="${x1}" y1="${y3}" x2="${x2s}" y2="${y3}" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".48"/>` : ''}`;
       } else if (tpl.titleRight) {
         const y1 = (vbH * 0.42).toFixed(1), y2 = (vbH * 0.54).toFixed(1);
-        txt = `<line x1="${(vbW * 0.58).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.90).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="${(vbW * 0.61).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.87).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".68"/>`;
+        txt += `<line x1="${(vbW * 0.58).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.90).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="${(vbW * 0.61).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.87).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".68"/>`;
+      } else if (tpl.checkerCells) {
+        const yT = (vbH * 0.21).toFixed(1), yQ = (vbH * 0.50).toFixed(1);
+        txt += `<line x1="${(vbW * 0.08).toFixed(1)}" y1="${yT}" x2="${(vbW * 0.29).toFixed(1)}" y2="${yT}" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"/><line x1="${(vbW * 0.71).toFixed(1)}" y1="${yQ}" x2="${(vbW * 0.92).toFixed(1)}" y2="${yQ}" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".70"/>`;
+      } else if (tpl.middleTitle) {
+        const isMonogram = adapted.length === 8;
+        const ym = (vbH * 0.50).toFixed(1);
+        txt += `<line x1="${(vbW * (isMonogram ? 0.39 : 0.24)).toFixed(1)}" y1="${ym}" x2="${(vbW * (isMonogram ? 0.61 : 0.76)).toFixed(1)}" y2="${ym}" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>`;
       } else if (tpl.bottomTitle) {
-        const y1 = (vbH * 0.86).toFixed(1);
-        txt = `<line x1="${(vbW * 0.22).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.78).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`;
+        const bAlign = tpl.bottomAlign || 'right';
+        const slotBot = (adapted[0] && (adapted[0][1] + adapted[0][3]) < 0.82) ? (adapted[0][1] + adapted[0][3]) : 0.78;
+        const y1 = (vbH * (tpl.bottomScrim ? 0.85 : Math.min(0.87, Math.max(0.72, slotBot + 0.095)))).toFixed(1);
+        const bx1 = bAlign === 'left' ? 0.09 : (bAlign === 'center' ? 0.24 : 0.42);
+        const bx2 = bAlign === 'left' ? 0.58 : (bAlign === 'center' ? 0.76 : 0.91);
+        const strokeCol = tpl.bottomScrim ? '#ffffff' : 'currentColor';
+        txt += `<line x1="${(vbW * bx1).toFixed(1)}" y1="${y1}" x2="${(vbW * bx2).toFixed(1)}" y2="${y1}" stroke="${strokeCol}" stroke-width="2.2" stroke-linecap="round"/>`;
       } else if (tpl.quoteHero) {
-        const y1 = (vbH * 0.56).toFixed(1), y2 = (vbH * 0.66).toFixed(1), y3 = (vbH * 0.75).toFixed(1);
-        txt = `<line x1="${(vbW * 0.20).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.80).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="${(vbW * 0.16).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.84).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".68"/><line x1="${(vbW * 0.26).toFixed(1)}" y1="${y3}" x2="${(vbW * 0.74).toFixed(1)}" y2="${y3}" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".50"/>`;
+        const yRule = (vbH * 0.525).toFixed(1), y1 = (vbH * 0.59).toFixed(1), y2 = (vbH * 0.68).toFixed(1), y3 = (vbH * 0.76).toFixed(1);
+        txt += `<line x1="${(vbW * 0.42).toFixed(1)}" y1="${yRule}" x2="${(vbW * 0.58).toFixed(1)}" y2="${yRule}" stroke="currentColor" stroke-width="1.0" opacity=".48"/><line x1="${(vbW * 0.20).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.80).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="${(vbW * 0.16).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.84).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".68"/><line x1="${(vbW * 0.26).toFixed(1)}" y1="${y3}" x2="${(vbW * 0.74).toFixed(1)}" y2="${y3}" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".50"/>`;
       } else if (tpl.quoteBottom) {
-        const y1 = (vbH * 0.74).toFixed(1), y2 = (vbH * 0.84).toFixed(1);
-        txt = `<line x1="${(vbW * 0.22).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.78).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"/><line x1="${(vbW * 0.18).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.82).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".62"/>`;
+        const slotBot = (adapted[0] && (adapted[0][1] + adapted[0][3]) < 0.75) ? (adapted[0][1] + adapted[0][3]) : 0.62;
+        const y1 = (vbH * Math.min(0.76, slotBot + 0.095)).toFixed(1);
+        const y2 = (vbH * Math.min(0.86, slotBot + 0.185)).toFixed(1);
+        txt += `<line x1="${(vbW * 0.22).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.78).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"/><line x1="${(vbW * 0.18).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.82).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".62"/>`;
+      } else if (tpl.magMasthead) {
+        const my = (vbH * 0.052).toFixed(1), mh = (vbH * 0.072).toFixed(1);
+        txt += `<rect x="${(vbW * 0.08).toFixed(1)}" y="${my}" width="${(vbW * 0.84).toFixed(1)}" height="${mh}" rx="1.2" fill="currentColor" fill-opacity="0.72"/>`;
       } else {
-        const y1 = (vbH * 0.085).toFixed(1);
-        txt = `<line x1="${(vbW * 0.22).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.78).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-opacity="0.42" stroke-width="${tpl.magMasthead ? '2.2' : '1.7'}" stroke-dasharray="3 2.5" stroke-linecap="round"/>`;
+        const y1 = (vbH * 0.078).toFixed(1), y2 = (vbH * 0.125).toFixed(1);
+        txt += `<line x1="${(vbW * 0.18).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.82).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-opacity="0.82" stroke-width="2.1" stroke-linecap="round"/><line x1="${(vbW * 0.30).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.70).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-opacity="0.46" stroke-width="1.1" stroke-linecap="round"/>`;
       }
     }
     const gutter = isSpread ? `<line x1="${(vbW / 2).toFixed(1)}" y1="2" x2="${(vbW / 2).toFixed(1)}" y2="${(vbH - 2).toFixed(1)}" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.5 2" opacity="0.62"/>` : '';
@@ -2319,6 +2393,23 @@
           drawCoverImage(ctx, firstPhoto.img, 0, 0, W, H, 1.15, 0, 0, 'bw');
           ctx.restore();
         }
+        ctx.save();
+        const mPad = Math.round(Math.min(W, H) * 0.045);
+        ctx.strokeStyle = theme.muted || 'rgba(128,128,128,0.45)';
+        ctx.globalAlpha = 0.36;
+        ctx.lineWidth = Math.max(1, Math.round(W * 0.0018));
+        ctx.strokeRect(mPad, mPad, W - mPad * 2, H - mPad * 2);
+        ctx.restore();
+      }
+      if (tpl.editorialStamp && tpl.slots && tpl.slots[0]) {
+        const sr = tpl.slots[0];
+        const pad = Math.round(Math.min(W, H) * 0.022);
+        ctx.save();
+        ctx.strokeStyle = theme.muted || '#888';
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = Math.max(1, Math.round(W * 0.0018));
+        ctx.strokeRect(sr[0] * W - pad, sr[1] * H - pad, sr[2] * W + pad * 2, sr[3] * H + pad * 2);
+        ctx.restore();
       }
     }
     if (captureLayers) {
@@ -2742,7 +2833,7 @@
       if (title || sub) {
         ctx.save();
         ctx.fillStyle = tColor;
-        const align = page.titleAlign || (tpl.bottomTitle ? 'right' : 'center');
+        const align = page.titleAlign || (tpl.bottomTitle ? (tpl.bottomAlign || 'right') : (tpl.titleLeft && !preset.isSpread ? 'left' : 'center'));
         ctx.textAlign = align;
         const applyTextFlip = (px, py) => {
           if (page.titleFlipX || page.titleFlipY) {
@@ -2752,12 +2843,27 @@
           }
         };
         if (tpl.titleLeft) {
-          const ts = Math.round(H * 0.044 * tScale);
-          const ax = align === 'left' ? W * 0.065 : (align === 'right' ? W * 0.465 : W * 0.265);
-          const baseY = quote ? H * 0.34 : H * 0.45;
-          applyTextFlip(W * 0.265 + tOffX, baseY + tOffY);
-          drawLockupText(title, sub, ax + tOffX, baseY + tOffY, W * 0.40, ts, Math.round(H * 0.019 * Math.min(1.3, tScale)), tFontPack, tColor, theme.muted, tTrack, tLineH, tFontPack.lockup || 'stack', pageNum === 1 || !!tpl.quoteHero || !!tpl.magMasthead);
-          box = [(W * 0.065 + tOffX) / W, (baseY - ts + tOffY) / H, 0.40, (ts * 2.1) / H];
+          const narrowLeft = !preset.isSpread && activeSlots && activeSlots[0] && activeSlots[0][0] >= 0.30;
+          const ts = Math.round(H * (narrowLeft ? 0.036 : 0.044) * tScale);
+          const maxW = W * (narrowLeft ? 0.26 : 0.40);
+          const ax = narrowLeft
+            ? (align === 'right' ? W * 0.31 : (align === 'center' ? W * 0.18 : W * 0.055))
+            : (align === 'left' ? W * 0.065 : (align === 'right' ? W * 0.465 : W * 0.265));
+          const baseY = quote ? H * 0.34 : H * (narrowLeft ? 0.44 : 0.45);
+          if (narrowLeft) {
+            ctx.save();
+            ctx.strokeStyle = theme.muted || tColor;
+            ctx.globalAlpha = 0.42;
+            ctx.lineWidth = Math.max(1, Math.round(W * 0.002));
+            ctx.beginPath();
+            ctx.moveTo(W * 0.055 + tOffX, baseY - ts * 1.15 + tOffY);
+            ctx.lineTo(W * 0.155 + tOffX, baseY - ts * 1.15 + tOffY);
+            ctx.stroke();
+            ctx.restore();
+          }
+          applyTextFlip((narrowLeft ? W * 0.18 : W * 0.265) + tOffX, baseY + tOffY);
+          drawLockupText(title, sub, ax + tOffX, baseY + tOffY, maxW, ts, Math.round(H * (narrowLeft ? 0.0155 : 0.019) * Math.min(1.3, tScale)), tFontPack, tColor, theme.muted, tTrack, tLineH, tFontPack.lockup || 'stack', pageNum === 1 || !!tpl.quoteHero || !!tpl.magMasthead || narrowLeft);
+          box = [(W * (narrowLeft ? 0.05 : 0.065) + tOffX) / W, (baseY - ts + tOffY) / H, narrowLeft ? 0.27 : 0.40, (ts * 2.1) / H];
         } else if (tpl.titleRight) {
           const ts = Math.round(H * 0.044 * tScale);
           const ax = align === 'left' ? W * 0.535 : (align === 'right' ? W * 0.935 : W * 0.735);
@@ -2766,11 +2872,20 @@
           drawLockupText(title, sub, ax + tOffX, baseY + tOffY, W * 0.40, ts, Math.round(H * 0.019 * Math.min(1.3, tScale)), tFontPack, tColor, theme.muted, tTrack, tLineH, tFontPack.lockup || 'stack', pageNum === 1 || !!tpl.quoteHero || !!tpl.magMasthead);
           box = [(W * 0.535 + tOffX) / W, (baseY - ts + tOffY) / H, 0.40, (ts * 2.1) / H];
         } else if (tpl.quoteHero) {
-          const ts = Math.round(H * 0.044 * tScale);
+          const ts = Math.round(H * 0.042 * tScale);
           const ax = align === 'left' ? W * 0.08 : (align === 'right' ? W * 0.92 : W / 2);
-          applyTextFlip(W / 2 + tOffX, H * 0.56 + tOffY);
-          drawLockupText(title, sub, ax + tOffX, H * 0.56 + tOffY, W * 0.84, ts, Math.round(H * 0.017), tFontPack, tColor, theme.muted, tTrack, Math.max(tLineH, 1.15), tFontPack.lockup || 'stack', true);
-          box = [(W * 0.15 + tOffX) / W, (H * 0.56 - ts + tOffY) / H, 0.70, (ts * 2.2) / H];
+          ctx.save();
+          ctx.strokeStyle = theme.muted || tColor;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = Math.max(1, Math.round(W * 0.0018));
+          ctx.beginPath();
+          ctx.moveTo(W * 0.43 + tOffX, H * 0.525 + tOffY);
+          ctx.lineTo(W * 0.57 + tOffX, H * 0.525 + tOffY);
+          ctx.stroke();
+          ctx.restore();
+          applyTextFlip(W / 2 + tOffX, H * 0.59 + tOffY);
+          drawLockupText(title, sub, ax + tOffX, H * 0.59 + tOffY, W * 0.84, ts, Math.round(H * 0.0165), tFontPack, tColor, theme.muted, tTrack, Math.max(tLineH, 1.15), tFontPack.lockup || 'stack', true);
+          box = [(W * 0.15 + tOffX) / W, (H * 0.59 - ts + tOffY) / H, 0.70, (ts * 2.2) / H];
         } else if (tpl.quoteBottom) {
           const ts = Math.round(H * 0.038 * tScale);
           if (preset.isSpread) {
@@ -2782,17 +2897,38 @@
             drawLockupText(title, '', ax + tOffX, by, maxW, ts, Math.round(H * 0.017 * Math.min(1.3, tScale)), tFontPack, tColor, theme.muted, tTrack, tLineH, tFontPack.lockup || 'stack', pageNum === 1 || !!tpl.quoteHero || !!tpl.magMasthead);
             box = [(Math.max(0.04, ax / W - (ctx.textAlign === 'center' ? 0.2 : 0)) + tOffX / W), (by - ts) / H, 0.40, (ts * 1.45) / H];
           } else {
+            const slotBot = (activeSlots && activeSlots[0] && (activeSlots[0][1] + activeSlots[0][3]) < 0.75) ? (activeSlots[0][1] + activeSlots[0][3]) : 0.62;
+            const by = H * Math.min(0.76, slotBot + 0.095) + tOffY;
             const ax = align === 'left' ? W * 0.08 : (align === 'right' ? W * 0.92 : W / 2);
-            applyTextFlip(W / 2 + tOffX, H * 0.72 + tOffY);
-            drawLockupText(title, '', ax + tOffX, H * 0.72 + tOffY, W * 0.84, ts, Math.round(H * 0.017 * Math.min(1.3, tScale)), tFontPack, tColor, theme.muted, tTrack, tLineH, tFontPack.lockup || 'stack', pageNum === 1 || !!tpl.quoteHero || !!tpl.magMasthead);
-            box = [(W * 0.15 + tOffX) / W, (H * 0.72 - ts + tOffY) / H, 0.70, (ts * 1.4) / H];
+            applyTextFlip(W / 2 + tOffX, by);
+            drawLockupText(title, '', ax + tOffX, by, W * 0.84, ts, Math.round(H * 0.017 * Math.min(1.3, tScale)), tFontPack, tColor, theme.muted, tTrack, tLineH, tFontPack.lockup || 'stack', pageNum === 1 || !!tpl.quoteHero || !!tpl.magMasthead);
+            box = [(W * 0.15 + tOffX) / W, (by - ts) / H, 0.70, (ts * 1.4) / H];
           }
+        } else if (tpl.checkerCells) {
+          const ts = Math.round(H * 0.028 * tScale);
+          const cx = W * 0.1865 + tOffX, cy = H * 0.215 + tOffY;
+          ctx.textAlign = 'center';
+          applyTextFlip(cx, cy);
+          drawFittedText(ctx, title, cx, cy, W * 0.25, '600', ts, tFontPack.title, Math.max(tTrack, 0.05));
+          box = [(W * 0.05 + tOffX) / W, (cy - ts) / H, 0.27, (ts * 1.8) / H];
+        } else if (tpl.middleTitle) {
+          const isMonogram = activeSlots && activeSlots.length === 8;
+          const ts = Math.round(H * (isMonogram ? 0.032 : 0.036) * tScale);
+          const my = H * 0.505 + tOffY;
+          const ax = isMonogram ? (W / 2) : (align === 'left' ? W * 0.09 : (align === 'right' ? W * 0.91 : W / 2));
+          applyTextFlip(ax + tOffX, my);
+          drawFittedText(ctx, title, ax + tOffX, my, W * (isMonogram ? 0.26 : 0.78), '600', ts, tFontPack.title, Math.max(tTrack, 0.06));
+          box = isMonogram ? [(W * 0.36 + tOffX) / W, (my - ts) / H, 0.28, (ts * 1.6) / H] : [(W * 0.14 + tOffX) / W, (my - ts) / H, 0.72, (ts * 1.45) / H];
         } else if (tpl.bottomTitle) {
           const ts = Math.round(H * 0.038 * tScale);
+          const slotBot = (activeSlots && activeSlots[0] && (activeSlots[0][1] + activeSlots[0][3]) < 0.82) ? (activeSlots[0][1] + activeSlots[0][3]) : 0.78;
+          const byRatio = tpl.bottomScrim ? 0.85 : Math.min(0.87, Math.max(0.72, slotBot + 0.095));
+          const by = H * byRatio + tOffY;
           const ax = align === 'left' ? W * 0.08 : (align === 'center' ? W / 2 : W * 0.92);
-          applyTextFlip(W / 2 + tOffX, H * 0.82 + tOffY);
-          drawFittedText(ctx, title, ax + tOffX, H * 0.82 + tOffY, W * 0.80, '400', ts, tFontPack.script, tTrack * 0.4);
-          box = [(W * 0.35 + tOffX) / W, (H * 0.82 - ts + tOffY) / H, 0.58, (ts * 1.4) / H];
+          applyTextFlip(ax + tOffX, by);
+          drawFittedText(ctx, title, ax + tOffX, by, W * 0.80, '400', ts, tFontPack.script, tTrack * 0.4);
+          const bx = align === 'left' ? 0.07 : (align === 'center' ? 0.18 : 0.35);
+          box = [(W * bx + tOffX) / W, (by - ts) / H, align === 'center' ? 0.64 : 0.56, (ts * 1.4) / H];
         } else {
           const ts = Math.round((tpl.magMasthead ? H * 0.056 : H * 0.042) * tScale);
           const ax = align === 'left' ? W * 0.07 : (align === 'right' ? W * 0.93 : W / 2);
@@ -2819,10 +2955,11 @@
       ctx.font = `italic 500 ${qSize}px ${fonts.title}`;
       ctx.textAlign = qAlign;
       let qx = W / 2 + qOffX, qy = H * 0.88 + qOffY, qMaxW = W * 0.76;
-      if (tpl.titleLeft) { qx = W * 0.265 + qOffX; qy = H * 0.52 + qOffY; qMaxW = W * 0.38; }
+      if (tpl.checkerCells) { qx = W * 0.8125 + qOffX; qy = H * 0.495 + qOffY; qMaxW = W * 0.25; ctx.textAlign = page.quoteAlign || 'center'; }
+      else if (tpl.titleLeft) { qx = W * 0.265 + qOffX; qy = H * 0.52 + qOffY; qMaxW = W * 0.38; }
       else if (tpl.titleRight) { qx = W * 0.735 + qOffX; qy = H * 0.52 + qOffY; qMaxW = W * 0.38; }
       else if (tpl.quoteHero) { qx = W / 2 + qOffX; qy = H * 0.68 + qOffY; qMaxW = W * 0.74; }
-      else if (tpl.quoteBottom) { if (preset.isSpread) { qx = W * 0.06 + qOffX; qy = H * 0.805 + qOffY; qMaxW = W * 0.40; ctx.textAlign = page.quoteAlign || 'left'; } else { qx = W / 2 + qOffX; qy = H * 0.78 + qOffY; qMaxW = W * 0.78; } }
+      else if (tpl.quoteBottom) { if (preset.isSpread) { qx = W * 0.06 + qOffX; qy = H * 0.805 + qOffY; qMaxW = W * 0.40; ctx.textAlign = page.quoteAlign || 'left'; } else { const slotBot = (activeSlots && activeSlots[0] && (activeSlots[0][1] + activeSlots[0][3]) < 0.75) ? (activeSlots[0][1] + activeSlots[0][3]) : 0.62; qx = W / 2 + qOffX; qy = H * Math.min(0.86, slotBot + 0.165) + qOffY; qMaxW = W * 0.78; } }
       if (qAlign === 'left') qx -= qMaxW / 2;
       else if (qAlign === 'right') qx += qMaxW / 2;
       const qLineH = Math.max(1.0, Math.min(2.0, page.titleLineHeight || 1.42));
