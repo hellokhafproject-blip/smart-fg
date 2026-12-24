@@ -1,3 +1,28 @@
+## v5.8.20 (2026-12-24) — Wave C Photo Culling Audit & Handoff Fixes
+- **Auto-Advance Fallback (`sortir/js/studio-ui.js`)**: Fixed `triggerStatusWithAutoAdvance()` stalling when picking/rejecting a photo that immediately leaves the active filter (e.g., `Undecided` tab). Now cleanly jumps to the next remaining item in both `Loupe` and `Face Focus (Space)`.
+- **ID/EN Localization Sweep (`sortir/index.html`)**: Added missing bilingual translations for **Face Focus (Space)** modal (`#zoomTitle`, `#zoomCloseBtn`, `#zoomPrevBtn`, `#zoomPickBtn`, `#zoomRejectBtn`, `#zoomToggleScale`, face-nav tooltips), scan progress overlay (`#btnCancelScan`, `#loadingSub`, `#batterySaverBadge`), and **Sync Camera Clock** modal title & description.
+- **Send to Studio Layout Orientation Metadata (`sortir/js/studio-ui.js`)**: Enriched `saveSortirHandoff()` photo items with `width`, `height`, and `orientation` (`portrait` / `landscape` / `square`) for downstream orientation-aware layout selection.
+- **Fast Dark Boot & GPU Wave Dots (`sortir/index.html`)**: Added inline dark background (`#0f1117`) to eliminate the blank white flash when entering/exiting Photo Culling, and moved `.dots-stage .dot` animation onto GPU compositor hints (`will-change: transform, opacity; transform: translateZ(0)`).
+
+## v5.8.19 (2026-12-24) — Wave B Studio Layout Deep Upgrades
+- **Direct On-Canvas Rotation Handle (`studio/js/studio-canvas.js`, `studio/css/studio.css`)**: Added a top-center rotation stem & circular handle (`pb-rot`) above selected unlocked layers (`slot`, `sticker`, `xtext`, `xsticker`). Drag directly on canvas to rotate smoothly (hold `Shift` to snap every `15°`), with live slider/label sync.
+- **Bidirectional Layer Stack ↔ Canvas Sync (`studio/js/studio-canvas.js`, `studio/js/studio-ui.js`)**: Normalized `sticker:main` ↔ `sticker` UID matching in `renderLayerPanel()` and auto-scrolled the matching `.layer-row` into view whenever an element is selected on canvas.
+- **Dynamic Date Stack Card (`studio/js/layout-engine.js`, `studio/js/studio-ui.js`)**: Replaced hardcoded `15 DEC 2026` fallback on both canvas rendering and sidebar thumbnail with today's live date (while still parsing dates written in `page.subtitle`).
+- **Tablet Selected Layer & Active Slot UI (`studio/css/studio.css`)**: Added responsive `max-width: 100%` containment, compact action button spacing at `768–1199px`, and auto-reflow of 3-column action grids into 2 columns inside `#layerPropBox`.
+- **Fast Dark Boot & Zero White Flash (`index.html`, `studio/index.html`)**: Added inline dark background (`#121216`) before external CSS loads and switched Studio Google Fonts stylesheet to non-blocking `media="print" onload="this.media='all'"`.
+
+## v5.8.18 (2026-12-24) — Wave A QA Bug Fixes (Studio Layout & Photo Culling)
+- **Studio Layout (`studio/js/layout-engine.js`)**: Reset `page.frameId = tpl.forceFrame || (mode === 'magazine' ? 'clean' : null)` in `changePageTemplate()` so switching away from `Editorial Arch` / oval templates no longer leaks the arch frame onto rectangular layouts.
+- **Studio Layout (`studio/js/studio-ui.js`)**: Fixed broken sticker thumbnail paths for **Gold Wax Seal** (`wax-seal.webp` → `wax-cream-gold.webp`) and **Heart Stamp** (`heart-stamp.webp` → `heart-var-1.webp`), eliminating empty checkerboard thumbnails.
+- **Studio Layout (`studio/js/studio-ui.js`, `studio/js/studio-canvas.js`)**: Fixed `#trayFilterBar` sliding pill typo (`[data-tf]` → `[data-trf]`) and wired `syncSlidingPill(...)` on click for **All / Unused / Used**.
+- **Studio Layout (`studio/css/studio.css`)**: Stacked `.tpl-btn-main` vertically on all viewports (PC, Tablet, Mobile) to eliminate crushed vertical card titles (`1 Hero + 3 Right Strips`, `1 Hero + 5 Gallery (6)`). Added sleek `6px` thin scrollbars for canvas/panes, fixed `.stage-tools .btn.icon-only` symmetry, and locked `.hist-pop` anchor (top-right on desktop/tablet, bottom sheet on mobile).
+- **Photo Culling (`sortir/index.html`, `sortir/js/studio-ui.js`)**: Replaced Lucide `<i>` placeholders with crisp inline `<svg>` icons on `#btnClockSync` and `#btnCancelScan`, and clarified exact Settings path (`Settings → Data & Cloud → Batas Peringatan File Sortir`) in the 300-photo bulk warning dialog and toast.
+
+## v5.8.17 — 2026-12-24 (Ganti Seluruh `alert()` Bawaan Browser di Studio Layout ke Toast Elegan)
+- **Studio Layout (`studio/js/studio-app.js` & `studio/js/studio-io.js`):** Mengganti seluruh **12 panggilan `alert()` bawaan browser** di `studio-app.js` dan **1 panggilan `alert()`** di `studio-io.js` menjadi notifikasi *in-app* `showToast(...)` / `#saveStatus` yang selaras dengan tema gelap/terang aplikasi tanpa memblokir klik pengguna.
+- **Catatan Keamanan Browser:** Popup *"Izinkan situs ini mengedit file?"* (`showDirectoryPicker({ mode: 'readwrite' })` di `sortir/js/file-adapter.js:373`) adalah dialog keamanan resmi Chrome/Chromium yang tidak dapat diubah gaya/warnanya oleh situs web mana pun.
+- **Status `Code.gs.txt`:** Tidak berubah (terakhir diperbarui pada **`v5.8.11`**).
+
 ## v5.8.16 — 2026-12-24 (Perbaikan UI Tablet `STUDIO LAYOUT` Panel Kanan Page Layout)
 - **Panel Kanan Tablet (`studio/css/studio.css` — `1024–1199px` & `<= 1023px`):**
   - Melebarkan panel kanan di tablet lanskap (`268px` → `304px`) agar ruang kartu template lega tanpa mengorbankan kanvas.

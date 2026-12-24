@@ -2114,14 +2114,14 @@ async function startCullingSession(scanResult) {
     : 300;
   if (_maxFilesWarn > 0 && entries.length > _maxFilesWarn) {
     const okBulk = window.confirm(
-      `Folder ini berisi ${entries.length.toLocaleString('id-ID')} foto (melebihi batas peringatan ${_maxFilesWarn.toLocaleString('id-ID')} foto di Settings).
+      `Folder ini berisi ${entries.length.toLocaleString('id-ID')} foto (melebihi batas peringatan ${_maxFilesWarn.toLocaleString('id-ID')} foto — atur hingga 5.000 di Settings → Data & Cloud → Batas Peringatan File Sortir).
 
 ` +
       `Lanjutkan pemindaian semua file sekaligus?`
     );
     if (!okBulk) {
       closeLoadingSplashSmooth();
-      showToast('Pemindaian dibatalkan. Atur batas peringatan di Settings jika diperlukan.');
+      showToast('Pemindaian dibatalkan. Ubah batas peringatan di Settings → Data & Cloud → Batas Peringatan File Sortir.');
       return;
     }
   }
@@ -2827,6 +2827,16 @@ function triggerStatusWithAutoAdvance(photoId, status) {
     const curIdx = state.filtered.findIndex((r) => r.photoId === photoId);
     if (curIdx >= 0 && curIdx < state.filtered.length - 1) {
       selectRelative(1);
+    } else if (curIdx === -1 && prevIdx >= 0 && state.filtered.length > 0) {
+      const nextItem = state.filtered[Math.min(prevIdx, state.filtered.length - 1)];
+      if (nextItem && nextItem.photoId !== state.selectedId) {
+        state.selectedId = nextItem.photoId;
+        if (state.viewMode === 'loupe') renderLoupeView();
+        else {
+          renderVirtualGrid();
+          if (els.zoomModal && !els.zoomModal.classList.contains('hidden')) openFaceZoomModal(nextItem.photoId);
+        }
+      }
     } else if (curIdx === -1 && prevIdx >= 0 && state.filtered.length === 0) {
       return;
     }
@@ -2920,13 +2930,22 @@ async function handleSendToStudio() {
           primaryFaceBox = faceBoxes.reduce((best, cur) => ((cur.w * cur.h) > (best.w * best.h) ? cur : best), faceBoxes[0]);
         }
         const exifTs = Number(r.timestamp) || Number(entry.lastModified) || 0;
+        const _w = Number(r.width || r.naturalWidth || 0);
+        const _h = Number(r.height || r.naturalHeight || 0);
+        let _ori = 'unknown';
+        if (_w > 0 && _h > 0) {
+          _ori = _w > _h * 1.05 ? 'landscape' : (_h > _w * 1.05 ? 'portrait' : 'square');
+        }
         items.push({
           name: entry.name || 'photo.jpg',
           blob,
           isBestShot: !!r.isBestShot,
           faceBoxes,
           primaryFaceBox,
-          exifTs
+          exifTs,
+          width: _w,
+          height: _h,
+          orientation: _ori
         });
       }
     } catch (err) {}
@@ -3504,7 +3523,7 @@ if (els.loupeStage) {
 // ============================================================================
 // Unduh & Simpan Model AI MediaPipe Permanen ke CacheStorage (Offline 100%)
 // ============================================================================
-const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v5.8.16';
+const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v5.8.20';
 const AI_OFFLINE_ASSETS = [
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs',
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.js',

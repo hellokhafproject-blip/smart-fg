@@ -303,11 +303,11 @@
           } else if (s.id === 'none') {
             thumbHtml = `<div class="vpick-thumb">${ic('close', 16)}</div>`;
           } else if (s.id === 'wax_seal') {
-            thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/wax-seal.webp" loading="lazy" alt=""></div>`;
+            thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/wax-cream-gold.webp" loading="lazy" alt=""></div>`;
           } else if (s.id === 'washi_tape') {
             thumbHtml = `<div class="vpick-thumb"><svg width="30" height="22" viewBox="0 0 30 22"><rect x="2" y="6" width="26" height="9" rx="1" transform="rotate(-8 15 11)" fill="#EFE6D5" stroke="#C8B99E"/></svg></div>`;
           } else if (s.id === 'stamp_heart') {
-            thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/heart-stamp.webp" loading="lazy" alt=""></div>`;
+            thumbHtml = `<div class="vpick-thumb"><img src="./assets/stickers/heart-var-1.webp" loading="lazy" alt=""></div>`;
           } else if (s.id === 'floral_corner') {
             thumbHtml = `<div class="vpick-thumb"><svg width="28" height="28" viewBox="0 0 28 28"><g transform="translate(14 16)"><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(-38)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(-14)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(12)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/><ellipse cx="0" cy="-6" rx="2.6" ry="6.5" transform="rotate(36)" fill="#C6A66733" stroke="#C6A667" stroke-width="1"/></g></svg></div>`;
           } else if (s.id === 'monogram_crest') {
@@ -315,7 +315,12 @@
           } else if (s.id === 'editorial_rule') {
             thumbHtml = `<div class="vpick-thumb"><svg width="42" height="20" viewBox="0 0 42 20"><polygon points="3,10 17,8.7 17,11.3" fill="#C6A667"/><polygon points="39,10 25,8.7 25,11.3" fill="#C6A667"/><path d="M21 5 Q22.2 8.8 26 10 Q22.2 11.2 21 15 Q19.8 11.2 16 10 Q19.8 8.8 21 5 Z" fill="#C6A667"/><circle cx="18.2" cy="10" r="0.8" fill="#C6A667"/><circle cx="23.8" cy="10" r="0.8" fill="#C6A667"/></svg></div>`;
           } else if (s.id === 'date_badge') {
-            thumbHtml = `<div class="vpick-thumb"><svg width="30" height="36" viewBox="0 0 30 36"><rect x="2" y="2" width="26" height="32" fill="#FBF9F5" stroke="#C6A667" stroke-width="1"/><rect x="4" y="4" width="22" height="28" fill="none" stroke="#C6A667" stroke-width="0.6"/><text x="15" y="10" text-anchor="middle" font-size="4.5" font-weight="700" letter-spacing="1" fill="#C6A667">DEC</text><line x1="8" y1="12.5" x2="22" y2="12.5" stroke="#C6A667" stroke-width="0.6"/><text x="15" y="22.5" text-anchor="middle" font-size="11" font-weight="700" font-family="Georgia,serif" fill="#1E293B">15</text><text x="15" y="29.5" text-anchor="middle" font-size="4.2" fill="#64748B">2026</text></svg></div>`;
+            const _dt = new Date();
+            const _mns = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+            const _dm = _mns[_dt.getMonth()];
+            const _dd = String(_dt.getDate()).padStart(2, '0');
+            const _dy = String(_dt.getFullYear());
+            thumbHtml = `<div class="vpick-thumb"><svg width="30" height="36" viewBox="0 0 30 36"><rect x="2" y="2" width="26" height="32" fill="#FBF9F5" stroke="#C6A667" stroke-width="1"/><rect x="4" y="4" width="22" height="28" fill="none" stroke="#C6A667" stroke-width="0.6"/><text x="15" y="10" text-anchor="middle" font-size="4.5" font-weight="700" letter-spacing="1" fill="#C6A667">${_dm}</text><line x1="8" y1="12.5" x2="22" y2="12.5" stroke="#C6A667" stroke-width="0.6"/><text x="15" y="22.5" text-anchor="middle" font-size="11" font-weight="700" font-family="Georgia,serif" fill="#1E293B">${_dd}</text><text x="15" y="29.5" text-anchor="middle" font-size="4.2" fill="#64748B">${_dy}</text></svg></div>`;
           } else if (s.id === 'custom_png') {
             thumbHtml = `<div class="vpick-thumb">${ic('image', 16)}</div>`;
           } else {
@@ -930,7 +935,7 @@
     }
     function syncAllSlidingPills() {
       syncSlidingPill($('#tplFilterBar'), '[data-tcat].pr');
-      syncSlidingPill($('#trayFilterBar'), '[data-tf].pr, .btn.pr');
+      syncSlidingPill($('#trayFilterBar'), '[data-trf].pr, .btn.pr');
       syncSlidingPill($('#txtAlignSeg'), '[data-talign].act');
       syncSlidingPill(document.querySelector('.rtabs'), '.rtab.act', { isTab: true });
       syncSlidingPill(document.querySelector('.mob-tabs'), '.btn.pr');
@@ -1059,7 +1064,9 @@
           : L('Mode Multi-Pilih Layer (Ctrl/Cmd+Klik)', 'Multi-Select Layers (Ctrl/Cmd+Click)');
       }
       listEl.innerHTML = disp.map((l, revIdx) => {
-        const isAct = state.selectedLayerUid === l.uid;
+        const _selNorm = state.selectedLayerUid === 'sticker' ? 'sticker:main' : state.selectedLayerUid;
+        const _lNorm = l.uid === 'sticker' ? 'sticker:main' : l.uid;
+        const isAct = !!_selNorm && _selNorm === _lNorm;
         const isMsel = state.multiSelectUids && state.multiSelectUids.has(l.uid);
         return `<div class="layer-row ${isAct ? 'act' : ''} ${isMsel ? 'msel' : ''} ${l.locked ? 'locked' : ''}" data-luid="${l.uid}">
           <span class="layer-grip" data-lgrip="${l.uid}" title="${L('Tahan & geser untuk urutkan','Hold & drag to reorder')}">${ic('grip', 12)}</span>

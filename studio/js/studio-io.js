@@ -1252,7 +1252,7 @@ Diproduksi oleh ${brand}.`;
           updateRelinkBanner();
           refreshAll();
         } catch (err) {
-          alert(L('Gagal membaca file proyek .json.', 'Failed to parse project .json file.'));
+          { const _el = document.querySelector('#saveStatus'); if (_el) _el.textContent = (L('Gagal membaca file proyek .json.', 'Failed to parse project .json file.')); }
         }
       });
     }

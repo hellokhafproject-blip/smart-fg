@@ -1554,7 +1554,7 @@
   }
   if ($('#btnAutoTheme')) {
     $('#btnAutoTheme').addEventListener('click', () => {
-      if (!state.photos.length) return alert(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
+      if (!state.photos.length) return showToast(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
       applyAutoThemeFromPhotos();
       refreshAll();
       triggerCanvasAnim('canvas-drop-spring');
@@ -1562,13 +1562,13 @@
   }
   if ($('#btnFillEmptySlots')) {
     $('#btnFillEmptySlots').addEventListener('click', () => {
-      if (!state.photos.length) return alert(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
+      if (!state.photos.length) return showToast(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
       const usedIds = new Set();
       state.pages.forEach(pg => (pg.slots || []).forEach(sl => {
         if (sl && sl.photoId && state.photoMap[sl.photoId]) usedIds.add(sl.photoId);
       }));
       const pool = getSortedFilteredPhotos().list.filter(p => !usedIds.has(p.id));
-      if (!pool.length) return alert(L('Semua foto sudah terpasang di halaman.', 'All photos are already placed on pages.'));
+      if (!pool.length) return showToast(L('Semua foto sudah terpasang di halaman.', 'All photos are already placed on pages.'));
       const preset = getActivePreset();
       const taken = new Set();
       let filled = 0;
@@ -1627,7 +1627,7 @@
   }
 
   $('#btnAutoArrange').addEventListener('click', () => {
-    if (!state.photos.length) return alert(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
+    if (!state.photos.length) return showToast(L('Tambahkan foto terlebih dahulu.','Please add photos first.'));
     if (state.autoTheme) applyAutoThemeFromPhotos();
     const sp = E.SERIES_PRESETS.find(x => x.id === state.seriesId) || E.SERIES_PRESETS[0];
     const lockedMap = new Map();
@@ -1704,7 +1704,7 @@
         localStorage.setItem(BRAND_KIT_KEY, JSON.stringify(kit));
         showToast(L(`Brand Kit "${kit.brandTitle}" tersimpan.`, `Brand Kit "${kit.brandTitle}" saved.`));
       } catch (err) {
-        alert(L('Gagal menyimpan Brand Kit (cek penyimpanan browser).', 'Failed to save Brand Kit (check browser storage).'));
+        showToast(L('Gagal menyimpan Brand Kit (cek penyimpanan browser).', 'Failed to save Brand Kit (check browser storage).'));
       }
     });
   }
@@ -1713,7 +1713,7 @@
       try {
         const raw = localStorage.getItem(BRAND_KIT_KEY);
         if (!raw) {
-          alert(L('Belum ada Brand Kit tersimpan. Atur tema, font & nama studio lalu klik "Simpan Brand Kit".', 'No saved Brand Kit yet. Configure theme, font & studio name then click "Save Brand Kit".'));
+          showToast(L('Belum ada Brand Kit tersimpan. Atur tema, font & nama studio lalu klik "Simpan Brand Kit".', 'No saved Brand Kit yet. Configure theme, font & studio name then click "Save Brand Kit".'));
           return;
         }
         const kit = JSON.parse(raw);
@@ -1732,7 +1732,7 @@
         if (ioApi && typeof ioApi.scheduleAutoSave === 'function') ioApi.scheduleAutoSave();
         showToast(L(`Brand Kit "${state.brandTitle}" diterapkan ke proyek.`, `Brand Kit "${state.brandTitle}" applied to project.`));
       } catch (err) {
-        alert(L('Data Brand Kit tidak valid.', 'Invalid Brand Kit data.'));
+        showToast(L('Data Brand Kit tidak valid.', 'Invalid Brand Kit data.'));
       }
     });
   }
@@ -2202,7 +2202,7 @@
 
   $('#btnDupPage').addEventListener('click', () => {
     const maxP = state.mode === 'carousel' ? 15 : 40;
-    if (state.pages.length >= maxP) return alert(L(`Maksimal ${maxP} halaman.`, `Maximum ${maxP} pages.`));
+    if (state.pages.length >= maxP) return showToast(L(`Maksimal ${maxP} halaman.`, `Maximum ${maxP} pages.`));
     const cur = state.pages[state.activePageIdx];
     if (!cur) return;
     const copy = JSON.parse(JSON.stringify(cur));
@@ -2237,7 +2237,7 @@
 
   $('#btnAddPage').addEventListener('click', () => {
     const maxP = state.mode === 'carousel' ? 15 : 40;
-    if (state.pages.length >= maxP) return alert(L(`Maksimal ${maxP} halaman.`,`Maximum ${maxP} pages.`));
+    if (state.pages.length >= maxP) return showToast(L(`Maksimal ${maxP} halaman.`,`Maximum ${maxP} pages.`));
     state.pages.push(E.createPage(state.mode, state.mode === 'carousel' ? 'c_split_2v' : 'm_split_2'));
     if (state.multiSelectUids) state.multiSelectUids.clear();
     state.activePageIdx = state.pages.length - 1; state.activeSlotIdx = 0;
@@ -3353,7 +3353,7 @@
   if ($('#btnLoadLocalFonts')) {
     $('#btnLoadLocalFonts').addEventListener('click', async () => {
       if (typeof window.queryLocalFonts !== 'function') {
-        alert(L('Browser Anda belum mendukung akses font sistem (Local Font Access API). Gunakan tombol "+ File Font" (.TTF/.OTF/.WOFF2).', 'Your browser does not support Local Font Access API. Please use "+ Font File" (.TTF/.OTF/.WOFF2).'));
+        showToast(L('Browser Anda belum mendukung akses font sistem (Local Font Access API). Gunakan tombol "+ File Font" (.TTF/.OTF/.WOFF2).', 'Your browser does not support Local Font Access API. Please use "+ Font File" (.TTF/.OTF/.WOFF2).'));
         return;
       }
       try {
@@ -3367,7 +3367,7 @@
         if ($('#inpSearchLocalFont')) $('#inpSearchLocalFont').value = '';
         $('#localFontModal').classList.add('open');
       } catch (err) {
-        alert(L('Izin membaca font sistem ditolak atau dibatalkan.', 'Permission to read system fonts was denied or cancelled.'));
+        showToast(L('Izin membaca font sistem ditolak atau dibatalkan.', 'Permission to read system fonts was denied or cancelled.'));
       }
     });
   }
@@ -4693,11 +4693,11 @@
         await refreshDraftStorageBadge();
         const totalDel = (res.deletedPointers || 0) + (res.deletedBlobs || 0);
         const freedMB = ((res.freedBytes || 0) / (1024 * 1024)).toFixed(2);
-        alert(totalDel > 0
+        showToast(totalDel > 0
           ? L(`Berhasil membersihkan ${totalDel} sisa media yatim (${freedMB} MB dibebaskan). Foto aktif tetap aman.`, `Cleaned ${totalDel} orphan media record(s) (${freedMB} MB freed). Active photos remain intact.`)
           : L('Tidak ada sisa media yatim. Penyimpanan sudah bersih.', 'No orphan media found. Storage is already clean.'));
       } catch (e) {
-        alert(L('Gagal membersihkan sisa media.', 'Failed to clean orphan media.'));
+        showToast(L('Gagal membersihkan sisa media.', 'Failed to clean orphan media.'));
       } finally {
         btn.disabled = false;
       }

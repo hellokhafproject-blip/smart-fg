@@ -855,7 +855,7 @@
     const tpl = getTemplate(mode, newTplId);
     const oldSlots = (page.slots || []).filter(s => s && s.photoId);
     page.tplId = tpl.id;
-    if (tpl.forceFrame) page.frameId = tpl.forceFrame;
+    page.frameId = tpl.forceFrame || (mode === 'magazine' ? 'clean' : null);
     delete page.slotCount;
     delete page.slotBoxes;
     delete page.hideMainText;
@@ -2125,10 +2125,11 @@
       const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
       const nums = rawSub.replace(/[^0-9]/g, ' ').trim().split(/\s+/).filter(Boolean);
       const wordMon = rawSub.match(/\b(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)[a-z]*\b/i);
-      const dayTxt = nums[0] ? nums[0].padStart(2, '0').slice(0, 2) : '15';
-      const monIdx = nums[1] ? Math.max(0, Math.min(11, (parseInt(nums[1], 10) || 12) - 1)) : 11;
+      const _now = new Date();
+      const dayTxt = nums[0] ? nums[0].padStart(2, '0').slice(0, 2) : String(_now.getDate()).padStart(2, '0');
+      const monIdx = nums[1] ? Math.max(0, Math.min(11, (parseInt(nums[1], 10) || (_now.getMonth() + 1)) - 1)) : _now.getMonth();
       const monTxt = wordMon ? wordMon[0].slice(0, 3).toUpperCase() : monthNames[monIdx];
-      const yrTxt = (nums[2] && nums[2].length === 4) ? nums[2] : (nums[2] ? ('20' + nums[2].slice(-2)) : '2026');
+      const yrTxt = (nums[2] && nums[2].length === 4) ? nums[2] : (nums[2] ? ('20' + nums[2].slice(-2)) : String(_now.getFullYear()));
       ctx.fillStyle = theme.accent;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';

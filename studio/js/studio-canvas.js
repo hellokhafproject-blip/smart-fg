@@ -62,6 +62,14 @@
     }
 
     function hitTestPoint(nx, ny, isTouch = false) {
+      const rotH = canvas._rotateHandle;
+      if (rotH && rotH.hx != null && rotH.hy != null) {
+        const ar = (canvas.width && canvas.height) ? (canvas.width / canvas.height) : 1;
+        const dist = Math.hypot((nx - rotH.hx) * ar, ny - rotH.hy);
+        if (dist <= (isTouch ? 0.055 : 0.032)) {
+          return { mode: 'rotate', uid: rotH.uid, kind: rotH.kind, idx: rotH.idx, refId: rotH.refId, cx: rotH.cx, cy: rotH.cy, rotDeg: rotH.rotDeg || 0, locked: false };
+        }
+      }
       const rh = canvas._resizeHandle;
       if (rh && rh.rect) {
         const [hx, hy, hw, hh] = rh.rect;
@@ -602,11 +610,24 @@
             const lblY = Math.max(14, Math.min(ch - 8, sy < 0 ? 14 : (sy + sh > ch ? ch - 8 : sy + 14)));
             parts.push(`<g pointer-events="none"><rect x="6" y="${(lblY - 12).toFixed(1)}" width="154" height="16" rx="4" fill="rgba(15,23,42,0.78)"/><text x="12" y="${lblY.toFixed(1)}" fill="#FFFFFF" font-size="9.5" font-family="system-ui,sans-serif" font-weight="600">${L('Di luar kanvas (terpotong)','Outside canvas (cropped)')}</text></g>`);
           }
+          canvas._rotateHandle = null;
           if (!selBox.locked && !multiSet && canvas._resizeHandle && canvas._resizeHandle.rect) {
             const isCoarse = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
             const hs = isCoarse ? 20 : 14;
             const hx = sx + sw - hs / 2, hy = sy + sh - hs / 2;
             parts.push(`<rect class="pb-handle" data-pb-handle="1" x="${hx.toFixed(1)}" y="${hy.toFixed(1)}" width="${hs}" height="${hs}" rx="2" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"${rot}/>`);
+            const canRotate = (selBox.kind === 'slot' || selBox.kind === 'sticker' || selBox.kind === 'xtext' || selBox.kind === 'xsticker');
+            if (canRotate) {
+              const stemLen = isCoarse ? 28 : 22;
+              const kr = isCoarse ? 9 : 7;
+              const rkx = sx + sw / 2, rky = sy - stemLen;
+              parts.push(`<g class="pb-rot" data-pb-rot="1"${rot}><line x1="${rkx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${rkx.toFixed(1)}" y2="${(rky + kr).toFixed(1)}" stroke="#3B82F6" stroke-width="1.8" pointer-events="none"/><circle cx="${rkx.toFixed(1)}" cy="${rky.toFixed(1)}" r="${kr}" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"/><path d="M ${(rkx - 2.6).toFixed(1)} ${(rky - 0.6).toFixed(1)} A 3 3 0 1 1 ${(rkx + 1.2).toFixed(1)} ${(rky + 2.8).toFixed(1)}" fill="none" stroke="#3B82F6" stroke-width="1.4" stroke-linecap="round" pointer-events="none"/></g>`);
+              const _rad = ((selBox.rotDeg || 0) * Math.PI) / 180;
+              const _vx = rkx - cx, _vy = rky - cy;
+              const _rotX = cx + _vx * Math.cos(_rad) - _vy * Math.sin(_rad);
+              const _rotY = cy + _vx * Math.sin(_rad) + _vy * Math.cos(_rad);
+              canvas._rotateHandle = { uid: selBox.uid, kind: selBox.kind, idx: selBox.idx, refId: selBox.refId, cx: cx / cw, cy: cy / ch, hx: _rotX / cw, hy: _rotY / ch, rotDeg: selBox.rotDeg || 0 };
+            }
             if (selBox.kind === 'slot') {
               const pillL = Math.min(28, Math.max(12, sw * 0.30));
               const pillH = Math.min(28, Math.max(12, sh * 0.30));
@@ -677,6 +698,7 @@
           const hit = hitTestPoint(nx, ny, e.pointerType === 'touch');
           if (!hit) canvas.style.cursor = 'default';
           else if (hit.locked) canvas.style.cursor = 'not-allowed';
+          else if (hit.mode === 'rotate') canvas.style.cursor = 'grab';
           else if (hit.mode === 'resize') canvas.style.cursor = 'nwse-resize';
           else if (hit.kind === 'slot' && state.slotDragMode !== 'box') canvas.style.cursor = 'grab';
           else canvas.style.cursor = 'move';
@@ -744,6 +766,24 @@
       if (drag.mode === 'groupMove') {
         applyGroupDelta(pg, drag.items, dx, dy);
         syncInputs();
+        drawPreview();
+        return;
+      }
+
+      if (drag.mode === 'rotate') {
+        const ar = (canvas.width && canvas.height) ? (canvas.width / canvas.height) : 1;
+        let deg = (Math.atan2(ny - drag.cy, (nx - drag.cx) * ar) * 180 / Math.PI) + 90;
+        while (deg > 180) deg -= 360;
+        while (deg < -180) deg += 360;
+        if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+        deg = Math.round(deg);
+        if (drag.kind === 'slot' && pg.slots && pg.slots[drag.idx]) pg.slots[drag.idx].rot = deg;
+        else if (drag.kind === 'sticker') pg.stickerRot = deg;
+        else if (drag.kind === 'xtext') { const xt = (pg.extraTexts || []).find(t => t.id === drag.refId); if (xt) xt.rot = deg; }
+        else if (drag.kind === 'xsticker') { const xs = (pg.extraStickers || []).find(s => s.id === drag.refId); if (xs) xs.rot = deg; }
+        const rngRot = $('#rngLayerRot'), lblRot = $('#lblLayerRot');
+        if (rngRot) rngRot.value = deg;
+        if (lblRot) lblRot.textContent = deg + '°';
         drawPreview();
         return;
       }
@@ -969,6 +1009,11 @@
       if (hit.kind === 'slot') state.activeSlotIdx = hit.idx;
       syncInputs();
       renderLayerPanel();
+      try {
+        const _normUid = state.selectedLayerUid === 'sticker' ? 'sticker:main' : state.selectedLayerUid;
+        const _rowEl = document.querySelector(`#layerList .layer-row[data-luid="${_normUid}"]`) || document.querySelector(`#layerList .layer-row[data-luid="${state.selectedLayerUid}"]`);
+        if (_rowEl && _rowEl.scrollIntoView) _rowEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } catch (_) {}
       renderCtxQuickBar();
       drawPreview();
 
@@ -985,6 +1030,13 @@
           renderLayerPanel(); renderCtxQuickBar(); drawPreview();
           return;
         }
+      }
+
+      if (hit.mode === 'rotate') {
+        drag = { mode: 'rotate', kind: hit.kind, idx: hit.idx, refId: hit.refId, cx: hit.cx, cy: hit.cy, x: e.clientX, y: e.clientY, moved: false };
+        canvas.style.cursor = 'grabbing';
+        try { if (!fromPasteboard) canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        return;
       }
 
       if (hit.mode === 'resize') {
@@ -1137,6 +1189,7 @@
       if (!btn) return;
       state.trayFilter = btn.dataset.trf;
       document.querySelectorAll('#trayFilterBar [data-trf]').forEach(b => b.classList.toggle('pr', b === btn));
+      if (typeof syncSlidingPill === 'function') syncSlidingPill($('#trayFilterBar'), '[data-trf].pr, .btn.pr');
       renderTray();
     });
 

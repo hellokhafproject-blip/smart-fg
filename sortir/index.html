@@ -6,6 +6,7 @@
 <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sortir Foto · Smart FG</title>
+  <style>html,body{background:#0f1117;color:#f4f4f6;margin:0}</style>
   <link id="appFavicon" rel="icon" href="data:,">
   <script>
     (function(){
@@ -596,7 +597,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
 .splash-overlay.hidden { display: none; }
 
 .dots-stage { width: 112px; height: 28px; display: flex; align-items: center; justify-content: space-between; }
-.dots-stage .dot { width: 12px; height: 12px; border-radius: 50%; background: #8b5cf6; box-shadow: 0 0 14px rgba(124, 58, 237, 0.75); animation: waveMerge 1.6s cubic-bezier(.45, .05, .55, .95) infinite; }
+.dots-stage .dot { width: 12px; height: 12px; border-radius: 50%; background: #8b5cf6; box-shadow: 0 0 8px rgba(124, 58, 237, 0.55); will-change: transform, opacity; transform: translateZ(0); animation: waveMerge 1.4s cubic-bezier(.45, .05, .55, .95) infinite; }
 .dots-stage .dot:nth-child(2) { animation-delay: .12s; }
 .dots-stage .dot:nth-child(3) { animation-delay: .24s; background: #a78bfa; }
 .dots-stage .dot:nth-child(4) { animation-delay: .36s; }
@@ -1623,7 +1624,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           <span>Sensitivitas AI</span>
         </button>
         <button type="button" class="btn btn-sm hidden" id="btnClockSync" title="Sinkronisasi selisih jam antar kamera">
-          <i data-lucide="clock" width="14" height="14"></i>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
           <span>Sinkron Jam Kamera</span>
         </button>
         <button type="button" class="btn btn-sm" id="btnClientList" disabled>
@@ -1844,7 +1845,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     <div class="splash-sub" id="loadingSub">Menyiapkan pratinjau lokal &amp; analisis wajah</div>
     <div class="battery-saver-badge hidden" id="batterySaverBadge">⚡ Mode Hemat Baterai Aktif</div>
     <button type="button" class="btn btn-danger btn-sm hidden" id="btnCancelScan" style="margin-top:6px">
-      <i data-lucide="square" width="13" height="13"></i>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex:none"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
       <span>Batalkan / Hentikan Pemindaian</span>
     </button>
   </div>
@@ -2224,7 +2225,26 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
             'Example (WhatsApp / Admin SOP):\nHi, my edit picks (23/12/2026):\n1. ANG00031, ANG00045\n2. 31, 45, 120\nIMG_0104.JPG'
           );
 
+          // Face Focus (Space) modal & scan splash
+          setTxt('#zoomTitle', 'Cek Fokus Wajah', 'Face Focus Check');
+          setTxt('#zoomCloseBtn > span', 'Tutup (Esc)', 'Close (Esc)');
+          setSpan('zoomPrevBtn', 'Sebelumnya', 'Previous');
+          setTxt('#zoomPickBtn > span', 'Lolos (P)', 'Pick (P)');
+          setTxt('#zoomRejectBtn > span', 'Tolak (X)', 'Reject (X)');
+          setTxt('#zoomToggleScale', 'Lihat Penuh (Fit)', 'Fit View');
+          setAttr('#zoomFacePrevBtn', 'title', 'Wajah Sebelumnya', 'Previous Face');
+          setAttr('#zoomFaceNextBtn', 'title', 'Wajah Berikutnya', 'Next Face');
+          setAttr('#zoomFaceCycleBtn', 'title', 'Ganti Target Fokus (Tab)', 'Switch Focus Target (Tab)');
+          setSpan('btnCancelScan', 'Batalkan / Hentikan Pemindaian', 'Cancel / Stop Scan');
+          setTxt('#loadingSub', 'Menyiapkan pratinjau lokal & analisis wajah', 'Preparing local previews & face analysis');
+          setTxt('#batterySaverBadge', '⚡ Mode Hemat Baterai Aktif', '⚡ Battery Saver Active');
+
           // Clock sync modal
+          setTxt('#clockSyncModal h3', 'Sinkron Jam Kamera', 'Sync Camera Clock');
+          setTxt('#clockSyncModal .modal-desc',
+            'Sesuaikan selisih waktu (± menit) per model kamera agar urutan kronologis dan pengelompokan Pose Mirip antar-kamera akurat.',
+            'Adjust clock offset (± minutes) per camera body so chronological sorting and burst grouping match across cameras.'
+          );
           setSpan('btnClockSyncReset', 'Reset (0m)', 'Reset (0m)');
           setSpan('btnClockSyncClose', 'Batal', 'Cancel');
           setSpan('btnClockSyncApply', 'Terapkan & Urutkan Ulang', 'Apply & Re-Sort');
@@ -2309,7 +2329,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
-  <script src="../studio/js/studio-db.js?v=5.8.16"></script>
-  <script type="module" src="./js/studio-ui.js?v=5.8.16"></script>
+  <script src="../studio/js/studio-db.js?v=5.8.20"></script>
+  <script type="module" src="./js/studio-ui.js?v=5.8.20"></script>
 </body>
 </html>
