@@ -1,3 +1,56 @@
+## v5.8.14 — 2026-12-24 (Profil RAM Otomatis `/sortir/` & `beforeunload` Guard `/studio/`)
+- **Profil RAM Otomatis (`sortir/js/worker-pool.js` & `sortir/js/studio-ui.js`):** Pada perangkat dengan `navigator.deviceMemory <= 4 GB`, jumlah worker paralel `CullingWorkerPool` dibatasi maksimal **2** dan batas `ThumbnailLRUCache` dipangkas maksimal **80** item untuk mencegah tab *reload* / OOM di HP dan tablet lawas.
+- **`beforeunload` Guard di Studio Layout (`studio/js/studio-app.js`):** Menambahkan peringatan konfirmasi browser bila pengguna menutup/me-refresh tab setelah melakukan perubahan pada proyek multi-foto/multi-halaman (`index.html` dan `sortir/js/studio-ui.js` sudah memiliki guard serupa).
+- **Status `Code.gs.txt`:** Tidak berubah (terakhir diperbarui pada **`v5.8.11`** untuk `backendVersion` Handshake).
+
+## v5.8.13 — 2026-12-24 (Snapshot Backup Pra-Sync IndexedDB & Pelaporan Error `Storage.save`)
+- **Snapshot Pra-Sync IndexedDB (`js/app-sync.js`):** Menambahkan brankas lokal `SmartLog_Snapshots` (menyimpan otomatis hingga **5** snapshot terakhir, di-*throttle* 5 menit untuk auto-backup sebelum `mergeStatesById` pada `sync_pull` & incremental sync) lengkap dengan API `SL_SNAP_SAVE`, `SL_SNAP_LIST`, dan `SL_SNAP_RESTORE`.
+- **UI Manajemen Snapshot (`js/app-views-tools.js` & `js/app-events.js`):** Menambahkan panel **`Snapshot Pra-Sync (IndexedDB)`** di **Settings → Data & Cloud** dengan tombol **`Buat Snapshot`**, **`Muat Daftar`**, dan **`Pulihkan`** (dilengkapi konfirmasi sebelum mengganti state lokal).
+- **Guard Kegagalan Simpan (`index.html`):** Mengarahkan error `save()` (mis. `QuotaExceededError`) ke `window.SL_REPORT_ERR('Storage.save', e)` agar langsung tercatat di **Audit & Alerts**.
+- **Status `Code.gs.txt`:** Tidak berubah (terakhir diperbarui pada **`v5.8.11`** untuk `backendVersion` Handshake).
+
+## v5.8.12 — 2026-12-24 (Global Runtime Error Reporter di `Audit & Alerts`)
+- **Pencatat Error Global (`index.html`):** Menambahkan `window.SL_REPORT_ERR`, `window.SL_GET_ERRS`, `window.SL_CLEAR_ERRS`, serta listener `error` & `unhandledrejection` (mengabaikan noise `ResizeObserver loop`). Menyimpan maksimal **20** error terakhir di `localStorage` (`sl_runtime_errs`, *truncated* `<= 220` karakter, aman `try/catch`).
+- **Panel `Log Error Runtime` (`js/app-views-tools.js` & `js/app-events.js`):** Di menu **Audit & Alerts**, tampil kartu status `0 error runtime tercatat` saat bersih, atau daftar error lengkap (sumber, waktu, pesan ter-*escape*) dengan tombol **`Salin Log`** (`copyErrLog`) dan **`Bersihkan`** (`clearErrLog`).
+- **Status `Code.gs.txt`:** Tidak berubah (terakhir diperbarui pada `v5.8.11` untuk `backendVersion` Handshake).
+
+## v5.8.11 — 2026-12-24 (`backendVersion` Handshake Frontend ↔ `Code.gs.txt`)
+- **Backend Handshake (`Code.gs.txt`):** Menambahkan konstanta `BACKEND_VERSION = '5.8.11'` dan mengembalikannya pada respons `doGet` (`PING`), `doPost` (`PING`), `sync_check`, serta `sync_pull`/`sync_pull_owner`. Tombol **Salin Code.gs** (`js/app-events.js`) ikut disinkronkan otomatis.
+- **Deteksi & Penyimpanan Versi Backend (`js/app-sync.js`):** Menambahkan `recordBackendVersion()`, pembanding versi semver `cmpVer()`, dan penyimpanan ringan `sl_backend_ver` di `localStorage` untuk mendeteksi backend lama (`legacy`) atau tertinggal dari `v5.8.11`.
+- **Banner Status di Pengaturan (`js/app-views-tools.js`):** Menampilkan banner peringatan kuning (*redeploy Code.gs* + tombol 1-klik **Salin Code.gs**) di **Settings → Data & Cloud** jika versi backend tertinggal, atau badge hijau **Backend Code.gs sinkron: v5.8.11** jika sudah mutakhir.
+- **PENTING:** Karena `Code.gs.txt` berubah pada rilis ini, lakukan **New Deployment** sekali di Google Apps Script agar handshake aktif.
+
+## v5.8.10 — 2026-12-24 (Tahap P3: Hardening Storage Incognito & Isolasi Parsing Boot)
+- **Isolasi Parsing Boot (`index.html`):** Memisahkan `JSON.parse` untuk `AUTH_KEY` dan `CALC_SIM_KEY` ke dalam blok `try/catch` independen sehingga kerusakan salah satu kunci cache lokal tidak menghalangi pemulihan kunci lainnya.
+- **Guard `localStorage` pada Event `resize` (`index.html`):** Membungkus `localStorage.getItem('sl_side_collapsed')` dengan `try/catch` agar perubahan ukuran layar di mode privat/penyimpanan diblokir tidak melempar `SecurityError`.
+- **Verifikasi `SUDAH BERES`:** `sortir/js/lru-cache.js` sudah otomatis memanggil `URL.revokeObjectURL()` & `bitmap.close()`, serta tidak ditemukan `min-width >= 380px` yang memicu overflow mobile di ketiga file CSS utama.
+- **Status `Code.gs.txt`:** Tidak ada perubahan (terakhir diperbarui pada `v5.8.1`).
+
+## v5.8.9 — 2026-12-24 (Tahap P2: Pembersihan Dead CSS `.hist-pop` & Pencegahan Kebocoran Blob URL Stiker/QR)
+- **Dead-Code CSS Cleanup (`studio/css/studio.css`):** Menghapus deklarasi usang yang sudah tertimpa pada `.hist-pop` dan `.hist-pop-hd` (sebelumnya memuat `var(--sf, #fff)` dan `var(--ln, #e2e8f0)` serta duplikasi posisi/ukuran/padding) sembari mempertahankan properti tata letak dasar agar konsisten dengan blok utama v5.8.5.
+- **Pencegahan Kebocoran Memori (`studio/js/studio-app.js`):** Menambahkan helper `revokeStickerUrls()` dan memanggilnya sebelum mengosongkan `state.customStickers` saat memuat draft (`loadDraftToActive`) maupun reset proyek (`btnResetZeroAll`) agar seluruh *object URL* stiker PNG kustom & QR code dicabut bersih dari memori browser.
+- **Status `Code.gs.txt`:** Tidak ada perubahan (terakhir diperbarui pada `v5.8.1`).
+
+## v5.8.8 — 2026-12-24 (Tahap P1: Harmonisasi Token CSS Lintas 3 Aplikasi, Polling GAS & Timeout Fetch)
+- **Harmonisai Token CSS (`css/app.css`, `studio/css/studio.css`, `sortir/index.html`):** Menambahkan pemetaan alias semantik otomatis di `:root` masing-masing aplikasi (`--pn2`, `--bd`, `--bg-soft`, `--sf`, `--sf2`, `--acc`, `--ac`, `--ln2`, `--fg`, `--sc-col` di Core; `--bg1`, `--bg2`, `--sf`, `--ln`, `--warn`, `--stagger-i` di Studio; `--bg-soft`, `--bd`, `--mu`, `--pn`, `--pn2`, `--pr`, `--text-sub`, `--tx` di Sortir) sehingga **0 variabel CSS undefined** dan kontras Light/Dark Mode selaras di semua perangkat.
+- **Perlindungan Kuota GAS (`js/app-sync.js`):** Mengubah interval `pollCloudIfChanged` dari `1800ms` menjadi `15000ms` (pemicu instan saat `focus`/`visibilitychange`/`online` tetap aktif).
+- **Timeout Jaringan (`sortir/js/studio-ui.js`):** Menambahkan `AbortController` (`12s` untuk `Log_Sortir_Foto` POST, `30s` per file aset model AI offline MediaPipe) dengan pembersihan `clearTimeout` di `finally`.
+- **Status `Code.gs.txt`:** Tidak ada perubahan (terakhir diperbarui pada `v5.8.1`).
+
+## v5.8.7 — 2026-12-24 (Tahap P0: Perbaikan Relokasi Idle Privacy Auto-Lock & Trash Auto-Purge)
+- **Bug Kritis P0 (`js/app-events.js`):** Memindahkan blok inisialisasi `window._slIdlePrivacyInit` (`defaultPrivacyBoot`, `trashAutoPurgeDays`, dan `autoLockMin` interval `30s`) keluar dari *closure* `async` tombol `saveAiConfig` ke *top-level* `init(ctx)` agar langsung aktif sejak *boot* pertama di semua perangkat tanpa harus menekan tombol Simpan Konfigurasi AI terlebih dahulu.
+- **Sinkronisasi Versi & Cache:** Menaikkan `sw.js` ke `smartlog-offline-v5.8.7`, `AI_OFFLINE_CACHE_NAME` di `sortir/js/studio-ui.js`, serta query `?v=5.8.7` di `index.html`, `sortir/index.html`, dan `studio/index.html`.
+- **Status `Code.gs.txt`:** Tidak ada perubahan (terakhir diperbarui pada `v5.8.1`).
+
+## [v5.8.6] — 2026-12-24
+### Perbaikan Kritis PWA Installability (Chrome HP/Tablet) & Sinkronisasi Cache Lintas Perangkat (PC/Tablet/HP)
+- **Fix Kritis Penolakan Install PWA di Chrome (`index.html` & `manifest.json`)**: Menghapus penimpaan dinamis `<link rel="manifest" href="./manifest.json">` menjadi `data:application/manifest+json,...` di `setPwaManifest()` yang menyebabkan Chrome gagal menyelesaikan `start_url` & `scope` dan menolak pemasangan PWA. `manifest.json` kini memakai `id: "./"` yang selaras dengan `scope: "./"`, dan ditambahkan listener `appinstalled`.
+- **Fix Perbedaan Versi antara HP, Tablet & PC (`sw.js` & `index.html`)**:
+  - Registrasi Service Worker kini menggunakan `updateViaCache: 'none'`, memanggil `reg.update()` otomatis saat halaman dimuat dan saat tab kembali aktif (`visibilitychange`), serta mendengarkan pesan `SW_UPDATED` dari `sw.js` untuk reload otomatis satu kali (aman dari loop via `sessionStorage`).
+  - Merampingkan `CORE_ASSETS` di `sw.js` dari `225` file (`~12 MB` yang sering memperlambat/menghambat instalasi SW di Chrome HP/tablet) menjadi **`40` file shell inti** (HTML, `manifest.json`, ikon PWA, CSS, JS, vendor). Seluruh aset berat di `/studio/assets/*` tetap di-cache otomatis secara *lazy on-demand*.
+- **Guard Regresi Baru di `check_web_app.py`**: Menambahkan pemeriksaan otomatis yang melarang `data:application/manifest+json` di `index.html` serta memeriksa `updateViaCache: 'none'`.
+- **Sinkronisasi Versi**: `sw.js` cache & `AI_OFFLINE_CACHE_NAME` dinaikkan ke `smartlog-offline-v5.8.6`; query `?v=5.8.6` & `APP_VERSION` diperbarui di `index.html`, `sortir/index.html`, dan `studio/index.html`. (`Code.gs.txt` tidak berubah sejak `v5.8.1`).
+
 ## [v5.8.5] — 2026-12-24
 ### Perbaikan UI Mobile (`All Pages`, Header/Stepper/Context Bar, & `History Popover`) di Studio Layout
 - **All Pages Overlay (`#gridModal` & `#draftModal`, `studio/css/studio.css`)**: Memperbaiki bug pergeseran ke kanan dengan strip kosong hitam di sisi kiri pada mobile akibat `.grid-ov { align-items: flex-end; padding: 0 }`; kini `#gridModal` & `#draftModal` memakai `align-items: stretch; padding: 12px`, header 2-baris rapi (`All Pages` + hint di bawahnya, tombol `Close` tidak terpotong), dan grid `2` kolom seimbang (`1` kolom pada layar `<= 390px`).

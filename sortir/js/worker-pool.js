@@ -671,7 +671,9 @@ export class CullingWorkerPool {
   constructor(workerCount = null) {
     const prof = getAdaptiveDeviceProfile();
     const hw = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
-    this.workerCount = Math.max(1, Math.min(workerCount || prof.maxWorkers || hw, DEFAULT_MAX_WORKERS));
+    const _devMem = (typeof navigator !== 'undefined' && Number(navigator.deviceMemory)) || 0;
+    const _ramCap = (_devMem > 0 && _devMem <= 4) ? 2 : DEFAULT_MAX_WORKERS;
+    this.workerCount = Math.max(1, Math.min(workerCount || prof.maxWorkers || hw, _ramCap, DEFAULT_MAX_WORKERS));
     this.activeWorkerLimit = this.workerCount;
     this.lowPowerMode = false;
     this.aiAnalysisDim = Math.max(1024, prof.aiAnalysisDim || 1280);

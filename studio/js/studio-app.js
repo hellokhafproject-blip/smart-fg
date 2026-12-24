@@ -4282,6 +4282,13 @@
   function openExportModal() { if (ioApi) ioApi.openExportModal(); }
   function updateRelinkBanner() { if (ioApi) ioApi.updateRelinkBanner(); }
   function revokePhotoUrls(keepUrls) { if (ioApi) ioApi.revokePhotoUrls(keepUrls); }
+  function revokeStickerUrls() {
+    for (const s of (state.customStickers || [])) {
+      if (s && s.url && String(s.url).startsWith('blob:')) {
+        try { URL.revokeObjectURL(s.url); } catch (_) {}
+      }
+    }
+  }
 
   let presentIdx = 0;
   let exitingPresentToWindow = false;
@@ -4709,6 +4716,7 @@
         const draft = await DB.loadDraftToActive(loadBtn.dataset.dload);
         if (!draft) return;
         revokePhotoUrls();
+        revokeStickerUrls();
         state.photos = []; state.photoMap = {};
         state.customStickers = []; state.customStickerMap = {};
         const media = await DB.loadAllMedia('active');
@@ -4788,6 +4796,7 @@
       $('#resetModal').classList.remove('open');
       if (DB) await DB.clearProject().catch(() => {});
       if (typeof revokePhotoUrls === 'function') revokePhotoUrls();
+      revokeStickerUrls();
       state.photos = []; state.photoMap = {};
       state.customStickers = []; state.customStickerMap = {};
       state.location = '';
@@ -5410,6 +5419,17 @@
   window.addEventListener('resize', () => {
     if (_resizeRaf) cancelAnimationFrame(_resizeRaf);
     _resizeRaf = requestAnimationFrame(() => { _resizeRaf = 0; syncResponsiveWorkspace(); syncModePill(); });
+  });
+
+  // v5.8.14: Guard against accidental refresh/close while editing unsaved Studio Layout changes
+  let _slStudioUnsaved = false;
+  document.addEventListener('input', () => { _slStudioUnsaved = true; }, { passive: true });
+  document.addEventListener('change', () => { _slStudioUnsaved = true; }, { passive: true });
+  window.addEventListener('beforeunload', (e) => {
+    if (_slStudioUnsaved && state && ((state.photos && state.photos.length > 0) || (state.pages && state.pages.length > 1))) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
   });
 
   applyLanguage();

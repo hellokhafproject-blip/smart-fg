@@ -7,6 +7,7 @@
   --nav-shadow:rgba(15,23,42,0.09);
   --border-subtle:color-mix(in srgb,var(--ln) 75%,transparent);
   --rad:20px;--fz:15px;--sidebar-expanded:260px;--sidebar-collapsed:68px;--sidebar-ease:cubic-bezier(0.22, 1, 0.36, 1);--sidebar-duration:320ms;
+  --pn2:var(--p2);--bd:var(--ln);--bg-soft:var(--p2);--sf:var(--pn);--sf2:var(--p2);--acc:var(--pr);--ac:var(--pr);--ln2:var(--ln);--fg:var(--tx);--sc-col:var(--ok);
 }
 [data-theme="dark"]{
   color-scheme:dark;

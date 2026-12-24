@@ -14,8 +14,8 @@
 <link rel="apple-touch-icon" id="appTouchIcon" href="./assets/icon-192.png">
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart FG &amp; Studio Suite V2</title>
-<script src="./vendor/chart.umd.min.js?v=5.8.5"></script>
-<link rel="stylesheet" href="./css/app.css?v=5.8.5">
+<script src="./vendor/chart.umd.min.js?v=5.8.14"></script>
+<link rel="stylesheet" href="./css/app.css?v=5.8.14">
 <style>
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
 html.sl-skip-launch #app-launch-screen{display:none!important}
@@ -103,16 +103,16 @@ window.goSortirSmooth = function(e) {
 <div class="notif-stack" id="nstack" aria-live="polite"></div>
 
 <script src="./js/device-profiler.js"></script>
-<script src="./js/storage-meter.js?v=5.8.5"></script>
+<script src="./js/storage-meter.js?v=5.8.14"></script>
 <script src="./js/defaults.js"></script>
 <script src="./js/calc-engine.js"></script>
 <script src="./js/canvas-export.js"></script>
-<script src="./js/ai-assistant.js?v=5.8.5"></script>
-<script src="./js/app-sync.js?v=5.8.5"></script>
-<script src="./js/app-views-core.js?v=5.8.5"></script>
-<script src="./js/app-views-tools.js?v=5.8.5"></script>
-<script src="./js/app-events.js?v=5.8.5"></script>
-<script src="./js/app-diag.js?v=5.8.5"></script>
+<script src="./js/ai-assistant.js?v=5.8.14"></script>
+<script src="./js/app-sync.js?v=5.8.14"></script>
+<script src="./js/app-views-core.js?v=5.8.14"></script>
+<script src="./js/app-views-tools.js?v=5.8.14"></script>
+<script src="./js/app-events.js?v=5.8.14"></script>
+<script src="./js/app-diag.js?v=5.8.14"></script>
 <script>
 (()=>{
 'use strict';
@@ -123,7 +123,7 @@ const Validate = {
   gasUrl(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '5.8.5';
+const APP_VERSION = '5.8.14';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -551,15 +551,19 @@ function load() {
       if (p.inv) INV = Object.assign(defaultInv(), p.inv);
       if (S._lastCloudTs) LAST_CLOUD_TS = Number(S._lastCloudTs) || 0;
     }
-    const au = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
-    if (au) { if (au.ownerPin) S.ownerPin = au.ownerPin; if (au.appToken) S.cfg.appToken = au.appToken; }
-    const cs = JSON.parse(localStorage.getItem(CALC_SIM_KEY) || 'null');
-    if (cs) {
-      if (cs.C_JOB) C_JOB = Object.assign(C_JOB, cs.C_JOB);
-      if (cs.C_FREE) C_FREE = Object.assign(C_FREE, cs.C_FREE);
-      if (cs.C_VOL) C_VOL = Object.assign(C_VOL, cs.C_VOL);
-      if (cs.C_BND) C_BND = Object.assign(C_BND, cs.C_BND);
-    }
+    try {
+      const au = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+      if (au) { if (au.ownerPin) S.ownerPin = au.ownerPin; if (au.appToken) S.cfg.appToken = au.appToken; }
+    } catch (_) {}
+    try {
+      const cs = JSON.parse(localStorage.getItem(CALC_SIM_KEY) || 'null');
+      if (cs) {
+        if (cs.C_JOB) C_JOB = Object.assign(C_JOB, cs.C_JOB);
+        if (cs.C_FREE) C_FREE = Object.assign(C_FREE, cs.C_FREE);
+        if (cs.C_VOL) C_VOL = Object.assign(C_VOL, cs.C_VOL);
+        if (cs.C_BND) C_BND = Object.assign(C_BND, cs.C_BND);
+      }
+    } catch (_) {}
   } catch (e) {}
 }
 let LAST_SAVED_AT = Date.now();
@@ -589,7 +593,7 @@ function save(syncReason='') {
     LAST_SAVED_AT = Date.now(); updateSaveBadge(false);
     if (syncApi) syncApi.broadcastStateUpdate(S._localUpdatedAt || Date.now());
     if(syncReason) CloudAdapter.enqueue(syncReason);
-  } catch (e) { logDiag('er','Storage',e.message); }
+  } catch (e) { logDiag('er','Storage',e.message); if (typeof window.SL_REPORT_ERR === 'function') window.SL_REPORT_ERR('Storage.save', e); }
 }
 let IS_PUBLIC_BIO_MODE = false;
 const isGuest = () => S.roleMode === 'client' || S.roleMode === 'guest';
@@ -997,7 +1001,7 @@ function applyThemeTokens() {
   R.dataset.role = S.roleMode || 'owner';
   R.dataset.theme = S.theme === 'system' ? (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light') : S.theme;
   R.dataset.dense = S.cfg.dense || ''; R.dataset.tdense = S.cfg.tdense || ''; R.dataset.shadow = S.cfg.shadow || 'soft';
-  const storedCol = (!IS_PUBLIC_BIO_MODE && typeof localStorage !== 'undefined') ? localStorage.getItem('sl_side_collapsed') : null;
+  let storedCol = null; try { storedCol = (!IS_PUBLIC_BIO_MODE && typeof localStorage !== 'undefined') ? localStorage.getItem('sl_side_collapsed') : null; } catch (_) {}
   if (storedCol === '1' || storedCol === '0') S.cfg.collapsed = storedCol === '1' ? '1' : '';
   const hasExplicitCol = (storedCol === '1' || storedCol === '0' || window._slUserToggledCollapse);
   const autoTabMini = (window.innerWidth >= 768 && window.innerWidth <= 900 && !hasExplicitCol);
@@ -1015,7 +1019,7 @@ function applyThemeTokens() {
   R.style.setProperty('--on', fgHex);
   R.style.setProperty('--accent-fg', fgHex);
   R.style.setProperty('--accent-text-safe', R.dataset.theme === 'light' ? safeLightText : accHex);
-  if (!window._slResizeCollapseBound) { window._slResizeCollapseBound = true; let _rzT; window.addEventListener('resize', () => { clearTimeout(_rzT); _rzT = setTimeout(() => { const sc = (!IS_PUBLIC_BIO_MODE && typeof localStorage !== 'undefined') ? localStorage.getItem('sl_side_collapsed') : null; if (!window._slUserToggledCollapse && sc !== '1' && sc !== '0') { const mini = (window.innerWidth >= 768 && window.innerWidth <= 900); document.documentElement.dataset.collapsed = mini ? '1' : (S.cfg.collapsed || ''); } }, 120); }); }
+  if (!window._slResizeCollapseBound) { window._slResizeCollapseBound = true; let _rzT; window.addEventListener('resize', () => { clearTimeout(_rzT); _rzT = setTimeout(() => { let sc = null; try { sc = (!IS_PUBLIC_BIO_MODE && typeof localStorage !== 'undefined') ? localStorage.getItem('sl_side_collapsed') : null; } catch (_) {} if (!window._slUserToggledCollapse && sc !== '1' && sc !== '0') { const mini = (window.innerWidth >= 768 && window.innerWidth <= 900); document.documentElement.dataset.collapsed = mini ? '1' : (S.cfg.collapsed || ''); } }, 120); }); }
   const rawMb = findMoodboard(S.cfg.moodboard);
   const effectiveMb = R.dataset.theme === 'light'
     ? (rawMb.theme === 'light' ? rawMb : findMoodboard('nordic-alabaster'))
@@ -1140,30 +1144,10 @@ function applyTabBranding() {
     }
     const rawIconSrc = tIcon === 'cam' ? svgCam : tIcon === 'initials' ? svgIni : (logoSrc || svgCam);
     const setPwaManifest = (iconPngUrl) => {
-      const ti = $('#appTouchIcon'); if (ti && ti.getAttribute('href') !== iconPngUrl) ti.setAttribute('href', iconPngUrl);
-      const mf = $('#appManifest');
-      if (mf && !isCanvasSandbox()) {
-        const mObj = {
-          name: title,
-          short_name: title.slice(0, 14),
-          start_url: './index.html',
-          scope: './',
-          display: 'standalone',
-          background_color: '#121216',
-          theme_color: '#121216',
-          icons: [
-            { src: iconPngUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-            { src: window._pwaIconPng512 || iconPngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ],
-          shortcuts: [
-            { name: 'Catat Job Baru', short_name: 'Catat Job', url: './index.html?view=catat' },
-            { name: 'Buat Invoice', short_name: 'Invoice', url: './index.html?view=inv' },
-            { name: 'Sortir Foto', short_name: 'Sortir Foto', url: './sortir/' }
-          ]
-        };
-        const mUrl = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(mObj));
-        if (mf.getAttribute('href') !== mUrl) mf.setAttribute('href', mUrl);
-      }
+      // IMPORTANT: Never overwrite <link rel="manifest" href="./manifest.json"> with a data: URI!
+      // Chrome rejects PWA installability when start_url/scope/icons sit inside a data: manifest.
+      const ti = $('#appTouchIcon');
+      if (ti && iconPngUrl && ti.getAttribute('href') !== iconPngUrl) ti.setAttribute('href', iconPngUrl);
     };
     if (window._pwaIconKey === rawIconSrc && window._pwaIconPng) {
       setPwaManifest(window._pwaIconPng);
@@ -1709,6 +1693,38 @@ try {
   const sd = JSON.parse(sessionStorage.getItem('sl_autodraft_catat') || 'null');
   if (sd && sd.title && !S.draft) S.draft = Object.assign({ mode:'Mandiri', svc:S.katalogLayanan[0]?.name||'', estHours:8, hours:8, estCost:0, cost:0, income:0, status:'Draft' }, sd);
 } catch (e) {}
+window._slErrReporterInit || (function(){
+  window._slErrReporterInit = true;
+  const ERR_KEY = 'sl_runtime_errs';
+  const readErrs = () => {
+    try { const arr = JSON.parse(localStorage.getItem(ERR_KEY) || '[]'); return Array.isArray(arr) ? arr : []; }
+    catch (_) { return []; }
+  };
+  const writeErrs = (arr) => {
+    try { localStorage.setItem(ERR_KEY, JSON.stringify(arr.slice(0, 20))); } catch (_) {}
+  };
+  window.SL_GET_ERRS = readErrs;
+  window.SL_CLEAR_ERRS = () => { try { localStorage.removeItem(ERR_KEY); } catch (_) {} };
+  window.SL_REPORT_ERR = (source, err) => {
+    try {
+      const msg = String((err && (err.message || err.reason || err)) || 'Unknown error').replace(/\s+/g, ' ').trim().slice(0, 220);
+      if (!msg || /ResizeObserver loop/i.test(msg)) return;
+      const list = readErrs();
+      list.unshift({ ts: Date.now(), src: String(source || 'app').slice(0, 48), msg });
+      writeErrs(list);
+    } catch (_) {}
+  };
+  window.addEventListener('error', (ev) => {
+    try {
+      if (!ev || !ev.message) return;
+      const where = (ev.filename ? ev.filename.split('/').pop().split('?')[0] : 'window') + (ev.lineno ? ':' + ev.lineno : '');
+      window.SL_REPORT_ERR(where, ev.message);
+    } catch (_) {}
+  });
+  window.addEventListener('unhandledrejection', (ev) => {
+    try { window.SL_REPORT_ERR('promise', ev && ev.reason); } catch (_) {}
+  });
+})();
 window.addEventListener('resize', () => requestAnimationFrame(() => { syncMobCaret(); syncFabSvg(); }));
 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => requestAnimationFrame(syncFabSvg));
 let PTR_Y0 = 0, CL_SWIPE_X = 0, SW_X0 = 0, SW_Y0 = 0, SW_TARGET = null;
@@ -1823,7 +1839,33 @@ window.addEventListener('touchend', e => {
 if (window.__slSkipLaunch) { /* instant bypass when returning from /sortir/ or PWA */ } else if (!document.getElementById('app-launch-screen')) { showGlobalSplash(1500, 3000, L('Memuat data studio & status koneksi...','Loading studio data & connection...')); }
 if (S.cfg.gasUrl && navigator.onLine) { if (IS_PUBLIC_BIO_MODE || isClient()) CloudAdapter.pullPublicPortal(); else CloudAdapter.bootPull(); }
 setTimeout(() => { if (!isGuest()) runDeepSelfCheckClient(true); }, 1400);
-try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !isCanvasSandbox()) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(()=>{}); } catch (e) {}
+window.addEventListener('appinstalled', () => {
+  DEFERRED_INSTALL_PROMPT = null;
+  try { pushStack(L('Aplikasi Berhasil Dipasang', 'App Installed Successfully'), 'Smart FG', 'ok'); } catch (_) {}
+  if (V === 'settings' && SET_TAB === 'data') render();
+});
+try {
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !isCanvasSandbox()) {
+    let _swRefreshing = false;
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then((reg) => {
+      try { reg.update(); } catch (_) {}
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') { try { reg.update(); } catch (_) {} }
+      });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      if (!ev.data || ev.data.type !== 'SW_UPDATED') return;
+      const ver = String(ev.data.version || '');
+      try {
+        if (ver && sessionStorage.getItem('sl_sw_ver') !== ver && !_swRefreshing) {
+          _swRefreshing = true;
+          sessionStorage.setItem('sl_sw_ver', ver);
+          setTimeout(() => { location.reload(); }, 180);
+        }
+      } catch (_) {}
+    });
+  }
+} catch (e) {}
 })();
 </script>
 </body>

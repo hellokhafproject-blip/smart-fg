@@ -898,7 +898,27 @@ function renderNotif() {
         <div><small class="mu">${L('Konfirmasi Series Preset','Series Preset Confirm')}</small><br><b>${S.cfg&&S.cfg.studioConfirmPreset===false ? L('Nonaktif','Off') : L('Aktif','On')}</b></div>
       </div>
       <small class="mu" style="display:block;margin-top:8px;font-size:11.5px">${L('CSP, Referrer Policy & SHA-256 Auth aktif. Untuk rotasi/lupa PIN Owner gunakan resetOwnerPinHash("PIN_BARU") di Google Apps Script Editor.','CSP, Referrer Policy & SHA-256 Auth are active. To rotate/reset Owner PIN, run resetOwnerPinHash("NEW_PIN") in Google Apps Script Editor.')}</small>
-    </div>`;
+    </div>
+    ${(() => {
+      const errs = (typeof window !== 'undefined' && typeof window.SL_GET_ERRS === 'function') ? window.SL_GET_ERRS() : [];
+      if (!errs.length) {
+        return `<div class="card" style="margin-top:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:12.5px;color:var(--ok);font-weight:600">${L('0 error runtime tercatat pada perangkat ini','0 runtime errors logged on this device')}</span><span class="mu" style="font-size:11px">v5.8.12</span></div>`;
+      }
+      const rows = errs.map(e => {
+        const dt = e && e.ts ? new Date(e.ts).toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+        return `<div style="padding:7px 9px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);font-size:11.5px;line-height:1.4"><div style="display:flex;justify-content:space-between;gap:8px"><strong style="color:var(--er)">${esc(e.src||'app')}</strong><span class="mu">${esc(dt)}</span></div><div style="margin-top:2px;word-break:break-word">${esc(e.msg||'')}</div></div>`;
+      }).join('');
+      return `<details class="card" style="margin-top:12px" open>
+        <summary style="cursor:pointer;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span>${L('Log Error Runtime','Runtime Error Log')} <span class="bdg s-er">${errs.length}</span></span>
+          <span style="display:flex;gap:6px">
+            <button type="button" class="btn sm ghost" data-a="copyErrLog">${L('Salin Log','Copy Log')}</button>
+            <button type="button" class="btn sm ghost" data-a="clearErrLog">${L('Bersihkan','Clear')}</button>
+          </span>
+        </summary>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:240px;overflow-y:auto">${rows}</div>
+      </details>`;
+    })()}`;
 }
 
 function renderHelp() {
@@ -1493,6 +1513,14 @@ function renderSettings() {
             <button type="button" class="btn sm ghost" style="justify-content:center" data-a="exportData">${L('Tampilkan JSON','Show JSON')}</button>
             <label class="btn sm ghost" style="margin:0;cursor:pointer;justify-content:center">${L('Unggah File .JSON','Upload .JSON File')}<input id="importJsonFile" type="file" accept=".json,application/json" style="display:none"></label>
           </div>
+          <details style="margin-top:10px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--p2)">
+            <summary style="cursor:pointer;font-size:12px;font-weight:700">${L('Snapshot Pra-Sync (IndexedDB)','Pre-Sync Snapshots (IndexedDB)')}</summary>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
+              <button type="button" class="btn sm ghost" data-a="takeManualSnap">${L('Buat Snapshot','Create Snapshot')}</button>
+              <button type="button" class="btn sm ghost" data-a="refreshSnapList">${L('Muat Daftar','Load List')}</button>
+            </div>
+            <div id="slSnapList" style="display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--mu)">${L('Klik "Muat Daftar" untuk melihat hingga 5 snapshot terakhir (auto-backup sebelum Cloud Pull).','Click "Load List" to view up to 5 latest snapshots (auto-saved before Cloud Pull).')}</div>
+          </details>
           <textarea id="dataBox" rows="3" placeholder="${L('Tempel teks cadangan JSON di sini...','Paste JSON backup here...')}"></textarea>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-top:10px">
             <button type="button" class="btn sm" style="justify-content:center" data-a="importJson">${L('Impor JSON','Import JSON')}</button>
@@ -1515,6 +1543,19 @@ function renderSettings() {
         <div class="card" style="margin:0">
           <h3>${L('Konektor Cloud (Apps Script & Webhook)','Cloud Connectors (Apps Script & Webhook)')} ${hp('syncConflict')}</h3>
           <label>Apps Script URL<input type="url" data-cfg="gasUrl" value="${esc(c.gasUrl||'')}" placeholder="https://script.google.com/macros/s/.../exec"></label>
+          ${(() => {
+            if (!c.gasUrl) return '';
+            const bv = (typeof window !== 'undefined' && window._slBackendStatus) ? window._slBackendStatus : null;
+            if (!bv) return '';
+            if (bv.outdated) {
+              const curTxt = bv.version === 'legacy' ? L('lama (tanpa backendVersion)', 'legacy (no backendVersion)') : 'v' + esc(bv.version);
+              return `<div style="margin:6px 0 8px;padding:9px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--wn) 45%,var(--ln));background:color-mix(in srgb,var(--wn) 12%,var(--pn));font-size:12px;line-height:1.45;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <span><strong>${L('Code.gs perlu di-redeploy','Code.gs needs redeploy')}:</strong> ${L('terdeteksi','detected')} ${curTxt}, ${L('dibutuhkan','requires')} <strong>v${esc(bv.required)}</strong>.</span>
+                <button type="button" class="btn sm ghost" data-a="copyGasCode" style="min-height:32px;padding:0 10px">${L('Salin Code.gs','Copy Code.gs')}</button>
+              </div>`;
+            }
+            return `<div style="margin:6px 0 8px;padding:6px 10px;border-radius:9px;border:1px solid color-mix(in srgb,var(--ok) 35%,var(--ln));background:color-mix(in srgb,var(--ok) 10%,var(--pn));font-size:11.5px;color:var(--ok);font-weight:600">${L('Backend Code.gs sinkron','Backend Code.gs synced')}: v${esc(bv.version)}</div>`;
+          })()}
           <label>${L('App Token (Opsional)','App Token (Optional)')} ${hp('appToken')}
             <div class="pin-wrap" style="width:100%;margin-top:5px">
               <input id="appTokenInp" type="password" autocomplete="new-password" data-cfg="appToken" value="${esc(c.appToken||'')}" placeholder="${L('Token rahasia doPost','Secret doPost token')}" style="width:100%;margin:0">

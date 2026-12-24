@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `5.8.5`
+* **App Version**: `5.8.14`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-fg/`)
 
@@ -8,7 +8,7 @@
 
 * **RBAC Model**: 2-Role Architecture (**Owner** & **Client**) — Crew role removed to maximize core stability, bundle efficiency, and cross-device performance.
 
-* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v5.8.5`.
+* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v5.8.14`.
 
 ## 1. File Inventory (Current Production Set)
 

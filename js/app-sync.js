@@ -503,6 +503,7 @@
             ctx.CONN_STATE = 'online'; return;
           }
           const st = p && p.state ? p.state : p;
+          if (p && p.ok) recordBackendVersion(p.backendVersion || '');
           const srvTs = (p && p.serverUpdatedAt) ? Number(p.serverUpdatedAt) : 0;
           const hasLocalData = (S.jobs && S.jobs.length > 0) || (S.bookings && S.bookings.length > 0) || (S.tasks && S.tasks.length > 0);
           const serverEmpty = st && !st.seeded && !st._clearedAt && (!(st.jobs && st.jobs.length) && !(st.bookings && st.bookings.length) && !(st.tasks && st.tasks.length));
@@ -511,6 +512,7 @@
               if (S.roleMode === 'owner') await this.flush();
             } else if ((S.syncQueue || []).length > 0) {
               if (S.roleMode === 'owner') {
+                savePreSyncSnapshot('pre_cloud_pull', S, false);
                 S = this.mergeStatesById(S, st);
                 ctx.S = S;
                 if (srvTs) { syncClockOffset(srvTs); ctx.LAST_CLOUD_TS = srvTs; S._lastCloudTs = srvTs; }
@@ -601,6 +603,7 @@
                     }, 1, 22000, true);
                     const incJson = await incRes.json();
                     if (incJson && incJson.ok && incJson.changed) {
+                      savePreSyncSnapshot('pre_cloud_inc', S, false);
                       S = this.mergeStatesById(S, incJson.changed);
                       ctx.S = S;
                       if (incJson.prefs) {
@@ -713,6 +716,129 @@
       CloudAdapter.bootPull(false);
     };
 
+
+    // v5.8.13: IndexedDB Pre-Sync Snapshot Vault (auto-backup last 3 snapshots before Cloud merge)
+    const SNAP_DB = 'SmartLog_Snapshots';
+    const SNAP_STORE = 'snaps';
+    let _lastAutoSnapMs = 0;
+    const openSnapDb = () => new Promise((resolve, reject) => {
+      try {
+        if (typeof indexedDB === 'undefined') return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(SNAP_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(SNAP_STORE)) {
+            db.createObjectStore(SNAP_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('IDB open failed'));
+      } catch (e) { reject(e); }
+    });
+    const savePreSyncSnapshot = async (reason, stateObj, force = false) => {
+      try {
+        if (!stateObj) return null;
+        const now = Date.now();
+        if (!force && (now - _lastAutoSnapMs) < 300000) return null; // throttle 5m for auto snapshots
+        if (!force) _lastAutoSnapMs = now;
+        const json = JSON.stringify(stateObj);
+        const rec = {
+          id: 'snap_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          ts: now,
+          reason: String(reason || 'auto').slice(0, 32),
+          sizeKb: Math.max(1, Math.round(json.length / 1024)),
+          jobsCount: Array.isArray(stateObj.jobs) ? stateObj.jobs.length : 0,
+          data: json
+        };
+        const db = await openSnapDb();
+        await new Promise((res, rej) => {
+          const tx = db.transaction(SNAP_STORE, 'readwrite');
+          tx.objectStore(SNAP_STORE).put(rec);
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        });
+        // Rotate: keep only 5 newest snapshots (manual + auto)
+        const all = await new Promise((res, rej) => {
+          const tx = db.transaction(SNAP_STORE, 'readonly');
+          const rq = tx.objectStore(SNAP_STORE).getAll();
+          rq.onsuccess = () => res(rq.result || []);
+          rq.onerror = () => rej(rq.error);
+        });
+        all.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        if (all.length > 5) {
+          await new Promise((res) => {
+            const tx = db.transaction(SNAP_STORE, 'readwrite');
+            const st = tx.objectStore(SNAP_STORE);
+            all.slice(5).forEach(old => st.delete(old.id));
+            tx.oncomplete = () => res();
+            tx.onerror = () => res();
+          });
+        }
+        try { db.close(); } catch (_) {}
+        return { id: rec.id, ts: rec.ts, reason: rec.reason, sizeKb: rec.sizeKb, jobsCount: rec.jobsCount };
+      } catch (e) {
+        if (typeof global.SL_REPORT_ERR === 'function') global.SL_REPORT_ERR('Snapshot.save', e);
+        return null;
+      }
+    };
+    global.SL_SNAP_SAVE = (reason, force = true) => savePreSyncSnapshot(reason, ctx.S, force);
+    global.SL_SNAP_LIST = async () => {
+      try {
+        const db = await openSnapDb();
+        const all = await new Promise((res, rej) => {
+          const tx = db.transaction(SNAP_STORE, 'readonly');
+          const rq = tx.objectStore(SNAP_STORE).getAll();
+          rq.onsuccess = () => res(rq.result || []);
+          rq.onerror = () => rej(rq.error);
+        });
+        try { db.close(); } catch (_) {}
+        all.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        return all.map(r => ({ id: r.id, ts: r.ts, reason: r.reason, sizeKb: r.sizeKb, jobsCount: r.jobsCount }));
+      } catch (_) { return []; }
+    };
+    global.SL_SNAP_RESTORE = async (id) => {
+      const db = await openSnapDb();
+      const rec = await new Promise((res, rej) => {
+        const tx = db.transaction(SNAP_STORE, 'readonly');
+        const rq = tx.objectStore(SNAP_STORE).get(id);
+        rq.onsuccess = () => res(rq.result || null);
+        rq.onerror = () => rej(rq.error);
+      });
+      try { db.close(); } catch (_) {}
+      if (!rec || !rec.data) return false;
+      const parsed = JSON.parse(rec.data);
+      if (!parsed || typeof parsed !== 'object') return false;
+      ctx.S = parsed;
+      if (typeof save === 'function') save('');
+      if (typeof render === 'function') render();
+      return true;
+    };
+
+    const REQUIRED_BACKEND_VERSION = '5.8.11';
+    const cmpVer = (a, b) => {
+      const pa = String(a || '').split('.').map(n => parseInt(n, 10) || 0);
+      const pb = String(b || '').split('.').map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < 3; i++) {
+        if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) < (pb[i] || 0) ? -1 : 1;
+      }
+      return 0;
+    };
+    const recordBackendVersion = (ver) => {
+      const clean = ver ? String(ver).trim() : 'legacy';
+      ctx.BACKEND_VERSION = clean;
+      try { localStorage.setItem('sl_backend_ver', clean); } catch (_) {}
+      try {
+        global._slBackendStatus = {
+          version: clean,
+          required: REQUIRED_BACKEND_VERSION,
+          outdated: clean === 'legacy' || cmpVer(clean, REQUIRED_BACKEND_VERSION) < 0
+        };
+      } catch (_) {}
+    };
+    try {
+      const savedBv = localStorage.getItem('sl_backend_ver');
+      if (savedBv) recordBackendVersion(savedBv);
+    } catch (_) {}
     const pollCloudIfChanged = async () => {
       const S = ctx.S;
       if ((S.cfg && S.cfg.autoSyncMode === 'manual') || document.visibilityState !== 'visible' || !navigator.onLine || !S.cfg.gasUrl) return;
@@ -731,6 +857,7 @@
         });
         clearTimeout(tmr);
         const p = await res.json();
+        if (p && p.ok) recordBackendVersion(p.backendVersion || '');
         const srvMs = p && p.serverUpdatedAt ? Number(p.serverUpdatedAt) : 0;
         if (p && p.ok && srvMs > (ctx.LAST_CLOUD_TS + 500) && !(S.syncQueue || []).length && !CloudAdapter.busy) {
           await CloudAdapter.bootPull(false);
@@ -843,7 +970,7 @@
       }
     });
 
-    setInterval(pollCloudIfChanged, 1800);
+    setInterval(pollCloudIfChanged, 15000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') triggerAutoPull(); });
     global.addEventListener('focus', triggerAutoPull);
     global.addEventListener('online', () => {

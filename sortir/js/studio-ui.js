@@ -89,7 +89,9 @@ const _cfgLruLimit = Number(_bootAppCfg.sortirLruLimit) > 0
   ? Math.min(500, Math.max(30, Math.round(Number(_bootAppCfg.sortirLruLimit))))
   : 0;
 const initialDeviceProfile = getAdaptiveDeviceProfile();
-const thumbCache = new ThumbnailLRUCache(_cfgLruLimit || initialDeviceProfile.thumbCacheMax || 150);
+const _devMemGb = (typeof navigator !== 'undefined' && Number(navigator.deviceMemory)) || 0;
+const _rawLruLimit = _cfgLruLimit || initialDeviceProfile.thumbCacheMax || 150;
+const thumbCache = new ThumbnailLRUCache((_devMemGb > 0 && _devMemGb <= 4) ? Math.min(_rawLruLimit, 80) : _rawLruLimit);
 highResPreviewCache.setMaxEntries(initialDeviceProfile.highResCacheMax || 6);
 if (typeof window !== 'undefined' && window.SmartLogDeviceProfiler && typeof window.SmartLogDeviceProfiler.onProfileChange === 'function') {
   window.SmartLogDeviceProfiler.onProfileChange((prof) => {
@@ -2072,11 +2074,14 @@ async function syncSessionLogToSheets(manual = false) {
     }
   };
 
+  const _logAc = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const _logTm = _logAc ? setTimeout(() => { try { _logAc.abort(); } catch (_) {} }, 12000) : 0;
   try {
     const res = await fetch(creds.gasUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: _logAc ? _logAc.signal : undefined
     });
     const json = await res.json();
     if (json?.ok && manual) {
@@ -2084,8 +2089,10 @@ async function syncSessionLogToSheets(manual = false) {
     } else if (manual && !json?.ok) {
       showToast(json?.message || json?.error || 'Gagal mencatat ke Google Sheets.');
     }
-  } catch (_) {
-    if (manual) showToast('Gagal terhubung ke Google Sheets.');
+  } catch (err) {
+    if (manual) showToast(err?.name === 'AbortError' ? 'Koneksi timeout (12 dtk).' : 'Gagal terhubung ke Google Sheets.');
+  } finally {
+    if (_logTm) clearTimeout(_logTm);
   }
 }
 
@@ -3497,7 +3504,7 @@ if (els.loupeStage) {
 // ============================================================================
 // Unduh & Simpan Model AI MediaPipe Permanen ke CacheStorage (Offline 100%)
 // ============================================================================
-const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v5.8.5';
+const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v5.8.14';
 const AI_OFFLINE_ASSETS = [
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs',
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.js',
@@ -3540,7 +3547,14 @@ async function cacheAiModelsForOffline() {
       if (els.lblCacheAiModel) {
         els.lblCacheAiModel.textContent = `Mengunduh AI ${i + 1}/${AI_OFFLINE_ASSETS.length}...`;
       }
-      const res = await fetch(url, { mode: 'cors' });
+      const _aiAc = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const _aiTm = _aiAc ? setTimeout(() => { try { _aiAc.abort(); } catch (_) {} }, 30000) : 0;
+      let res;
+      try {
+        res = await fetch(url, { mode: 'cors', signal: _aiAc ? _aiAc.signal : undefined });
+      } finally {
+        if (_aiTm) clearTimeout(_aiTm);
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       await cache.put(url, res.clone());
       okCount++;
