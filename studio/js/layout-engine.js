@@ -180,7 +180,8 @@
     oval_ivory:        { id: 'oval_ivory',        labelId: 'Baroque Gading Ivory',   labelEn: 'Baroque Ivory',        png: 'oval-ivory.webp',        box: [0.175, 0.198, 0.646, 0.605], asp: 0.7543 },
     oval_floral_blue:  { id: 'oval_floral_blue',  labelId: 'Baroque Bunga Biru',     labelEn: 'Floral Blue Baroque',  png: 'oval-floral-blue.webp',  box: [0.280, 0.159, 0.441, 0.646], asp: 0.9669 },
     oval_floral_cream: { id: 'oval_floral_cream', labelId: 'Baroque Bunga Krem',     labelEn: 'Floral Cream Baroque', png: 'oval-floral-cream.webp', box: [0.223, 0.163, 0.527, 0.639], asp: 1.0102 },
-    round_scrapbook:   { id: 'round_scrapbook',   labelId: 'Kolase Bulat Scrapbook', labelEn: 'Round Scrapbook',      png: 'round-scrapbook.webp',   box: [0.233, 0.213, 0.533, 0.560], isCircle: true, asp: 1.0512 }
+    round_scrapbook:   { id: 'round_scrapbook',   labelId: 'Kolase Bulat Scrapbook', labelEn: 'Round Scrapbook',      png: 'round-scrapbook.webp',   box: [0.233, 0.213, 0.533, 0.560], isCircle: true, asp: 1.0512 },
+    press_newspaper:   { id: 'press_newspaper',   labelId: 'Frame Koran PRESS',      labelEn: 'PRESS Newspaper Frame', png: 'press-newspaper-frame.webp', box: [0.089, 0.248, 0.817, 0.677], asp: 0.7389 }
     };
 
   const SLOT_SHAPES = {
@@ -465,6 +466,8 @@
     'png:film-reel-mono': { id: 'png:film-reel-mono', labelId: 'Rol Film Analog Mono', labelEn: 'Monochrome Film Reel', anchor: 'bot_right', scale: 0.24 },
     'png:lineart-deer': { id: 'png:lineart-deer', labelId: 'Line-Art Rusa Minimal', labelEn: 'Minimal Line-Art Deer', anchor: 'bot_right', scale: 0.18 },
     'png:lineart-dove': { id: 'png:lineart-dove', labelId: 'Line-Art Merpati Minimal', labelEn: 'Minimal Line-Art Dove', anchor: 'top_right', scale: 0.16 },
+    'png:gold-stamp-seal': { id: 'png:gold-stamp-seal', labelId: 'Stempel Segel Emas', labelEn: 'Gold Stamp Seal', anchor: 'bot_right', scale: 0.16 },
+    'png:press-newspaper-page': { id: 'png:press-newspaper-page', labelId: 'Kertas Koran PRESS', labelEn: 'PRESS Newspaper Page', anchor: 'center', scale: 0.48 },
     stamp_heart:            { id: 'stamp_heart',            labelId: 'Perangko Hati Mini',          labelEn: 'Mini Heart Stamp' },
     floral_corner:          { id: 'floral_corner',          labelId: 'Bunga Sudut Peony',           labelEn: 'Peony Corner' },
     monogram_crest:         { id: 'monogram_crest',         labelId: 'Lencana Monogram',            labelEn: 'Monogram Crest' },

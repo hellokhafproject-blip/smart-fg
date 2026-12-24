@@ -183,7 +183,7 @@ function defaultState() {
       ],
       dense:'', tdense:'', fz:'15', acc:'#6a47e0', rad:'20', shadow:'soft', anim:'on', collapsed:'',
       showHero:true, showKpi:true, showAgenda:true, showCalc:true, showCatalog:true, showCatat:true, showLog:true, showSched:true, showTasks:true, showInv:true, showAi:false, showSum:true, showNotif:true, showHelp:true,
-      brandName:'Smart FG', brandIcon:'cam', brandLogo:'', brandPreset:'cam', brandRecDot:'#EF4444', launchTitle:'SMART FG', launchSub:'by KHAF PROJECT', tabTitle:'', tabIcon:'none',
+      brandName:'Smart FG', brandIcon:'cam', brandLogo:'', brandPreset:'cam', brandRecDot:'#EF4444', launchTitle:'SMART FG', launchSub:'by KHAF PROJECT', tabTitle:'', tabIcon:'cam',
       clientCtrl:{ showProgress:true, showBilling:true, lockDownload:'auto', showPortfolio:true, showConcierge:true, sessionStage:2, deliveryUrl:'' }, heroIdx:0, heroColor:'', heroImg:'', heroOverlay:0.45, heroTitle:'', heroSub:'', tabStyle:'classic', moodboard:'studio-default', lastDarkMoodboard:'studio-default',
       nOk:true, nSt:true, autoNotif:true, autoSave:true, daily:true, dailyHour:18, gasUrl:'', webhookUrl:'', geminiKey:'', geminiModel:'gemini-3.8-flash', geminiCustomModel:'', aiPersona:'tactical_copilot', hasBackendAiKey:false, invPrefix:'KP-', invQuote:'', timeGuardOn:true, workStartHour:7, workEndHour:21, clientSessionDays:60, sopKeepDays:14, aiPromptSys:'', aiPromptExtra:''
     },

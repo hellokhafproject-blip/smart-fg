@@ -905,7 +905,7 @@ function renderNotif() {
         return `<div class="card" style="margin-top:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:12.5px;color:var(--ok);font-weight:600">${L('0 error runtime tercatat pada perangkat ini','0 runtime errors logged on this device')}</span><span class="mu" style="font-size:11px">v5.8.12</span></div>`;
       }
       const rows = errs.map(e => {
-        const dt = e && e.ts ? new Date(e.ts).toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+        const dt = e && e.ts ? new Date(e.ts).toLocaleString(S.lang === 'en' ? 'en-US' : 'id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
         return `<div style="padding:7px 9px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);font-size:11.5px;line-height:1.4"><div style="display:flex;justify-content:space-between;gap:8px"><strong style="color:var(--er)">${esc(e.src||'app')}</strong><span class="mu">${esc(dt)}</span></div><div style="margin-top:2px;word-break:break-word">${esc(e.msg||'')}</div></div>`;
       }).join('');
       return `<details class="card" style="margin-top:12px" open>

@@ -254,7 +254,7 @@ window.SmartLogAppDiag = {
         addRes('er', 'GAS_Net', isTo ? L('Timeout Apps Script (> 18.000ms)', 'Apps Script Timeout (> 18,000ms)') : L('Gagal terhubung ke endpoint Apps Script / CORS', 'Failed to reach Apps Script / CORS'), String(err && err.message || err), latMs, 'L1 · Network');
       }
     } else if (!silent && !hasGas) {
-      addRes('warn', 'GAS_URL', L('URL Apps Script belum diisi (Mode Lokal Offline-First)', 'Apps Script URL not set (Local Mode)'), 'Isi Apps Script URL di Konektor Cloud untuk mengaktifkan audit Google Sheets & Gemini Server.', 0, 'L1 · Network');
+      addRes('warn', 'GAS_URL', L('URL Apps Script belum diisi (Mode Lokal Offline-First)', 'Apps Script URL not set (Local Mode)'), L('Isi Apps Script URL di Konektor Cloud untuk mengaktifkan audit Google Sheets & Gemini Server.', 'Enter your Apps Script URL in Cloud Connectors to enable Google Sheets & Gemini Server checks.'), 0, 'L1 · Network');
     }
 
     // L4 client-side fallback check if no GAS

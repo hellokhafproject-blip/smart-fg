@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sortir Foto · Smart FG</title>
   <style>html,body{background:#0f1117;color:#f4f4f6;margin:0}</style>
-  <link id="appFavicon" rel="icon" href="data:,">
+  <link id="appFavicon" rel="icon" type="image/png" href="../assets/icon-192.png">
   <script>
     (function(){
       try {
@@ -2260,6 +2260,52 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           setSpan('btnClockSyncClose', 'Batal', 'Cancel');
           setSpan('btnClockSyncApply', 'Terapkan & Urutkan Ulang', 'Apply & Re-Sort');
 
+          // Header, toolbar, relink & empty state completeness (v5.9.18)
+          setSpan('btnCompare', 'Bandingkan', 'Compare');
+          setTxt('#btnExportLabel', "Simpan ke Folder 'Foto_Terpilih'", "Save to Folder 'Selected_Photos'");
+          setAttr('#filterTabs', 'aria-label', 'Filter Hasil Sortir', 'Culling Result Filter');
+          setAttr('#btnViewGrid', 'title', 'Mode Grid', 'Grid Mode');
+          setAttr('#btnViewLoupe', 'title', 'Mode Loupe + Filmstrip', 'Loupe + Filmstrip Mode');
+          setAttr('#styleFilterWrap', 'title', 'Filter Gaya & Pencahayaan', 'Style & Lighting Filter');
+          setAttr('#styleFilterSelect', 'title', 'Filter Gaya & Pencahayaan', 'Style & Lighting Filter');
+          setAttr('#exportStageSelect', 'title', 'Folder Tujuan Salin / Ekspor', 'Destination Copy / Export Folder');
+          setAttr('#btnPrepareAiOffline', 'title', 'Unduh & simpan model wajah MediaPipe (468 titik) ke CacheStorage untuk pemakaian 100% offline', 'Download & cache MediaPipe 468-point face model in CacheStorage for 100% offline use');
+          setSpan('btnPrepareAiOffline', 'Siapkan AI Offline', 'Prepare Offline AI');
+          setTxt('.relink-banner .relink-info > span, #relinkBanner .relink-text', 'Sesi dipulihkan dari penyimpanan lokal. Hubungkan ulang folder asli untuk mengaktifkan pratinjau penuh & ekspor.', 'Session restored from local storage. Relink the original folder to enable full previews & export.');
+          setAttr('#resumeTtlSelect', 'aria-label', 'Batas waktu pemulihan sesi', 'Session restore retention window');
+          var ttlMap = { '3': ['3 Jam', '3 Hours'], '6': ['6 Jam', '6 Hours'], '12': ['12 Jam', '12 Hours'], '24': ['24 Jam', '24 Hours'] };
+          var ttlSel = document.getElementById('resumeTtlSelect');
+          if (ttlSel) Array.prototype.forEach.call(ttlSel.options, function(o) { if (ttlMap[o.value]) o.textContent = isEn ? ttlMap[o.value][1] : ttlMap[o.value][0]; });
+          setAttr('#btnDismissResume', 'title', 'Hapus sesi lokal dan kembali ke tampilan awal', 'Clear local session and return to start screen');
+          setTxt('#emptyState .empty-feature:nth-child(1) span', 'Ekstraksi pratinjau RAW cepat dan analisis wajah MediaPipe langsung di Web Worker.', 'Fast RAW preview extraction and MediaPipe face analysis directly in Web Workers.');
+          setTxt('#emptyState .empty-feature:nth-child(2) span', 'Mode salin default menjaga file asli tetap aman tanpa modifikasi atau unggah ke cloud.', 'Default copy mode keeps original files safe with no edits or cloud uploads.');
+          setTxt('#emptyState .empty-feature:nth-child(3) span', 'Lazy loading, antrean 4-foto, dan LRU Cache aman untuk ribuan foto.', 'Lazy loading, 4-photo queue, and LRU cache built for thousands of photos.');
+          setTxt('#loadingText', 'Menunggu folder foto...', 'Waiting for photo folder...');
+          setTxt('#loadingEta', 'Menghitung sisa waktu...', 'Estimating time remaining...');
+          setAttr('#loupePrevBtn', 'title', 'Sebelumnya (←)', 'Previous (←)');
+          setAttr('#loupeNextBtn', 'title', 'Berikutnya (→)', 'Next (→)');
+          setAttr('#loupeRejectBtn', 'title', 'Tolak (X)', 'Reject (X)');
+          setAttr('#loupeNeutralBtn', 'title', 'Netral (U)', 'Neutral (U)');
+          setAttr('#loupePickBtn', 'title', 'Pilih (P)', 'Pick (P)');
+          setAttr('#loupeZoomBtn', 'title', 'Fokus Wajah (Z)', 'Face Focus (Z)');
+          setAttr('#loupeFilmstrip', 'aria-label', 'Filmstrip Foto', 'Photo Filmstrip');
+          setAttr('#zoomPrevBtn', 'aria-label', 'Sebelumnya', 'Previous');
+          setAttr('#zoomNextBtn', 'aria-label', 'Berikutnya', 'Next');
+          setAttr('#zoomCloseBtn', 'aria-label', 'Tutup', 'Close');
+          setAttr('#zoomFacePrevBtn', 'aria-label', 'Wajah Sebelumnya', 'Previous Face');
+          setAttr('#zoomFaceNextBtn', 'aria-label', 'Wajah Berikutnya', 'Next Face');
+          setTxt('#zoomFaceCycleLabel', 'Wajah 1/1', 'Face 1/1');
+
+          // Compare & Compare Picker modals
+          setTxt('#compareModal .compare-head-left span, #compareModal h3', 'Bandingkan Foto (2–4 Panel)', 'Compare Photos (2–4 Panels)');
+          setTxt('#btnCompareAdd', '+ Tambah / Ganti Foto', '+ Add / Change Photos');
+          setTxt('#btnCompareClose > span, #compareCloseBtn > span', 'Tutup (Esc)', 'Close (Esc)');
+          setTxt('#comparePickerModal h3', 'Pilih 2–4 Foto untuk Dibandingkan', 'Choose 2–4 Photos to Compare');
+          setTxt('#comparePickerModal > div > p, #comparePickerModal p', 'Centang minimal 2 dan maksimal 4 foto dari tab aktif untuk dibandingkan secara paralel.', 'Select 2 to 4 photos from the active tab to compare side by side.');
+          setSpan('btnCmpPickerCancel', 'Batal', 'Cancel');
+          setSpan('btnCmpPickerApply', 'Terapkan Panel', 'Apply Panels');
+          setTxt('#fallbackExportModal p', 'Browser ini menggunakan mode kompatibilitas universal. Pilih metode penyimpanan yang paling nyaman.', 'This browser uses universal compatibility mode. Choose the export option that works best for you.');
+
           // Fallback export modal
           (function(){ var h3 = document.querySelector('#fallbackExportModal h3'); if (h3 && h3.firstChild && h3.firstChild.nodeType === 3) h3.firstChild.textContent = isEn ? 'Export Picked Photos ' : 'Ekspor Foto Terpilih '; })();
           setSpan('fbBtnZip', 'Unduh Paket Foto (ZIP)', 'Download Photo Bundle (ZIP)');
@@ -2340,7 +2386,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
-  <script src="../studio/js/studio-db.js?v=5.9.15"></script>
-  <script type="module" src="./js/studio-ui.js?v=5.9.15"></script>
+  <script src="../studio/js/studio-db.js?v=6.0.2"></script>
+  <script type="module" src="./js/studio-ui.js?v=6.0.2"></script>
 </body>
 </html>

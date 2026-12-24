@@ -2012,6 +2012,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -2028,6 +2029,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -2077,7 +2079,8 @@
           0.84
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_heritage_2",
@@ -2121,7 +2124,7 @@
         ]
       ],
       "hasTitle": false,
-      "gutterSafe": true
+      "cleanZero": true
     },
     {
       "id": "m_center_duo_2",
@@ -2142,7 +2145,8 @@
           0.72
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_cols_3",
@@ -2169,7 +2173,8 @@
           0.8
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_asym_3",
@@ -2196,7 +2201,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_wide_2stack_3",
@@ -2224,7 +2230,7 @@
         ]
       ],
       "hasTitle": false,
-      "gutterSafe": true
+      "cleanZero": true
     },
     {
       "id": "m_flank_3",
@@ -2252,6 +2258,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -2285,7 +2292,8 @@
           0.8
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_hstrip_4",
@@ -2318,7 +2326,8 @@
           0.6
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_cinema_4",
@@ -2352,6 +2361,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -2385,7 +2395,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_scrapbook_4",
@@ -2461,7 +2472,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_cols_5",
@@ -2500,7 +2512,8 @@
           0.76
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_grid_3x2",
@@ -2545,7 +2558,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_grid_6",
@@ -2590,7 +2604,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_filmstrip_6",
@@ -2636,7 +2651,7 @@
         ]
       ],
       "hasTitle": true,
-      "forceFrame": "clean"
+      "forceFrame": "film35"
     },
     {
       "id": "m_hero1_grid6",
@@ -2687,7 +2702,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_center_flank6",
@@ -2739,6 +2755,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -2796,7 +2813,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_grid_12",
@@ -2877,7 +2895,8 @@
           0.37
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_portrait_left_1",
@@ -2910,6 +2929,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -2926,6 +2946,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -2948,7 +2969,7 @@
         ]
       ],
       "hasTitle": false,
-      "gutterSafe": true
+      "cleanZero": true
     },
     {
       "id": "m_2_offset_diag",
@@ -2969,7 +2990,8 @@
           0.68
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_2_top_bottom_wide",
@@ -2991,6 +3013,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -3019,6 +3042,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -3047,7 +3071,7 @@
         ]
       ],
       "hasTitle": false,
-      "gutterSafe": true
+      "cleanZero": true
     },
     {
       "id": "m_3_mosaic_gap",
@@ -3074,7 +3098,8 @@
           0.76
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_4_2x2_wide",
@@ -3107,7 +3132,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_4_hero_bot3",
@@ -3141,6 +3167,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -3175,7 +3202,7 @@
         ]
       ],
       "hasTitle": false,
-      "gutterSafe": true
+      "cleanZero": true
     },
     {
       "id": "m_5_hero_4strip",
@@ -3214,7 +3241,8 @@
           0.19
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_5_center_flank4",
@@ -3254,6 +3282,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -3293,7 +3322,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_6_cols_6",
@@ -3338,7 +3368,8 @@
           0.76
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_6_top3_bot3_asym",
@@ -3383,7 +3414,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_7_top1_bot6",
@@ -3435,6 +3467,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "isPanoramic": true
     },
     {
@@ -3492,7 +3525,8 @@
           0.26
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_9_hero_8grid",
@@ -3555,7 +3589,8 @@
           0.19
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_9_grid_3x3_wide",
@@ -3618,7 +3653,8 @@
           0.26
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_10_mosaic",
@@ -3687,7 +3723,8 @@
           0.4
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_10_hero2_8mini",
@@ -3756,7 +3793,8 @@
           0.26
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_12_story_grid",
@@ -3837,7 +3875,8 @@
           0.26
         ]
       ],
-      "hasTitle": false
+      "hasTitle": false,
+      "cleanZero": true
     },
     {
       "id": "m_overlap_inset_2",
@@ -3859,6 +3898,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "overlapInset": true,
       "isPanoramic": true
     },
@@ -3888,6 +3928,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "overlapInset": true,
       "isPanoramic": true
     },
@@ -3967,6 +4008,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "letterbox": true,
       "contactStrip": true,
       "forceFrame": "clean"
@@ -4050,6 +4092,7 @@
         ]
       ],
       "hasTitle": false,
+      "cleanZero": true,
       "contactStrip": true,
       "forceFrame": "clean"
     }

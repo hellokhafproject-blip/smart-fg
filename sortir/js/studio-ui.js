@@ -342,7 +342,7 @@ function applySortirTabBranding() {
     const cfg = unified?.cfg || {};
     const vendor = unified?.vendor || {};
     const brand = (cfg.tabTitle || cfg.brandName || 'Smart FG').trim();
-    document.title = `Sortir Foto · ${brand}`;
+    document.title = L(`Sortir Foto · ${brand}`, `Photo Culling · ${brand}`);
 
     const acc = (cfg.acc && /^#[0-9a-f]{3,8}$/i.test(cfg.acc.trim())) ? cfg.acc.trim() : '#6a47e0';
     const ini = (cfg.brandName || 'SL').trim().split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase() || 'SL';
@@ -677,7 +677,7 @@ function updateCountsAndTabs() {
     );
   } else if (showCopyList) {
     els.batchInfoText.textContent = L(
-      `Terpilih: ${counts.picked} Foto${pickedSizeText} siap untuk antrean edit / ekspor.`,
+      L(`Terpilih: ${counts.picked} Foto${pickedSizeText} siap untuk antrean edit / ekspor.`, `Picked: ${counts.picked} Photos${pickedSizeText} ready for edit / export.`),
       `Picked: ${counts.picked} Photos${pickedSizeText} ready for edit / export queue.`
     );
   }
@@ -779,7 +779,7 @@ function pumpThumbQueue() {
         if (box && box.querySelector('.thumb-skeleton')) {
           const img = document.createElement('img');
           img.src = url;
-          img.alt = state.resultMap.get(photoId)?.name || 'Foto';
+          img.alt = state.resultMap.get(photoId)?.name || L('Foto', 'Photo');
           box.querySelector('.thumb-skeleton').replaceWith(img);
         }
       })
@@ -912,10 +912,10 @@ function engineBadgeMeta(source) {
 }
 
 function badgeMetaFor(item) {
-  if (item.userStatus === 'picked') return { cls: 'badge-picked', text: 'Terpilih' };
-  if (item.userStatus === 'rejected') return { cls: 'badge-rej', text: 'Ditolak' };
+  if (item.userStatus === 'picked') return { cls: 'badge-picked', text: L('Terpilih', 'Picked') };
+  if (item.userStatus === 'rejected') return { cls: 'badge-rej', text: L('Ditolak', 'Rejected') };
   const ai = evaluateAiDecision(item);
-  if (ai.pass && item.isBestShot) return { cls: 'badge-best', text: 'Lolos AI · Terbaik' };
+  if (ai.pass && item.isBestShot) return { cls: 'badge-best', text: L('Lolos AI · Terbaik', 'AI Pass · Best') };
   return { cls: ai.badgeCls, text: ai.label };
 }
 
@@ -1202,7 +1202,7 @@ function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
       els.zoomDetectBadge.textContent = isEnUi() ? `Group Focus (${detectedFaceCount} Faces)` : `Fokus Grup (${detectedFaceCount} Wajah)`;
       els.zoomDetectBadge.classList.add('is-faces');
     } else if (detectedFaceCount > 0) {
-      els.zoomDetectBadge.textContent = detectedFaceCount > 1 ? `Fokus Wajah (${detectedFaceCount} Subjek)` : 'Fokus Wajah';
+      els.zoomDetectBadge.textContent = detectedFaceCount > 1 ? L(`Fokus Wajah (${detectedFaceCount} Subjek)`, `Face Focus (${detectedFaceCount} Subjects)`) : L('Fokus Wajah', 'Face Focus');
       els.zoomDetectBadge.classList.add('is-faces');
     } else {
       els.zoomDetectBadge.textContent = L('Fokus Area Tajam (Objek)', 'Sharp Area Focus (Object)');
@@ -1215,13 +1215,13 @@ function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
     els.zoomFaceNav.classList.toggle('hidden', !hasMulti);
     if (hasMulti && els.zoomFaceCycleLabel && box) {
       if (box.isGroupFit) {
-        els.zoomFaceCycleLabel.textContent = 'Semua Grup (Fit Baris Wajah)';
+        els.zoomFaceCycleLabel.textContent = L('Semua Grup (Fit Baris Wajah)', 'Full Group (Fit Faces)');
       } else if (box.isHotspot || sceneType === 'object') {
-        els.zoomFaceCycleLabel.textContent = `Titik Tajam ${safeIdx + 1}/${targets.length}`;
+        els.zoomFaceCycleLabel.textContent = L(`Titik Tajam ${safeIdx + 1}/${targets.length}`, `Sharp Spot ${safeIdx + 1}/${targets.length}`);
       } else if (sceneType === 'group') {
-        els.zoomFaceCycleLabel.textContent = `Wajah ${box.faceIdx}/${box.faceTotal}`;
+        els.zoomFaceCycleLabel.textContent = L(`Wajah ${box.faceIdx}/${box.faceTotal}`, `Face ${box.faceIdx}/${box.faceTotal}`);
       } else {
-        els.zoomFaceCycleLabel.textContent = `Wajah ${safeIdx + 1}/${targets.length}`;
+        els.zoomFaceCycleLabel.textContent = L(`Wajah ${safeIdx + 1}/${targets.length}`, `Face ${safeIdx + 1}/${targets.length}`);
       }
     }
   }
@@ -1271,14 +1271,14 @@ function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
 
   if (els.zoomFocusTag) {
     if (box.isGroupFit) {
-      els.zoomFocusTag.textContent = `Baris Wajah Grup (${Math.round(faceSharp)})`;
+      els.zoomFocusTag.textContent = L(`Baris Wajah Grup (${Math.round(faceSharp)})`, `Group Face Row (${Math.round(faceSharp)})`);
     } else if (box.isHotspot || sceneType === 'object') {
-      els.zoomFocusTag.textContent = `Titik Tajam ${safeIdx + 1}/${targets.length} (${Math.round(faceSharp)})`;
+      els.zoomFocusTag.textContent = L(`Titik Tajam ${safeIdx + 1}/${targets.length} (${Math.round(faceSharp)})`, `Sharp Spot ${safeIdx + 1}/${targets.length} (${Math.round(faceSharp)})`);
     } else {
-      const facePrefix = box.faceTotal > 1 ? `Wajah ${box.faceIdx}/${box.faceTotal} · ` : '';
+      const facePrefix = box.faceTotal > 1 ? L(`Wajah ${box.faceIdx}/${box.faceTotal} · `, `Face ${box.faceIdx}/${box.faceTotal} · `) : '';
       const statusTxt = isUncertain
         ? L('Wajah Jauh (Cek Manual)', 'Distant Face (Manual Check)')
-        : (isClosed ? 'Merem' : (isBlurry ? `Kurang Tajam (${Math.round(faceSharp)})` : `Tajam (${Math.round(faceSharp)})`));
+        : (isClosed ? L('Merem', 'Eyes Closed') : (isBlurry ? L(`Kurang Tajam (${Math.round(faceSharp)})`, `Soft (${Math.round(faceSharp)})`) : L(`Tajam (${Math.round(faceSharp)})`, `Sharp (${Math.round(faceSharp)})`)));
       els.zoomFocusTag.textContent = `${facePrefix}${statusTxt}`;
     }
   }
@@ -1289,7 +1289,7 @@ function applyZoomCss(animate = false) {
   targetEl.style.transition = animate ? 'transform .28s cubic-bezier(.22, 1, .36, 1)' : 'none';
   targetEl.style.transform = `translate3d(${zState.tx}px, ${zState.ty}px, 0) scale(${zState.scale})`;
   targetEl.style.setProperty('--z-scale', String(Math.max(1, zState.scale)));
-  els.zoomToggleScale.textContent = zState.scale > 1.05 ? 'Lihat Penuh (Fit)' : 'Fokus Wajah (100%)';
+  els.zoomToggleScale.textContent = zState.scale > 1.05 ? L('Lihat Penuh (Fit)', 'Fit View') : L('Fokus Wajah (100%)', 'Face Focus (100%)');
 }
 
 function resetZoomToFit(animate = true) {
@@ -1373,7 +1373,7 @@ async function openFaceZoomModal(photoId = state.selectedId) {
     return;
   }
 
-  els.zoomTitle.textContent = `${item.name} · Tajam ${Math.round(item.blurScore || 0)} · Cahaya ${Math.round(item.brightness || 0)}`;
+  els.zoomTitle.textContent = L(`${item.name} · Tajam ${Math.round(item.blurScore || 0)} · Cahaya ${Math.round(item.brightness || 0)}`, `${item.name} · Sharp ${Math.round(item.blurScore || 0)} · Light ${Math.round(item.brightness || 0)}`);
   if (els.zoomExifInfo) {
     const ex = item.exifMeta || {};
     const expStr = ex.exposureTime ? (ex.exposureTime < 1 ? `1/${Math.round(1 / ex.exposureTime)}s` : `${ex.exposureTime}s`) : '';
@@ -1642,7 +1642,7 @@ async function renderComparePanes(items) {
   const maxBlur = Math.max(...items.map((i) => Number(i.blurScore) || 0));
   els.compareGrid.setAttribute('data-count', String(items.length));
   if (els.compareHeaderTitle) {
-    els.compareHeaderTitle.textContent = `Bandingkan Foto (${items.length} Panel)`;
+    els.compareHeaderTitle.textContent = L(`Bandingkan Foto (${items.length} Panel)`, `Compare Photos (${items.length} Panels)`);
   }
 
   const cmpGen = ++cmpRequestId;
@@ -1875,7 +1875,7 @@ function openComparePickerModal() {
 
   els.cmpPickerApplyBtn.onclick = async () => {
     if (tempSelected.size < 2) {
-      showToast('Pilih minimal 2 foto.');
+      showToast(L('Pilih minimal 2 foto.', 'Select at least 2 photos.'));
       return;
     }
     state.checkedIds = new Set(tempSelected);
@@ -1920,7 +1920,7 @@ function relinkEntriesToSession(scanResult) {
   highResPreviewCache.clear();
   updateCountsAndTabs();
   renderVirtualGrid();
-  showToast('Folder asli berhasil dihubungkan ulang. Ekspor & pratinjau penuh aktif!');
+  showToast(L('Folder asli berhasil dihubungkan ulang. Ekspor & pratinjau penuh aktif!', 'Original folder relinked. Full previews & export enabled!'));
 }
 
 const RESUME_TTL_KEY = 'SL_SORTIR_RESUME_TTL_HOURS';
@@ -1984,7 +1984,7 @@ async function expireAndResetToDefault(sessionId, notify = true) {
   highResPreviewCache.clear();
   applyFilter();
   if (notify) {
-    showToast(`Sesi lokal kedaluwarsa (> ${getResumeTtlHours()} jam). Kembali ke tampilan awal Sortir Foto Cerdas.`);
+    showToast(L(`Sesi lokal kedaluwarsa (> ${getResumeTtlHours()} jam). Kembali ke tampilan awal Sortir Foto Cerdas.`, `Local session expired (> ${getResumeTtlHours()} hrs). Returning to Photo Culling start screen.`));
   }
 }
 
@@ -2087,10 +2087,10 @@ async function syncSessionLogToSheets(manual = false) {
     if (json?.ok && manual) {
       showToast('Riwayat sesi tersimpan ke tab Log_Sortir_Foto.');
     } else if (manual && !json?.ok) {
-      showToast(json?.message || json?.error || 'Gagal mencatat ke Google Sheets.');
+      showToast(json?.message || json?.error || L('Gagal mencatat ke Google Sheets.', 'Failed to log session to Google Sheets.'));
     }
   } catch (err) {
-    if (manual) showToast(err?.name === 'AbortError' ? 'Koneksi timeout (12 dtk).' : 'Gagal terhubung ke Google Sheets.');
+    if (manual) showToast(err?.name === 'AbortError' ? L('Koneksi timeout (12 dtk).', 'Connection timed out (12s).') : L('Gagal terhubung ke Google Sheets.', 'Failed to connect to Google Sheets.'));
   } finally {
     if (_logTm) clearTimeout(_logTm);
   }
@@ -2104,7 +2104,7 @@ async function startCullingSession(scanResult) {
   const { engine, rootName, rootHandle, entries } = scanResult;
   if (!entries.length) {
     closeLoadingSplashSmooth();
-    showToast('Tidak ditemukan file JPG/PNG/WEBP/RAW yang didukung di folder ini.');
+    showToast(L('Tidak ditemukan file JPG/PNG/WEBP/RAW yang didukung di folder ini.', 'No supported JPG/PNG/WEBP/RAW files found in this folder.'));
     return;
   }
 
@@ -2173,7 +2173,7 @@ async function startCullingSession(scanResult) {
   els.loadingProgFill.style.width = '0%';
   els.loadingPct.textContent = '0%';
   els.loadingEta.textContent = 'Menghitung sisa waktu...';
-  els.loadingText.textContent = `Memeriksa ketajaman dan ekspresi foto... (0 dari ${entries.length} foto)`;
+  els.loadingText.textContent = L(`Memeriksa ketajaman dan ekspresi foto... (0 dari ${entries.length} foto)`, `Analyzing sharpness & expressions... (0 of ${entries.length} photos)`);
   els.loadingSub.textContent = `Memproses ${entries.length} file lokal secara paralel`;
 
   let results = [];
@@ -2199,7 +2199,7 @@ async function startCullingSession(scanResult) {
         els.loadingProgFill.style.width = `${pct}%`;
         els.loadingPct.textContent = `${pct}%`;
         els.loadingEta.textContent = formatEta(etaSec);
-        els.loadingText.textContent = `Memeriksa ketajaman dan ekspresi foto... (${done} dari ${total} foto)`;
+        els.loadingText.textContent = L(`Memeriksa ketajaman dan ekspresi foto... (${done} dari ${total} foto)`, `Analyzing sharpness & expressions... (${done} of ${total} photos)`);
         els.loadingSub.textContent = currentName;
       },
       onBatchReady: async (batch) => {
@@ -2247,7 +2247,7 @@ async function startCullingSession(scanResult) {
   showToast(
     wasCancelled
       ? `Pemindaian dihentikan (${results.length} foto berhasil dimuat).`
-      : `Selesai menganalisis ${results.length} foto (${counts.ai_pass} Lolos AI).`
+      : L(`Selesai menganalisis ${results.length} foto (${counts.ai_pass} Lolos AI).`, `Finished analyzing ${results.length} photos (${counts.ai_pass} AI Pass).`)
   );
   syncSessionLogToSheets(false);
 }
@@ -2257,12 +2257,12 @@ async function startCullingSession(scanResult) {
 // ============================================================================
 async function handleMainExport() {
   if (state.needsRelink || state.entryMap.size === 0) {
-    showToast('Klik "Pilih Ulang Folder Asli untuk Ekspor" terlebih dahulu.');
+    showToast(L('Klik "Pilih Ulang Folder Asli untuk Ekspor" terlebih dahulu.', 'Click "Relink Original Folder to Export" first.'));
     return;
   }
   const picked = getPickedResults();
   if (!picked.length) {
-    showToast('Belum ada foto berstatus Terpilih untuk diekspor.');
+    showToast(L('Belum ada foto berstatus Terpilih untuk diekspor.', 'No Picked photos available to export yet.'));
     return;
   }
   const entries = picked.map((r) => state.entryMap.get(r.photoId)).filter(Boolean);
@@ -2291,7 +2291,7 @@ async function handleMainExport() {
       );
       showToast(`${res.copied} foto berhasil disalin ke folder '${res.folderName}'.`);
     } catch (err) {
-      showToast(err?.message || 'Gagal menyalin file ke folder.');
+      showToast(err?.message || L('Gagal menyalin file ke folder.', 'Failed to copy files to folder.'));
     } finally {
       state.isExporting = false;
       updateBeforeUnloadGuard();
@@ -2304,7 +2304,7 @@ async function handleMainExport() {
 
 async function handleExportXmp() {
   if (state.needsRelink || state.entryMap.size === 0) {
-    showToast('Klik "Pilih Ulang Folder Asli untuk Ekspor" terlebih dahulu.');
+    showToast(L('Klik "Pilih Ulang Folder Asli untuk Ekspor" terlebih dahulu.', 'Click "Relink Original Folder to Export" first.'));
     return;
   }
   const picked = getPickedResults();
@@ -2340,7 +2340,7 @@ async function handleExportXmp() {
       await exportXmpBundleAsZip(entries, (e) => ratingMap.get(e.id), `${state.projectName}_Label_XMP.zip`);
       showToast('Paket label .XMP berhasil diunduh.');
     } catch (err) {
-      showToast(err?.message || 'Gagal mengunduh paket .XMP.');
+      showToast(err?.message || L('Gagal mengunduh paket .XMP.', 'Failed to download .XMP bundle.'));
     } finally {
       state.isExporting = false;
       updateBeforeUnloadGuard();
@@ -2558,7 +2558,7 @@ async function applyClientFilenameList() {
   state.activeFilter = 'picked';
   applyFilter();
   const suffixAddon = addon > 0 ? ` (+${addon} Add-on)` : '';
-  showToast(`${matchedIds.size} foto terpilih${suffixAddon} siap diekspor ke '${els.exportStageSelect?.value || 'Foto_Terpilih'}'.`);
+  showToast(L(`${matchedIds.size} foto terpilih${suffixAddon} siap diekspor ke '${els.exportStageSelect?.value || 'Foto_Terpilih'}'.`, `${matchedIds.size} picked photo(s)${suffixAddon} ready to export to '${els.exportStageSelect?.value || 'Foto_Terpilih'}'.`));
 }
 
 async function triggerPickFolder(relinkOnly = false) {
@@ -2584,7 +2584,7 @@ async function triggerPickFolder(relinkOnly = false) {
       state.isRelinking = false;
       closeLoadingSplashSmooth();
       if (err?.name !== 'AbortError') {
-        showToast(err?.message || 'Gagal membuka folder foto.');
+        showToast(err?.message || L('Gagal membuka folder foto.', 'Failed to open photo folder.'));
       }
     }
   } else {
@@ -2701,7 +2701,7 @@ els.btnPickAllAi.addEventListener('click', async () => {
   for (const item of targets) item.userStatus = 'picked';
   await savePhotoResultsBatch(state.sessionId, targets);
   applyFilter();
-  showToast(`${targets.length} foto Lolos AI ditambahkan ke Terpilih / Final.`);
+  showToast(L(`${targets.length} foto Lolos AI ditambahkan ke Terpilih / Final.`, `${targets.length} AI-passed photo(s) added to Picked / Final.`));
 });
 
 els.btnCopyFilenames.addEventListener('click', async () => {
@@ -2712,7 +2712,7 @@ els.btnCopyFilenames.addEventListener('click', async () => {
     await navigator.clipboard.writeText(text);
     showToast(`${picked.length} nama file disalin ke clipboard.`);
   } catch (_) {
-    showToast('Gagal menyalin otomatis. Gunakan Daftar Klien untuk cek manual.');
+    showToast(L('Gagal menyalin otomatis. Gunakan Daftar Klien untuk cek manual.', 'Auto-copy failed. Use Client List to check manually.'));
   }
 });
 
@@ -2893,12 +2893,12 @@ if (els.cmpPickerCancelBtn) {
 els.exportStageSelect.addEventListener('change', () => updateCountsAndTabs());
 async function handleSendToStudio() {
   if (state.needsRelink || state.entryMap.size === 0) {
-    showToast('Klik "Pilih Ulang Folder Asli untuk Ekspor" terlebih dahulu.');
+    showToast(L('Klik "Pilih Ulang Folder Asli untuk Ekspor" terlebih dahulu.', 'Click "Relink Original Folder to Export" first.'));
     return;
   }
   const picked = getPickedResults();
   if (!picked.length) {
-    showToast('Belum ada foto berstatus Terpilih untuk dikirim ke Studio Layout.');
+    showToast(L('Belum ada foto berstatus Terpilih untuk dikirim ke Studio Layout.', 'No Picked photos available to send to Studio Layout yet.'));
     return;
   }
   if (!window.SmartLogStudioDB) {
@@ -2958,7 +2958,7 @@ async function handleSendToStudio() {
     } catch (err) {}
   }
   if (!items.length) {
-    showToast('Gagal membaca file foto terpilih.');
+    showToast(L('Gagal membaca file foto terpilih.', 'Failed to read selected photo files.'));
     return;
   }
   await window.SmartLogStudioDB.saveSortirHandoff(state.projectName || '', items);
@@ -3118,9 +3118,9 @@ els.fbBtnZip.addEventListener('click', async () => {
       tf
     );
     if (res && res.partCount > 1) {
-      showToast(`Paket Foto selesai diunduh dalam ${res.partCount} bagian (${res.total} file).`);
+      showToast(L(`Paket Foto selesai diunduh dalam ${res.partCount} bagian (${res.total} file).`, `Photo bundle downloaded in ${res.partCount} part(s) (${res.total} files).`));
     } else {
-      showToast('Paket Foto (ZIP) berhasil diunduh.');
+      showToast(L('Paket Foto (ZIP) berhasil diunduh.', 'Photo bundle (ZIP) downloaded.'));
     }
   } finally {
     state.isExporting = false;
@@ -3289,6 +3289,7 @@ window.addEventListener('smartfg:langchange', () => {
   try {
     if (typeof updateCountsAndTabs === 'function') updateCountsAndTabs();
     if (typeof updateClientQuotaBadge === 'function') updateClientQuotaBadge();
+    if (state.results && state.results.length && typeof renderVirtualGrid === 'function') renderVirtualGrid();
     if (typeof checkAiOfflineCacheStatus === 'function') checkAiOfflineCacheStatus();
     if (state.viewMode === 'loupe' && typeof renderLoupeView === 'function') renderLoupeView();
     if (els.zoomModal && !els.zoomModal.classList.contains('hidden')) {
@@ -3369,8 +3370,8 @@ function updateLoupeFocusOverlay(item) {
   if (els.loupeFocusTag) {
     const lbl = isUncertain
       ? L('Wajah Jauh (Cek Manual)', 'Distant Face (Manual Check)')
-      : (isClosed ? 'Merem' : (isBlurry ? `Blur (${Math.round(faceSharp)})` : `Tajam (${Math.round(faceSharp)})`));
-    els.loupeFocusTag.textContent = box.isHotspot ? `Titik Tajam (${Math.round(faceSharp)})` : lbl;
+      : (isClosed ? L('Merem', 'Eyes Closed') : (isBlurry ? `Blur (${Math.round(faceSharp)})` : L(`Tajam (${Math.round(faceSharp)})`, `Sharp (${Math.round(faceSharp)})`)));
+    els.loupeFocusTag.textContent = box.isHotspot ? L(`Titik Tajam (${Math.round(faceSharp)})`, `Sharp Spot (${Math.round(faceSharp)})`) : lbl;
   }
 }
 
@@ -3396,7 +3397,7 @@ function renderLoupeFilmstrip(activeIdx) {
     btn.dataset.id = item.photoId;
     btn.setAttribute('role', 'option');
     btn.setAttribute('aria-selected', i === activeIdx ? 'true' : 'false');
-    btn.title = item.name || 'Foto';
+    btn.title = item.name || L('Foto', 'Photo');
 
     if (i === activeIdx) btn.classList.add('is-active');
     if (item.userStatus === 'picked') btn.classList.add('st-picked');
@@ -3453,7 +3454,7 @@ async function renderLoupeView() {
   const seq = ++loupeRenderSeq;
 
   if (!list.length) {
-    if (els.loupeFilename) els.loupeFilename.textContent = 'Tidak ada foto pada filter ini';
+    if (els.loupeFilename) els.loupeFilename.textContent = L('Tidak ada foto pada filter ini', 'No photos match this filter');
     if (els.loupeIndexPill) els.loupeIndexPill.textContent = '0 / 0';
     if (els.loupeAiBadge) {
       els.loupeAiBadge.textContent = '-';
@@ -3567,7 +3568,7 @@ if (els.loupeStage) {
 // ============================================================================
 // Unduh & Simpan Model AI MediaPipe Permanen ke CacheStorage (Offline 100%)
 // ============================================================================
-const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v5.9.15';
+const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v6.0.2';
 const AI_OFFLINE_ASSETS = [
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs',
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.js',
@@ -3627,7 +3628,7 @@ async function cacheAiModelsForOffline() {
     showToast(`Model AI MediaPipe (${okCount} file) tersimpan di CacheStorage untuk dipakai 100% offline.`);
   } catch (err) {
     if (els.lblCacheAiModel) els.lblCacheAiModel.textContent = L('Siapkan AI Offline', 'Cache AI Offline');
-    showToast(`Gagal mengunduh model AI offline (${err?.message || 'periksa koneksi internet'}).`);
+    showToast(L(`Gagal mengunduh model AI offline (${err?.message || 'periksa koneksi internet'}).`, `Failed to download offline AI model (${err?.message || 'check internet connection'}).`));
   } finally {
     els.btnCacheAiModel.disabled = false;
     els.btnCacheAiModel.classList.remove('is-busy');

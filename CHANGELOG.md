@@ -1,3 +1,54 @@
+## v6.0.2 (2026-12-25)
+- **Polish Launch Screen & Wave Loading (`css/app.css`)**:
+  - `.ls-logo-box`: Menghapus `border`, latar kartu `#18181F`, dan `box-shadow` di sekitar logo pada splash/launch screen sehingga logo tampil bersih mengambang langsung di atas kanvas gelap `#121216` (`clamp(92px,22vw,124px)`).
+  - `.dot-wave` / `@keyframes dotWave`: Mengganti animasi `dotM1`–`dotM5` (yang sebelumnya bergerak horizontal bertabrakan & menghilang ke `opacity: 0`) menjadi gelombang sinusoidal vertikal tunggal yang mulus dengan jeda seragam `0.12s` antar titik (`translate3d` + `scale` + `opacity`).
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.2`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.2`.
+
+## v6.0.1 (2026-12-25)
+- **Audit v3.1 — Tahap 3 (`[RINGAN]`)**:
+  - `js/app-diag.js:L257`: Membungkus pesan detail `GAS_URL` (*Local Mode*) dalam `L(...)` agar tidak lagi campur ID/EN.
+  - `index.html:L950` (`seedInitialData()`): Membungkus judul & pesan notifikasi awal (`Siap Digunakan` / `Ready to Use`) dalam `L(...)`.
+  - `js/app-views-tools.js:L908`: Mengganti locale statis `'id-ID'` pada timestamp *Runtime Error Log* menjadi dinamis (`S.lang === 'en' ? 'en-US' : 'id-ID'`).
+  - `Code.gs.txt` & `js/app-events.js` (`copyGasCode`): Menyamakan `BACKEND_VERSION` dan `appKnowledgeGraph` ke **`6.0.1`** (termasuk pembaruan hitungan `78 stiker .webp` & `12 Bingkai Baroque/Oval/PRESS`, serta mengganti sisa `v5.7.0` di `L1435`), lalu menyinkronkan `copyGasCode` secara *verbatim*.
+  - `ARCHITECTURE.md:L196`: Membersihkan referensi basi `smartlog-offline-v5.7.9` → `smartlog-offline-v6.0.1`.
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.1`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.1`.
+
+## v6.0.0 (2026-12-25)
+- **Rollover Versi Kustom (`5.9.20` → `6.0.0`)**: Sesuai aturan `X.Y.Z` (`Z` 0–20, `Y` 0–9 rollover di 10 → `X+1`).
+- **Audit v3.1 — Tahap 2 (`[MENENGAH]`)**:
+  - `css/app.css`: Menambahkan aturan `.side .ni .dot` saat sidebar desktop *expanded* (`position: static; top: auto; right: auto; margin-left: auto; margin-right: 10px; flex-shrink: 0;`) dan `margin: 0` pada `[data-collapsed="1"] .side .ni .dot`, memperbaiki badge notifikasi oranye (*Task Manager* & *Audit & Peringatan*) yang sebelumnya terpotong `overflow: hidden`.
+  - `js/defaults.js`, `index.html`, `sortir/index.html`: Mengubah default `tabIcon` dari `'none'` (1×1 transparent GIF / `data:,`) ke `'cam'` dan mengisi fallback ikon statis `<link rel="icon">` dengan `./assets/icon-192.png` / `../assets/icon-192.png` agar perangkat baru langsung menampilkan favicon tajam (opsi *Text Only / No Icon* tetap tersedia di Settings).
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.0`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.0`.
+
+## v5.9.20 (2026-12-25)
+- **Audit v3.1 — Tahap 1 (`[KRITIS]`)**:
+  - `index.html`: Menutup *unhandled Promise rejection* pada `reg.update()` Service Worker (`L1886` & `L1888`) dengan `.catch(() => {})`, mencegah error `PromiseErr` palsu saat fetch `sw.js` gagal sementara yang menurunkan skor Diagnostics ke `92% CRITICAL`.
+  - `js/app-events.js`: Menyinkronkan string `copyGasCode` (`L156`) secara *verbatim* dengan `Code.gs.txt` (`83,487` karakter, naik dari `BACKEND_VERSION = '5.8.11'` → `'5.9.15'`) sehingga tombol *Salin Kode Apps Script* di Settings selalu menyertakan seluruh patch keamanan Audit v3 (`verifyOwner()` `pinHash`, penutupan eskalasi `sync_pull`/`ASK_ASSISTANT`, dan guard `conflictsSkipped` LWW).
+- **Cache Bump**: `sw.js` (`smartlog-offline-v5.9.20`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `5.9.20`.
+
+## v5.9.19 (2026-12-24)
+- **3 Aset Visual Studio Layout Baru (WebP Transparan)**:
+  - Stiker `'png:gold-stamp-seal'` (`studio/assets/stickers/gold-stamp-seal.webp`, `490×640`, `36,612 B`) — dari `gold stamp seal.jpg`.
+  - Stiker `'png:press-newspaper-page'` (`studio/assets/stickers/press-newspaper-page.webp`, `520×701`, `76,986 B`) — dari `image-from-rawpixel-id-29473927-png.jpg`.
+  - Frame `'press_newspaper'` (`studio/assets/frames/press-newspaper-frame.webp`, `665×900`, `124,148 B`, `asp=0.7389`, `box=[0.089, 0.248, 0.817, 0.677]`) — dari `Photo Frame Newspaper.jpg`; dilakukan pembersihan kantong hitam sisa di celah huruf `E`–`S` pada masthead `PRESS` (`1,261 px`) serta penghapusan `51` bintik debu terisolasi (`<75 px`) di area lubang transparan tengah.
+- **Registrasi Engine & Cache Bump**: Didaftarkan di `studio/js/layout-engine.js` (picker UI `studio/js/studio-ui.js` membaca otomatis dari metadata engine); cache Service Worker dan `?v=` aset dinaikkan ke `5.9.19`.
+
+## v5.9.18 (2026-12-24)
+- **Magazine Page Layouts Polish (`studio/js/layout-templates.js`)**:
+  - Mengubah **`m_filmstrip_6`** (*Galeri Film 6*) dari `forceFrame: "clean"` → **`forceFrame: "film35"`** agar selaras dengan indikator *sprocket* film 35mm di pratinjau SVG dan kanvas.
+  - Menghapus properti metadata yatim **`gutterSafe: true`** pada 5 template Magazine (`m_asym_2_wv`, `m_wide_2stack_3`, `m_2_vert_horiz`, `m_3_left2_right1`, `m_4_left1_stack3`) karena tidak dibaca modul Studio mana pun.
+  - Menambahkan **`cleanZero: true`** eksplisit pada seluruh **48 template Magazine foto-murni** agar 100% simetris dengan konvensi Carousel `v5.9.5`–`v5.9.8`.
+
+## v5.9.17 (2026-12-24)
+- **Complete ID/EN Sweep — Photo Culling (`/sortir/js/studio-ui.js`)**:
+  - Membungkus **14 string dinamis terakhir** yang masih *hardcoded* Bahasa Indonesia dengan `L(id, en)`: `document.title`, `zoomDetectBadge`, `zoomToggleScale`, `zoomTitle` (`Tajam`/`Sharp`, `Cahaya`/`Light`), `compareHeaderTitle`, `loupeFilename` empty state, serta seluruh toast ekspor ZIP, relink folder, sesi kedaluwarsa, file tidak ditemukan, dan kirim ke Studio Layout.
+
+## v5.9.16 (2026-12-24)
+- **Full ID/EN Localization Parity — Photo Culling (`/sortir/`)**:
+  - Melengkapi `applySortirLangAndTheme()` di `sortir/index.html` untuk seluruh label/tombol/modal/tooltip/`aria-label`/opsi retensi yang sebelumnya masih berbahasa Indonesia saat mode `EN` (`btnExportLabel`, `btnCompare`, `relinkBanner`, `resumeTtlSelect`, 3 fitur `emptyState`, `btnPrepareAiOffline`, `compareModal`, `comparePickerModal`, `fallbackExportModal`, `loadingText`/`loadingEta`, serta seluruh kontrol Loupe & Zoom).
+  - Membungkus seluruh string dinamis tersisa di `sortir/js/studio-ui.js` dengan `L(id, en)`: badge kartu (`Terpilih`/`Picked`, `Ditolak`/`Rejected`, `Lolos AI · Terbaik`/`AI Pass · Best`), overlay fokus wajah & titik tajam (`Merem`/`Eyes Closed`, `Kurang Tajam`/`Soft`, `Tajam`/`Sharp`, `Titik Tajam`/`Sharp Spot`, `Wajah`/`Face`), progres pemindaian, serta seluruh pesan toast.
+  - Menambahkan re-render grid saat event `smartfg:langchange` agar perubahan bahasa langsung memperbarui badge kartu tanpa reload.
+
 ## v5.9.15 (2026-12-24)
 - **Step 3 Audit v3 — Cleanup, Aksesibilitas Fallback & Sinkronisasi Dokumentasi**:
   - **`Code.gs.txt` (`BACKEND_VERSION = '5.9.15'`)**: menghapus entri tak tercapai `'CHECK_VERSION'` dari `ownerActions`, menambahkan peringatan **Fail-Open** (`sec_failopen`) pada `runDeepSelfCheck()` saat `APP_TOKEN`/`OWNER_PIN` kosong, serta memperbarui versi `appKnowledgeGraph` ke `v5.9.15`.
