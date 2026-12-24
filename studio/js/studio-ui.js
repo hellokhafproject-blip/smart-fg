@@ -1442,25 +1442,21 @@
           ${dimRowHtml}
           ${rotHtml}
           ${shadowHtml}
-          ${canFlip ? `<div class="row2" style="margin-top:6px;margin-bottom:8px">
-            <button type="button" class="btn sm ${flipXOn ? 'pr' : ''}" data-lpact="flipObjX" title="${L('Balik Horizontal','Flip Horizontal')}">${ic('flipH', 13)}${L('Flip Horizontal','Flip Horizontal')}</button>
-            <button type="button" class="btn sm ${flipYOn ? 'pr' : ''}" data-lpact="flipObjY" title="${L('Balik Vertikal','Flip Vertical')}">${ic('flipV', 13)}${L('Flip Vertical','Flip Vertical')}</button>
-          </div>` : ''}
-          <label class="fld" style="margin-bottom:6px">${L('Ratakan Horizontal','Align Horizontally')}
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px">
-              <button type="button" class="btn sm" data-calign="h:left" title="${L('Rata Kiri','Align Left')}">${ic('alignL', 13)}${L('Kiri','Left')}</button>
-              <button type="button" class="btn sm" data-calign="h:center" title="${L('Rata Tengah','Align Center')}">${ic('alignC', 13)}${L('Tengah','Center')}</button>
-              <button type="button" class="btn sm" data-calign="h:right" title="${L('Rata Kanan','Align Right')}">${ic('alignR', 13)}${L('Kanan','Right')}</button>
+          <div class="align-icon-bar" style="margin-top:6px;margin-bottom:6px">
+            ${canFlip ? `<button type="button" class="btn sm icon-act ${flipXOn ? 'pr' : ''}" data-lpact="flipObjX" title="${L('Balik Horizontal','Flip Horizontal')}" aria-label="${L('Balik Horizontal','Flip Horizontal')}">${ic('flipH', 15)}</button>
+            <button type="button" class="btn sm icon-act ${flipYOn ? 'pr' : ''}" data-lpact="flipObjY" title="${L('Balik Vertikal','Flip Vertical')}" aria-label="${L('Balik Vertikal','Flip Vertical')}">${ic('flipV', 15)}</button>` : ''}
+            <button type="button" class="btn sm icon-act" data-calign="both:center" title="${L('Pusatkan ke Kanvas','Bring to Center')}" aria-label="${L('Pusatkan ke Kanvas','Bring to Center')}">${ic('alignC', 15)}</button>
+          </div>
+          <label class="fld" style="margin-bottom:6px">${L('Ratakan','Align')}
+            <div class="align-icon-row">
+              <button type="button" class="btn sm icon-act" data-calign="h:left" title="${L('Rata Kiri','Align Left')}" aria-label="${L('Rata Kiri','Align Left')}">${ic('alignL', 15)}</button>
+              <button type="button" class="btn sm icon-act" data-calign="h:center" title="${L('Rata Tengah','Align Center')}" aria-label="${L('Rata Tengah','Align Center')}">${ic('alignC', 15)}</button>
+              <button type="button" class="btn sm icon-act" data-calign="h:right" title="${L('Rata Kanan','Align Right')}" aria-label="${L('Rata Kanan','Align Right')}">${ic('alignR', 15)}</button>
+              <button type="button" class="btn sm icon-act" data-calign="v:top" title="${L('Rata Atas','Align Top')}" aria-label="${L('Rata Atas','Align Top')}">${ic('alignT', 15)}</button>
+              <button type="button" class="btn sm icon-act" data-calign="v:middle" title="${L('Rata Tengah-V','Align Middle')}" aria-label="${L('Rata Tengah-V','Align Middle')}">${ic('alignM', 15)}</button>
+              <button type="button" class="btn sm icon-act" data-calign="v:bottom" title="${L('Rata Bawah','Align Bottom')}" aria-label="${L('Rata Bawah','Align Bottom')}">${ic('alignB', 15)}</button>
             </div>
           </label>
-          <label class="fld" style="margin-bottom:0">${L('Ratakan Vertikal','Align Vertically')}
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px">
-              <button type="button" class="btn sm" data-calign="v:top" title="${L('Rata Atas','Align Top')}">${ic('alignT', 13)}${L('Atas','Top')}</button>
-              <button type="button" class="btn sm" data-calign="v:middle" title="${L('Rata Tengah-V','Align Middle')}">${ic('alignM', 13)}${L('Tengah','Middle')}</button>
-              <button type="button" class="btn sm" data-calign="v:bottom" title="${L('Rata Bawah','Align Bottom')}">${ic('alignB', 13)}${L('Bawah','Bottom')}</button>
-            </div>
-          </label>
-          <button type="button" class="btn sm" data-calign="both:center" style="width:100%;margin-top:8px" title="${L('Pusatkan ke Kanvas','Bring to Center')}">${ic('alignC', 13)}${L('Pusatkan ke Kanvas','Bring to Center')}</button>
         </div>`;
 
       propEl.innerHTML = `

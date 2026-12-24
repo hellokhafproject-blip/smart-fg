@@ -1184,6 +1184,27 @@
     window.addEventListener('pointerup', handleCanvasPointerUp);
     window.addEventListener('pointercancel', () => { if (drag || activeSnapGuides) { activeSnapGuides = null; drag = null; drawPreview(); } });
 
+    canvas.addEventListener('dblclick', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+      const hit = hitTestPoint(nx, ny, false);
+      if (!hit || hit.locked) return;
+      if (hit.kind === 'text' || hit.kind === 'quote' || hit.kind === 'xtext') {
+        state.selectedLayerUid = hit.uid;
+        if (typeof openRightTab === 'function') openRightTab(hit.kind === 'xtext' ? 'layers' : 'text');
+        const targetEl = hit.kind === 'quote' ? $('#inpQuote') : (hit.kind === 'text' ? $('#inpTitle') : null);
+        if (targetEl) {
+          setTimeout(() => {
+            try { targetEl.focus(); if (targetEl.select) targetEl.select(); } catch (_) {}
+          }, 60);
+        }
+        renderLayerPanel();
+        drawPreview();
+      }
+    });
+
     $('#trayFilterBar').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-trf]');
       if (!btn) return;

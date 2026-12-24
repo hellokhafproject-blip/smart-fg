@@ -2001,3 +2001,37 @@ html[data-theme="dark"] .fm-badge.warn{color:#fcd34d}
     padding: 2px;
   }
 }
+
+/* === v5.9.3 Minimalist Icon-Only Action Bars (Page Layout, Layer Stack, Align) === */
+.layout-act-grid.is-icon-row,
+.icon-act-grid3 {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px;
+}
+.layout-act-grid.is-icon-row #btnApplyLayoutAll {
+  grid-column: auto !important;
+}
+.align-icon-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.align-icon-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 4px;
+}
+.btn.sm.icon-act {
+  min-height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn.sm.icon-act svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}

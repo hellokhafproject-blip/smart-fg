@@ -861,6 +861,13 @@
     delete page.hideMainText;
     delete page.hideFooter;
     delete page.hideQuote;
+    if (tpl.hasTitle && !String(page.title || '').trim()) {
+      page.title = 'TITLE HERE';
+      if (!String(page.subtitle || '').trim()) page.subtitle = 'Subtitle • ' + new Date().getFullYear();
+    }
+    if (tpl.hasQuote && !String(page.quote || '').trim()) {
+      page.quote = '“Every frame holds a timeless story.”';
+    }
     page.slots = tpl.slots.map((_, idx) => {
       const prev = oldSlots[idx];
       const base = prev

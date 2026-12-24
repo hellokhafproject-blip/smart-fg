@@ -1,3 +1,13 @@
+## v5.9.4 (2026-12-24) — Auto-Seed Template Text & Canvas Double-Click Edit
+- **Studio Layout (`studio/js/layout-engine.js`)**: `changePageTemplate()` now auto-seeds starter placeholder text (`TITLE HERE`, `Subtitle • <year>`, or quote) whenever switching to a `hasTitle` / `hasQuote` layout whose text field is currently empty, so text immediately appears on canvas, matches sidebar previews, and becomes selectable/draggable/rotatable.
+- **Studio Layout (`studio/js/studio-canvas.js`)**: Added a `dblclick` handler on `#previewCanvas` so double-clicking any title, quote, or extra text element immediately opens the **Text** tab and focuses/selects its input field for fast editing.
+
+## v5.9.3 (2026-12-24) — Minimalist Icon-Only Action Bars in Studio Layout
+- **Studio Layout (`studio/index.html`, `studio/js/studio-ui.js`, `studio/css/studio.css`)**: Converted text-heavy action rows into minimalist, balanced icon-only buttons with crisp `title`/`aria-label` tooltips:
+  - **Page Layout**: Save Layout, Restore, Apply All (equal 3-column icon row).
+  - **Layer Stack**: Add Photo Slot, Add Free Text, Add Sticker (equal 3-column icon row).
+  - **Selected Layer**: Flip Horizontal, Flip Vertical, Bring to Center (3-column row) + Align Left/Center/Right/Top/Middle/Bottom (compact 6-column icon strip).
+
 ## v5.9.2 (2026-12-24) — Mobile Header Order, Full-Width Tabs & Step 1 EN Label
 - **Studio Layout (`studio/css/studio.css`)**: Removed `order: -2` on `#btnUndo`/`#btnRedo` so the header order stays consistent across mobile, tablet, and desktop (`Back | Mode | Undo | Redo | History`). Switched `.mob-tabs` (`Canvas | Photos | Design`) to a symmetric full-width 3-column grid (`grid-template-columns: repeat(3, minmax(0, 1fr))`).
 - **Studio Layout (`studio/index.html`)**: Wrapped `1. Foto` inside `#wfStep1` with `data-i18n-id="1. Foto" data-i18n-en="1. Photos"` so it follows the EN toggle cleanly while keeping `#wfPhotoCnt` live.
