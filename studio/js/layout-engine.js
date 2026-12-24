@@ -1531,7 +1531,22 @@
     const frame = `<rect x="0.75" y="0.75" width="${(vbW - 1.5).toFixed(1)}" height="${(vbH - 1.5).toFixed(1)}" rx="2.5" fill="none" stroke="currentColor" stroke-opacity="0.26" stroke-width="1"/>`;
     const adapted = getAdaptedSlots(tpl, vbW, vbH, bleedMm);
     const padS = 0.9;
-    const isArchTpl = /arch|oval/i.test(String(tpl.id || ''));
+    const tplFrame = String(tpl.forceFrame || '').toLowerCase();
+    const isArchTpl = tplFrame === 'arch' || /arch/i.test(String(tpl.id || ''));
+    const isOvalTpl = !isArchTpl && (tplFrame === 'oval' || tplFrame === 'circle' || /oval/i.test(String(tpl.id || '')));
+    const shapeEl = (x, y, w, h, idx, attrs) => {
+      if (isArchTpl && idx === 0) {
+        const rTop = Math.min(w / 2, h * 0.52);
+        const d = `M ${x.toFixed(1)} ${(y + h).toFixed(1)} L ${x.toFixed(1)} ${(y + rTop).toFixed(1)} A ${(w / 2).toFixed(1)} ${rTop.toFixed(1)} 0 0 1 ${(x + w).toFixed(1)} ${(y + rTop).toFixed(1)} L ${(x + w).toFixed(1)} ${(y + h).toFixed(1)} Z`;
+        return `<path d="${d}"${attrs}/>`;
+      }
+      if (isOvalTpl && idx === 0) {
+        const rx = Math.min(w, h) * 0.48;
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx.toFixed(1)}"${attrs}/>`;
+      }
+      const rx = tplFrame === 'rounded' ? Math.min(w, h) * 0.14 : 2;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx.toFixed(1)}"${attrs}/>`;
+    };
     const rects = adapted.map((r, idx) => {
       let x = r[0] * vbW, y = r[1] * vbH, w = r[2] * vbW, h = r[3] * vbH;
       const rot = r[4] || 0;
@@ -1549,12 +1564,11 @@
         const iy = Math.max(0, Math.min(r[1] + r[3], pr[1] + pr[3]) - Math.max(r[1], pr[1]));
         if (ix * iy > 0.005) { overlapsPrev = true; break; }
       }
-      const rx = (isArchTpl && idx === 0) ? Math.min(w, h) * 0.44 : 2;
       const _backFill = bgColor || 'var(--tpl-bg, var(--pn, #18181b))';
       const back = overlapsPrev
-        ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx.toFixed(1)}" fill="${_backFill}" fill-opacity="0.96"${tf}/>`
+        ? shapeEl(x, y, w, h, idx, ` fill="${_backFill}" fill-opacity="0.96"${tf}`)
         : '';
-      return back + `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx.toFixed(1)}" fill="currentColor" fill-opacity="${overlapsPrev ? '0.32' : '0.22'}" stroke="currentColor" stroke-opacity="${overlapsPrev ? '0.95' : '0.82'}" stroke-width="${overlapsPrev ? '1.5' : '1.3'}"${tf}/>`;
+      return back + shapeEl(x, y, w, h, idx, ` fill="currentColor" fill-opacity="${overlapsPrev ? '0.32' : '0.22'}" stroke="currentColor" stroke-opacity="${overlapsPrev ? '0.95' : '0.82'}" stroke-width="${overlapsPrev ? '1.5' : '1.3'}"${tf}`);
     }).join('');
     let txt = '';
     if (tpl.hasTitle || tpl.hasQuote) {
@@ -1575,7 +1589,7 @@
         txt = `<line x1="${(vbW * 0.22).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.78).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"/><line x1="${(vbW * 0.18).toFixed(1)}" y1="${y2}" x2="${(vbW * 0.82).toFixed(1)}" y2="${y2}" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".62"/>`;
       } else {
         const y1 = (vbH * 0.085).toFixed(1);
-        txt = `<line x1="${(vbW * 0.20).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.80).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-width="${tpl.magMasthead ? '2.6' : '2.1'}" stroke-linecap="round"/>`;
+        txt = `<line x1="${(vbW * 0.22).toFixed(1)}" y1="${y1}" x2="${(vbW * 0.78).toFixed(1)}" y2="${y1}" stroke="currentColor" stroke-opacity="0.42" stroke-width="${tpl.magMasthead ? '2.2' : '1.7'}" stroke-dasharray="3 2.5" stroke-linecap="round"/>`;
       }
     }
     const gutter = isSpread ? `<line x1="${(vbW / 2).toFixed(1)}" y1="2" x2="${(vbW / 2).toFixed(1)}" y2="${(vbH - 2).toFixed(1)}" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.5 2" opacity="0.62"/>` : '';

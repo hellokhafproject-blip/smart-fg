@@ -1,3 +1,10 @@
+## v5.9.2 (2026-12-24) — Mobile Header Order, Full-Width Tabs & Step 1 EN Label
+- **Studio Layout (`studio/css/studio.css`)**: Removed `order: -2` on `#btnUndo`/`#btnRedo` so the header order stays consistent across mobile, tablet, and desktop (`Back | Mode | Undo | Redo | History`). Switched `.mob-tabs` (`Canvas | Photos | Design`) to a symmetric full-width 3-column grid (`grid-template-columns: repeat(3, minmax(0, 1fr))`).
+- **Studio Layout (`studio/index.html`)**: Wrapped `1. Foto` inside `#wfStep1` with `data-i18n-id="1. Foto" data-i18n-en="1. Photos"` so it follows the EN toggle cleanly while keeping `#wfPhotoCnt` live.
+
+## v5.9.1 (2026-12-24) — Sync Sidebar Page Layout SVG Preview with Canvas
+- **Studio Layout (`studio/js/layout-engine.js`)**: Replaced the rounded-rectangle pill approximation in `renderTemplateSvg()` with a true SVG dome **arch `<path>`** (curved top, flat bottom) matching the actual canvas for `Editorial Arch` and `forceFrame: 'arch'` templates. Added explicit handling for `oval`/`circle` vs `rounded` frames and softened optional top title placeholder bars to dashed translucent lines (`stroke-dasharray="3 2.5" stroke-opacity="0.42"`) so users don't mistake empty optional text slots for missing canvas elements.
+
 ## v5.9.0 (2026-12-24) — Sleek 5px Scrollbars (No Native Arrows)
 - **Studio Layout (`studio/css/studio.css`)**: Moved `scrollbar-width: thin` inside `@supports not selector(::-webkit-scrollbar)` (Firefox-only fallback) so Chrome/Edge 121+ no longer overrides `::-webkit-scrollbar` with chunky OS arrow scrollbars. Applied global `5px` transparent-track scrollbars with hidden arrow buttons (`::-webkit-scrollbar-button { display: none }`) across `.strip`, `.canvas-box`, `.stage`, `.pane`, `.rbody`, and `.hist-list`.
 

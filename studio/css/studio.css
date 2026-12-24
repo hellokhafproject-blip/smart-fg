@@ -377,7 +377,7 @@
     .pane{max-height:none;border-right:0;border-left:0;border-bottom:1px solid var(--bd);padding-bottom:max(14px,env(safe-area-inset-bottom))}
     .pane.hide-mob,.pane.center.hide-mob-stage{display:none}
     #btnToggleLeft,#btnToggleRight{display:none}
-    .mob-tabs{display:flex;gap:6px;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
+    .mob-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;box-sizing:border-box;padding:6px 10px;background:var(--pn);border-bottom:1px solid var(--bd)}
     .stage{padding:8px 10px;gap:7px}
     .canvas-box{min-height:clamp(280px,56dvh,720px);padding:6px}
     .strip{padding-bottom:max(8px,env(safe-area-inset-bottom))}
@@ -1024,7 +1024,7 @@ html[data-theme="dark"] .fm-badge.warn{color:#fcd34d}
   /* Prevent iOS Safari auto-zoom on form focus */
   input[type="text"],input[type="number"],input[type="search"],select,textarea{font-size:16px !important}
   /* Keep Undo & Redo pinned first in visible bar area without horizontal scrolling */
-  #btnUndo,#btnRedo{order:-2;flex:none;min-width:38px;min-height:38px}
+  #btnUndo,#btnRedo{order:0;flex:none;min-width:38px;min-height:38px}
   /* Clean horizontal scroll + subtle edge fade cue on scrollable top rows */
   .bar-r,.stage-top{scroll-padding-inline:10px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%)}
   /* Larger comfortable tap targets */
