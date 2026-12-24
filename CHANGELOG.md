@@ -1,3 +1,25 @@
+## v6.0.5 (2026-12-25)
+- **Desain Tipografi Berbasis Sebab-Akibat & Perbaikan Overlap Slot (`studio/js/layout-templates.js`, `layout-engine.js`, `studio-app.js`)**:
+  - **Fix 3 layout `bottomTitle` terlalu mepet/menimpa judul bawah**: `c_top1_3mini_4`, `c_diptych_uneven_2`, dan `c_pillar_triptych_3` disesuaikan sehingga seluruh `maxBot = 0.76` (ruang napas bersih di bawah foto untuk judul script).
+  - **50/50 Series Presets kini memiliki `lockup` kontekstual** (`overlap`: `13` preset script/romantis/jurnal, `top_accent`: `17` preset editorial/fashion/display/zine, `stack`: `20` preset klasik/galeri/minimalis) — tidak ada lagi `MISSING`.
+  - `layout-engine.js` (`resolveFontPair`) & `studio-app.js` (`applySeriesPreset`) kini meneruskan `sp.lockup` agar setiap Series Preset benar-benar menghasilkan hierarki susunan judul yang berbeda di kanvas.
+  - `layout-engine.js` (`applyTemplateToPage`): mengganti teks placeholder tunggal (`TITLE HERE` / `Every frame holds...`) dengan copy kontekstual per jenis template (tidak menimpa teks yang sudah diketik user).
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.5`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.5`.
+
+## v6.0.4 (2026-12-25)
+- **Perbaikan Ikon Kontekstual & Bug Hover Panel Kanan Studio**:
+  - `studio/index.html` (`#btnApplyLayoutAll`): Mengganti ikon *duplicate squares* menjadi ikon **halaman bertumpuk dengan centang** (*Apply to All Pages*).
+  - `studio/js/studio-app.js` (`L5198–5200`): Menghapus overwrite `setBtnIco(..., 'plus', ...)` yang menimpa ikon SVG kontekstual `#btnAddExtraSlot` (Foto +), `#btnAddExtraText` (Teks `T`), dan `#btnAddExtraSticker` (Stiker/Sparkle +), diganti pembaruan `title`/`aria-label` dwibahasa ID/EN.
+  - `studio/index.html` (`#btnOpenQrModal` & `#btnAddOrnamentItem`): Mengubah dua tombol teks yang terpotong 2 baris menjadi tombol ikon kontekstual ringkas (`36px`: ikon QR Code & ikon Ornamen +) dengan tooltip dwibahasa.
+  - `studio/js/studio-ui.js` (`L1448–1459`): Memperbaiki bug hover/fokus pada 6 tombol `Align` dengan mengganti pembungkus `<label class="fld">` menjadi `<div class="fld">`, serta mengganti ikon tombol *Bring to Center (X & Y)* (`data-calign="both:center"`) menjadi ikon crosshair/target agar berbeda jelas dari *Align Center* horizontal.
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.4`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.4`.
+
+## v6.0.3 (2026-12-25)
+- **Fix `Full Bleed (Zero Border)` / Template `cleanZero` Masih Menampilkan Kutipan (`studio/js/layout-engine.js`)**:
+  - `L698` (`resolveEffectiveTpl`): menambahkan guard `!page.hideQuote` sebelum mengaktifkan `out.hasQuote = true`.
+  - `L923` (`ensurePageLayers`): memperbaiki kondisi `hasQuote || (!page.hideQuote && ...)` menjadi `!page.hideQuote && (hasQuote || ...)` agar sisa teks `page.quote` (*"Every frame holds a timeless story."*) tidak lagi dipaksa tampil pada template tanpa teks seperti **Full Bleed (Zero Border)** (`c_edge_full`) dan seluruh template `cleanZero`.
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.3`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.3`.
+
 ## v6.0.2 (2026-12-25)
 - **Polish Launch Screen & Wave Loading (`css/app.css`)**:
   - `.ls-logo-box`: Menghapus `border`, latar kartu `#18181F`, dan `box-shadow` di sekitar logo pada splash/launch screen sehingga logo tampil bersih mengambang langsung di atas kanvas gelap `#121216` (`clamp(92px,22vw,124px)`).

@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `6.0.2`
+* **App Version**: `6.0.5`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-fg/`)
 
@@ -8,7 +8,7 @@
 
 * **RBAC Model**: 2-Role Architecture (**Owner** & **Client**) — Crew role removed to maximize core stability, bundle efficiency, and cross-device performance.
 
-* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v6.0.2`.
+* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v6.0.5`.
 
 ## 1. File Inventory (Current Production Set)
 
@@ -20,7 +20,7 @@
 | `assets/icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png` | Physical PNG PWA icons (`KHAF PROJECT` logo on `#121216`; terpisah `any` 78% & `maskable` 62% safe-zone) | 8.3 KB, 25.5 KB, 6.5 KB, 20.6 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 160 lines (\~9.7 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 196 lines (\~11.5 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v6.0.2` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, `./studio/*`, & maskable KHAF icons; **must remain at root** on GitHub Pages due to SW scope rules) | 167 lines |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v6.0.5` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, `./studio/*`, & maskable KHAF icons; **must remain at root** on GitHub Pages due to SW scope rules) | 167 lines |
 | `js/storage-meter.js` | Monitor kuota `localStorage` & `IndexedDB` (`SmartLogStorageMeter`) dengan peringatan kapasitas & pembersihan cache aman | 549 lines (~19.8 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`), `getProfile()`/`getTier()`, `data-device-tier`, `data-input-mode`, `data-viewport`, & `data-low-spec` | 244 lines (\~7.5 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
@@ -193,7 +193,7 @@
 
 * **PWA & Halaman Fallback**:
 
-  * `sw.js` (`smartlog-offline-v6.0.2`), `manifest.json`, `404.html` (resolusi path dinamis + `Previous Page`), dan `offline.html` (cek status live + `tryReconnect()` + bypass `?offline=1`).
+  * `sw.js` (`smartlog-offline-v6.0.5`), `manifest.json`, `404.html` (resolusi path dinamis + `Previous Page`), dan `offline.html` (cek status live + `tryReconnect()` + bypass `?offline=1`).
 
 ## 9. Design System, UI/UX & Motion Spec
 

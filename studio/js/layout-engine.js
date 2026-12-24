@@ -384,7 +384,9 @@
         lockup: fontMix.lockup || 'stack'
       };
     }
-    return FONT_PAIRINGS[fontId] || FONT_PAIRINGS.editorial;
+    const basePair = FONT_PAIRINGS[fontId] || FONT_PAIRINGS.editorial;
+    const effLockup = (fontMix && fontMix.lockup) || basePair.lockup || 'stack';
+    return effLockup === basePair.lockup ? basePair : { ...basePair, lockup: effLockup };
   }
 
   const STICKERS = {
@@ -695,7 +697,7 @@
     const boolFlags = ['bottomTitle', 'bottomScrim', 'titleLeft', 'titleRight', 'hasQuote', 'quoteBottom', 'quoteHero', 'footer3', 'magMasthead', 'matteBg', 'microCorners', 'breather', 'overlapInset', 'letterbox', 'contactStrip', 'cleanZero', 'editorialStamp', 'middleTitle', 'checkerCells'];
     boolFlags.forEach(k => { if (baseTpl[k]) out[k] = true; });
     if (baseTpl.bottomAlign) out.bottomAlign = baseTpl.bottomAlign;
-    if (page && page.quote && String(page.quote).trim()) out.hasQuote = true;
+    if (page && !page.hideQuote && page.quote && String(page.quote).trim()) out.hasQuote = true;
     if (m === 'magazine') {
       out.forceFrame = (page && page.frameId) ? page.frameId : 'clean';
     } else if (page && page.frameId) {
@@ -875,12 +877,34 @@
       else page.hideQuote = true;
       delete page.hideFooter;
     }
+    const _tplCopyMap = {
+      c_grid_8_monogram: ['A & S', 'Forever Begins', ''],
+      c_grid_7_checker: ['ARCHIVE', 'Selected Moments', 'Quiet frames worth keeping.'],
+      c_top_bleed_quote: ['Stillness', 'Field Notes', '“Light softens where memory lingers.”'],
+      c_story_split: ['Chapter One', 'Behind the Frame', '“Some hours pass too fast to forget.”'],
+      c_top1_3mini_4: ['The Afternoon', 'Series Preview', ''],
+      c_diptych_uneven_2: ['Between Us', 'Portrait Study', ''],
+      c_pillar_triptych_3: ['Three Frames', 'Editorial Triptych', ''],
+      m_panoramic_quote: ['OPENING SPREAD', 'Archive Edition', '“A quiet breath between two pages.”'],
+      m_mag_cover: ['VOLUME I', 'Collector Issue', ''],
+      m_chapter_2: ['CHAPTER II', 'The Gathering', ''],
+      m_text_only: ['A NOTE', 'Preface', '“Made to be revisited years from now.”']
+    };
+    const _defCopy = _tplCopyMap[tpl.id] || null;
+    const _titleFallbacks = ['QUIET HOURS', 'THE GALLERY', 'SOFT LIGHT', 'FIELD NOTES', 'FINE PRINT'];
+    const _quoteFallbacks = [
+      '“Every frame holds a timeless story.”',
+      '“Light settles softly on what matters most.”',
+      '“Kept simple so the moment stays loud.”',
+      '“Printed memories outlast the scroll.”'
+    ];
+    const _hashId = String(tpl.id || '').split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
     if (tpl.hasTitle && !String(page.title || '').trim()) {
-      page.title = 'TITLE HERE';
-      if (!String(page.subtitle || '').trim()) page.subtitle = 'Subtitle • ' + new Date().getFullYear();
+      page.title = _defCopy ? _defCopy[0] : _titleFallbacks[_hashId % _titleFallbacks.length];
+      if (!String(page.subtitle || '').trim()) page.subtitle = _defCopy ? _defCopy[1] : ('Editorial • ' + new Date().getFullYear());
     }
     if (tpl.hasQuote && !String(page.quote || '').trim()) {
-      page.quote = '“Every frame holds a timeless story.”';
+      page.quote = (_defCopy && _defCopy[2]) ? _defCopy[2] : _quoteFallbacks[_hashId % _quoteFallbacks.length];
     }
     page.slots = tpl.slots.map((_, idx) => {
       const prev = oldSlots[idx];
@@ -920,7 +944,7 @@
       validMap.set('text:main', { uid: 'text:main', kind: 'text', key: 'main', visible: true, locked: false, opacity: 1 });
     }
     const hasQuote = !!(page.quote && String(page.quote).trim());
-    if (hasQuote || (!page.hideQuote && tpl && (tpl.quoteHero || tpl.quoteBottom || tpl.titleLeft))) {
+    if (!page.hideQuote && (hasQuote || (tpl && (tpl.quoteHero || tpl.quoteBottom || tpl.titleLeft)))) {
       validMap.set('quote:main', { uid: 'quote:main', kind: 'quote', key: 'main', visible: true, locked: false, opacity: 1 });
     }
     if (!page.hideFooter) {

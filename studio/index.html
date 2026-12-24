@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>html,body{background:#121216;color:#f4f4f6;margin:0}</style>
-<link rel="stylesheet" href="./css/studio.css?v=6.0.2">
+<link rel="stylesheet" href="./css/studio.css?v=6.0.5">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap"></noscript>
 <script>
@@ -333,7 +333,7 @@
           <div class="layout-act-grid is-icon-row">
             <button type="button" class="btn sm icon-act" id="btnSavePageLayout" title="Save Layout (Simpan tata letak)" aria-label="Save Layout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h6"/><line x1="19" y1="3" x2="19" y2="9"/><line x1="16" y1="6" x2="22" y2="6"/></svg></button>
             <button type="button" class="btn sm icon-act" id="btnRestorePresets" title="Restore (Pulihkan preset bawaan)" aria-label="Restore Presets"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg></button>
-            <button type="button" class="btn sm icon-act" id="btnApplyLayoutAll" title="Apply All (Terapkan ke semua halaman)" aria-label="Apply to All Pages"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <button type="button" class="btn sm icon-act" id="btnApplyLayoutAll" title="Apply All (Terapkan ke semua halaman)" aria-label="Apply to All Pages"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M7 6V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/><path d="m7.5 13 2 2 4-4"/></svg></button>
           </div>
           <div id="tplFilterBar" class="tpl-filter-seg"></div>
           <div class="tpl-grid" id="tplGrid"></div>
@@ -429,8 +429,8 @@
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
               <span style="font-size:11.5px;font-weight:700;color:var(--mu)" data-i18n-id="Ornamen di Halaman Ini" data-i18n-en="Ornaments on This Page">Ornamen di Halaman Ini</span>
               <div style="display:flex;gap:4px">
-                <button type="button" class="btn sm" id="btnOpenQrModal" title="Buat QR Code offline untuk link galeri atau WhatsApp studio" data-i18n-id="+ QR Code" data-i18n-en="+ QR Code">+ QR Code</button>
-                <button type="button" class="btn sm pr" id="btnAddOrnamentItem" data-i18n-id="+ Tambah Ornamen" data-i18n-en="+ Add Ornament">+ Tambah Ornamen</button>
+                <button type="button" class="btn sm icon-act" id="btnOpenQrModal" style="width:36px" title="Buat QR Code offline untuk link galeri atau WhatsApp studio" aria-label="Add QR Code"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M18 18h3v3h-3z"/><path d="M18 14h3"/><path d="M14 18v3"/></svg></button>
+                <button type="button" class="btn sm pr icon-act" id="btnAddOrnamentItem" style="width:36px" title="Tambah Ornamen / Stiker ke halaman ini" aria-label="Add Ornament"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><line x1="19" y1="16" x2="19" y2="20"/><line x1="17" y1="18" x2="21" y2="18"/></svg></button>
               </div>
             </div>
             <div class="orn-chips" id="ornamentChips"></div>
@@ -1110,17 +1110,17 @@
   </div>
 </div>
 
-<script src="../js/device-profiler.js?v=6.0.2"></script>
-<script src="./js/studio-db.js?v=6.0.2"></script>
-<script src="./js/layout-templates.js?v=6.0.2"></script>
-<script src="./js/layout-engine.js?v=6.0.2"></script>
-<script src="./js/studio-io.js?v=6.0.2"></script>
-<script src="./js/studio-canvas.js?v=6.0.2"></script>
-<script src="./js/qr-mini.js?v=6.0.2"></script>
-<script src="./js/studio-ui.js?v=6.0.2"></script>
-<script src="./js/motion-engine.js?v=6.0.2"></script>
-<script src="./js/bg-remover.js?v=6.0.2"></script>
-<script src="./js/reference-cloner.js?v=6.0.2"></script>
-<script src="./js/studio-app.js?v=6.0.2"></script>
+<script src="../js/device-profiler.js?v=6.0.5"></script>
+<script src="./js/studio-db.js?v=6.0.5"></script>
+<script src="./js/layout-templates.js?v=6.0.5"></script>
+<script src="./js/layout-engine.js?v=6.0.5"></script>
+<script src="./js/studio-io.js?v=6.0.5"></script>
+<script src="./js/studio-canvas.js?v=6.0.5"></script>
+<script src="./js/qr-mini.js?v=6.0.5"></script>
+<script src="./js/studio-ui.js?v=6.0.5"></script>
+<script src="./js/motion-engine.js?v=6.0.5"></script>
+<script src="./js/bg-remover.js?v=6.0.5"></script>
+<script src="./js/reference-cloner.js?v=6.0.5"></script>
+<script src="./js/studio-app.js?v=6.0.5"></script>
 </body>
 </html>

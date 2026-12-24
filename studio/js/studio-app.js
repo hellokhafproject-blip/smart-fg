@@ -1959,7 +1959,7 @@
     state.themeId = _isMagClean ? (_magLightThemes.includes(sp.themeId) ? sp.themeId : 'ivory') : sp.themeId;
     state.textureId = _isMagClean ? 'solid' : sp.textureId;
     state.fontId = sp.fontId;
-    if (state.fontMix) state.fontMix.enabled = false;
+    if (state.fontMix) { state.fontMix.enabled = false; if (sp.lockup) state.fontMix.lockup = sp.lockup; }
     state.frameId = _isMagClean ? 'clean' : firstFrame;
     state.pages.forEach(p => {
       if (!p || p.locked) return;
@@ -5195,9 +5195,13 @@
     setBtnIco('#btnAddSticker', 'plus', L('Unggah Stiker / Logo PNG', 'Upload PNG Sticker / Logo'));
     if ($('#btnResetCrop')) $('#btnResetCrop').textContent = L('Reset Posisi & Filter', 'Reset Crop & Filter');
     const rtabs = { layout: L('Layout', 'Layout'), style: L('Gaya', 'Style'), text: L('Teks', 'Text'), slot: L('Slot', 'Slot'), layer: L('Layer', 'Layers') };
-    setBtnIco('#btnAddExtraSlot', 'plus', L('Slot Foto', 'Photo Slot'));
-    setBtnIco('#btnAddExtraText', 'plus', L('Teks Bebas', 'Free Text'));
-    setBtnIco('#btnAddExtraSticker', 'plus', L('Stiker Baru', 'Add Sticker'));
+    [['#btnAddExtraSlot', L('Tambah Slot Foto', 'Add Photo Slot')],
+     ['#btnAddExtraText', L('Tambah Teks Bebas', 'Add Free Text')],
+     ['#btnAddExtraSticker', L('Tambah Stiker', 'Add Sticker')],
+     ['#btnOpenQrModal', L('Buat QR Code offline untuk link galeri atau WhatsApp studio', 'Create offline QR Code for gallery or studio WhatsApp link')],
+     ['#btnAddOrnamentItem', L('Tambah Ornamen / Stiker ke halaman ini', 'Add Ornament / Sticker to this page')],
+     ['#btnApplyLayoutAll', L('Terapkan layout ini ke semua halaman', 'Apply this layout to all pages')]
+    ].forEach(([sel, t]) => { const el = $(sel); if (el) { el.title = t; el.setAttribute('aria-label', t); } });
     if ($('#lblBgLayerName')) $('#lblBgLayerName').textContent = L('Latar Belakang (Terkunci)', 'Background (Locked)');
     document.querySelectorAll('.rtab').forEach(b => { if (rtabs[b.dataset.rtab]) b.textContent = rtabs[b.dataset.rtab]; });
     const mobTabs = { stage: L('Kanvas', 'Canvas'), right: L('Desain', 'Design') };

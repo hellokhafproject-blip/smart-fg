@@ -1445,9 +1445,9 @@
           <div class="align-icon-bar" style="margin-top:6px;margin-bottom:6px">
             ${canFlip ? `<button type="button" class="btn sm icon-act ${flipXOn ? 'pr' : ''}" data-lpact="flipObjX" title="${L('Balik Horizontal','Flip Horizontal')}" aria-label="${L('Balik Horizontal','Flip Horizontal')}">${ic('flipH', 15)}</button>
             <button type="button" class="btn sm icon-act ${flipYOn ? 'pr' : ''}" data-lpact="flipObjY" title="${L('Balik Vertikal','Flip Vertical')}" aria-label="${L('Balik Vertikal','Flip Vertical')}">${ic('flipV', 15)}</button>` : ''}
-            <button type="button" class="btn sm icon-act" data-calign="both:center" title="${L('Pusatkan ke Kanvas','Bring to Center')}" aria-label="${L('Pusatkan ke Kanvas','Bring to Center')}">${ic('alignC', 15)}</button>
+            <button type="button" class="btn sm icon-act" data-calign="both:center" title="${L('Pusatkan ke Kanvas (Tengah X & Y)','Bring to Center (X & Y)')}" aria-label="${L('Pusatkan ke Kanvas','Bring to Center')}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
           </div>
-          <label class="fld" style="margin-bottom:6px">${L('Ratakan','Align')}
+          <div class="fld" style="margin-bottom:6px"><span>${L('Ratakan','Align')}</span>
             <div class="align-icon-row">
               <button type="button" class="btn sm icon-act" data-calign="h:left" title="${L('Rata Kiri','Align Left')}" aria-label="${L('Rata Kiri','Align Left')}">${ic('alignL', 15)}</button>
               <button type="button" class="btn sm icon-act" data-calign="h:center" title="${L('Rata Tengah','Align Center')}" aria-label="${L('Rata Tengah','Align Center')}">${ic('alignC', 15)}</button>
@@ -1456,7 +1456,7 @@
               <button type="button" class="btn sm icon-act" data-calign="v:middle" title="${L('Rata Tengah-V','Align Middle')}" aria-label="${L('Rata Tengah-V','Align Middle')}">${ic('alignM', 15)}</button>
               <button type="button" class="btn sm icon-act" data-calign="v:bottom" title="${L('Rata Bawah','Align Bottom')}" aria-label="${L('Rata Bawah','Align Bottom')}">${ic('alignB', 15)}</button>
             </div>
-          </label>
+          </div>
         </div>`;
 
       propEl.innerHTML = `
