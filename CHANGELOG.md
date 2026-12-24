@@ -1,3 +1,16 @@
+## v5.8.16 — 2026-12-24 (Perbaikan UI Tablet `STUDIO LAYOUT` Panel Kanan Page Layout)
+- **Panel Kanan Tablet (`studio/css/studio.css` — `1024–1199px` & `<= 1023px`):**
+  - Melebarkan panel kanan di tablet lanskap (`268px` → `304px`) agar ruang kartu template lega tanpa mengorbankan kanvas.
+  - Mengubah `.layout-act-grid` (`+ Save Layout | Restore | Apply All`) menjadi grid 2 kolom rapi dengan `#btnApplyLayoutAll` penuh 1 baris sehingga teks **`+ Save Layout`** tidak lagi terpotong di tepi kiri/kanan.
+  - Menambahkan `white-space: nowrap` & horizontal scroll halus pada `.tpl-filter-seg` agar tombol **`7–12`** tetap 1 baris bersih (tidak pecah jadi `7–` / `12`).
+  - Mengubah `.tpl-btn-main` pada mode compact/tablet menjadi **vertikal (thumbnail di atas, judul penuh di bawah)** dengan `overflow: hidden; min-width: 0` sehingga nama layout seperti *Full Bleed*, *Magazine Cover*, *Matte Passpartout*, dan *Photo + Story* tidak lagi terpotong.
+- **Status `Code.gs.txt`:** Tidak berubah (terakhir diperbarui pada **`v5.8.11`**).
+
+## v5.8.15 — 2026-12-24 (Fix Sinkronisasi Jumlah & Desain Page Layout Carousel/Magazine Lintas Perangkat)
+- **Akar Masalah (`studio/js/layout-engine.js` — `applyPresetLibrary`):** Snapshot `smartlog_studio_preset_library_v1` lama di `localStorage`/IndexedDB sebelumnya **menimpa total** array `TEMPLATES.carousel` dan `TEMPLATES.magazine` bawaan, sehingga perangkat yang pernah menyimpan layout lama hanya menampilkan subset lama (mis. `4–6`: 9 layout, `7–12`: 2 layout) sementara perangkat baru menampilkan seluruh template terbaru (`70` Carousel, `60` Magazine).
+- **Perbaikan Zero-Regression:** `applyPresetLibrary()` kini **menggabungkan** template kustom pengguna (`isCustom` atau ID di luar `DEFAULT_TEMPLATES`) di atas seluruh `DEFAULT_TEMPLATES` terbaru — sama persis dengan pola `SERIES_PRESETS` (`50` preset) — sehingga jumlah & desain Page Layout selalu 100% sinkron di HP, Tablet, dan PC tanpa menghapus layout kustom pengguna.
+- **Status `Code.gs.txt`:** Tidak berubah (terakhir diperbarui pada **`v5.8.11`**).
+
 ## v5.8.14 — 2026-12-24 (Profil RAM Otomatis `/sortir/` & `beforeunload` Guard `/studio/`)
 - **Profil RAM Otomatis (`sortir/js/worker-pool.js` & `sortir/js/studio-ui.js`):** Pada perangkat dengan `navigator.deviceMemory <= 4 GB`, jumlah worker paralel `CullingWorkerPool` dibatasi maksimal **2** dan batas `ThumbnailLRUCache` dipangkas maksimal **80** item untuk mencegah tab *reload* / OOM di HP dan tablet lawas.
 - **`beforeunload` Guard di Studio Layout (`studio/js/studio-app.js`):** Menambahkan peringatan konfirmasi browser bila pengguna menutup/me-refresh tab setelah melakukan perubahan pada proyek multi-foto/multi-halaman (`index.html` dan `sortir/js/studio-ui.js` sudah memiliki guard serupa).

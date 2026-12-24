@@ -569,13 +569,19 @@
 
   function applyPresetLibrary(lib) {
     if (!lib || typeof lib !== 'object') return false;
+    // v5.8.15: Merge custom user templates on top of latest built-in defaults (prevents stale
+    // localStorage/IndexedDB snapshots on PC/Tablet/HP from hiding newly added built-in layouts).
     if (lib.templates && typeof lib.templates === 'object') {
-      if (Array.isArray(lib.templates.carousel)) {
-        TEMPLATES.carousel.splice(0, TEMPLATES.carousel.length, ...JSON.parse(JSON.stringify(lib.templates.carousel)));
-      }
-      if (Array.isArray(lib.templates.magazine)) {
-        TEMPLATES.magazine.splice(0, TEMPLATES.magazine.length, ...JSON.parse(JSON.stringify(lib.templates.magazine)));
-      }
+      const defaultsTpl = getDefaultTemplates();
+      ['carousel', 'magazine'].forEach((m) => {
+        if (!Array.isArray(lib.templates[m])) return;
+        const defs = Array.isArray(defaultsTpl[m]) ? defaultsTpl[m] : [];
+        const defIds = new Set(defs.map(t => t && t.id).filter(Boolean));
+        const customOnly = lib.templates[m]
+          .filter(t => t && (t.isCustom || (t.id && !defIds.has(t.id))))
+          .map(t => JSON.parse(JSON.stringify(t)));
+        TEMPLATES[m].splice(0, TEMPLATES[m].length, ...customOnly, ...defs);
+      });
     }
     if (Array.isArray(lib.seriesPresets)) {
       const defaults = getDefaultSeriesPresets();

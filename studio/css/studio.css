@@ -960,7 +960,7 @@ html[data-theme="dark"] .fm-badge.warn{color:#fcd34d}
 .layout-act-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:7px}
 .layout-act-grid .btn{min-height:30px;padding:0 6px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px}
 .tpl-filter-seg{display:flex;gap:3px;padding:3px;margin-bottom:8px;border-radius:9px;border:1px solid var(--bd);background:var(--pn)}
-.tpl-filter-seg .btn{flex:1 1 0;min-width:0;min-height:26px;padding:0 4px;border:0;border-radius:6px;background:transparent;color:var(--mu);font-size:11px;font-weight:600}
+.tpl-filter-seg .btn{flex:1 1 auto;min-width:0;white-space:nowrap;min-height:26px;padding:0 5px;border:0;border-radius:6px;background:transparent;color:var(--mu);font-size:11px;font-weight:600}
 .tpl-filter-seg .btn.pr{background:var(--pr);color:#fff}
 
 .series-list-box{max-height:460px;overflow-y:auto;overflow-x:hidden;padding-right:4px;scrollbar-width:thin;display:flex;flex-direction:column;gap:8px}
@@ -1538,13 +1538,13 @@ html[data-theme="dark"] .fm-badge.warn{color:#fcd34d}
 
 @media (min-width: 1024px) and (max-width: 1199px) {
   .ws {
-    grid-template-columns: 192px minmax(0, 1fr) 268px !important;
+    grid-template-columns: 184px minmax(0, 1fr) 304px !important;
   }
   .ws.hide-left {
-    grid-template-columns: 0 minmax(0, 1fr) 268px !important;
+    grid-template-columns: 0 minmax(0, 1fr) 304px !important;
   }
   .ws.hide-right {
-    grid-template-columns: 192px minmax(0, 1fr) 0 !important;
+    grid-template-columns: 184px minmax(0, 1fr) 0 !important;
   }
   .pane.left, .pane.right {
     padding: 10px !important;
@@ -1562,6 +1562,82 @@ html[data-theme="dark"] .fm-badge.warn{color:#fcd34d}
   .rtab {
     font-size: 11.5px;
     padding: 7px 4px;
+  }
+  /* v5.8.16: Prevent clipping in narrow tablet right-pane Page Layout */
+  .layout-act-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .layout-act-grid .btn {
+    min-width: 0;
+    white-space: nowrap;
+    padding: 0 8px;
+    font-size: 11px;
+    min-height: 34px;
+  }
+  #btnApplyLayoutAll {
+    grid-column: 1 / -1;
+  }
+  .tpl-filter-seg {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tpl-filter-seg::-webkit-scrollbar { display: none; }
+  .tpl-filter-seg .btn {
+    white-space: nowrap !important;
+    flex: 1 0 auto !important;
+    padding: 0 7px !important;
+    min-height: 30px !important;
+  }
+  .tpl-btn {
+    overflow: hidden;
+    min-width: 0;
+  }
+  .tpl-btn-main {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 6px !important;
+  }
+  .tpl-btn-main span {
+    width: 100%;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+}
+
+/* Also ensure compact tablet portrait / narrow right-pane cards never clip side-by-side */
+@media (max-width: 1023px) {
+  .layout-act-grid .btn {
+    min-width: 0;
+    white-space: nowrap;
+    padding: 0 8px;
+  }
+  .tpl-filter-seg {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tpl-filter-seg::-webkit-scrollbar { display: none; }
+  .tpl-filter-seg .btn {
+    white-space: nowrap !important;
+    flex: 1 0 auto !important;
+    padding: 0 7px !important;
+  }
+  .tpl-btn {
+    overflow: hidden;
+    min-width: 0;
+  }
+  .tpl-btn-main {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+  .tpl-btn-main span {
+    width: 100%;
+    text-align: center;
   }
 }
 
