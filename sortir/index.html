@@ -1008,6 +1008,13 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
 .loupe-act-btn.is-zoom:hover { background: rgba(139,92,246,.22); border-color: var(--accent); color: #ede9fe; }
 .loupe-act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
+*::-webkit-scrollbar { width: 5px; height: 5px; }
+*::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(148,163,184,.34); border-radius: 99px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(167,139,250,.65); }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,.34) transparent; } }
+.loupe-focus-box.is-hotspot, .zoom-focus-box.is-hotspot { border-color: #22d3ee !important; border-style: dashed !important; box-shadow: 0 0 0 1px rgba(34,211,238,.25) !important; }
 .loupe-filmstrip {
   display: flex; align-items: center; gap: 6px; padding: 8px 12px;
   border-top: 1px solid var(--border); background: var(--bg);
@@ -1702,8 +1709,8 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
       </div>
       <div class="sens-grid">
         <label class="sens-field">
-          <span class="sens-field-head"><span class="hp-wrap"><span>Batas Tajam Wajah Min</span><button type="button" class="hp" data-hp="batasTajam" aria-label="Info Batas Tajam">?</button></span><span id="valMinSharp">1500</span></span>
-          <input type="range" id="rngMinSharp" min="300" max="3500" step="50" value="1500">
+          <span class="sens-field-head"><span class="hp-wrap"><span>Batas Tajam Wajah Min</span><button type="button" class="hp" data-hp="batasTajam" aria-label="Info Batas Tajam">?</button></span><span id="valMinSharp">220</span></span>
+          <input type="range" id="rngMinSharp" min="50" max="2000" step="10" value="220">
         </label>
         <label class="sens-field">
           <span class="sens-field-head"><span class="hp-wrap"><span>Cahaya Wajah Min</span><button type="button" class="hp" data-hp="batasCahaya" aria-label="Info Cahaya">?</button></span><span id="valMinBright">70</span></span>
@@ -2133,6 +2140,10 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
 
           // Header & main buttons
           setSpan('btnPickFolder', 'Pilih Folder Foto', 'Choose Photo Folder');
+          setTxt('.brand-title-row span, .brand h1 span', 'Sortir Foto Cerdas', 'Smart Photo Culling');
+          setTxt('.privacy-pill span', '100% Privat & Lokal — Foto tidak diunggah ke server dan folder asli tidak diubah.', '100% Private & Local — Photos stay on your device and source folders remain untouched.');
+          setTxt('.empty-feature:nth-child(2) strong', 'Folder Asli Utuh', 'Original Folder Intact');
+          setTxt('.empty-feature:nth-child(3) strong', 'Hemat Memori', 'Memory Efficient');
           setSpan('btnPickFolderEmpty', 'Pilih Folder Foto', 'Choose Photo Folder');
           setSpan('btnSendToStudio', 'Kirim ke Studio Layout', 'Send to Studio Layout');
           setAttr('#btnSendToStudio', 'title', 'Kirim foto Terpilih langsung ke Studio Layout', 'Send picked photos directly to Studio Layout');
@@ -2329,7 +2340,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
-  <script src="../studio/js/studio-db.js?v=5.9.9"></script>
-  <script type="module" src="./js/studio-ui.js?v=5.9.9"></script>
+  <script src="../studio/js/studio-db.js?v=5.9.15"></script>
+  <script type="module" src="./js/studio-ui.js?v=5.9.15"></script>
 </body>
 </html>

@@ -36,3 +36,9 @@ Panduan operasional ringkas untuk menjaga keamanan data klien, finansial studio,
 - [x] **Sub-App Direct Access Lock**: `/sortir/` and `/studio/` render "Akses Terbatas — Khusus Studio Owner" lock screen when Client/Bio session is detected.
 - [x] **Address Bar Hygiene**: `history.replaceState` strips `tok`, `gas`, `key`, and `role` after boot parsing while keeping Magic Link credentials strictly in memory.
 - [x] **Backend Server-Side (`Code.gs.txt`)**: `verifyAppToken()`, `verifyOwner()`, `timingSafeEqual_()`, `ownerActions`, and `handlePublicPortal_()` remain verified (`SUDAH BERES`).
+
+## Hardening Audit v3 — Step 1 (`v5.9.13`)
+- [x] **`sync_pull` & `ASK_ASSISTANT` RBAC Gate (`Code.gs.txt`)**: `role: 'owner'` wajib lolos `verifyOwner(payload)`; `payload.apiKey` hanya diizinkan pada `aiRole === 'owner'`.
+- [x] **Timing-Safe `pinHash` Verification (`Code.gs.txt`)**: `verifyOwner()` menerima `ownerPin` maupun `pinHash` (SHA-256 64-char hex) untuk `/sortir/` (`simpan_log_sortir_foto`) dan `/studio/` Auto-Storyboarding.
+- [x] **LWW Stale-Delta Guard (`Code.gs.txt`)**: `DELTA_PUSH` melewati `mergeRecordFieldDelta_()` saat `itemTs < prevTs` dan mencatat ID ke `conflictsSkipped`.
+- [x] **Studio Access Lock & GAS Whitelist (`studio/js/studio-app.js`)**: Guard `window.__SL_ACCESS_DENIED` aktif di awal skrip; fetch Auto-Storyboarding memvalidasi URL GAS ketat dan menyertakan `pinHash`.

@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v5.9.9';
+const OFFLINE_CACHE = 'smartlog-offline-v5.9.15';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
 const SORTIR_SHELL_URL = './sortir/index.html';
@@ -13,6 +13,8 @@ const CORE_ASSETS = [
   './manifest.json',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './assets/icon-maskable-192.png',
+  './assets/icon-maskable-512.png',
   './css/app.css',
   './studio/css/studio.css',
   './vendor/chart.umd.min.js',

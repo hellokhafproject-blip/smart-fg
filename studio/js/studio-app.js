@@ -1,9 +1,81 @@
 (function () {
   'use strict';
+  if (typeof window !== 'undefined' && window.__SL_ACCESS_DENIED) { return; }
   const E = window.SmartLogStudioEngine;
   const DB = window.SmartLogStudioDB;
   const $ = s => document.querySelector(s);
   const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Styled in-app dark modal helpers (replaces native blocking confirm/prompt)
+  let _activeStudioDialogEl = null;
+  function _openStudioDialog({ message, mode = 'confirm', defaultValue = '', okText, cancelText, danger = false } = {}) {
+    return new Promise(resolve => {
+      if (_activeStudioDialogEl && _activeStudioDialogEl.parentNode) {
+        _activeStudioDialogEl.parentNode.removeChild(_activeStudioDialogEl);
+      }
+      const ov = document.createElement('div');
+      _activeStudioDialogEl = ov;
+      ov.setAttribute('role', 'dialog');
+      ov.setAttribute('aria-modal', 'true');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,12,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);';
+      const card = document.createElement('div');
+      card.style.cssText = 'width:100%;max-width:400px;background:#18181f;border:1px solid #2f2f3d;border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);color:#f3f4f6;font-family:inherit;';
+      const msgEl = document.createElement('div');
+      msgEl.textContent = String(message || '');
+      msgEl.style.cssText = 'font-size:13.5px;line-height:1.5;color:#e5e7eb;margin-bottom:14px;white-space:pre-line;';
+      card.appendChild(msgEl);
+      let inp = null;
+      if (mode === 'prompt') {
+        inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = defaultValue == null ? '' : String(defaultValue);
+        inp.style.cssText = 'width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:16px;border-radius:10px;border:1px solid #3f3f52;background:#101015;color:#fff;font-size:13.5px;outline:none;';
+        card.appendChild(inp);
+      }
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;';
+      const btnCancel = document.createElement('button');
+      btnCancel.type = 'button';
+      btnCancel.textContent = cancelText || L('Batal', 'Cancel');
+      btnCancel.style.cssText = 'padding:9px 15px;border-radius:10px;border:1px solid #343444;background:#22222c;color:#d1d5db;font-size:12.5px;font-weight:600;cursor:pointer;';
+      const btnOk = document.createElement('button');
+      btnOk.type = 'button';
+      btnOk.textContent = okText || (mode === 'prompt' ? L('Simpan', 'Save') : L('Lanjutkan', 'Continue'));
+      const okBg = danger ? '#dc2626' : '#6a47e0';
+      btnOk.style.cssText = `padding:9px 16px;border-radius:10px;border:1px solid transparent;background:${okBg};color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;`;
+      row.appendChild(btnCancel);
+      row.appendChild(btnOk);
+      card.appendChild(row);
+      ov.appendChild(card);
+      document.body.appendChild(ov);
+      let done = false;
+      const finish = (val) => {
+        if (done) return;
+        done = true;
+        document.removeEventListener('keydown', onKey, true);
+        if (ov.parentNode) ov.parentNode.removeChild(ov);
+        if (_activeStudioDialogEl === ov) _activeStudioDialogEl = null;
+        resolve(val);
+      };
+      const onKey = (ev) => {
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); finish(mode === 'prompt' ? null : false); }
+        else if (ev.key === 'Enter' && (mode === 'prompt' || ev.target === btnOk || ev.target === document.body)) {
+          ev.preventDefault(); ev.stopPropagation();
+          finish(mode === 'prompt' ? inp.value : true);
+        }
+      };
+      document.addEventListener('keydown', onKey, true);
+      ov.addEventListener('click', (ev) => { if (ev.target === ov) finish(mode === 'prompt' ? null : false); });
+      btnCancel.addEventListener('click', () => finish(mode === 'prompt' ? null : false));
+      btnOk.addEventListener('click', () => finish(mode === 'prompt' ? inp.value : true));
+      setTimeout(() => {
+        if (inp) { inp.focus(); inp.select(); }
+        else btnOk.focus();
+      }, 15);
+    });
+  }
+  const studioConfirm = (message, opts) => _openStudioDialog(Object.assign({ message, mode: 'confirm' }, opts));
+  const studioPrompt = (message, defaultValue = '', opts) => _openStudioDialog(Object.assign({ message, mode: 'prompt', defaultValue }, opts));
 
   const IC = {
     back: 'M19 12H5M12 19l-7-7 7-7',
@@ -1794,7 +1866,7 @@
     });
   }
 
-  $('#seriesList').addEventListener('click', (e) => {
+  $('#seriesList').addEventListener('click', async (e) => {
     const overBtn = e.target.closest('[data-sp-overwrite]');
     if (overBtn) {
       e.stopPropagation();
@@ -1802,7 +1874,7 @@
       const idx = E.SERIES_PRESETS.findIndex(x => x.id === sid);
       if (idx === -1) return;
       const cur = E.SERIES_PRESETS[idx];
-      if (!confirm(L(`Timpa Series Preset "${cur.nameId}" dengan gaya kanvas saat ini?`, `Overwrite Series Preset "${cur.nameEn}" with current canvas style?`))) return;
+      if (!(await studioConfirm(L(`Timpa Series Preset "${cur.nameId}" dengan gaya kanvas saat ini?`, `Overwrite Series Preset "${cur.nameEn}" with current canvas style?`)))) return;
       E.SERIES_PRESETS[idx] = E.extractSeriesPresetFromState(state, EN ? cur.nameEn : cur.nameId, cur.id);
       state.seriesId = cur.id;
       persistPresetLibrary();
@@ -1815,7 +1887,7 @@
       const sid = renBtn.dataset.spRename;
       const sp = E.SERIES_PRESETS.find(x => x.id === sid);
       if (!sp) return;
-      const next = prompt(L('Nama Series Preset baru:', 'New Series Preset name:'), EN ? sp.nameEn : sp.nameId);
+      const next = await studioPrompt(L('Nama Series Preset baru:', 'New Series Preset name:'), EN ? sp.nameEn : sp.nameId);
       if (!next || !next.trim()) return;
       sp.nameId = next.trim();
       sp.nameEn = next.trim();
@@ -1830,7 +1902,7 @@
       const idx = E.SERIES_PRESETS.findIndex(x => x.id === sid);
       if (idx === -1) return;
       const sp = E.SERIES_PRESETS[idx];
-      if (!confirm(L(`Hapus Series Preset "${sp.nameId}"?`, `Delete Series Preset "${sp.nameEn}"?`))) return;
+      if (!(await studioConfirm(L(`Hapus Series Preset "${sp.nameId}"?`, `Delete Series Preset "${sp.nameEn}"?`), { danger: true, okText: L('Hapus', 'Delete') }))) return;
       E.SERIES_PRESETS.splice(idx, 1);
       if (state.seriesId === sid) state.seriesId = (E.SERIES_PRESETS[0] && E.SERIES_PRESETS[0].id) || '';
       persistPresetLibrary();
@@ -1868,7 +1940,7 @@
     } catch (_) {}
     if (unlockedHasWork && confirmPresetEnabled) {
       const spName = EN ? (sp.nameEn || sp.nameId) : (sp.nameId || sp.nameEn);
-      const ok = confirm(L(
+      const ok = await studioConfirm(L(
         `Terapkan Series Preset "${spName}" ke seluruh halaman yang TIDAK dikunci? Editan manual di halaman terbuka akan disusun ulang (kunci halaman dengan ikon gembok untuk melindunginya).`,
         `Apply Series Preset "${spName}" to all unlocked pages? Manual edits on unlocked pages will be rearranged (lock pages to protect them).`
       ));
@@ -2974,7 +3046,7 @@
     state.tplCat = b.dataset.tcat;
     renderTemplates();
   });
-  $('#tplGrid').addEventListener('click', e => {
+  $('#tplGrid').addEventListener('click', async e => {
     const overBtn = e.target.closest('[data-tpl-overwrite]');
     if (overBtn) {
       e.stopPropagation();
@@ -2983,7 +3055,7 @@
       const idx = list.findIndex(t => t.id === tid);
       if (idx === -1) return;
       const cur = list[idx];
-      if (!confirm(L(`Timpa layout "${cur.name}" dengan susunan halaman ini?`, `Overwrite layout "${cur.nameEn || cur.name}" with current page?`))) return;
+      if (!(await studioConfirm(L(`Timpa layout "${cur.name}" dengan susunan halaman ini?`, `Overwrite layout "${cur.nameEn || cur.name}" with current page?`)))) return;
       list[idx] = E.extractTemplateFromPage(state.pages[state.activePageIdx], state.mode, EN ? (cur.nameEn || cur.name) : cur.name, cur.id);
       persistPresetLibrary();
       renderTemplates();
@@ -2996,7 +3068,7 @@
       const list = E.TEMPLATES[state.mode] || [];
       const t = list.find(x => x.id === tid);
       if (!t) return;
-      const next = prompt(L('Nama layout baru:', 'New layout name:'), EN ? (t.nameEn || t.name) : t.name);
+      const next = await studioPrompt(L('Nama layout baru:', 'New layout name:'), EN ? (t.nameEn || t.name) : t.name);
       if (!next || !next.trim()) return;
       t.name = next.trim();
       t.nameEn = next.trim();
@@ -3013,7 +3085,7 @@
       const idx = list.findIndex(x => x.id === tid);
       if (idx === -1) return;
       const t = list[idx];
-      if (!confirm(L(`Hapus layout "${t.name}"?`, `Delete layout "${t.nameEn || t.name}"?`))) return;
+      if (!(await studioConfirm(L(`Hapus layout "${t.name}"?`, `Delete layout "${t.nameEn || t.name}"?`), { danger: true, okText: L('Hapus', 'Delete') }))) return;
       list.splice(idx, 1);
       const fallbackId = (list[0] && list[0].id) || '';
       state.pages.forEach(p => { if (p && p.tplId === tid) p.tplId = fallbackId; });
@@ -3031,11 +3103,11 @@
   });
 
   if ($('#btnSavePageLayout')) {
-    $('#btnSavePageLayout').addEventListener('click', () => {
+    $('#btnSavePageLayout').addEventListener('click', async () => {
       const pg = state.pages[state.activePageIdx];
       if (!pg) return;
       const curTpl = E.getTemplate(state.mode, pg.tplId);
-      const name = prompt(L('Nama Layout Halaman Baru:', 'New Page Layout Name:'), (curTpl && curTpl.name ? curTpl.name + ' (Custom)' : 'Layout Kustom'));
+      const name = await studioPrompt(L('Nama Layout Halaman Baru:', 'New Page Layout Name:'), (curTpl && curTpl.name ? curTpl.name + ' (Custom)' : 'Layout Kustom'));
       if (!name || !name.trim()) return;
       const newTpl = E.extractTemplateFromPage(pg, state.mode, name.trim());
       E.TEMPLATES[state.mode].unshift(newTpl);
@@ -3048,8 +3120,8 @@
   }
 
   if ($('#btnSaveSeriesPreset')) {
-    $('#btnSaveSeriesPreset').addEventListener('click', () => {
-      const name = prompt(L('Nama Series Preset Baru:', 'New Series Preset Name:'), L('Gaya Kustom Saya', 'My Custom Style'));
+    $('#btnSaveSeriesPreset').addEventListener('click', async () => {
+      const name = await studioPrompt(L('Nama Series Preset Baru:', 'New Series Preset Name:'), L('Gaya Kustom Saya', 'My Custom Style'));
       if (!name || !name.trim()) return;
       const newSp = E.extractSeriesPresetFromState(state, name.trim());
       E.SERIES_PRESETS.unshift(newSp);
@@ -3060,8 +3132,8 @@
   }
 
   if ($('#btnRestorePresets')) {
-    $('#btnRestorePresets').addEventListener('click', () => {
-      if (!confirm(L('Pulihkan seluruh Layout Halaman dan Series Preset ke setelan bawaan pabrik? Preset kustom akan diganti.', 'Restore all Page Layouts and Series Presets to factory defaults? Custom presets will be replaced.'))) return;
+    $('#btnRestorePresets').addEventListener('click', async () => {
+      if (!(await studioConfirm(L('Pulihkan seluruh Layout Halaman dan Series Preset ke setelan bawaan pabrik? Preset kustom akan diganti.', 'Restore all Page Layouts and Series Presets to factory defaults? Custom presets will be replaced.'), { danger: true, okText: L('Pulihkan', 'Restore') }))) return;
       E.restoreDefaultPresets();
       try { localStorage.removeItem(PRESET_LIB_LS_KEY); } catch (e) {}
       if (DB && DB.saveProjectState) {
@@ -5313,8 +5385,12 @@
     try {
       const rawPrefs = localStorage.getItem('smartlog.v4.unified');
       const prefs = rawPrefs ? JSON.parse(rawPrefs) : null;
-      const gasUrl = prefs && prefs.cfg && prefs.cfg.gasUrl ? String(prefs.cfg.gasUrl).trim() : '';
-      const appToken = prefs && prefs.cfg && prefs.cfg.appToken ? String(prefs.cfg.appToken).trim() : '';
+      let authObj = null;
+      try { authObj = JSON.parse(localStorage.getItem('smartlog.v4.auth') || 'null'); } catch (_) {}
+      const rawGasUrl = prefs && prefs.cfg && prefs.cfg.gasUrl ? String(prefs.cfg.gasUrl).trim() : '';
+      const gasUrl = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(rawGasUrl) ? rawGasUrl : '';
+      const appToken = (authObj && authObj.appToken ? String(authObj.appToken).trim() : '') || (prefs && prefs.cfg && prefs.cfg.appToken ? String(prefs.cfg.appToken).trim() : '');
+      const pinHash = prefs && prefs.ownerPinHash ? String(prefs.ownerPinHash).trim() : '';
       if (gasUrl && navigator.onLine) {
         const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const tm = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, 10000) : 0;
@@ -5327,6 +5403,7 @@
               mode: 'storyboard',
               role: 'owner',
               appToken,
+              pinHash,
               lang: EN ? 'en' : 'id',
               question: `Buat naskah carousel tepat ${count} slide. Topik: "${fallbackTopic}". Gaya: ${styleLbl}. Bahasa: ${EN ? 'English' : 'Bahasa Indonesia'}. Nama studio: "${brandName}". Kembalikan HANYA JSON array berisi objek {"title","subtitle","quote","footer"} dari Slide 1 (Hook Cover) sampai Slide ${count} (CTA Penutup).`
             }),
@@ -5458,7 +5535,8 @@
       get isHydrating() { return isHydrating; },
       getActivePreset, drawPreview, renderStrip, refreshAll,
       triggerCanvasAnim, openRightTab, syncAllCustomSelects,
-      syncSelectOptions, renderThemes, renderDraftModal
+      syncSelectOptions, renderThemes, renderDraftModal,
+      studioConfirm, studioPrompt
     });
   }
 

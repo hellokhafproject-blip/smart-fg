@@ -6,7 +6,8 @@
       E, DB, $, L, ic, state,
       getActivePreset, drawPreview, renderStrip, refreshAll,
       triggerCanvasAnim, openRightTab, syncAllCustomSelects,
-      syncSelectOptions, renderThemes, renderDraftModal
+      syncSelectOptions, renderThemes, renderDraftModal,
+      studioConfirm, studioPrompt
     } = ctx;
 
     // ==================== Sequential High-Res Export Engine ====================
@@ -1297,9 +1298,9 @@ Diproduksi oleh ${brand}.`;
         if (existingDrafts.length >= maxD) {
           const oldest = existingDrafts[existingDrafts.length - 1];
           const oldLabel = (oldest && oldest.name) ? oldest.name : 'draf tertua';
-          if (!confirm(L(`Batas maksimal ${maxD} draf tercapai. Menyimpan draf baru akan menghapus draf tertua ("${oldLabel}"). Lanjutkan?`, `Maximum of ${maxD} drafts reached. Saving a new draft will delete the oldest draft ("${oldLabel}"). Continue?`))) return;
+          if (!(await studioConfirm(L(`Batas maksimal ${maxD} draf tercapai. Menyimpan draf baru akan menghapus draf tertua ("${oldLabel}"). Lanjutkan?`, `Maximum of ${maxD} drafts reached. Saving a new draft will delete the oldest draft ("${oldLabel}"). Continue?`), { danger: true }))) return;
         }
-        const name = prompt(L('Nama draf proyek:', 'Project draft name:'), defName);
+        const name = await studioPrompt(L('Nama draf proyek:', 'Project draft name:'), defName);
         if (name === null) return;
         await DB.saveDraftSnapshot(name.trim() || defName, {
           mode: state.mode, presetId: state.presetId, magBasis: state.magBasis, bleedMm: state.bleedMm,

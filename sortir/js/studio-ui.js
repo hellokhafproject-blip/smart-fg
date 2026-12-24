@@ -106,9 +106,9 @@ if (typeof window !== 'undefined' && window.SmartLogDeviceProfiler && typeof win
 const caps = detectFileEngineCapabilities();
 
 const PRESETS = {
-  loose: { minSharp: 900, minBright: 40, maxBright: 230, requireEyes: false },
-  standard: { minSharp: 1500, minBright: 70, maxBright: 210, requireEyes: true },
-  strict: { minSharp: 2200, minBright: 85, maxBright: 195, requireEyes: true }
+  loose: { minSharp: 100, minBright: 40, maxBright: 230, requireEyes: false },
+  standard: { minSharp: 220, minBright: 65, maxBright: 215, requireEyes: true },
+  strict: { minSharp: 400, minBright: 80, maxBright: 200, requireEyes: true }
 };
 
 const state = {
@@ -478,26 +478,26 @@ function evaluateAiDecision(item) {
   const isArtisticHighKey = item.lightingTag === 'High-Key / Studio' || (frameB > 218 && bright <= 220 && clipR < 0.18);
 
   if (s.requireEyes && eyesClosed) {
-    return { pass: false, reason: 'eyes_closed', label: 'Mata Terpejam', badgeCls: 'badge-warn' };
+    return { pass: false, reason: 'eyes_closed', label: L('Mata Terpejam', 'Eyes Closed'), badgeCls: 'badge-warn' };
   }
 
   const effectiveMinSharp = sceneType === 'group' ? Math.round(s.minSharp * 0.78) : (sceneType === 'object' ? Math.round(s.minSharp * 0.80) : s.minSharp);
   if (sharp < effectiveMinSharp) {
-    return { pass: false, reason: 'blurry', label: 'Blur / Kurang Tajam', badgeCls: 'badge-warn' };
+    return { pass: false, reason: 'blurry', label: L('Blur / Kurang Tajam', 'Blur / Soft'), badgeCls: 'badge-warn' };
   }
 
   // Relative Burst Scoring: foto dalam burst yang kalah tajam relatif (< 0.68) ikut terdeteksi
   if (item.clusterId && !item.isBestShot && item.relativeSharpness != null && Number(item.relativeSharpness) < 0.68) {
-    return { pass: false, reason: 'blurry', label: 'Kalah Tajam (Burst)', badgeCls: 'badge-warn' };
+    return { pass: false, reason: 'blurry', label: L('Kalah Tajam (Burst)', 'Softer (Burst)'), badgeCls: 'badge-warn' };
   }
 
   if ((!isArtisticLowKey && bright < s.minBright) || (!isArtisticHighKey && bright > s.maxBright)) {
-    return { pass: false, reason: 'exposure', label: 'Cahaya Ekstrem', badgeCls: 'badge-warn' };
+    return { pass: false, reason: 'exposure', label: L('Cahaya Ekstrem', 'Extreme Exposure'), badgeCls: 'badge-warn' };
   }
   return {
     pass: true,
     reason: 'pass',
-    label: sceneType === 'object' ? 'Lolos AI (Objek)' : (sceneType === 'group' ? 'Lolos AI (Grup)' : 'Lolos AI'),
+    label: sceneType === 'object' ? L('Lolos AI (Objek)', 'AI Pass (Object)') : (sceneType === 'group' ? L('Lolos AI (Grup)', 'AI Pass (Group)') : L('Lolos AI', 'AI Pass')),
     badgeCls: 'badge-pass'
   };
 }
@@ -990,7 +990,7 @@ function renderVirtualGrid() {
         <div class="photo-meta">
           <div class="photo-name" title="${escapeHtml(item.relativePath)}">${escapeHtml(item.name)}</div>
           <div class="photo-metrics">
-            <span>Tajam: ${Math.round(item.blurScore || 0)}</span>
+            <span>${L('Tajam', 'Sharp')}: ${Math.round(item.blurScore || 0)}</span>
             <span>Cahaya: ${Math.round(item.brightness || 0)}</span>
             ${(() => { const em = engineBadgeMeta(item.detectionSource); return em.code ? `<span class="badge-engine ${em.cls}" title="Engine Deteksi: ${escapeHtml(em.tip)}">${escapeHtml(em.code)}</span>` : ''; })()}
           </div>
@@ -1239,7 +1239,7 @@ function updateZoomFocusOverlay(item, faceIdx = zState.faceIndex) {
   els.zoomFocusBox.classList.remove('hidden', 'is-sharp', 'is-warn', 'is-alert');
 
   const faceSharp = box.sharpness != null ? Number(box.sharpness) : Number(item?.blurScore || 0);
-  const minSharp = Number(state?.sensitivity?.minSharp || 1500);
+  const minSharp = Number(state?.sensitivity?.minSharp || 220);
   const isUncertain = Boolean(box.eyeUncertain) && !box.isHotspot && !box.isGroupFit && sceneType !== 'object';
   const isClosed = !isUncertain && Boolean(box.eyesClosed) && !box.isHotspot && sceneType !== 'object';
   const isBlurry = faceSharp < (sceneType === 'group' ? Math.round(minSharp * 0.78) : (sceneType === 'object' ? Math.round(minSharp * 0.80) : minSharp));
@@ -2113,29 +2113,36 @@ async function startCullingSession(scanResult) {
     ? Math.min(5000, Math.max(50, Math.round(Number(_liveSortirCfg.sortirMaxFilesWarn))))
     : 300;
   if (_maxFilesWarn > 0 && entries.length > _maxFilesWarn) {
-    const okBulk = window.confirm(
-      `Folder ini berisi ${entries.length.toLocaleString('id-ID')} foto (melebihi batas peringatan ${_maxFilesWarn.toLocaleString('id-ID')} foto — atur hingga 5.000 di Settings → Data & Cloud → Batas Peringatan File Sortir).
-
-` +
-      `Lanjutkan pemindaian semua file sekaligus?`
+    const okBulk = await showSortirConfirm(
+      L('Konfirmasi Folder Besar', 'Large Folder Warning'),
+      L(
+        `Folder ini berisi ${entries.length.toLocaleString('id-ID')} foto (melebihi batas peringatan ${_maxFilesWarn.toLocaleString('id-ID')} foto — atur hingga 5.000 di Settings → Data & Cloud → Batas Peringatan File Sortir).\n\nLanjutkan pemindaian semua file sekaligus?`,
+        `This folder contains ${entries.length.toLocaleString('en-US')} photos (above the ${_maxFilesWarn.toLocaleString('en-US')} warning limit — adjustable up to 5,000 in Settings → Data & Cloud → Culling File Warning Limit).\n\nContinue scanning all files now?`
+      ),
+      L('Lanjutkan Scan', 'Continue Scan'),
+      L('Batal', 'Cancel')
     );
     if (!okBulk) {
       closeLoadingSplashSmooth();
-      showToast('Pemindaian dibatalkan. Ubah batas peringatan di Settings → Data & Cloud → Batas Peringatan File Sortir.');
+      showToast(L('Pemindaian dibatalkan.', 'Scan cancelled.'));
       return;
     }
   }
   const dp = getAdaptiveDeviceProfile();
   const rawCount = entries.filter((e) => e && e.isRaw).length;
   if (dp && dp.tier <= 2 && rawCount > 1500) {
-    const proceed = window.confirm(
-      `Folder ini berisi ${rawCount.toLocaleString('id-ID')} file RAW pada perangkat ${dp.label || 'Mobile'}.\n\n` +
-      `Memindai lebih dari 1.500 file RAW sekaligus di perangkat mobile berisiko membuat memori browser penuh.\n\n` +
-      `Tetap lanjutkan pemindaian? (Klik Cancel untuk membatalkan dan membagi folder terlebih dahulu.)`
+    const proceed = await showSortirConfirm(
+      L('Peringatan Memori RAW (Mobile)', 'Mobile RAW Memory Warning'),
+      L(
+        `Folder ini berisi ${rawCount.toLocaleString('id-ID')} file RAW pada perangkat ${dp.label || 'Mobile'}.\n\nMemindai > 1.500 file RAW sekaligus berisiko memenuhi memori browser. Tetap lanjutkan?`,
+        `This folder contains ${rawCount.toLocaleString('en-US')} RAW files on ${dp.label || 'Mobile'}.\n\nScanning > 1,500 RAW files at once may exhaust browser memory. Continue anyway?`
+      ),
+      L('Tetap Lanjutkan', 'Continue Anyway'),
+      L('Batal', 'Cancel')
     );
     if (!proceed) {
       closeLoadingSplashSmooth();
-      showToast('Pemindaian dibatalkan. Disarankan membagi folder RAW menjadi beberapa sesi.');
+      showToast(L('Pemindaian dibatalkan. Disarankan membagi folder RAW.', 'Scan cancelled. Consider splitting the RAW folder.'));
       return;
     }
   }
@@ -3238,6 +3245,43 @@ let loupeRenderSeq = 0;
 function isEnUi() {
   return document.documentElement.lang === 'en';
 }
+function showSortirConfirm(title, body, okLabel, cancelLabel) {
+  return new Promise((resolve) => {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(5,6,12,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    const box = document.createElement('div');
+    box.style.cssText = 'width:min(440px,100%);background:#181924;border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:20px;color:#e5e7eb;box-shadow:0 24px 60px rgba(0,0,0,.55);font-family:inherit;';
+    const h = document.createElement('h3');
+    h.style.cssText = 'margin:0 0 8px;font-size:16px;font-weight:700;color:#fff;';
+    h.textContent = title;
+    const p = document.createElement('p');
+    p.style.cssText = 'margin:0 0 18px;font-size:13px;line-height:1.5;color:#cbd5e1;white-space:pre-line;';
+    p.textContent = body;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;';
+    const btnC = document.createElement('button');
+    btnC.type = 'button';
+    btnC.textContent = cancelLabel || L('Batal', 'Cancel');
+    btnC.style.cssText = 'padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:#252736;color:#e5e7eb;font-size:13px;cursor:pointer;';
+    const btnO = document.createElement('button');
+    btnO.type = 'button';
+    btnO.textContent = okLabel || L('Lanjutkan', 'Continue');
+    btnO.style.cssText = 'padding:8px 16px;border-radius:10px;border:none;background:#7c3aed;color:#fff;font-size:13px;font-weight:600;cursor:pointer;';
+    const done = (v) => { try { ov.remove(); } catch (_) {} resolve(v); };
+    btnC.onclick = () => done(false);
+    btnO.onclick = () => done(true);
+    ov.onclick = (e) => { if (e.target === ov) done(false); };
+    row.appendChild(btnC);
+    row.appendChild(btnO);
+    box.appendChild(h);
+    box.appendChild(p);
+    box.appendChild(row);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    btnO.focus();
+  });
+}
+
 function L(idTxt, enTxt) {
   return isEnUi() ? enTxt : idTxt;
 }
@@ -3297,7 +3341,7 @@ function updateLoupeFocusOverlay(item) {
   els.loupeFocusBox.classList.remove('hidden', 'is-sharp', 'is-warn', 'is-alert');
 
   const faceSharp = box.sharpness != null ? Number(box.sharpness) : Number(item.blurScore || 0);
-  const minSharp = Number(state?.sensitivity?.minSharp || 1500);
+  const minSharp = Number(state?.sensitivity?.minSharp || 220);
   const isUncertain = Boolean(box.eyeUncertain) && !box.isHotspot && !box.isGroupFit && sceneType !== 'object';
   const isClosed = !isUncertain && Boolean(box.eyesClosed) && !box.isHotspot && sceneType !== 'object';
   const isBlurry = faceSharp < (sceneType === 'group' ? Math.round(minSharp * 0.78) : (sceneType === 'object' ? Math.round(minSharp * 0.80) : minSharp));
@@ -3523,7 +3567,7 @@ if (els.loupeStage) {
 // ============================================================================
 // Unduh & Simpan Model AI MediaPipe Permanen ke CacheStorage (Offline 100%)
 // ============================================================================
-const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v5.9.9';
+const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v5.9.15';
 const AI_OFFLINE_ASSETS = [
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs',
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.js',

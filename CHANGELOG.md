@@ -1,3 +1,42 @@
+## v5.9.15 (2026-12-24)
+- **Step 3 Audit v3 — Cleanup, Aksesibilitas Fallback & Sinkronisasi Dokumentasi**:
+  - **`Code.gs.txt` (`BACKEND_VERSION = '5.9.15'`)**: menghapus entri tak tercapai `'CHECK_VERSION'` dari `ownerActions`, menambahkan peringatan **Fail-Open** (`sec_failopen`) pada `runDeepSelfCheck()` saat `APP_TOKEN`/`OWNER_PIN` kosong, serta memperbarui versi `appKnowledgeGraph` ke `v5.9.15`.
+  - **`offline.html` & `404.html`**: menambahkan `@media (prefers-reduced-transparency: reduce)` agar sejajar aksesibilitas dengan Core SPA, Studio Layout, dan Sortir Foto.
+  - **`ARCHITECTURE.md`**: menyinkronkan versi `sw.js`, daftar 4 ikon PWA `KHAF PROJECT` (`any` + `maskable`), serta jumlah baris file aktual.
+
+## v5.9.14 (2026-12-24)
+- **Step 2 Audit v3 — Dark In-App Dialog Parity di Studio Layout (`studio/js/studio-app.js`, `studio/js/studio-io.js`)**:
+  - Menambahkan helper modal gelap in-app dwibahasa **`studioConfirm()`** & **`studioPrompt()`** (mendukung `Enter`/`Escape`, backdrop dismiss, `textContent` anti-XSS, dan tombol bahaya `#dc2626`) serta meneruskannya melalui `ctx` ke `studio-io.js`.
+  - Mengganti seluruh **12 dialog bawaan browser** (`10` di `studio-app.js` untuk kelola/pulihkan preset seri & layout, serta `2` di `studio-io.js` untuk simpan draf proyek) sehingga tidak memblokir main-thread di WebAPK Android dan seragam dengan Core SPA & `/sortir/`.
+
+## v5.9.13 (2026-12-24)
+- **Step 1 Audit v3 — Security Hardening & Kontrak Backend–SubApp (`Code.gs.txt`, `studio/js/studio-app.js`)**:
+  - Menutup celah eskalasi hak akses pada **`sync_pull`** (`role: 'owner'` wajib lolos `verifyOwner()`) dan **`ASK_ASSISTANT` / `ai_chat`** (menegakkan `aiRole` terverifikasi untuk `roleRule` & `payload.apiKey`).
+  - Menambahkan dukungan verifikasi **`payload.pinHash`** (64-char hex, *timing-safe* SHA-256) di **`verifyOwner()`** agar pengiriman log sesi dari `/sortir/` (`simpan_log_sortir_foto`) dan Storyboard AI dari `/studio/` berfungsi aman tanpa menyimpan PIN mentah.
+  - Memperbaiki bug LWW pada **`DELTA_PUSH`**: cabang delta lama (`itemTs < prevTs`) kini langsung dicatat ke `conflictsSkipped` tanpa memanggil ulang `mergeRecordFieldDelta_()`.
+  - Menambahkan guard **`window.__SL_ACCESS_DENIED`** di baris awal `studio/js/studio-app.js`, serta whitelist URL GAS (`^https://script.google.com/macros/s/[A-Za-z0-9_-]+/exec$`) dan pengiriman `pinHash` pada fitur Auto-Storyboarding.
+  - `BACKEND_VERSION` dinaikkan ke **`5.9.13`** (**wajib redeploy `Code.gs.txt`**).
+
+## v5.9.12 (2026-12-24)
+- **Brand PWA Icon — KHAF Project (`assets/`, `manifest.json`, `sw.js`)**:
+  - Mengganti ikon kamera putih lama dengan logo resmi **`KHAF PROJECT`** (`WM - Khaf Project.png`) di atas latar `#121216`.
+  - Memisahkan aset **`purpose: "any"`** (`icon-192.png` & `icon-512.png`, skala `78%`) dan **`purpose: "maskable"`** (`icon-maskable-192.png` & `icon-maskable-512.png`, *safe-zone* `62%`) agar tidak terpotong di launcher Android (lingkaran/squircle/persegi membulat).
+  - Menambahkan `icon-maskable-192.png` dan `icon-maskable-512.png` ke `CORE_ASSETS` di `sw.js` agar ikut ter-precache untuk dukungan offline penuh.
+
+## v5.9.11 (2026-12-24)
+- **Wave D — Photo Culling Accuracy, ID/EN Parity & UX (`sortir/`)**:
+  - Mengkalibrasi ulang batas tajam Laplacian default `#rngMinSharp` dari `1500` → **`220`** (`min="50" max="2000" step="10"`, preset `loose: 100 / standard: 220 / strict: 400`) agar preview file RAW/ARW tajam tidak lagi salah ditandai `Blur / Kurang Tajam`.
+  - Mengganti kedua dialog `window.confirm()` (peringatan 300 foto & memori mobile RAW) menjadi modal konfirmasi gelap in-app **`showSortirConfirm()`** dwibahasa ID/EN.
+  - Melengkapi terjemahan ID/EN pada header `Sortir Foto Cerdas`, badge privasi, kartu empty-state, serta badge evaluasi dinamis (`Mata Terpejam`, `Blur / Kurang Tajam`, `Kalah Tajam`, `Cahaya Ekstrem`, `Lolos AI`, `Tajam:`).
+  - Memasang scrollbar tipis `5px` tanpa panah OS di `sortir/index.html` (termasuk filmstrip Loupe) dan membedakan kotak fokus objek (`is-hotspot`) dengan garis **cyan dashed** agar tidak dikira deteksi wajah.
+
+## v5.9.10 (2026-12-24)
+- **Launch Screen Zero-Flash & Fast Boot (`index.html`)**:
+  - Menambahkan *synchronous pre-paint script* tepat di bawah `#app-launch-screen` untuk langsung merender logo kustom, indikator dot, judul, dan subjudul dari `localStorage` (`smartlog.v4.unified`) sebelum frame pertama digambar.
+  - Menormalkan label default lama `SMART LOG` → `SMART FG` di pre-paint script dan `getBrand()` agar tidak muncul flash perubahan nama saat boot.
+  - Menghapus pemanggilan ulang `syncLaunchScreenVisuals()` di dalam `dismissLaunchScreen()` agar tidak terjadi pergantian logo/judul saat animasi fade-out.
+  - Memangkas timer launch screen dari `1550ms`/`1800ms` menjadi `420ms`/`720ms` agar pembukaan dan reload terasa jauh lebih instan.
+
 ## v5.9.9 (2026-12-24)
 - **Restore Gold Wax Seal (`wax-seal.webp`)**:
   - Mengonversi aset `gold wax seal.jpg` menjadi stiker transparan `studio/assets/stickers/wax-seal.webp` (`636×610` RGBA, `89,920` bytes) dengan flood-fill tepi hitam dan feathering halus agar bayangan emas bagian dalam tetap pekat.

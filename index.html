@@ -14,8 +14,8 @@
 <link rel="apple-touch-icon" id="appTouchIcon" href="./assets/icon-192.png">
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart FG &amp; Studio Suite V2</title>
-<script src="./vendor/chart.umd.min.js?v=5.9.9"></script>
-<link rel="stylesheet" href="./css/app.css?v=5.9.9">
+<script src="./vendor/chart.umd.min.js?v=5.9.15"></script>
+<link rel="stylesheet" href="./css/app.css?v=5.9.15">
 <style>
 html,body{background:#121216;color:#f4f4f6}
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
@@ -87,6 +87,40 @@ window.goSortirSmooth = function(e) {
     <div class="ls-sub">by KHAF PROJECT</div>
   </div>
 </div>
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem('smartlog.v4.unified');
+    if (!raw) return;
+    var st = JSON.parse(raw);
+    if (!st || typeof st !== 'object') return;
+    var b = (st.brand && typeof st.brand === 'object') ? st.brand : null;
+    var c = (st.cfg && typeof st.cfg === 'object') ? st.cfg : {};
+    var v = (st.vendor && typeof st.vendor === 'object') ? st.vendor : {};
+    var title = (b && b.title) || c.launchTitle || 'SMART FG';
+    if (/^\s*SMART\s+LOG\s*$/i.test(title)) title = 'SMART FG';
+    var sub = (b && b.subtitle) || c.launchSub || 'by KHAF PROJECT';
+    var brEl = document.querySelector('#app-launch-screen .ls-brand');
+    var sbEl = document.querySelector('#app-launch-screen .ls-sub');
+    if (brEl) brEl.textContent = title;
+    if (sbEl) sbEl.textContent = sub;
+    var url = (b && b.mode === 'upload' && b.customDataUrl) ? b.customDataUrl : ((c.brandIcon === 'logo' || (!c.brandIcon && (c.brandLogo || v.logoImg))) ? (c.brandLogo || v.logoImg || '') : '');
+    if (url) {
+      var box = document.getElementById('lsLogoBox');
+      if (box) {
+        var dot = (b && b.dotColor) ? b.dotColor : (c.brandRecDot || '#EF4444');
+        var dotHtml = (dot && dot !== 'none') ? '<span style="position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:' + dot + ';box-shadow:0 0 8px ' + dot + '88;pointer-events:none"></span>' : '';
+        var im = document.createElement('img');
+        im.src = url;
+        im.alt = 'Brand';
+        box.innerHTML = '';
+        box.appendChild(im);
+        if (dotHtml) box.insertAdjacentHTML('beforeend', dotHtml);
+      }
+    }
+  } catch (_) {}
+})();
+</script>
 
 <div class="app">
   <div class="side-bg" aria-hidden="true"></div><aside class="side" id="side"></aside>
@@ -104,16 +138,16 @@ window.goSortirSmooth = function(e) {
 <div class="notif-stack" id="nstack" aria-live="polite"></div>
 
 <script src="./js/device-profiler.js"></script>
-<script src="./js/storage-meter.js?v=5.9.9"></script>
+<script src="./js/storage-meter.js?v=5.9.15"></script>
 <script src="./js/defaults.js"></script>
 <script src="./js/calc-engine.js"></script>
 <script src="./js/canvas-export.js"></script>
-<script src="./js/ai-assistant.js?v=5.9.9"></script>
-<script src="./js/app-sync.js?v=5.9.9"></script>
-<script src="./js/app-views-core.js?v=5.9.9"></script>
-<script src="./js/app-views-tools.js?v=5.9.9"></script>
-<script src="./js/app-events.js?v=5.9.9"></script>
-<script src="./js/app-diag.js?v=5.9.9"></script>
+<script src="./js/ai-assistant.js?v=5.9.15"></script>
+<script src="./js/app-sync.js?v=5.9.15"></script>
+<script src="./js/app-views-core.js?v=5.9.15"></script>
+<script src="./js/app-views-tools.js?v=5.9.15"></script>
+<script src="./js/app-events.js?v=5.9.15"></script>
+<script src="./js/app-diag.js?v=5.9.15"></script>
 <script>
 (()=>{
 'use strict';
@@ -124,7 +158,7 @@ const Validate = {
   gasUrl(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '5.9.9';
+const APP_VERSION = '5.9.15';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -358,6 +392,7 @@ function getBrand() {
   if (!BRAND_PRESET_ICONS.some(x => x.id === b.presetId)) b.presetId = 'cam';
   if (!BRAND_REC_DOTS.some(x => x.id === b.dotColor)) b.dotColor = '#EF4444';
   if (b.mode !== 'upload' || !b.customDataUrl) b.mode = 'preset';
+  if (/^\s*SMART\s+LOG\s*$/i.test(String(b.title || ''))) b.title = 'SMART FG';
   S.brand = b;
   return b;
 }
@@ -946,13 +981,13 @@ function syncMobileNavScrim() {
       return;
     }
   } catch (_) {}
-  setTimeout(() => { try { dismissLaunchScreen(); } catch (_) {} }, 1550);
+  setTimeout(() => { try { dismissLaunchScreen(); } catch (_) {} }, 420);
   setTimeout(() => {
     try { dismissLaunchScreen(true); } catch (_) {
       const ls = document.getElementById('app-launch-screen');
       if (ls) { ls.style.display = 'none'; ls.remove(); }
     }
-  }, 1800);
+  }, 720);
 })();
 function syncLaunchScreenVisuals() {
   try {
@@ -991,7 +1026,6 @@ function dismissLaunchScreen(force = false) {
   }
   if (ls.dataset.exiting) return;
   ls.dataset.exiting = '1';
-  syncLaunchScreenVisuals();
   ls.classList.add('ls-exit');
   setTimeout(() => { try { ls.style.display = 'none'; ls.remove(); } catch (_) {} }, 360);
 }
