@@ -1,3 +1,13 @@
+## v5.9.0 (2026-12-24) — Sleek 5px Scrollbars (No Native Arrows)
+- **Studio Layout (`studio/css/studio.css`)**: Moved `scrollbar-width: thin` inside `@supports not selector(::-webkit-scrollbar)` (Firefox-only fallback) so Chrome/Edge 121+ no longer overrides `::-webkit-scrollbar` with chunky OS arrow scrollbars. Applied global `5px` transparent-track scrollbars with hidden arrow buttons (`::-webkit-scrollbar-button { display: none }`) across `.strip`, `.canvas-box`, `.stage`, `.pane`, `.rbody`, and `.hist-list`.
+
+## v5.8.22 (2026-12-24) — History Anchor & Tray Filter Pill Fix
+- **History Popover Anchor (`studio/js/studio-app.js`, `studio/css/studio.css`)**: Anchored `#historyPopover` directly beneath `#btnHistory` via `getBoundingClientRect()` (clamped cleanly inside the viewport on desktop/tablet) instead of pinning far right across the screen. Kept the bottom sheet on mobile (`<= 767px`) and added `padding: 2px` on `.bar-l`/`.bar-r` so button borders never clip.
+- **Project Photos Filter Pill (`studio/js/studio-canvas.js`, `studio/js/studio-ui.js`, `studio/css/studio.css`)**: Fixed missing purple sliding pill on `#trayFilterBar` (`All / Unused / Used`) by moving the `.sl-pill` calculation directly inside the click handler (previously guarded by out-of-scope `typeof syncSlidingPill`), plus delayed post-layout sync and CSS fallback rule.
+
+## v5.8.21 (2026-12-24) — Hotfix Page Layout Thumbnail Stretch Regression
+- **Studio Layout (`studio/css/studio.css`)**: Scoped `.tpl-btn-main span { width: 100% }` strictly to `.tpl-btn-main .tpl-lbl` and centered `.tpl-btn-main .tpl-svg-wrap` (`width: auto; display: inline-flex; margin: 0 auto`). Fixes the stretched maroon empty space beside every Page Layout SVG preview introduced in `v5.8.18`.
+
 ## v5.8.20 (2026-12-24) — Wave C Photo Culling Audit & Handoff Fixes
 - **Auto-Advance Fallback (`sortir/js/studio-ui.js`)**: Fixed `triggerStatusWithAutoAdvance()` stalling when picking/rejecting a photo that immediately leaves the active filter (e.g., `Undecided` tab). Now cleanly jumps to the next remaining item in both `Loupe` and `Face Focus (Space)`.
 - **ID/EN Localization Sweep (`sortir/index.html`)**: Added missing bilingual translations for **Face Focus (Space)** modal (`#zoomTitle`, `#zoomCloseBtn`, `#zoomPrevBtn`, `#zoomPickBtn`, `#zoomRejectBtn`, `#zoomToggleScale`, face-nav tooltips), scan progress overlay (`#btnCancelScan`, `#loadingSub`, `#batterySaverBadge`), and **Sync Camera Clock** modal title & description.

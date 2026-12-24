@@ -936,6 +936,7 @@
     function syncAllSlidingPills() {
       syncSlidingPill($('#tplFilterBar'), '[data-tcat].pr');
       syncSlidingPill($('#trayFilterBar'), '[data-trf].pr, .btn.pr');
+      setTimeout(() => syncSlidingPill($('#trayFilterBar'), '[data-trf].pr, .btn.pr'), 120);
       syncSlidingPill($('#txtAlignSeg'), '[data-talign].act');
       syncSlidingPill(document.querySelector('.rtabs'), '.rtab.act', { isTab: true });
       syncSlidingPill(document.querySelector('.mob-tabs'), '.btn.pr');

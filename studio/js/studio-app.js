@@ -417,6 +417,24 @@
       const title = $('#histPopTitle');
       if (title) title.textContent = L('Riwayat Perubahan', 'Change History');
       renderHistoryList();
+      const btn = $('#btnHistory');
+      if (btn && window.innerWidth > 767) {
+        const r = btn.getBoundingClientRect();
+        const popW = Math.min(320, window.innerWidth - 24);
+        const top = Math.round(r.bottom + 8);
+        const left = Math.max(12, Math.min(window.innerWidth - popW - 12, Math.round(r.left)));
+        pop.style.top = top + 'px';
+        pop.style.left = left + 'px';
+        pop.style.right = 'auto';
+        pop.style.bottom = 'auto';
+        pop.style.width = popW + 'px';
+      } else {
+        pop.style.top = '';
+        pop.style.left = '';
+        pop.style.right = '';
+        pop.style.bottom = '';
+        pop.style.width = '';
+      }
     }
   }
   function updateUndoUI() {

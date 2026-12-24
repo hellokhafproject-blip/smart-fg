@@ -1188,8 +1188,25 @@
       const btn = e.target.closest('[data-trf]');
       if (!btn) return;
       state.trayFilter = btn.dataset.trf;
+      const bar = $('#trayFilterBar');
       document.querySelectorAll('#trayFilterBar [data-trf]').forEach(b => b.classList.toggle('pr', b === btn));
-      if (typeof syncSlidingPill === 'function') syncSlidingPill($('#trayFilterBar'), '[data-trf].pr, .btn.pr');
+      if (bar) {
+        let pill = bar.querySelector(':scope > .sl-pill');
+        if (!pill) {
+          pill = document.createElement('span');
+          pill.className = 'sl-pill';
+          pill.setAttribute('aria-hidden', 'true');
+          bar.classList.add('sl-pill-host');
+          bar.insertBefore(pill, bar.firstChild);
+        }
+        bar.classList.add('has-sl-pill');
+        const w = btn.offsetWidth, x = btn.offsetLeft;
+        if (w > 0) {
+          pill.style.opacity = '1';
+          pill.style.width = w + 'px';
+          pill.style.transform = `translateX(${x}px)`;
+        }
+      }
       renderTray();
     });
 
