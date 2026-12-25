@@ -1,3 +1,23 @@
+## v6.0.19 (2026-12-25)
+- **Sliding Pill Animation Parity (`Carousel ↔ Magazine` Physics)**: Menyelaraskan ulang `syncSlidingPill()` (`studio/js/studio-ui.js`) dan `.sl-pill` (`studio/css/studio.css`) agar memakai koordinat eksak **`offsetLeft`, `offsetTop`, `offsetWidth`, dan `offsetHeight`** dengan `translate3d(x, y, 0)` + transisi `260ms cubic-bezier(0.22, 1, 0.36, 1)` + *forced reflow* `void pill.offsetWidth` saat mount awal (mencegah animasi melompat dari `0px` atau memanjang melintasi 2 baris).
+- **Single Source of Truth**: Menghapus duplikasi logika inline `#trayFilterBar` di `studio/js/studio-canvas.js` (didelegasikan ke `syncSlidingPill`), menambahkan listener `resize` debounced untuk semua pill aktif, serta mengaktifkan GPU `translate3d(100%, 0, 0)` pada `.set-lang-pill` (`css/app.css`).
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.0.19`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.0.19`.
+
+## v6.0.18 (2026-12-25)
+- **Root-to-Leaf Final Sync**: Menambahkan [`README.md`](./README.md) resmi di root repositori (sebelumnya belum ada) yang mencakup ringkasan arsitektur, jumlah aset terverifikasi (`130` Template, `50` Series, `92` Font `.woff2`, `78` Stiker `.webp`, `12` Bingkai `.webp`), panduan setup `Code.gs.txt`, dan konfigurasi Script Properties.
+- **Knowledge Graph & Docs Cleanup**: Menghapus 2 sisa tag lama (`v5.2.7` & `v5.2.5`) pada `js/ai-assistant.js:234–235` serta menambahkan penanda **Arsip Historis Fitur** di `ARCHITECTURE.md` dan tautan ke `README.md`.
+- **Full Version Alignment**: `APP_VERSION`, `BACKEND_VERSION`, `REQUIRED_BACKEND_VERSION`, `Code.gs.txt` (+ `copyGasCode` identik byte-per-byte), `sw.js` (`smartlog-offline-v6.0.18`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, `sortir/index.html`, `studio/index.html`, `js/app-views-tools.js`, `studio/js/reference-cloner.js`, `studio/js/studio-io.js`, dan `ARCHITECTURE.md` seluruhnya sinkron di `6.0.18`.
+
+## v6.0.17 (2026-12-25)
+- **Balanced Settings > Data & Cloud Grid**: Memindahkan kartu **Kuota Browser & IndexedDB** (`#idbQuotaBox`) keluar dari kolom kiri menjadi kartu *full-width* 4-kolom di bawah grid **Storage & Backups** / **Cloud Connectors** (`align-items: stretch`), menghilangkan area kosong di bawah `App Installation`.
+- **Symmetrical AI & Sync Preferences**: Menata ulang form `Auto-Sync`, `Backup Reminder`, `Time Format`, `AI Response Length`, `AI Timeout`, dan `Clear Asset Cache Only` menjadi grid 2-kolom simetris dengan tinggi tombol sejajar (`40px`) serta kartu toggle **Izinkan Asisten AI membaca ringkasan finansial** yang rapi.
+- **Client Portfolio Gallery Upgrade**: Mendesain ulang manajemen slide menjadi kartu thumbnail `4:3` interaktif dengan preview langsung, badge sumber (`URL` / `Upload` / `Kosong`), input **URL foto HTTPS**, tombol **Upload** dengan kompresi otomatis (`handleImageUpload` max `960px`), hapus foto per slide, validasi URL aman, dan form **Tambah Slide Baru** ber-preview langsung.
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.0.17`), `Code.gs.txt`, `copyGasCode`, dan dokumentasi disinkronkan ke `6.0.17`.
+
+## v6.0.16 (2026-12-25)
+- **CloudSync Log Severity & Timeout Diagnostics (`js/app-sync.js`)**: Menurunkan level log `Sync deferred offline` dari `'er'` (**CRITICAL**) menjadi `'warn'` (**WARN**) karena data tetap aman di antrean offline lokal. Menambahkan pesan alasan timeout eksplisit pada `AbortController.abort(new Error(...))` di `L222` (`Timeout (Xd)`) dan `L853` (`Timeout (6.5d)`) agar tidak lagi menampilkan `signal is aborted without reason`.
+- **Cache Bump**: `APP_VERSION`, `BACKEND_VERSION`, `REQUIRED_BACKEND_VERSION`, `?v=` aset, `sw.js` (`smartlog-offline-v6.0.16`), `AI_OFFLINE_CACHE_NAME`, `ARCHITECTURE.md`, dan seluruh referensi aktif disinkronkan ke `6.0.16`.
+
 ## v6.0.15 (2026-12-25)
 - **AI Default Persona (`auto`)**: Menyelaraskan fallback default `AI_PERSONA` di `Code.gs.txt` (`L1408` & `L1426`, beserta `copyGasCode` di `js/app-events.js`) dari `'tactical_copilot'` menjadi `'auto'` agar seragam dengan frontend.
 - **Gemini Model Priority (`hydrogen` → `helium`)**: Memperbarui default `GEMINI_MODEL` di `Code.gs.txt`, `getActiveAiModel()`, dan rantai fallback `modelChain`/`tryChain` agar memprioritaskan `'gemini-4-hydrogen'` lalu `'gemini-helium'` sebelum `'gemini-3.8-flash'` & `'gemini-3.5-flash-lite'`. Menambahkan `gemini-helium` ke `DEFAULT_AI_MODELS`.

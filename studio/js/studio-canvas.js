@@ -1211,22 +1211,8 @@
       state.trayFilter = btn.dataset.trf;
       const bar = $('#trayFilterBar');
       document.querySelectorAll('#trayFilterBar [data-trf]').forEach(b => b.classList.toggle('pr', b === btn));
-      if (bar) {
-        let pill = bar.querySelector(':scope > .sl-pill');
-        if (!pill) {
-          pill = document.createElement('span');
-          pill.className = 'sl-pill';
-          pill.setAttribute('aria-hidden', 'true');
-          bar.classList.add('sl-pill-host');
-          bar.insertBefore(pill, bar.firstChild);
-        }
-        bar.classList.add('has-sl-pill');
-        const w = btn.offsetWidth, x = btn.offsetLeft;
-        if (w > 0) {
-          pill.style.opacity = '1';
-          pill.style.width = w + 'px';
-          pill.style.transform = `translateX(${x}px)`;
-        }
+      if (bar && window.SmartLogStudioUI && typeof window.SmartLogStudioUI.syncSlidingPill === 'function') {
+        window.SmartLogStudioUI.syncSlidingPill(bar, '[data-trf].pr');
       }
       renderTray();
     });

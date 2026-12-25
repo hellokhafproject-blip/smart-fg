@@ -913,27 +913,42 @@
       container.classList.add('sl-pill-host');
       let pill = container.querySelector(':scope > .sl-pill');
       const act = container.querySelector(activeSel);
-      if (!act || act.offsetWidth <= 0) {
+      if (!act || act.offsetWidth <= 0 || act.offsetHeight <= 0) {
         if (pill) pill.style.opacity = '0';
         return;
       }
+      let isNew = false;
       if (!pill) {
         pill = document.createElement('span');
         pill.className = 'sl-pill no-anim' + (isTab ? ' is-tab' : '');
         pill.setAttribute('aria-hidden', 'true');
         container.insertBefore(pill, container.firstChild);
+        isNew = true;
       }
       container.classList.add('has-sl-pill');
-      const cRect = container.getBoundingClientRect();
-      const aRect = act.getBoundingClientRect();
-      const w = aRect.width || act.offsetWidth;
-      const x = cRect.width > 0 ? (aRect.left - cRect.left - (container.clientLeft || 0) + (container.scrollLeft || 0)) : act.offsetLeft;
+      const w = act.offsetWidth;
+      const h = isTab ? 2.5 : act.offsetHeight;
+      const x = act.offsetLeft;
+      const y = isTab ? Math.max(0, container.clientHeight - 2.5) : act.offsetTop;
       pill.style.opacity = '1';
       pill.style.width = w + 'px';
-      pill.style.transform = `translate3d(${x}px, 0, 0)`;
-      if (pill.classList.contains('no-anim')) {
-        requestAnimationFrame(() => requestAnimationFrame(() => { if (pill) pill.classList.remove('no-anim'); }));
+      pill.style.height = h + 'px';
+      pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      if (isNew) {
+        void pill.offsetWidth;
+        pill.classList.remove('no-anim');
+      } else if (pill.classList.contains('no-anim')) {
+        void pill.offsetWidth;
+        pill.classList.remove('no-anim');
       }
+    }
+    if (!window._slPillResizeBound) {
+      window._slPillResizeBound = true;
+      let _slPillRsz = 0;
+      window.addEventListener('resize', () => {
+        clearTimeout(_slPillRsz);
+        _slPillRsz = setTimeout(() => { try { syncAllSlidingPills(); } catch (_) {} }, 60);
+      });
     }
     function syncAllSlidingPills() {
       syncSlidingPill($('#tplFilterBar'), '[data-tcat].pr');

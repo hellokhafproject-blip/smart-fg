@@ -801,7 +801,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.0.15 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.0.15 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.0.19 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.0.19 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -1409,27 +1409,82 @@ function renderSettings() {
       </div>
       <div class="card">
         <h3>${L('Sinkronisasi, Backup, Format & Asisten AI','Sync, Backup, Format & AI Assistant')}</h3>
-        <div class="g3">
+        <div class="sl-prefs-grid">
           <label>${L('Mode Auto-Sync Cloud','Cloud Auto-Sync Mode')}<select data-cfg="autoSyncMode"><option value="auto" ${(c.autoSyncMode||'auto')==='auto'?'selected':''}>${L('Otomatis','Automatic')}</option><option value="manual" ${c.autoSyncMode==='manual'?'selected':''}>${L('Manual Saja','Manual Only')}</option></select></label>
           <label>${L('Pengingat Backup JSON (Hari)','JSON Backup Reminder (Days)')}<select data-cfg="backupReminderDays"><option value="0" ${(+c.backupReminderDays||0)===0?'selected':''}>${L('Nonaktif','Off')}</option><option value="3" ${(+c.backupReminderDays||0)===3?'selected':''}>3 ${L('Hari','Days')}</option><option value="7" ${(c.backupReminderDays==null?7:+c.backupReminderDays)===7?'selected':''}>7 ${L('Hari','Days')}</option><option value="14" ${(+c.backupReminderDays||0)===14?'selected':''}>14 ${L('Hari','Days')}</option><option value="30" ${(+c.backupReminderDays||0)===30?'selected':''}>30 ${L('Hari','Days')}</option></select></label>
           <label>${L('Format Jam Default','Default Time Format')}<select data-cfg="timeFormat"><option value="24h" ${(c.timeFormat||'24h')==='24h'?'selected':''}>24 Jam (14:30)</option><option value="12h" ${c.timeFormat==='12h'?'selected':''}>12 Jam (2:30 PM)</option></select></label>
           <label>${L('Panjang Jawaban AI','AI Response Length')}<select data-cfg="aiMaxLength"><option value="concise" ${c.aiMaxLength==='concise'?'selected':''}>${L('Ringkas','Concise')}</option><option value="balanced" ${(c.aiMaxLength||'balanced')==='balanced'?'selected':''}>${L('Seimbang','Balanced')}</option><option value="detailed" ${c.aiMaxLength==='detailed'?'selected':''}>${L('Detail','Detailed')}</option></select></label>
           <label>${L('Timeout AI (Detik)','AI Timeout (Seconds)')}<input type="number" min="10" max="60" step="5" data-cfg="aiTimeoutSec" value="${c.aiTimeoutSec != null ? c.aiTimeoutSec : 25}"></label>
-          <div style="display:flex;align-items:end"><button type="button" class="btn sm ghost" style="width:100%" data-a="clearSwCachesOnly">${L('Bersihkan Cache Aset Saja','Clear Asset Cache Only')}</button></div>
+          <label class="sl-prefs-act-lbl">${L('Pemeliharaan Cache Offline','Offline Cache Maintenance')}<button type="button" class="btn sm ghost sl-prefs-cache-btn" data-a="clearSwCachesOnly">${L('Bersihkan Cache Aset Saja','Clear Asset Cache Only')}</button></label>
         </div>
-        <div class="srow" style="margin-top:8px"><span>${L('Izinkan Asisten AI membaca ringkasan finansial','Allow AI Assistant to read financial summaries')}</span><label class="tg"><input type="checkbox" data-cfg-chk-bool="aiAllowFinancial" ${c.aiAllowFinancial !== false ? 'checked' : ''}><i></i></label></div>
-        <small class="mu" style="display:block;margin-top:6px;font-size:11.5px">${L('Tombol "Bersihkan Cache Aset Saja" tidak menghapus proyek klien, draf Studio, maupun data localStorage/IndexedDB Anda.','Clearing asset cache does not delete client projects, Studio drafts, or localStorage/IndexedDB data.')}</small>
+        <div class="sl-prefs-tog-row">
+          <div>
+            <b>${L('Izinkan Asisten AI membaca ringkasan finansial','Allow AI Assistant to read financial summaries')}</b>
+            <small class="mu">${L('Tombol "Bersihkan Cache Aset Saja" tidak menghapus proyek klien, draf Studio, maupun data localStorage/IndexedDB Anda.','Clearing asset cache does not delete client projects, Studio drafts, or localStorage/IndexedDB data.')}</small>
+          </div>
+          <label class="tg"><input type="checkbox" data-cfg-chk-bool="aiAllowFinancial" ${c.aiAllowFinancial !== false ? 'checked' : ''}><i></i></label>
+        </div>
       </div>
       ${renderSopAdminPanel(false)}
-      <div class="card">
-        <h3>${L('Galeri Portofolio Client (Carousel)','Client Portfolio Gallery (Carousel)')} (${(S.portfolio||[]).length})</h3>
-        ${(S.portfolio||[]).map((pf,pi)=>`<div class="srow" style="align-items:flex-start;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><input value="${esc(pf.title)}" data-pf="title:${pi}" style="margin:0;min-height:34px;font-weight:600;flex:1;min-width:140px" placeholder="${L('Judul','Title')}"><span class="bdg s-mu" style="font-size:10.5px">${esc(pf.category)}</span></div><input value="${esc(pf.caption||'')}" data-pf="caption:${pi}" style="margin:0;min-height:32px;font-size:12px" placeholder="${L('Deskripsi singkat / caption...','Short caption...')}"></div><div style="display:flex;gap:4px;align-items:center"><button type="button" class="ib" style="width:30px;height:30px" data-a="pfUp" data-v="${pi}" ${pi===0?'disabled':''} aria-label="${L('Geser Atas','Move Up')}">↑</button><button type="button" class="ib" style="width:30px;height:30px" data-a="pfDown" data-v="${pi}" ${pi===(S.portfolio||[]).length-1?'disabled':''} aria-label="${L('Geser Bawah','Move Down')}">↓</button><button type="button" class="ib" style="width:32px;height:32px" data-a="delPortfolio" data-v="${pi}" aria-label="${L('Hapus','Delete')}">${ic('trash',14)}</button></div></div>`).join('')}
-        <div class="gear-add">
-          <label>${L('Judul Karya','Work Title')}<input id="pf_title" placeholder="${L('Contoh: Prewed Pantai','e.g. Beach Prewed')}"></label>
-          <label>${L('Kategori','Category')}<input id="pf_cat" list="mst_cat_list" placeholder="Wedding / Prewed"></label>
-          <label>${L('Caption Singkat (Opsional)','Short Caption (Optional)')}<input id="pf_cap" placeholder="${L('Cerita singkat sesi...','Short session note...')}"></label>
-          <label>${L('URL Foto (Opsional)','Photo URL (Optional)')}<input type="url" id="pf_img" placeholder="https://..."></label>
-          <button type="button" class="btn sm" data-a="addPortfolio">${ic('plus',14)} ${L('Tambah','Add')}</button>
+      <div class="card pf-mgr-card">
+        <div class="pf-mgr-head">
+          <div>
+            <h3 style="margin:0">${L('Galeri Portofolio Client (Carousel)','Client Portfolio Gallery (Carousel)')} (${(S.portfolio||[]).length})</h3>
+            <small class="mu">${L('Atur slide carousel portal klien. Gunakan link gambar HTTPS atau upload langsung (dikompresi otomatis).','Manage client portal carousel slides. Use an HTTPS image link or upload directly (auto-compressed).')}</small>
+          </div>
+          <span class="bdg s-mu" style="font-size:11px">${(S.portfolio||[]).filter(x=>x && x.img).length} / ${(S.portfolio||[]).length} ${L('Bergambar','With Photo')}</span>
+        </div>
+        <div class="pf-mgr-list">
+          ${(S.portfolio||[]).length ? (S.portfolio||[]).map((pf,pi)=>{
+            const hasImg = !!(pf && pf.img);
+            const isData = hasImg && /^data:image\//i.test(String(pf.img));
+            const srcTag = hasImg ? (isData ? L('Upload','Uploaded') : 'URL') : L('Kosong','No Photo');
+            return `<div class="pf-item-card">
+              <div class="pf-thumb" title="${L('Klik untuk unggah/ganti foto','Click to upload/replace photo')}" style="background:${esc(pf.grad||'linear-gradient(135deg,#2b2d42,#6a47e0)')}">
+                ${hasImg ? `<img src="${esc(pf.img)}" alt="${esc(pf.title||'')}" loading="lazy">` : `<div class="pf-thumb-empty">${ic('img',20)}<span>${L('Upload','Upload')}</span></div>`}
+                <span class="pf-src-bdg">${srcTag}</span>
+                <input type="file" accept="image/*" class="pf-file-inp" data-pf-file="${pi}" aria-label="${L('Upload foto slide','Upload slide photo')}">
+              </div>
+              <div class="pf-fields">
+                <div class="pf-row-top">
+                  <input value="${esc(pf.title||'')}" data-pf="title:${pi}" class="pf-inp-title" placeholder="${L('Judul Karya','Work Title')}">
+                  <input value="${esc(pf.category||'')}" data-pf="category:${pi}" list="mst_cat_list" class="pf-inp-cat" placeholder="${L('Kategori','Category')}">
+                </div>
+                <input value="${esc(pf.caption||'')}" data-pf="caption:${pi}" class="pf-inp-cap" placeholder="${L('Deskripsi singkat / caption...','Short caption...')}">
+                <div class="pf-img-bar">
+                  <input type="url" value="${isData ? '' : esc(pf.img||'')}" data-pf="img:${pi}" class="pf-inp-url" placeholder="${isData ? L('Gambar dari upload lokal (isi URL untuk mengganti)','Local uploaded image (paste URL to replace)') : 'https://...'}">
+                  <label class="btn sm ghost pf-up-btn">${L('Upload','Upload')}<input type="file" accept="image/*" style="display:none" data-pf-file="${pi}"></label>
+                  ${hasImg ? `<button type="button" class="ib pf-clr-btn" data-a="pfImgClear" data-v="${pi}" title="${L('Hapus Gambar','Remove Photo')}" aria-label="${L('Hapus Gambar','Remove Photo')}">${ic('x',13)}</button>` : ''}
+                </div>
+              </div>
+              <div class="pf-acts">
+                <button type="button" class="ib" data-a="pfUp" data-v="${pi}" ${pi===0?'disabled':''} aria-label="${L('Geser Atas','Move Up')}">↑</button>
+                <button type="button" class="ib" data-a="pfDown" data-v="${pi}" ${pi===(S.portfolio||[]).length-1?'disabled':''} aria-label="${L('Geser Bawah','Move Down')}">↓</button>
+                <button type="button" class="ib pf-del-btn" data-a="delPortfolio" data-v="${pi}" aria-label="${L('Hapus','Delete')}">${ic('trash',14)}</button>
+              </div>
+            </div>`;
+          }).join('') : `<div class="pf-empty">${L('Belum ada slide portofolio. Tambahkan karya pertama Anda di bawah ini.','No portfolio slides yet. Add your first work below.')}</div>`}
+        </div>
+        <div class="pf-add-card">
+          <div class="pf-add-title">${L('Tambah Slide Baru','Add New Slide')}</div>
+          <div class="pf-add-grid">
+            <div class="pf-thumb pf-add-prev" id="pf_new_prev" title="${L('Preview / Upload foto baru','Preview / Upload new photo')}">
+              <div class="pf-thumb-empty">${ic('img',20)}<span>${L('Foto','Photo')}</span></div>
+              <input type="file" accept="image/*" class="pf-file-inp" id="pf_new_file" aria-label="${L('Upload foto portofolio baru','Upload new portfolio photo')}">
+            </div>
+            <div class="pf-fields">
+              <div class="pf-row-top">
+                <input id="pf_title" placeholder="${L('Judul Karya (mis. Prewed Pantai)','Work Title (e.g. Beach Prewed)')}">
+                <input id="pf_cat" list="mst_cat_list" placeholder="${L('Kategori (Wedding / Prewed)','Category (Wedding / Prewed)')}">
+              </div>
+              <input id="pf_cap" placeholder="${L('Caption singkat (opsional)...','Short caption (optional)...')}">
+              <div class="pf-img-bar">
+                <input type="url" id="pf_img" placeholder="${L('Tempel URL foto https://... atau klik Upload','Paste photo URL https://... or click Upload')}">
+                <label class="btn sm ghost pf-up-btn">${L('Upload','Upload')}<input type="file" accept="image/*" style="display:none" id="pf_new_file_btn"></label>
+                <button type="button" class="btn sm pf-add-submit" data-a="addPortfolio">${ic('plus',14)} ${L('Tambah','Add')}</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>`;
   } else if (SET_TAB === 'pricing') {
@@ -1750,7 +1805,7 @@ function renderSettings() {
     const quotaColor = quotaPct >= 85 ? 'var(--er)' : (quotaPct > 70 ? 'var(--wn)' : 'var(--ac)');
     const dupCount = S.jobs.length - new Set((S.jobs||[]).map(j=>String(j?.title||'').toLowerCase()+String(j?.eventDate||''))).size;
     panel = `<div class="guide-box"><b>${L('Kelola Data, Backup & Diagnostik Cloud:','Data Management, Backup & Cloud Diagnostics:')}</b> ${L('Cadangkan data lokal (JSON/CSV/Excel), hubungkan Google Apps Script untuk sinkronisasi otomatis, dan pantau kesehatan 7 lapisan sistem.','Back up local data (JSON/CSV/Excel), connect Google Apps Script for auto-sync, and monitor 7-layer system health.')}</div>
-      <div class="cols-eq set-data-grid" style="gap:14px;align-items:start">
+      <div class="cols-eq set-data-grid" style="gap:14px">
         <div class="card set-backup-card" style="margin:0">
           <h3>${L('Penyimpanan & Backup','Storage & Backups')} ${hp('cloudSync')}</h3>
           <div class="pv" style="margin-bottom:6px">${L('Terpakai','Used')}: <b>${usedMb} MB / 5 MB (${quotaPct}%)</b> <span class="mu" style="font-size:11px">(${usedKb} KB)</span> · Job: <b>${S.jobs.length}</b> · Trash: <b>${S.trash.length}</b> · ${L('Duplikat','Duplicates')}: <b>${dupCount}</b>
@@ -1790,32 +1845,6 @@ function renderSettings() {
             </div>
             <button type="button" class="btn sm ghost" data-a="runArchiveOldRecords">${L('Arsipkan','Archive')}</button>
           </div>` : ''}
-          <div id="idbQuotaBox" class="sl-quota-card">
-            <div class="sl-quota-head">
-              <div class="sl-quota-title-wrap">
-                <div class="sl-quota-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg></div>
-                <div>
-                  <div class="sl-quota-title">
-                    <b>${L('Kuota Browser & IndexedDB','Browser Quota & IndexedDB')}</b>
-                    <span id="idbQuotaPill" class="sl-quota-pill">${L('Sehat','Healthy')}</span>
-                  </div>
-                  <div class="sl-quota-sub">${L('Pantau ruang offline, cache foto & draf lokal Anda','Monitor offline assets, photo caches & local drafts')}</div>
-                </div>
-              </div>
-              <button type="button" class="btn sm ghost sl-quota-refresh" data-a="refreshIdbQuota"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> ${L('Hitung Ulang','Recalculate')}</button>
-            </div>
-            <div id="idbQuotaBody" class="mu">${L('Memeriksa kapasitas penyimpanan IndexedDB...','Checking IndexedDB storage capacity...')}</div>
-            <div class="sl-stor-actions">
-              <button type="button" class="sl-stor-act-btn" data-a="pruneSortirDb">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                <span><b>${L('Bersihkan Sortir Lama','Prune Old Sortir')}</b><small>${L('Sisakan 3 sesi terbaru','Keep 3 latest sessions')}</small></span>
-              </button>
-              <button type="button" class="sl-stor-act-btn" data-a="pruneStudioDb">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-                <span><b>${L('Bersihkan Draf Studio','Prune Studio Drafts')}</b><small>${L('Sisakan 2 draf terbaru','Keep 2 latest drafts')}</small></span>
-              </button>
-            </div>
-          </div>
         </div>
         <div class="card" style="margin:0">
           <h3>${L('Konektor Cloud (Apps Script & Webhook)','Cloud Connectors (Apps Script & Webhook)')} ${hp('syncConflict')}</h3>
@@ -1900,6 +1929,32 @@ function renderSettings() {
             : `<div class="pv" style="font-size:12px;margin:0">${L('<b>Safari iOS / iPadOS:</b> Ketuk ikon <b>Share</b> (kotak panah ke atas) → pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.','<b>Safari iOS / iPadOS:</b> Tap <b>Share</b> icon → choose <b>Add to Home Screen</b>.')}</div>`}
         </div>
       </div>
+          <div id="idbQuotaBox" class="sl-quota-card sl-quota-full">
+            <div class="sl-quota-head">
+              <div class="sl-quota-title-wrap">
+                <div class="sl-quota-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg></div>
+                <div>
+                  <div class="sl-quota-title">
+                    <b>${L('Kuota Browser & IndexedDB','Browser Quota & IndexedDB')}</b>
+                    <span id="idbQuotaPill" class="sl-quota-pill">${L('Sehat','Healthy')}</span>
+                  </div>
+                  <div class="sl-quota-sub">${L('Pantau ruang offline, cache foto & draf lokal Anda','Monitor offline assets, photo caches & local drafts')}</div>
+                </div>
+              </div>
+              <button type="button" class="btn sm ghost sl-quota-refresh" data-a="refreshIdbQuota"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> ${L('Hitung Ulang','Recalculate')}</button>
+            </div>
+            <div id="idbQuotaBody" class="mu">${L('Memeriksa kapasitas penyimpanan IndexedDB...','Checking IndexedDB storage capacity...')}</div>
+            <div class="sl-stor-actions">
+              <button type="button" class="sl-stor-act-btn" data-a="pruneSortirDb">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <span><b>${L('Bersihkan Sortir Lama','Prune Old Sortir')}</b><small>${L('Sisakan 3 sesi terbaru','Keep 3 latest sessions')}</small></span>
+              </button>
+              <button type="button" class="sl-stor-act-btn" data-a="pruneStudioDb">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                <span><b>${L('Bersihkan Draf Studio','Prune Studio Drafts')}</b><small>${L('Sisakan 2 draf terbaru','Keep 2 latest drafts')}</small></span>
+              </button>
+            </div>
+          </div>
       <div class="card" id="diagCard">
         <div class="diag-head">
           <div>

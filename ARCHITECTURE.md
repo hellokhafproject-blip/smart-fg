@@ -1,6 +1,6 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `6.0.15`
+* **App Version**: `6.0.19`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-fg/`)
 
@@ -8,7 +8,9 @@
 
 * **RBAC Model**: 2-Role Architecture (**Owner** & **Client**) — Crew role removed to maximize core stability, bundle efficiency, and cross-device performance.
 
-* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v6.0.15`.
+* **Overview & Panduan Singkat**: Lihat [`README.md`](./README.md) untuk ringkasan fitur, aset, dan panduan setup.
+
+* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v6.0.19`.
 
 ## 1. File Inventory (Current Production Set)
 
@@ -20,7 +22,7 @@
 | `assets/icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png` | Physical PNG PWA icons (`KHAF PROJECT` logo on `#121216`; terpisah `any` 78% & `maskable` 62% safe-zone) | 8.3 KB, 25.5 KB, 6.5 KB, 20.6 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 160 lines (\~9.7 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 196 lines (\~11.5 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v6.0.15` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, `./studio/*`, & maskable KHAF icons; **must remain at root** on GitHub Pages due to SW scope rules) | 167 lines |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v6.0.19` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, `./studio/*`, & maskable KHAF icons; **must remain at root** on GitHub Pages due to SW scope rules) | 167 lines |
 | `js/storage-meter.js` | Monitor kuota `localStorage` & `IndexedDB` (`SmartLogStorageMeter`) dengan peringatan kapasitas & pembersihan cache aman | 549 lines (~19.8 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`), `getProfile()`/`getTier()`, `data-device-tier`, `data-input-mode`, `data-viewport`, & `data-low-spec` | 244 lines (\~7.5 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
@@ -193,7 +195,7 @@
 
 * **PWA & Halaman Fallback**:
 
-  * `sw.js` (`smartlog-offline-v6.0.15`), `manifest.json`, `404.html` (resolusi path dinamis + `Previous Page`), dan `offline.html` (cek status live + `tryReconnect()` + bypass `?offline=1`).
+  * `sw.js` (`smartlog-offline-v6.0.19`), `manifest.json`, `404.html` (resolusi path dinamis + `Previous Page`), dan `offline.html` (cek status live + `tryReconnect()` + bypass `?offline=1`).
 
 ## 9. Design System, UI/UX & Motion Spec
 
@@ -346,7 +348,10 @@ Bagian ini memetakan secara menyeluruh bagaimana **setiap aksi pengguna (`A`)** 
 Seluruh catatan rilis kronologis (`v2.5.0` – `v4.6.1`) telah dipisahkan ke [`CHANGELOG.md`](./CHANGELOG.md) agar dokumen arsitektur ini tetap ringkas dan optimal dibaca secara utuh.
 
 
-## Sinkronisasi ID/EN Lintas Modul (`v5.7.10`)
+## Arsip Historis Fitur (Catatan Rilis Sebelumnya)
+> Bagian di bawah ini mendokumentasikan arsitektur saat fitur pertama kali dirilis (`v5.7.10–v6.0.14`). Versi aktif berjalan selalu mengacu pada header dokumen (`v6.0.19`).
+
+### Sinkronisasi ID/EN Lintas Modul (`v5.7.10`)
 - **`js/app-events.js`**: `toggleLang` kini ikut menyinkronkan `SL_STUDIO_BRAND.lang` di `localStorage`; baik `toggleLang` maupun `setLang` memperbarui `document.documentElement.lang` serta memancarkan event kustom `smartfg:langchange`.
 - **`studio/index.html` & `studio/js/studio-app.js`**: `applyLanguage()` kini memproses `data-i18n-title-id/en`, `data-i18n-ph-id/en`, dan `data-i18n-aria-id/en`; 27 elemen statis/modal Studio Layout (termasuk tooltip Guides/Safe Zone/Trim/Ref Cloner, opsi kualitas AI Cutout, Lock Page, modal Strip Preview, dan modal Koreksi Kuas Cutout AI) kini tersinkron penuh ID/EN. Toast error `'Gagal impor PNG.'` dibungkus `L(...)`.
 - **`js/ai-assistant.js`**: Seluruh cabang **Owner Mode** (`compact1p`, `tone_toggle`, `profit_target`, `pricing_discount`, `audit_time_cost`, `billing_schedule`, `client_comm`, `sop_status`, `promo_sales`, `sync_storage`, `studio_export`, `client_packages`, `app_overview`, dan respons default) serta baris kuota Client Mode kini bilingual penuh mengikuti `S.lang`.
@@ -393,12 +398,12 @@ Seluruh catatan rilis kronologis (`v2.5.0` – `v4.6.1`) telah dipisahkan ke [`C
 - **Photo Culling (`sortir/index.html`, `sortir/js/studio-ui.js`)**: Penambahan indikator **sliding active pill** `#ftPill` pada `#filterTabs` (selaras dengan animasi `Carousel ↔ Magazine` & `Grid ↔ Loupe`, menghormati `prefers-reduced-motion: reduce`), serta penyelarasan breakpoint tablet `768–1023px` & `1024–1199px` (`.topbar`, `.toolbar`, tinggi seragam `36px`, `.loupe-film-item` `64×48px`, `.compare-grid` 2 kolom, dan dialog `max-height: 86dvh`).
 
 ## Sinkronisasi Menyeluruh & Audit Versi (`v6.0.13`)
-- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `6.0.13`, Backend: `BACKEND_VERSION = '6.0.13'`, Service Worker: `smartlog-offline-v6.0.15`).
+- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `6.0.13`, Backend: `BACKEND_VERSION = '6.0.13'`, Service Worker: `smartlog-offline-v6.0.19`).
 - **Backend `Code.gs.txt` & `copyGasCode`**: `BACKEND_VERSION`, `appKnowledgeGraph`, dan `ethicsAndMatrix` diperbarui dari `v6.0.1`/`v6.0.9` ke `v6.0.13` (identik byte-per-byte di `js/app-events.js`), mencakup dukungan live model discovery AI Studio (`LIST_MODELS`) dan mode persona `auto` adaptif.
 - **UI & Diagnostics**: Prompt pintasan Smart Assistant (`js/app-views-tools.js:803`) disinkronkan ke `v6.0.13`, badge error runtime (`js/app-views-tools.js:1157`) diubah menjadi dinamis `v${APP_VERSION}`, serta komentar versi internal pada `sortir/index.html` diselaraskan ke `v6.0.13`.
 
-## Sinkronisasi Fungsional, Asset & Runtime (`v6.0.15`)
-- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `6.0.15`, Backend: `BACKEND_VERSION = '6.0.15'`, `REQUIRED_BACKEND_VERSION = '6.0.15'`, Service Worker: `smartlog-offline-v6.0.15`).
+## Sinkronisasi Fungsional, Asset & Runtime (`v6.0.19`)
+- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `6.0.19`, Backend: `BACKEND_VERSION = '6.0.19'`, `REQUIRED_BACKEND_VERSION = '6.0.19'`, Service Worker: `smartlog-offline-v6.0.19`).
 - **Perbaikan Migrasi Model Gemini**: Menghapus `'gemini-3.5-flash-lite'` dari daftar migrasi legacy di `index.html:583` agar tidak tertimpa ke `gemini-3.8-flash` saat reload.
-- **Knowledge Graph Offline (`js/ai-assistant.js`)**: `DEFAULT_APP_VER`, `KNOWLEDGE_GRAPH.version`, dan metrik Studio disinkronkan ke `v6.0.15` (**130 Template**, **50 Series Presets**, **92 Font `.woff2`**, **78 Stiker `.webp`**, **12 Bingkai `.webp`** sesuai jumlah aktual file di disk).
-- **Versi Modul & Backend**: `studio/js/reference-cloner.js`, `studio/js/studio-io.js`, `Code.gs.txt` (beserta `copyGasCode` di `js/app-events.js`, tanpa sisa tag `v5.8.1`/`v5.5.8`) semuanya berada di `6.0.15`.
+- **Knowledge Graph Offline (`js/ai-assistant.js`)**: `DEFAULT_APP_VER`, `KNOWLEDGE_GRAPH.version`, dan metrik Studio disinkronkan ke `v6.0.19` (**130 Template**, **50 Series Presets**, **92 Font `.woff2`**, **78 Stiker `.webp`**, **12 Bingkai `.webp`** sesuai jumlah aktual file di disk).
+- **Versi Modul & Backend**: `studio/js/reference-cloner.js`, `studio/js/studio-io.js`, `Code.gs.txt` (beserta `copyGasCode` di `js/app-events.js`, tanpa sisa tag `v5.8.1`/`v5.5.8`) semuanya berada di `6.0.19`.

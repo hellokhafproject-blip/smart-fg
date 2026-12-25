@@ -1,13 +1,13 @@
 /**
  * js/ai-assistant.js
- * Smart Assistant Engine v6.0.15 — Fuzzy Typo Normalizer, Multi-Intent Parser,
- * Full-Spectrum Knowledge Graph (v6.0.15 + Photography Business),
+ * Smart Assistant Engine v6.0.19 — Fuzzy Typo Normalizer, Multi-Intent Parser,
+ * Full-Spectrum Knowledge Graph (v6.0.19 + Photography Business),
  * Autonomous Diagnostic Engine & Strict RBAC Firewall (Owner vs Client).
  */
 (function (global) {
   'use strict';
 
-  const DEFAULT_APP_VER = '6.0.15';
+  const DEFAULT_APP_VER = '6.0.19';
 
   // ==================== 1. FUZZY TYPO NORMALIZER ====================
   const ABBR_MAP = {
@@ -165,9 +165,9 @@
     };
   }
 
-  // ==================== 2. FULL-SPECTRUM KNOWLEDGE GRAPH (v6.0.15) ====================
+  // ==================== 2. FULL-SPECTRUM KNOWLEDGE GRAPH (v6.0.19) ====================
   const KNOWLEDGE_GRAPH = {
-    version: 'v6.0.15',
+    version: 'v6.0.19',
     coreSpa: {
       title: 'Core SPA (13 Rute & RBAC)',
       points: [
@@ -209,7 +209,7 @@
       ]
     },
     studioLayout: {
-      title: 'Studio Layout (`v6.0.15`) — Carousel & Magazine',
+      title: 'Studio Layout (`v6.0.19`) — Carousel & Magazine',
       points: [
         '**130 Template** adaptif (*Gutter-Safe* & *Panoramic* dengan penanda `isPanoramic: true` — termasuk 11 spread lintas lipatan yang sudah ditandai penuh).',
         '**50 Series Presets 10-Slide** untuk merangkai satu cerita utuh dalam 1 klik tanpa merusak rasio foto.',
@@ -231,12 +231,12 @@
       points: [
         '**78 Stiker/Ornamen `.webp`** terkurasi (Wax Seals, Minimal Tapes, Baroque/Gold Corners, Dark Envelopes, Analog Film, Line-Art) — seluruh 6 stiker legacy mati sudah dibersihkan.',
         '**12 Bingkai Baroque/Oval/PRESS Terkalibrasi** dengan rasio aspek (`asp`) eksak dari piksel asli `.webp` (`0.6132–1.0512`, bebas lompatan rasio 23–64%) dan *inner-hole bleed* presisi.',
-        '**Geometri Bentuk Presisi (`v5.2.7`)**: `Arch` memakai kurva elips sejati agar tidak meluber di slot landscape; `Stamp` simetris proporsional ke `min(w, h)`; `Torn` mulus tanpa lompatan sudut; serta `hairline`/`double_rule`/`matte`/`overlapInset` mengikuti kontur bentuk aktif.',
-        '**Theme Palette (`v5.2.5`)**: grid 2 kolom kompak dengan *trio color chip* (`bg` + `text` + `accent`), baris warna kustom 1 baris dengan **Eyedropper / Pipet** warna langsung dari kanvas.'
+        '**Geometri Bentuk Presisi**: `Arch` memakai kurva elips sejati agar tidak meluber di slot landscape; `Stamp` simetris proporsional ke `min(w, h)`; `Torn` mulus tanpa lompatan sudut; serta `hairline`/`double_rule`/`matte`/`overlapInset` mengikuti kontur bentuk aktif.',
+        '**Theme Palette**: grid 2 kolom kompak dengan *trio color chip* (`bg` + `text` + `accent`), baris warna kustom 1 baris dengan **Eyedropper / Pipet** warna langsung dari kanvas.'
       ]
     },
     studioExport: {
-      title: 'Pipeline Ekspor (`v6.0.15`) — WA Proofing, Print & PSD',
+      title: 'Pipeline Ekspor (`v6.0.19`) — WA Proofing, Print & PSD',
       points: [
         '**Proofing Watermark PDF**: ekspor pratinjau ber-watermark aman untuk dikirim ke **WhatsApp klien** sebelum pelunasan.',
         '**Panorama Split**: memotong kanvas *carousel* panjang menjadi slide-slide mulus siap unggah Instagram.',
@@ -272,7 +272,7 @@
     { id: 'studio_export',    ownerOnly: false, keys: ['ekspor', 'pdf', 'psd', 'zip', 'dpi', 'split', 'proofing', 'watermark', 'panorama', 'cetak'] },
     { id: 'photo_business',   ownerOnly: true,  keys: ['bisnis', 'fotografi', 'burnout', 'workflow', 'portofolio', 'branding', 'alur', 'susah'] },
     { id: 'client_packages',  ownerOnly: false, keys: ['paket', 'pricelist', 'katalog', 'layanan', 'harga'] },
-    { id: 'app_overview',     ownerOnly: false, keys: ['fitur', 'menu', 'rute', 'arsitektur', 'versi', 'bantuan', 'panduan', '6.0.15'] }
+    { id: 'app_overview',     ownerOnly: false, keys: ['fitur', 'menu', 'rute', 'arsitektur', 'versi', 'bantuan', 'panduan', '6.0.19'] }
   ];
 
   function detectIntents(normInfo) {

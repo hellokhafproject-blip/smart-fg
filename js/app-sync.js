@@ -219,7 +219,7 @@
         setTopHairline(true);
         try {
           for (let attempt = 1; attempt <= retries; attempt++) {
-            const ctrl = new AbortController(), tmr = setTimeout(() => ctrl.abort(), timeoutMs);
+            const ctrl = new AbortController(), tmr = setTimeout(() => ctrl.abort(new Error(`Timeout (${Math.round(timeoutMs / 1000)}d)`)), timeoutMs);
             try { const res = await fetch(url, { ...opts, signal: ctrl.signal }); clearTimeout(tmr); return res; }
             catch (err) {
               clearTimeout(tmr);
@@ -693,7 +693,7 @@
             ctx.CONN_STATE = 'online';
           } catch (e) {
             ctx.CONN_STATE = navigator.onLine ? 'online' : 'offline';
-            logDiag('er', 'CloudSync', 'Sync deferred offline');
+            logDiag('warn', 'CloudSync', 'Sync deferred offline');
           } finally {
             this.busy = false;
             this._flushPromise = null;
@@ -814,7 +814,7 @@
       return true;
     };
 
-    const REQUIRED_BACKEND_VERSION = '6.0.15';
+    const REQUIRED_BACKEND_VERSION = '6.0.19';
     const cmpVer = (a, b) => {
       const pa = String(a || '').split('.').map(n => parseInt(n, 10) || 0);
       const pb = String(b || '').split('.').map(n => parseInt(n, 10) || 0);
@@ -850,7 +850,7 @@
       if (ctx.V === 'catat' || (pm && !pm.hidden) || (cm && !cm.hidden)) return;
       CloudAdapter._polling = true;
       try {
-        const ctrl = new AbortController(), tmr = setTimeout(() => ctrl.abort(), 6500);
+        const ctrl = new AbortController(), tmr = setTimeout(() => ctrl.abort(new Error('Timeout (6.5d)')), 6500);
         const res = await fetch(S.cfg.gasUrl, {
           method: 'POST', signal: ctrl.signal,
           body: JSON.stringify({ action: 'sync_check', appToken: S.cfg.appToken || '' })
