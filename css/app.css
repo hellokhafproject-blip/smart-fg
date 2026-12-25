@@ -2275,7 +2275,7 @@ html[data-low-spec="1"] #mobile-nav-scrim {
 
 /* === v6.0.17 Balanced Settings Grids & Portfolio Gallery Manager === */
 .set-data-grid > .card { display: flex; flex-direction: column; height: 100%; }
-@media (min-width: 960px) { .set-backup-card #dataBox { flex: 1 1 140px; height: auto !important; min-height: 120px; max-height: 480px; } .set-backup-card > .sl-archive-row { margin-top: auto; } }
+@media (min-width: 960px) { .set-backup-card #dataBox { flex: 0 0 auto; height: 112px; min-height: 96px; max-height: 320px; } .set-backup-card > .sl-archive-row { margin-top: auto; } }
 .sl-quota-full { margin: 14px 0 14px; padding: 16px 18px; }
 @media (min-width: 960px) {
   .sl-quota-full .sl-stor-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -2453,3 +2453,23 @@ html[data-low-spec="1"] #mobile-nav-scrim {
   .calc-stepper { align-self: flex-start; }
   .calc-price-hero { font-size: 27px; }
 }
+
+/* === v6.1.6 Settings Data & Cloud Balanced 2+1 Card Layout === */
+.set-install-box { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--ln); }
+.set-ai-card { padding: 18px; }
+.set-ai-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.ai-cfg-lbl-row { min-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ai-cfg-grid { align-items: stretch; }
+.ai-cfg-col { display: flex; flex-direction: column; gap: 6px; }
+.ai-cfg-col > .ai-persona-hint { flex: 1 1 auto; }
+@media (max-width: 639px) {
+  .set-ai-head .btn { width: 100%; justify-content: center; }
+}
+
+/* === v6.1.7 Client Portfolio Gallery — 2D Drag Handle & FLIP States === */
+.pf-drag-handle { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--mu); display: grid; place-items: center; cursor: grab; touch-action: none; user-select: none; padding: 0; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.pf-drag-handle:hover { background: color-mix(in srgb, var(--tx) 6%, transparent); color: var(--tx); border-color: color-mix(in srgb, var(--ln) 80%, transparent); }
+.pf-drag-handle:active { cursor: grabbing; color: var(--pr); }
+.pf-grid.is-pf-sorting { user-select: none; -webkit-user-select: none; }
+.pf-card.is-dragging { position: relative; z-index: 40; border-color: var(--pr) !important; box-shadow: 0 18px 40px rgba(0, 0, 0, .36); will-change: transform; }
+.pf-card.is-dragging .pf-drag-handle { cursor: grabbing; color: var(--pr); background: color-mix(in srgb, var(--pr) 14%, transparent); }

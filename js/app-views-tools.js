@@ -801,7 +801,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.1.5 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.1.5 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.1.7 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.1.7 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -1458,7 +1458,7 @@ function renderSettings() {
         <div class="pf-mgr-head">
           <div>
             <h3 style="margin:0">${L('Galeri Portofolio Client','Client Portfolio Gallery')}</h3>
-            <small class="mu">${L('Klik gambar untuk mengganti foto, atau tempel URL HTTPS. Urutan otomatis tersinkron ke carousel portal klien.','Click any cover to replace photo, or paste an HTTPS URL. Order syncs directly to the client carousel.')}</small>
+            <small class="mu">${L('Seret ikon ⋮⋮ bebas ke segala arah untuk mengurutkan, atau klik cover untuk ganti foto. Urutan tersinkron ke carousel klien.','Drag the ⋮⋮ handle freely in any direction to reorder, or click a cover to replace it. Order syncs to the client carousel.')}</small>
           </div>
           <span class="pf-count-pill">${(S.portfolio||[]).length} ${L('slide','slides')}</span>
         </div>
@@ -1466,7 +1466,7 @@ function renderSettings() {
           ${(S.portfolio||[]).map((pf,pi)=>{
             const hasImg = !!(pf && pf.img);
             const isData = hasImg && /^data:image\//i.test(String(pf.img));
-            return `<article class="pf-card">
+            return `<article class="pf-card" data-pf-idx="${pi}">
               <div class="pf-cover ${hasImg?'has-img':''}" title="${L('Klik untuk unggah foto','Click to upload photo')}">
                 ${hasImg ? `<img src="${esc(pf.img)}" alt="${esc(pf.title||'')}" loading="lazy">` : `<div class="pf-cover-empty">${ic('img',22)}<span>${L('Pilih Foto','Add Cover')}</span></div>`}
                 <div class="pf-cover-ov">
@@ -1483,6 +1483,7 @@ function renderSettings() {
                 <input value="${esc(pf.caption||'')}" data-pf="caption:${pi}" class="pf-inline-cap" placeholder="${L('Deskripsi singkat...','Short caption...')}">
               </div>
               <div class="pf-foot">
+                <button type="button" class="pf-drag-handle" data-pf-drag="${pi}" title="${L('Seret bebas untuk ubah urutan','Drag freely to reorder')}" aria-label="${L('Seret untuk ubah urutan','Drag to reorder')}"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg></button>
                 <input type="url" value="${isData ? '' : esc(pf.img||'')}" data-pf="img:${pi}" class="pf-url-quiet" placeholder="${isData ? L('Tersimpan lokal (tempel URL untuk ganti)','Uploaded locally (paste URL to swap)') : 'https://...'}">
                 <div class="pf-foot-acts">
                   <button type="button" class="pf-icon-btn" data-a="pfUp" data-v="${pi}" ${pi===0?'disabled':''} aria-label="${L('Geser Kiri/Atas','Move Earlier')}">‹</button>
@@ -1900,8 +1901,19 @@ function renderSettings() {
             <button type="button" class="btn sm ghost" data-a="copyGasCode">${L('Salin Code.gs','Copy Code.gs')}</button>
             ${c.gasUrl ? `<button type="button" class="btn sm ghost" data-a="copyPairUrl">${L('Salin Link Pairing','Copy Pairing Link')}</button>` : ''}
           </div>
-          <hr style="border:0;border-top:1px solid var(--ln);margin:14px 0">
-          <h4 style="margin:0 0 8px;font-size:14px">${L('Konfigurasi Gemini AI (Tersinkron ke Backend)','Gemini AI Config (Synced to Backend)')}</h4>
+          <div class="set-install-box">
+            <h4 style="margin:0 0 6px;font-size:13.5px">${L('Instalasi Aplikasi (Mobile & Tablet)','App Installation (Mobile & Tablet)')}</h4>
+            ${DEFERRED_INSTALL_PROMPT
+              ? `<button type="button" class="btn sm" style="width:100%;justify-content:center" data-a="installPwaApp">${ic('dl',14)} ${L('Install Smart FG App','Install Smart FG App')}</button>`
+              : `<div class="pv" style="font-size:12px;margin:0">${L('<b>Safari iOS / iPadOS:</b> Ketuk ikon <b>Share</b> (kotak panah ke atas) → pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.','<b>Safari iOS / iPadOS:</b> Tap <b>Share</b> icon → choose <b>Add to Home Screen</b>.')}</div>`}
+          </div>
+        </div>
+      </div>
+      <div class="card set-ai-card" style="margin:14px 0 0">
+        <div class="set-ai-head">
+          <h3 style="margin:0">${L('Konfigurasi Gemini AI (Tersinkron ke Backend)','Gemini AI Config (Synced to Backend)')}</h3>
+          <button type="button" class="btn sm" data-a="saveAiConfig">${L('Simpan Konfigurasi AI ke Backend','Save AI Config to Backend')}</button>
+        </div>
           <label>Gemini API Key
             <div class="pin-wrap" style="width:100%;margin-top:4px">
               <input id="cfgGemKeyInp" type="password" data-cfg="geminiKey" value="${esc(c.geminiKey||'')}" placeholder="AIzaSy..." style="width:100%;margin:0">
@@ -1935,24 +1947,17 @@ function renderSettings() {
             </div>
           </div>
           ${c.geminiModel==='custom'?`<label>${L('Kode Model Custom','Custom Model ID')}<input data-cfg="geminiCustomModel" value="${esc(c.geminiCustomModel||'')}" placeholder="e.g. gemini-4-hydrogen"></label>`:''}
-          <button type="button" class="btn sm" style="margin-top:8px" data-a="saveAiConfig">${L('Simpan Konfigurasi AI ke Backend','Save AI Config to Backend')}</button>
-          <details style="margin-top:10px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px">
-            <summary style="cursor:pointer;font-size:13px;font-weight:700">${L('Editor AI_System_Prompt (Google Sheets)','AI_System_Prompt Editor (Google Sheets)')}</summary>
-            <div style="margin-top:8px">
-              <label style="font-size:12px">${L('Instruksi Utama (System_Instruction)','System Instruction')}<textarea id="aiPromptSysInp" data-cfg="aiPromptSys" rows="3" placeholder="${L('Kosongkan atau muat dari Sheets...','Leave empty or load from Sheets...')}">${esc(c.aiPromptSys||'')}</textarea></label>
-              <label style="font-size:12px;margin-top:6px">${L('Catatan Tambahan (Catatan_Tambahan)','Additional Notes')}<textarea id="aiPromptExtraInp" data-cfg="aiPromptExtra" rows="2" placeholder="${L('Contoh: Selalu tawarkan opsi DP 30-50%...','e.g. Always offer 30-50% deposit...')}">${esc(c.aiPromptExtra||'')}</textarea></label>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-                <button type="button" class="btn sm ghost" data-a="loadPromptSheet">${L('Muat dari Sheets','Load from Sheets')}</button>
-                <button type="button" class="btn sm" data-a="savePromptSheet">${L('Simpan Prompt ke Sheets','Save Prompt to Sheets')}</button>
-              </div>
+        <details style="margin-top:12px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--p2)">
+          <summary style="cursor:pointer;font-size:13px;font-weight:700">${L('Editor AI_System_Prompt (Google Sheets)','AI_System_Prompt Editor (Google Sheets)')}</summary>
+          <div style="margin-top:8px">
+            <label style="font-size:12px">${L('Instruksi Utama (System_Instruction)','System Instruction')}<textarea id="aiPromptSysInp" data-cfg="aiPromptSys" rows="3" placeholder="${L('Kosongkan atau muat dari Sheets...','Leave empty or load from Sheets...')}">${esc(c.aiPromptSys||'')}</textarea></label>
+            <label style="font-size:12px;margin-top:6px">${L('Catatan Tambahan (Catatan_Tambahan)','Additional Notes')}<textarea id="aiPromptExtraInp" data-cfg="aiPromptExtra" rows="2" placeholder="${L('Contoh: Selalu tawarkan opsi DP 30-50%...','e.g. Always offer 30-50% deposit...')}">${esc(c.aiPromptExtra||'')}</textarea></label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button type="button" class="btn sm ghost" data-a="loadPromptSheet">${L('Muat dari Sheets','Load from Sheets')}</button>
+              <button type="button" class="btn sm" data-a="savePromptSheet">${L('Simpan Prompt ke Sheets','Save Prompt to Sheets')}</button>
             </div>
-          </details>
-          <hr style="border:0;border-top:1px solid var(--ln);margin:14px 0">
-          <h4 style="margin:0 0 6px;font-size:14px">${L('Instalasi Aplikasi (Mobile & Tablet)','App Installation (Mobile & Tablet)')}</h4>
-          ${DEFERRED_INSTALL_PROMPT
-            ? `<button type="button" class="btn sm" data-a="installPwaApp">${ic('dl',14)} ${L('Install Smart FG App','Install Smart FG App')}</button>`
-            : `<div class="pv" style="font-size:12px;margin:0">${L('<b>Safari iOS / iPadOS:</b> Ketuk ikon <b>Share</b> (kotak panah ke atas) → pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.','<b>Safari iOS / iPadOS:</b> Tap <b>Share</b> icon → choose <b>Add to Home Screen</b>.')}</div>`}
-        </div>
+          </div>
+        </details>
       </div>
           <div id="idbQuotaBox" class="sl-quota-card sl-quota-full">
             <div class="sl-quota-head">
