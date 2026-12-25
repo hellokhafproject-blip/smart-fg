@@ -238,10 +238,14 @@ function defaultState() {
     ],
     seeded:false, jobs:[], invoices:[], trash:[], logs:[], notifs:[], tasks:[], bookings:[], syncQueue:[], diagLogs:[], freelancerRates:{},
     portfolio:[
-      {id:'pf1',category:'Wedding',title:'Akad & Resepsi Intimate',caption:'Dokumentasi penuh momen sakral dengan tone hangat sinematik.',img:'',grad:'linear-gradient(135deg,#3b1d5e,#8a4baf)'},
-      {id:'pf2',category:'Lamaran & Prewed',title:'Golden Hour Outdoor',caption:'Sesi prewedding santai di alam terbuka dengan arahan pose natural.',img:'',grad:'linear-gradient(135deg,#1e3a5f,#d97757)'},
-      {id:'pf3',category:'Wisuda & Keluarga',title:'Potret Wisuda & Keluarga',caption:'Foto studio maupun outdoor yang rapi, tajam, dan siap cetak.',img:'',grad:'linear-gradient(135deg,#0f4c5c,#43aa8b)'},
-      {id:'pf4',category:'Komersial & Produk',title:'Katalog Produk Brand',caption:'Pencahayaan studio presisi untuk meningkatkan daya tarik jual.',img:'',grad:'linear-gradient(135deg,#2b2d42,#6a47e0)'}
+      {id:'pf1',category:'Wedding',title:'Akad & Resepsi Intimate',caption:'Dokumentasi penuh momen sakral dengan tone hangat sinematik.',img:'',grad:'linear-gradient(135deg,#1f2430,#3d3652)'},
+      {id:'pf2',category:'Lamaran',title:'Momen Lamaran Hangat',caption:'Abadikan prosesi tukar cincin, reaksi keluarga, dan detail hantaran.',img:'',grad:'linear-gradient(135deg,#28222a,#523e4a)'},
+      {id:'pf3',category:'Prewedding',title:'Golden Hour Outdoor',caption:'Sesi prewedding konseptual di alam terbuka dengan arahan pose natural.',img:'',grad:'linear-gradient(135deg,#1e2a36,#3e5266)'},
+      {id:'pf4',category:'Wisuda',title:'Potret Wisuda & Kampus',caption:'Foto kelulusan tajam di area kampus maupun studio untuk kenangan abadi.',img:'',grad:'linear-gradient(135deg,#1a2b2c,#355254)'},
+      {id:'pf5',category:'Keluarga',title:'Sesi Keluarga Natural',caption:'Potret hangat multi-generasi yang santai, rapi, dan siap cetak.',img:'',grad:'linear-gradient(135deg,#292520,#544a3f)'},
+      {id:'pf6',category:'Produk',title:'Katalog Produk Studio',caption:'Pencahayaan presisi dan komposisi bersih untuk meningkatkan nilai jual brand.',img:'',grad:'linear-gradient(135deg,#1f212b,#3c4257)'},
+      {id:'pf7',category:'Event',title:'Dokumentasi Event & Korporat',caption:'Liputan acara seminar, launching, dan gathering dengan ritme cepat dan rapi.',img:'',grad:'linear-gradient(135deg,#20242c,#3f4b5e)'},
+      {id:'pf8',category:'Potret',title:'Editorial & Personal Portrait',caption:'Sesi potret individu untuk profil profesional, branding, maupun editorial.',img:'',grad:'linear-gradient(135deg,#242029,#473f52)'}
     ], draft:null
   };
 }

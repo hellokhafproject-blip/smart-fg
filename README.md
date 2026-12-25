@@ -1,6 +1,6 @@
 # Smart FG & Studio Suite V2
 
-* **App Version**: `6.0.19`
+* **App Version**: `6.1.5`
 * **Live Hosting**: [hellokhafproject-blip.github.io/smart-fg](https://hellokhafproject-blip.github.io/smart-fg/)
 * **Backend**: Google Apps Script (`Code.gs.txt` → Web App `/exec`) + Google Sheets RDBMS
 * **AI Engine**: Google Gemini API (*live model discovery* via AI Studio `LIST_MODELS` / **Sync Live**, prioritas default `gemini-4-hydrogen` → `gemini-helium` → `gemini-3.8-flash` → `gemini-3.5-flash-lite`, persona default **`auto` / Adaptif**)
@@ -29,5 +29,5 @@
 
 ## Dokumentasi Terkait
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Cetak biru arsitektur sistem, aliran data, dan struktur modul
-- [`CHANGELOG.md`](./CHANGELOG.md) — Riwayat perubahan kronologis (`v2.5.0` – `v6.0.19`)
+- [`CHANGELOG.md`](./CHANGELOG.md) — Riwayat perubahan kronologis (`v2.5.0` – `v6.1.5`)
 - [`SECURITY_CHECKLIST.md`](./SECURITY_CHECKLIST.md) — Checklist keamanan RBAC, CSP, dan sanitasi backend

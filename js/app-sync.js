@@ -814,7 +814,7 @@
       return true;
     };
 
-    const REQUIRED_BACKEND_VERSION = '6.0.19';
+    const REQUIRED_BACKEND_VERSION = '6.1.5';
     const cmpVer = (a, b) => {
       const pa = String(a || '').split('.').map(n => parseInt(n, 10) || 0);
       const pb = String(b || '').split('.').map(n => parseInt(n, 10) || 0);

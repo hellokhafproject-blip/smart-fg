@@ -138,6 +138,7 @@
         name,
         finalPrice,
         totalBill,
+        profitRealRp,
         profitRealPct: finalPrice ? profitRealRp / finalPrice : 0,
         effPerHr: totalHours ? (finalPrice * (1 - cutPct) - dcHpp - oh) / totalHours : 0,
         market: cekPasar(finalPrice)
@@ -155,11 +156,18 @@
             ? 'SEHAT'
             : 'PREMIUM';
     const planProfit = plan * (1 - cutPct) - hpp;
+    const baseSub = upah + oh + dcHpp;
+    const kontingensiRp = hpp - baseSub;
     return {
       svc,
       cli,
       totalHours,
+      upah,
+      oh,
       dcHpp,
+      kontingensiRp,
+      cutPct,
+      passThroughBilled,
       hpp,
       tiers,
       verdict,

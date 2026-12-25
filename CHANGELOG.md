@@ -1,3 +1,34 @@
+## v6.1.5 (2026-12-25)
+- **Price Calculator 2-Column Sticky Redesign (`js/app-views-core.js`, `js/calc-engine.js`, `js/app-events.js`, `css/app.css`)**: Mengadaptasi alur UX ramah pengguna ke dalam tema asli Smart FG (tanpa landing page & tanpa kartu putih terang): layout 2 kolom `.calc-shell` dengan kartu langkah bernomor di kiri, chip layanan cepat, tombol stepper `− / +` jam kerja, subtotal bar per langkah, dan **panel ringkasan sticky di kanan** (`position: sticky; top: 84px`).
+- **Sticky Tier Mini-Cards & Stacked Breakdown**: Menampilkan 5 kartu mini tier yang bisa diklik langsung untuk pratinjau harga besar, **stacked horizontal breakdown bar + legenda** (`Upah kerja`, `Biaya langsung/DC`, `Overhead & cadangan`, `Untung bersih`) berbasis output asli `computeMandiri()`, pemeriksa harga sendiri (`#cj_plan`) bebas kehilangan fokus, serta tombol `Catat sebagai Job`, `Buat Invoice`, `Salin Ringkasan`, dan `Reset`.
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.1.5`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.1.5`.
+
+## v6.1.4 (2026-12-25)
+- **8 Kategori Spesifik Client Portfolio Gallery (`js/defaults.js` & `index.html`)**: Memperluas portofolio default dari 4 kategori gabungan menjadi **8 kategori terpisah & spesifik**: `Wedding`, `Lamaran`, `Prewedding`, `Wisuda`, `Keluarga`, `Produk`, `Event`, dan `Potret` (dengan palet latar netral editorial). Data lama 4-item yang belum disentuh otomatis ditingkatkan tanpa menimpa foto/editan kustom pengguna.
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.1.4`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.1.4`.
+
+## v6.1.3 (2026-12-25)
+- **Editorial Redesign — Client Portfolio Gallery**: Merombak total tampilan manager galeri portofolio dari kartu bertumpuk penuh kotak/gradien ungu menjadi **grid 2-kolom editorial yang bersih & tenang**: cover `16:10` netral (tanpa gradien mencolok/badge penuh), klik langsung untuk ganti foto dengan *hover scrim* halus (`Replace` / `Remove`), input judul/kategori/caption *inline* tanpa border berat, serta footer URL & tombol urut/hapus minimalis yang seragam dengan kartu **Tambah Slide Baru**.
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.1.3`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.1.3`.
+
+## v6.1.2 (2026-12-25)
+- **Smart Assistant Right Rail Repurpose (`Studio Pulse & Quick Jump`)**: Mengganti kartu duplikat **Quick Analysis Shortcuts** di panel kanan dengan kartu **Sinyal Prioritas & Navigasi** yang menampilkan progres **Omzet Bulan Ini vs Target**, status **Draft / Belum Lunas**, jumlah **Booking Aktif & Tugas Terbuka**, serta grid **Lompat Cepat 2×2** (`Invoice`, `Schedule`, `Tasks`, `Reports`). Enam kartu starter interaktif tetap berada di area Hero tengah tanpa duplikasi.
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.1.2`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.1.2`.
+
+## v6.1.1 (2026-12-25)
+- **Smart Assistant Blank-Space Cleanup (`css/app.css`)**: Pada desktop (`>=1024px`), `.ai-shell` kini memakai `align-items: stretch` dan `.ai-chat-card` memakai `height: 100%` sehingga tinggi panel chat sejajar penuh dengan panel kanan (**Live Knowledge Context** → **Quick Analysis Shortcuts**). Menyembunyikan `.ai-live-strip` duplikat di desktop (tetap tampil di mobile/tablet) serta memperluas `.ai-hero-grid` (`780px`) dan padding kartu starter agar area tengah terasa penuh dan seimbang.
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.1.1`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.1.1`.
+
+## v6.1.0 (2026-12-25)
+- **3-Phase Scroll-Aware Frosted Header (`css/app.css`)**: Rollover versi `v6.0.20 → v6.1.0`. Memperjelas perilaku header `.top` pada kondisi *pra / proses / pasca scroll* sambil mempertahankan konsep transparan frosted favorit:
+  - **Pra-scroll (`scrollY <= 4px`)**: `background: transparent`, `backdrop-filter: none`, `border-bottom-color: transparent`, dan jarak napas ekstra (`14px` desktop / `10px` mobile) di bawah judul sehingga menyatu mulus dengan body tanpa garis batas nanggung di atas kartu pertama.
+  - **Proses & Pasca-scroll (`html.is-scrolled .top`)**: Bertransisi halus (`240ms cubic-bezier(0.22, 1, 0.36, 1)`) ke efek *frosted transparent glass* (`color-mix(in srgb, var(--bg) 78%, transparent)`, `blur(14px) saturate(145%)`, border bawah halus, dan `box-shadow` lembut).
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.1.0`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.1.0`.
+
+## v6.0.20 (2026-12-25)
+- **Zero Empty Gap in Storage & Backups (`css/app.css`)**: Pada desktop (`>=960px`), `#dataBox` (`Paste JSON backup here...`) kini menggunakan `flex: 1 1 140px; height: auto !important; min-height: 120px; max-height: 480px;` sehingga mengisi ruang kosong vertikal secara alami dan membuat tombol **Import JSON / Start Fresh / Reset** serta **Archive to Google Sheets** sejajar rapi dengan bagian bawah kartu **Cloud Connectors**.
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.0.20`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.0.20`.
+
 ## v6.0.19 (2026-12-25)
 - **Sliding Pill Animation Parity (`Carousel ↔ Magazine` Physics)**: Menyelaraskan ulang `syncSlidingPill()` (`studio/js/studio-ui.js`) dan `.sl-pill` (`studio/css/studio.css`) agar memakai koordinat eksak **`offsetLeft`, `offsetTop`, `offsetWidth`, dan `offsetHeight`** dengan `translate3d(x, y, 0)` + transisi `260ms cubic-bezier(0.22, 1, 0.36, 1)` + *forced reflow* `void pill.offsetWidth` saat mount awal (mencegah animasi melompat dari `0px` atau memanjang melintasi 2 baris).
 - **Single Source of Truth**: Menghapus duplikasi logika inline `#trayFilterBar` di `studio/js/studio-canvas.js` (didelegasikan ke `syncSlidingPill`), menambahkan listener `resize` debounced untuk semua pill aktif, serta mengaktifkan GPU `translate3d(100%, 0, 0)` pada `.set-lang-pill` (`css/app.css`).

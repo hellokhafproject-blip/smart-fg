@@ -801,7 +801,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.0.19 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.0.19 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.1.5 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.1.5 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -906,8 +906,36 @@ function renderAssistant() {
           <button type="button" class="btn sm ghost" style="width:100%;justify-content:center;margin-top:8px" data-a="goSettingsData">${ic('sliders',13)} ${L('Atur Model & Persona','Configure Model & Persona')}</button>
         </div>` : ''}
         <div class="card ai-rail-card" style="margin:0">
-          <h3 style="font-size:13.5px;margin:0 0 8px">${clientMode ? L('Pintasan Bantuan Klien','Client Help Shortcuts') : L('Pintasan Analisa Studio','Quick Analysis Shortcuts')}</h3>
-          <div style="display:flex;flex-direction:column;gap:7px">${shortcuts.map(sc=>`<button type="button" class="ai-sc" data-a="askAi" data-v="${esc(sc[2])}"><div><b>${esc(sc[0])}</b><small class="mu">${esc(sc[1])}</small></div><span>&rsaquo;</span></button>`).join('')}</div>
+          <h3 style="font-size:13.5px;margin:0 0 10px">${clientMode ? L('Panduan Layanan Cepat','Quick Service Guide') : L('Sinyal Prioritas & Navigasi','Studio Pulse & Quick Jump')}</h3>
+          ${clientMode
+            ? `<div class="ai-pulse-list">
+                <div class="ai-pulse-row"><span>${L('Paket Publik','Public Packages')}</span><b>${pubPkgCnt}</b></div>
+                <div class="ai-pulse-row"><span>${L('Koneksi','Connection')}</span><b style="color:${navigator.onLine?'var(--ok)':'var(--wn)'}">${navigator.onLine?'Online':'Offline'}</b></div>
+                <button type="button" class="btn sm ghost" style="width:100%;justify-content:center;margin-top:4px" data-a="go" data-v="catalog">${L('Buka Katalog Paket','Open Service Catalog')}</button>
+              </div>`
+            : (() => {
+                const openTasks = (S.tasks||[]).filter(t => !t.done).length;
+                const targetVal = (typeof calcMetrics === 'function' ? (calcMetrics(S.cfg).targetBulan || 0) : 0) || (+S.cfg.targetOmzet || 0);
+                const pctGoal = targetVal > 0 ? Math.min(100, Math.round((revMo / targetVal) * 100)) : 0;
+                return `<div class="ai-pulse-box">
+                  <div class="ai-pulse-top">
+                    <span>${L('Omzet Bulan Ini','Monthly Revenue')}</span>
+                    <b>${rp(revMo)}</b>
+                  </div>
+                  ${targetVal > 0 ? `<div class="ai-pulse-bar"><i style="width:${pctGoal}%"></i></div><small class="mu">${pctGoal}% ${L('dari target','of target')} ${rp(targetVal)}</small>` : `<small class="mu">${L('Atur target bulanan di Settings > Pricing','Set monthly target in Settings > Pricing')}</small>`}
+                </div>
+                <div class="ai-pulse-list">
+                  <div class="ai-pulse-row"><span>${L('Draft / Belum Lunas','Draft / Unpaid')}</span><span class="ai-pulse-pill ${unpaidCnt>0?'is-wn':'is-ok'}">${unpaidCnt > 0 ? unpaidCnt + ' ' + L('item','item(s)') : L('Aman','Clear')}</span></div>
+                  <div class="ai-pulse-row"><span>${L('Booking Aktif','Active Bookings')}</span><b>${(S.bookings||[]).length}</b></div>
+                  <div class="ai-pulse-row"><span>${L('Tugas Terbuka','Open Tasks')}</span><b>${openTasks}</b></div>
+                </div>
+                <div class="ai-jump-grid">
+                  <button type="button" class="ai-jump-btn" data-a="go" data-v="invoice">${ic('doc',13)} ${L('Invoice','Invoice')}</button>
+                  <button type="button" class="ai-jump-btn" data-a="go" data-v="schedule">${ic('cal',13)} ${L('Jadwal','Schedule')}</button>
+                  <button type="button" class="ai-jump-btn" data-a="go" data-v="tasks">${ic('chk',13)} ${L('Tugas','Tasks')}</button>
+                  <button type="button" class="ai-jump-btn" data-a="go" data-v="summary">${ic('chart',13)} ${L('Laporan','Reports')}</button>
+                </div>`;
+              })()}
         </div>
       </div>
     </div>
@@ -1429,62 +1457,59 @@ function renderSettings() {
       <div class="card pf-mgr-card">
         <div class="pf-mgr-head">
           <div>
-            <h3 style="margin:0">${L('Galeri Portofolio Client (Carousel)','Client Portfolio Gallery (Carousel)')} (${(S.portfolio||[]).length})</h3>
-            <small class="mu">${L('Atur slide carousel portal klien. Gunakan link gambar HTTPS atau upload langsung (dikompresi otomatis).','Manage client portal carousel slides. Use an HTTPS image link or upload directly (auto-compressed).')}</small>
+            <h3 style="margin:0">${L('Galeri Portofolio Client','Client Portfolio Gallery')}</h3>
+            <small class="mu">${L('Klik gambar untuk mengganti foto, atau tempel URL HTTPS. Urutan otomatis tersinkron ke carousel portal klien.','Click any cover to replace photo, or paste an HTTPS URL. Order syncs directly to the client carousel.')}</small>
           </div>
-          <span class="bdg s-mu" style="font-size:11px">${(S.portfolio||[]).filter(x=>x && x.img).length} / ${(S.portfolio||[]).length} ${L('Bergambar','With Photo')}</span>
+          <span class="pf-count-pill">${(S.portfolio||[]).length} ${L('slide','slides')}</span>
         </div>
-        <div class="pf-mgr-list">
-          ${(S.portfolio||[]).length ? (S.portfolio||[]).map((pf,pi)=>{
+        <div class="pf-grid">
+          ${(S.portfolio||[]).map((pf,pi)=>{
             const hasImg = !!(pf && pf.img);
             const isData = hasImg && /^data:image\//i.test(String(pf.img));
-            const srcTag = hasImg ? (isData ? L('Upload','Uploaded') : 'URL') : L('Kosong','No Photo');
-            return `<div class="pf-item-card">
-              <div class="pf-thumb" title="${L('Klik untuk unggah/ganti foto','Click to upload/replace photo')}" style="background:${esc(pf.grad||'linear-gradient(135deg,#2b2d42,#6a47e0)')}">
-                ${hasImg ? `<img src="${esc(pf.img)}" alt="${esc(pf.title||'')}" loading="lazy">` : `<div class="pf-thumb-empty">${ic('img',20)}<span>${L('Upload','Upload')}</span></div>`}
-                <span class="pf-src-bdg">${srcTag}</span>
+            return `<article class="pf-card">
+              <div class="pf-cover ${hasImg?'has-img':''}" title="${L('Klik untuk unggah foto','Click to upload photo')}">
+                ${hasImg ? `<img src="${esc(pf.img)}" alt="${esc(pf.title||'')}" loading="lazy">` : `<div class="pf-cover-empty">${ic('img',22)}<span>${L('Pilih Foto','Add Cover')}</span></div>`}
+                <div class="pf-cover-ov">
+                  <span class="pf-ov-btn">${L('Ganti Foto','Replace')}</span>
+                  ${hasImg ? `<button type="button" class="pf-ov-rm" data-a="pfImgClear" data-v="${pi}" title="${L('Hapus Foto','Remove Photo')}" aria-label="${L('Hapus Foto','Remove Photo')}">${ic('x',13)}</button>` : ''}
+                </div>
                 <input type="file" accept="image/*" class="pf-file-inp" data-pf-file="${pi}" aria-label="${L('Upload foto slide','Upload slide photo')}">
               </div>
-              <div class="pf-fields">
-                <div class="pf-row-top">
-                  <input value="${esc(pf.title||'')}" data-pf="title:${pi}" class="pf-inp-title" placeholder="${L('Judul Karya','Work Title')}">
-                  <input value="${esc(pf.category||'')}" data-pf="category:${pi}" list="mst_cat_list" class="pf-inp-cat" placeholder="${L('Kategori','Category')}">
+              <div class="pf-body">
+                <div class="pf-meta-row">
+                  <input value="${esc(pf.title||'')}" data-pf="title:${pi}" class="pf-inline-title" placeholder="${L('Judul karya','Work title')}">
+                  <input value="${esc(pf.category||'')}" data-pf="category:${pi}" list="mst_cat_list" class="pf-inline-cat" placeholder="${L('Kategori','Category')}">
                 </div>
-                <input value="${esc(pf.caption||'')}" data-pf="caption:${pi}" class="pf-inp-cap" placeholder="${L('Deskripsi singkat / caption...','Short caption...')}">
-                <div class="pf-img-bar">
-                  <input type="url" value="${isData ? '' : esc(pf.img||'')}" data-pf="img:${pi}" class="pf-inp-url" placeholder="${isData ? L('Gambar dari upload lokal (isi URL untuk mengganti)','Local uploaded image (paste URL to replace)') : 'https://...'}">
-                  <label class="btn sm ghost pf-up-btn">${L('Upload','Upload')}<input type="file" accept="image/*" style="display:none" data-pf-file="${pi}"></label>
-                  ${hasImg ? `<button type="button" class="ib pf-clr-btn" data-a="pfImgClear" data-v="${pi}" title="${L('Hapus Gambar','Remove Photo')}" aria-label="${L('Hapus Gambar','Remove Photo')}">${ic('x',13)}</button>` : ''}
+                <input value="${esc(pf.caption||'')}" data-pf="caption:${pi}" class="pf-inline-cap" placeholder="${L('Deskripsi singkat...','Short caption...')}">
+              </div>
+              <div class="pf-foot">
+                <input type="url" value="${isData ? '' : esc(pf.img||'')}" data-pf="img:${pi}" class="pf-url-quiet" placeholder="${isData ? L('Tersimpan lokal (tempel URL untuk ganti)','Uploaded locally (paste URL to swap)') : 'https://...'}">
+                <div class="pf-foot-acts">
+                  <button type="button" class="pf-icon-btn" data-a="pfUp" data-v="${pi}" ${pi===0?'disabled':''} aria-label="${L('Geser Kiri/Atas','Move Earlier')}">‹</button>
+                  <button type="button" class="pf-icon-btn" data-a="pfDown" data-v="${pi}" ${pi===(S.portfolio||[]).length-1?'disabled':''} aria-label="${L('Geser Kanan/Bawah','Move Later')}">›</button>
+                  <button type="button" class="pf-icon-btn is-del" data-a="delPortfolio" data-v="${pi}" aria-label="${L('Hapus','Delete')}">${ic('trash',13)}</button>
                 </div>
               </div>
-              <div class="pf-acts">
-                <button type="button" class="ib" data-a="pfUp" data-v="${pi}" ${pi===0?'disabled':''} aria-label="${L('Geser Atas','Move Up')}">↑</button>
-                <button type="button" class="ib" data-a="pfDown" data-v="${pi}" ${pi===(S.portfolio||[]).length-1?'disabled':''} aria-label="${L('Geser Bawah','Move Down')}">↓</button>
-                <button type="button" class="ib pf-del-btn" data-a="delPortfolio" data-v="${pi}" aria-label="${L('Hapus','Delete')}">${ic('trash',14)}</button>
-              </div>
-            </div>`;
-          }).join('') : `<div class="pf-empty">${L('Belum ada slide portofolio. Tambahkan karya pertama Anda di bawah ini.','No portfolio slides yet. Add your first work below.')}</div>`}
-        </div>
-        <div class="pf-add-card">
-          <div class="pf-add-title">${L('Tambah Slide Baru','Add New Slide')}</div>
-          <div class="pf-add-grid">
-            <div class="pf-thumb pf-add-prev" id="pf_new_prev" title="${L('Preview / Upload foto baru','Preview / Upload new photo')}">
-              <div class="pf-thumb-empty">${ic('img',20)}<span>${L('Foto','Photo')}</span></div>
+            </article>`;
+          }).join('')}
+          <article class="pf-card pf-card-new">
+            <div class="pf-cover pf-cover-new" id="pf_new_prev" title="${L('Unggah foto untuk slide baru','Upload photo for new slide')}">
+              <div class="pf-cover-empty">${ic('plus',20)}<span>${L('Upload Cover','Upload Cover')}</span></div>
               <input type="file" accept="image/*" class="pf-file-inp" id="pf_new_file" aria-label="${L('Upload foto portofolio baru','Upload new portfolio photo')}">
             </div>
-            <div class="pf-fields">
-              <div class="pf-row-top">
-                <input id="pf_title" placeholder="${L('Judul Karya (mis. Prewed Pantai)','Work Title (e.g. Beach Prewed)')}">
-                <input id="pf_cat" list="mst_cat_list" placeholder="${L('Kategori (Wedding / Prewed)','Category (Wedding / Prewed)')}">
+            <div class="pf-body">
+              <div class="pf-meta-row">
+                <input id="pf_title" class="pf-inline-title" placeholder="${L('Judul slide baru...','New slide title...')}">
+                <input id="pf_cat" list="mst_cat_list" class="pf-inline-cat" placeholder="${L('Kategori','Category')}">
               </div>
-              <input id="pf_cap" placeholder="${L('Caption singkat (opsional)...','Short caption (optional)...')}">
-              <div class="pf-img-bar">
-                <input type="url" id="pf_img" placeholder="${L('Tempel URL foto https://... atau klik Upload','Paste photo URL https://... or click Upload')}">
-                <label class="btn sm ghost pf-up-btn">${L('Upload','Upload')}<input type="file" accept="image/*" style="display:none" id="pf_new_file_btn"></label>
-                <button type="button" class="btn sm pf-add-submit" data-a="addPortfolio">${ic('plus',14)} ${L('Tambah','Add')}</button>
-              </div>
+              <input id="pf_cap" class="pf-inline-cap" placeholder="${L('Caption singkat (opsional)','Short caption (optional)')}">
             </div>
-          </div>
+            <div class="pf-foot">
+              <input type="url" id="pf_img" class="pf-url-quiet" placeholder="${L('URL https://... (opsional)','URL https://... (optional)')}">
+              <label class="pf-icon-btn pf-lbl-up" title="${L('Upload File','Upload File')}">${ic('img',13)}<input type="file" accept="image/*" style="display:none" id="pf_new_file_btn"></label>
+              <button type="button" class="btn sm pf-btn-add" data-a="addPortfolio">${L('Tambah','Add')}</button>
+            </div>
+          </article>
         </div>
       </div>`;
   } else if (SET_TAB === 'pricing') {
