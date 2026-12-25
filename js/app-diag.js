@@ -264,19 +264,24 @@ window.SmartLogAppDiag = {
       const _gmAc = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const _gmTm = _gmAc ? setTimeout(() => { try { _gmAc.abort(); } catch (_) {} }, 12000) : 0;
       try {
-        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash?key=' + encodeURIComponent(ctx.S.cfg.geminiKey.trim()), { signal: _gmAc ? _gmAc.signal : undefined });
+        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(ctx.S.cfg.geminiKey.trim()), { signal: _gmAc ? _gmAc.signal : undefined });
         const ms = Math.round(performance.now() - tAi);
-        if (r.ok) addRes('ok', 'GeminiAPI', L('Gemini API Key aktif (HTTP 200)', 'Gemini API Key active (HTTP 200)'), `Respons ${ms}ms.`, ms, 'L4 · Gemini AI');
+        if (r.ok) {
+          let mCount = 0;
+          try { const j = await r.json(); mCount = Array.isArray(j.models) ? j.models.length : 0; } catch (_) {}
+          addRes('ok', 'GeminiAPI', L('Gemini API Key aktif (HTTP 200)', 'Gemini API Key active (HTTP 200)'), L(`Respons ${ms}ms · ${mCount} model tersedia di AI Studio.`, `Response ${ms}ms · ${mCount} models available on AI Studio.`), ms, 'L4 · Gemini AI');
+        }
         else if (r.status === 429 || r.status === 503) { ctx.AI_FALLBACK_MODE = true; addRes('warn', 'GeminiAPI', L(`Gemini Limit/Overload (HTTP ${r.status}) — Fallback Mode Aktif`, `Gemini Limit/Overload (HTTP ${r.status}) — Fallback Mode Active`), CLEAN_AI_HTML_ERR, ms, 'L4 · Gemini AI', 'enable_ai_fallback'); }
         else {
           ctx.AI_FALLBACK_MODE = true;
           let errDetail = 'Periksa API Key.';
           try { const rawTxt = await r.text(); errDetail = /<!doctype|<html\b|<head\b|<body\b/i.test(rawTxt) ? CLEAN_AI_HTML_ERR : (rawTxt.slice(0, 180) || errDetail); } catch (_) {}
-          addRes('er', 'GeminiAPI', L(`Gemini API ditolak (HTTP ${r.status} finally { if (_gmTm) clearTimeout(_gmTm); }
-      )`, `Gemini API rejected (HTTP ${r.status})`), sanitizeDiagText(errDetail), ms, 'L4 · Gemini AI', 'enable_ai_fallback');
+          addRes('er', 'GeminiAPI', L(`Gemini API ditolak (HTTP ${r.status})`, `Gemini API rejected (HTTP ${r.status})`), sanitizeDiagText(errDetail), ms, 'L4 · Gemini AI', 'enable_ai_fallback');
         }
       } catch (e) {
         addRes('warn', 'GeminiAPI', L('Gagal ping Gemini API dari browser', 'Failed to ping Gemini API from browser'), sanitizeDiagText(e && e.message ? e.message : e), Math.round(performance.now() - tAi), 'L4 · Gemini AI', 'enable_ai_fallback');
+      } finally {
+        if (_gmTm) clearTimeout(_gmTm);
       }
     }
 

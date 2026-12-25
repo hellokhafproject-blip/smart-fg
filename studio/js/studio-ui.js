@@ -924,23 +924,25 @@
         container.insertBefore(pill, container.firstChild);
       }
       container.classList.add('has-sl-pill');
-      const w = act.offsetWidth;
-      const x = act.offsetLeft;
+      const cRect = container.getBoundingClientRect();
+      const aRect = act.getBoundingClientRect();
+      const w = aRect.width || act.offsetWidth;
+      const x = cRect.width > 0 ? (aRect.left - cRect.left - (container.clientLeft || 0) + (container.scrollLeft || 0)) : act.offsetLeft;
       pill.style.opacity = '1';
       pill.style.width = w + 'px';
-      pill.style.transform = `translateX(${x}px)`;
+      pill.style.transform = `translate3d(${x}px, 0, 0)`;
       if (pill.classList.contains('no-anim')) {
-        requestAnimationFrame(() => { if (pill) pill.classList.remove('no-anim'); });
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (pill) pill.classList.remove('no-anim'); }));
       }
     }
     function syncAllSlidingPills() {
       syncSlidingPill($('#tplFilterBar'), '[data-tcat].pr');
       syncSlidingPill($('#trayFilterBar'), '[data-trf].pr, .btn.pr');
-      setTimeout(() => syncSlidingPill($('#trayFilterBar'), '[data-trf].pr, .btn.pr'), 120);
       syncSlidingPill($('#txtAlignSeg'), '[data-talign].act');
+      syncSlidingPill(document.querySelector('.fm-tabs'), '.fm-tab.act');
       syncSlidingPill(document.querySelector('.rtabs'), '.rtab.act', { isTab: true });
       syncSlidingPill(document.querySelector('.mob-tabs'), '.btn.pr');
-      syncSlidingPill(document.querySelector('.scope-seg'), '.scope-pill.act');
+      document.querySelectorAll('.scope-seg').forEach(el => syncSlidingPill(el, '.scope-pill.act'));
       syncSlidingPill(document.querySelector('.exp-mode-tabs'), '.exp-mode-tab.act');
     }
 

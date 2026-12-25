@@ -1,3 +1,32 @@
+## v6.0.9 (2026-12-25)
+- **Fix Animasi Loading Chat Smart Assistant**: Menambahkan `display: block`, `transform: translate3d(0,0,0)`, `will-change: transform, opacity`, dan `animation-play-state: running !important` pada `.ai-typing span` di `css/app.css` agar 3 titik loading bergerak mulus di semua browser disertai label status `Menyusun jawaban...`.
+- **Smart Assistant UI Adaptive Upgrade**: Merancang ulang layout chat agar adaptif dari monitor lebar (`>=1280px`), laptop, tablet/iPad, hingga mobile (`clamp()` + `dvh`), menambahkan avatar bot, rendering markdown aman (`**bold**`, bullet list, inline `` `code` ``), badge model & persona aktif, composer bar modern, ikon SVG **Perluas**, menghapus tombol `Ke Invoice` palsu pada pesan sambutan (`isWelcome: true`), dan memperbarui pintasan panduan Studio dari `v5.2.7` ke `v6.0.9`.
+- **Live Adaptive Gemini Model Sync (Google AI Studio API)**: Mengganti daftar model statis dengan sinkronisasi langsung dari `GET https://generativelanguage.googleapis.com/v1beta/models` (baik langsung dari browser maupun lewat aksi `LIST_MODELS` di `Code.gs.txt`), tombol **Muat Model Live**, cache lokal `geminiModelsCache`, opsi **Otomatis (Terbaik & Aktif)**, menghapus fallback tidak valid `'gemini-3-flash'` → `'gemini-3.5-flash-lite'`, menaikkan timeout default `25s` → `35s`, serta memperbaiki bug `finally` rusak dan ping `/v1beta/models` di `js/app-diag.js`.
+- **Deepened AI Personas & Mode `auto` (Otomatis / Adaptif)**: Menambahkan mode persona **`auto`** yang otomatis mendeteksi maksud chat (`strategist` untuk profit/HPP/diskon, `buddy` untuk stres/komplain klien, `tactical_copilot` untuk draf WA/jadwal/teknis), memperdalam instruksi sistem untuk ketiga persona di frontend & `Code.gs.txt`, serta menampilkan deskripsi persona langsung di bawah dropdown Pengaturan.
+- **Backend Sync & Cache Bump**: `Code.gs.txt` (`BACKEND_VERSION = '6.0.9'`) disinkronkan verbatim ke `copyGasCode` di `js/app-events.js`; `sw.js` (`smartlog-offline-v6.0.9`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.9`.
+
+## v6.0.8 (2026-12-25)
+- **Settings Sticky Offset Fix (`.set-nav`)**: Mengubah `top: 20px` pada 3 breakpoint desktop `.set-nav` di `css/app.css` menjadi `top: 86px; max-height: calc(100vh - 104px); overflow-y: auto` agar submenu kiri Pengaturan tidak lagi masuk dan terpotong di belakang header sticky `.top` saat halaman di-scroll.
+- **Settings Tab Scroll Reset**: Menambahkan `if (window.scrollY > 40) window.scrollTo(0, 0);` pada handler `setTab` di `js/app-events.js` agar perpindahan sub-tab Pengaturan selalu dimulai dari atas halaman tanpa memotong judul kartu.
+- **Header Transparency Preserved**: Efek frosted transparan `.top` (`color-mix(in srgb, var(--bg) 78%, transparent)`) dipertahankan sesuai preferensi pengguna.
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.8`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.8`.
+
+## v6.0.7 (2026-12-25)
+- **Adaptive Backup Layout (Settings > Kelola Data & Cloud)**: Mengubah `.set-data-grid` ke `align-items: start`, `.set-backup-card` ke `height: auto`, dan `#dataBox` (`Tempel teks cadangan JSON di sini...`) dari `flex: 1 1 auto; min-height: 290px` menjadi tinggi ringkas adaptif (`height: 108px; min-height: 92px; max-height: 300px; resize: vertical`) sehingga tidak lagi memicu ruang kosong di bawah **Instalasi Aplikasi (Mobile & Tablet)**.
+- **Kuota Browser & IndexedDB Card Upgrade**: Redesign menyeluruh kartu `#idbQuotaBox` di `js/storage-meter.js`, `js/app-views-tools.js`, dan `css/app.css` dengan ikon database, badge status dinamis (`Sehat` / `Perlu Cek` / `Tinggi`), ringkasan angka besar (`XX.XX MB dari X.XX GB`), progress bar dengan `min-width: 6px` agar penggunaan kecil (`0.2%`) tetap terlihat, 4 tile metrik berwarna dengan ikon (`Cache Aset (SW)`, `localStorage`, `Sortir Foto`, `Studio Layout`) tanpa wrapping canggung, serta tombol pembersihan lengkap dengan keterangan aman (`Sisakan 3 sesi terbaru` / `Sisakan 2 draf terbaru`).
+- **Arsipkan ke Google Sheets Row**: Mengubah tombol `Arsipkan Data Selesai > 1 Tahun ke Sheets` menjadi panel ringkas dengan ikon arsip, penjelasan singkat, dan tombol aksi yang rapi di atas kartu Kuota Browser.
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.7`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.7`.
+
+## v6.0.6 (2026-12-25)
+- **Penyeragaman Animasi Sliding Active Pill (Paritas Video 1 → Video 2–7)**:
+  - `studio/js/studio-ui.js` (`syncSlidingPill` & `syncAllSlidingPills`):
+    - Mengubah `document.querySelector('.scope-seg')` menjadi `querySelectorAll('.scope-seg')` sehingga **kedua** segmen (**PAGE SCOPE** & **PHOTO FRAME SCOPE**, Video 3) sama-sama meluncur halus.
+    - Menambahkan `.fm-tabs` (**1-Click Presets | 3-Slot Mixer**, Video 5) ke `syncAllSlidingPills()`.
+    - Mengganti kalkulasi posisi menjadi `getBoundingClientRect()` relatif + `translate3d(x, 0, 0)` + double-`requestAnimationFrame` agar transisi di `#tplFilterBar` (Video 2), `#txtAlignSeg` (Video 4), dan `#trayFilterBar` (Video 6) mulus tanpa flicker border/background maupun pemotongan animasi.
+  - `studio/css/studio.css`: Menyelaraskan `.fm-tabs` ke warna/pill ungu `var(--pr2)` + `border-radius: 10px` serta mencegah flash border/background pada tombol non-aktif di dalam `.sl-pill-host.has-sl-pill`.
+  - `css/app.css` & `js/app-events.js` (Video 7 — **Indonesia | English**): Menyamakan kurva `.set-lang-pill` ke `260ms cubic-bezier(0.22,1,0.36,1)` (identik dengan `.seg-pill` Video 1) dan menaikkan jeda re-render `setLang` dari `210ms` → **`280ms`** agar animasi meluncur selesai 100% sebelum tampilan dirender ulang.
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.6`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.6`.
+
 ## v6.0.5 (2026-12-25)
 - **Desain Tipografi Berbasis Sebab-Akibat & Perbaikan Overlap Slot (`studio/js/layout-templates.js`, `layout-engine.js`, `studio-app.js`)**:
   - **Fix 3 layout `bottomTitle` terlalu mepet/menimpa judul bawah**: `c_top1_3mini_4`, `c_diptych_uneven_2`, dan `c_pillar_triptych_3` disesuaikan sehingga seluruh `maxBot = 0.76` (ruang napas bersih di bawah foto untuk judul script).

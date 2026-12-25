@@ -243,36 +243,90 @@
     };
   }
 
+  function fmtGbOrMb(bytes) {
+    const n = Number(bytes) || 0;
+    if (n >= 1024 * 1024 * 1024) return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    return fmtBytes(n);
+  }
+
   function renderHtml(st) {
     const pct = st.estSupported ? st.pct : Math.min(100, (st.localStorage.bytes / (5 * 1024 * 1024)) * 100);
-    const tone = pct > 80 ? 'var(--er,#d14343)' : (pct > 60 ? 'var(--wn,#d97706)' : 'var(--ok,#15803d)');
-    const estLine = st.estSupported
-      ? `<b>${fmtBytes(st.usage)}</b> / ${fmtBytes(st.quota)} (${pct.toFixed(1)}%)`
-      : `localStorage: <b>${fmtBytes(st.localStorage.bytes)}</b> (${st.localStorage.keys} key)`;
-    const swLine = st.caches.supported
-      ? `${st.caches.cacheCount} cache · ${st.caches.entryCount} ${L('aset offline', 'offline asset(s)')}`
-      : L('Cache API tidak tersedia', 'Cache API unavailable');
-    const sortirLine = st.sortir.exists
-      ? `${st.sortir.sessions} ${L('sesi', 'session(s)')} · ${st.sortir.results} ${L('foto', 'photo(s)')}`
-      : L('Belum ada data', 'No data yet');
-    const studioLine = st.studio.exists
-      ? `${st.studio.drafts} ${L('draf', 'draft(s)')} · ${st.studio.media} media · ${st.studio.handoff} handoff · ${st.studio.fonts} font`
-      : L('Belum ada data', 'No data yet');
+    const pctNum = Math.max(0, Math.min(100, pct));
+    const isErr = pctNum > 80;
+    const isWarn = !isErr && pctNum > 55;
+    const tone = isErr ? 'var(--er,#d14343)' : (isWarn ? 'var(--wn,#d97706)' : 'var(--ok,#15803d)');
+    const usedText = st.estSupported ? fmtBytes(st.usage) : fmtBytes(st.localStorage.bytes);
+    const totalText = st.estSupported ? fmtGbOrMb(st.quota) : '5 MB';
+    const noteText = isErr
+      ? L('Kapasitas mulai penuh — pertimbangkan membersihkan sesi sortir atau draf lama.', 'Storage is getting full — consider pruning old sortir sessions or drafts.')
+      : isWarn
+        ? L('Kapasitas cukup terisi — pantau berkala atau bersihkan draf tidak terpakai.', 'Storage is moderately used — keep an eye on it or prune unused drafts.')
+        : L('Ruang penyimpanan browser masih sangat lega untuk kerja offline & cache foto.', 'Plenty of browser storage left for offline assets and photo caches.');
+    const fillZero = (st.estSupported ? st.usage : st.localStorage.bytes) <= 0;
+
+    const swVal = st.caches.supported ? `${st.caches.entryCount} ${L('aset', 'asset(s)')}` : '—';
+    const swMeta = st.caches.supported ? `${st.caches.cacheCount} ${L('cache offline aktif', 'offline cache(s)')}` : L('Cache API tidak tersedia', 'Cache API unavailable');
+
+    const lsVal = fmtBytes(st.localStorage.bytes);
+    const lsMeta = `${st.localStorage.keys} ${L('kunci data tersimpan', 'stored key(s)')}`;
+
+    const sortirVal = st.sortir.exists ? `${st.sortir.results} ${L('foto', 'photo(s)')}` : L('Kosong', 'Empty');
+    const sortirMeta = st.sortir.exists ? `${st.sortir.sessions} ${L('sesi tersimpan', 'saved session(s)')}` : L('Belum ada sesi sortir', 'No sortir sessions yet');
+
+    const studioVal = st.studio.exists ? `${st.studio.drafts} ${L('draf', 'draft(s)')}` : L('Kosong', 'Empty');
+    const studioMeta = st.studio.exists
+      ? `${st.studio.media} media · ${st.studio.handoff} handoff · ${st.studio.fonts} font`
+      : L('Belum ada data Studio', 'No Studio data yet');
+
     const bkWarn = (st.brandKit.exists && !st.brandKit.ok)
-      ? `<div style="margin-top:6px;color:var(--wn,#d97706);font-size:11px">⚠ ${L('JSON Brand Kit tidak valid — akan dibersihkan otomatis saat pembersihan cache.', 'Brand Kit JSON invalid — will be cleaned automatically on cache clear.')}</div>`
+      ? `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:color-mix(in srgb,var(--wn) 12%,transparent);border:1px solid color-mix(in srgb,var(--wn) 30%,transparent);color:var(--wn,#d97706);font-size:11px">⚠ ${L('JSON Brand Kit tidak valid — akan dibersihkan otomatis saat pembersihan cache.', 'Brand Kit JSON invalid — will be cleaned automatically on cache clear.')}</div>`
       : '';
 
+    const icoSw = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>`;
+    const icoLs = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h8"/></svg>`;
+    const icoSortir = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
+    const icoStudio = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>`;
+
     return `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-size:11.5px">
-        <span>${L('Terpakai Browser', 'Browser Usage')}</span>
-        <span>${estLine}</span>
+      <div class="sl-stor-summary">
+        <div class="sl-stor-main">${escapeHtml(usedText)}<small>${L('dari', 'of')} ${escapeHtml(totalText)}</small></div>
+        <span class="sl-stor-pct">${pctNum.toFixed(1)}%</span>
       </div>
-      <div class="sl-stor-bar"><div class="sl-stor-fill" style="transform:scaleX(${(pct / 100).toFixed(4)});background:${tone}"></div></div>
+      <div class="sl-stor-bar"><div class="sl-stor-fill${fillZero ? ' is-zero' : ''}" style="width:${pctNum.toFixed(2)}%;background:${tone}"></div></div>
+      <div class="sl-stor-note">${escapeHtml(noteText)}</div>
       <div class="sl-stor-grid">
-        <div><span class="mu">Cache Aset (SW)</span><b>${escapeHtml(swLine)}</b></div>
-        <div><span class="mu">localStorage</span><b>${fmtBytes(st.localStorage.bytes)} (${st.localStorage.keys} key)</b></div>
-        <div><span class="mu">Sortir Foto</span><b>${escapeHtml(sortirLine)}</b></div>
-        <div><span class="mu">Studio Layout</span><b>${escapeHtml(studioLine)}</b></div>
+        <div class="sl-stor-tile">
+          <div class="sl-stor-tile-ico t-bl">${icoSw}</div>
+          <div class="sl-stor-tile-body">
+            <div class="sl-stor-tile-lbl">${L('Cache Aset (SW)', 'Asset Cache (SW)')}</div>
+            <div class="sl-stor-tile-val">${escapeHtml(swVal)}</div>
+            <div class="sl-stor-tile-meta">${escapeHtml(swMeta)}</div>
+          </div>
+        </div>
+        <div class="sl-stor-tile">
+          <div class="sl-stor-tile-ico t-pr">${icoLs}</div>
+          <div class="sl-stor-tile-body">
+            <div class="sl-stor-tile-lbl">localStorage</div>
+            <div class="sl-stor-tile-val">${escapeHtml(lsVal)}</div>
+            <div class="sl-stor-tile-meta">${escapeHtml(lsMeta)}</div>
+          </div>
+        </div>
+        <div class="sl-stor-tile">
+          <div class="sl-stor-tile-ico t-ok">${icoSortir}</div>
+          <div class="sl-stor-tile-body">
+            <div class="sl-stor-tile-lbl">${L('Sortir Foto', 'Photo Culling')}</div>
+            <div class="sl-stor-tile-val">${escapeHtml(sortirVal)}</div>
+            <div class="sl-stor-tile-meta">${escapeHtml(sortirMeta)}</div>
+          </div>
+        </div>
+        <div class="sl-stor-tile">
+          <div class="sl-stor-tile-ico t-wn">${icoStudio}</div>
+          <div class="sl-stor-tile-body">
+            <div class="sl-stor-tile-lbl">Studio Layout</div>
+            <div class="sl-stor-tile-val">${escapeHtml(studioVal)}</div>
+            <div class="sl-stor-tile-meta">${escapeHtml(studioMeta)}</div>
+          </div>
+        </div>
       </div>
       ${bkWarn}
     `;
@@ -285,6 +339,20 @@
     if (!document.body.contains(body)) return st;
     body.classList.remove('mu');
     body.innerHTML = renderHtml(st);
+    const pill = document.getElementById('idbQuotaPill');
+    if (pill) {
+      const pct = st.estSupported ? st.pct : Math.min(100, (st.localStorage.bytes / (5 * 1024 * 1024)) * 100);
+      pill.classList.remove('is-warn', 'is-err');
+      if (pct > 80) {
+        pill.classList.add('is-err');
+        pill.textContent = L('Tinggi', 'High');
+      } else if (pct > 55) {
+        pill.classList.add('is-warn');
+        pill.textContent = L('Perlu Cek', 'Check');
+      } else {
+        pill.textContent = L('Sehat', 'Healthy');
+      }
+    }
     return st;
   }
 

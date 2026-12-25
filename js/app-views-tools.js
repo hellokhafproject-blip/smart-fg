@@ -435,11 +435,184 @@ const FAQ_KB = [
   ]}
 ];
 
-function getActiveAiModel() {
-  let CHARTS = ctx.CHARTS;
-  const S = ctx.S, V = ctx.V, INV = ctx.INV, CALC_TAB = ctx.CALC_TAB, SET_TAB = ctx.SET_TAB, SET_MOB_OPEN = ctx.SET_MOB_OPEN, MASTER_TAB = ctx.MASTER_TAB, MASTER_OPEN = ctx.MASTER_OPEN, MASTER_Q = ctx.MASTER_Q, MASTER_VIEW = ctx.MASTER_VIEW, SCHED_VIEW = ctx.SCHED_VIEW, SCHED_DATE = ctx.SCHED_DATE, SCHED_FILTER = ctx.SCHED_FILTER, TASK_FILTER = ctx.TASK_FILTER, TASK_Q = ctx.TASK_Q, EDIT_BOOKING_ID = ctx.EDIT_BOOKING_ID, EDIT_TASK_ID = ctx.EDIT_TASK_ID, CC_BOOK_ID = ctx.CC_BOOK_ID, SUM_PERIOD = ctx.SUM_PERIOD, SUM_METRIC = ctx.SUM_METRIC, SUM_START = ctx.SUM_START, SUM_END = ctx.SUM_END, AI_DRAWER_OPEN = ctx.AI_DRAWER_OPEN, AI_EXPANDED = ctx.AI_EXPANDED, AI_MSGS = ctx.AI_MSGS, AI_FALLBACK_MODE = ctx.AI_FALLBACK_MODE, DIAG_FILTER = ctx.DIAG_FILTER, DIAG_RUNNING = ctx.DIAG_RUNNING, DIAG_STEP_TXT = ctx.DIAG_STEP_TXT, DIAG_PCT = ctx.DIAG_PCT, DEFERRED_INSTALL_PROMPT = ctx.DEFERRED_INSTALL_PROMPT, ACTIVE_CLIENT_ID = ctx.ACTIVE_CLIENT_ID, ACTIVE_PID = ctx.ACTIVE_PID, ACTIVE_KEY = ctx.ACTIVE_KEY, HELP_Q = ctx.HELP_Q;
+const DEFAULT_AI_MODELS = [
+  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Default Baru)' },
+  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Cepat & Stabil)' },
+  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Super Ringan)' },
+  { id: 'gemini-4-neon', label: 'Gemini 4 Neon (Penalaran Tinggi)' }
+];
 
-  return (S.cfg.geminiModel === 'custom' ? (S.cfg.geminiCustomModel || 'gemini-3.8-flash') : (S.cfg.geminiModel || 'gemini-3.8-flash')).trim();
+function getAvailableAiModels() {
+  const S = ctx.S;
+  const cached = (S && S.cfg && Array.isArray(S.cfg.geminiModelsCache)) ? S.cfg.geminiModelsCache.filter(m => m && m.id) : [];
+  return cached.length ? cached : DEFAULT_AI_MODELS;
+}
+
+function getActiveAiModel() {
+  const S = ctx.S;
+  const sel = String((S && S.cfg && S.cfg.geminiModel) || 'auto').trim();
+  if (sel === 'custom') return String((S && S.cfg && S.cfg.geminiCustomModel) || 'gemini-3.8-flash').trim();
+  if (sel === 'auto' || !sel) {
+    const avail = getAvailableAiModels();
+    const preferred = avail.find(m => /hydrogen|3\.8-flash/i.test(m.id)) || avail.find(m => /flash/i.test(m.id)) || avail[0];
+    return (preferred && preferred.id) || 'gemini-3.8-flash';
+  }
+  return sel;
+}
+
+function detectAdaptivePersona(qText) {
+  const q = String(qText || '').toLowerCase();
+  if (/(capek|lelah|burnout|stres|stress|bingung|pusing|semangat|curhat|komplain|marah|revisi\s*berat|tip\s*sehat|istirahat|kewalahan|takut|ragu)/.test(q)) return 'buddy';
+  if (/(profit|laba|rugi|margin|hpp|modal|diskon|roi|target|omzet|omset|strategi|audit|biaya|overhead|break\s*even|harga\s*layak|naik\s*harga|pajak|analisa|analisis)/.test(q)) return 'strategist';
+  return 'tactical_copilot';
+}
+
+function getPersonaLabel(p) {
+  if (p === 'auto') return L('Otomatis (Adaptif)', 'Auto (Adaptive)');
+  if (p === 'strategist') return 'Sharp Business Strategist';
+  if (p === 'buddy') return 'Empathetic Studio Buddy';
+  return 'Tactical Co-Pilot';
+}
+
+function getPersonaShort(p) {
+  if (p === 'strategist') return 'Strategist';
+  if (p === 'buddy') return 'Buddy';
+  return 'Co-Pilot';
+}
+
+function getPersonaDesc(p) {
+  if (p === 'auto') return L('Mendeteksi topik chat secara otomatis: pindah ke Strategist untuk profit/HPP/diskon, Buddy untuk situasi stres/komplain klien, dan Co-Pilot untuk draf WA/jadwal/teknis.', 'Automatically matches each chat topic: Strategist for profit/COGS/discounts, Buddy for stress or tense client moments, and Co-Pilot for WA drafts, schedules, and technical tasks.');
+  if (p === 'strategist') return L('Tajam, analitis, berorientasi angka Rupiah, margin bersih, risiko biaya tersembunyi, dan ROI keputusan bisnis.', 'Sharp, analytical, focused on exact numbers, net margin, hidden cost risks, and business ROI.');
+  if (p === 'buddy') return L('Hangat, suportif, tenang, membantu meredakan tekanan proyek dan menjaga ritme kerja sehat anti-burnout.', 'Warm, supportive, calm, helping defuse project pressure and maintain a sustainable anti-burnout pace.');
+  return L('Ringkas, taktis, langsung bisa dieksekusi: cocok untuk draf WhatsApp, cek jadwal, SOP, dan panduan cepat Studio.', 'Concise, tactical, action-ready: ideal for WhatsApp drafts, schedule checks, SOPs, and quick Studio guidance.');
+}
+
+function buildPersonaInstruction(p) {
+  if (p === 'strategist') return 'GAYA PERSONA — SHARP BUSINESS STRATEGIST: Gunakan nada tegas, objektif, analitis, dan berbasis angka. Soroti margin bersih, rasio pendapatan per jam, risiko biaya tersembunyi (gear overhead, revisi ekstra, transport), dan berikan 2–3 rekomendasi strategis berurutan berdasarkan dampak ROI tertinggi.';
+  if (p === 'buddy') return 'GAYA PERSONA — EMPATHETIC STUDIO BUDDY: Gunakan nada hangat, tenang, suportif, dan membumi tanpa menggurui. Validasi beban kerja/situasi klien terlebih dahulu dalam 1 kalimat tulus, lalu pecah masalah menjadi langkah kecil yang ringan, realistis, dan ramah ritme kerja anti-burnout.';
+  return 'GAYA PERSONA — TACTICAL CO-PILOT: Gunakan nada profesional-ramah, ringkas, dan langsung bisa dieksekusi. Mulai dari inti jawaban/angka paling penting, lanjutkan dengan langkah konkret atau draf siap kirim, dan arahkan ke menu tepat di Smart FG.';
+}
+
+function formatAiMsgHtml(raw) {
+  const safe = esc(String(raw || ''));
+  const lines = safe.split(/\r?\n/);
+  let out = '', inList = false;
+  const inlineFmt = (s) => s
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    const mBullet = ln.match(/^\s*[-*•]\s+(.+)$/);
+    if (mBullet) {
+      if (!inList) { out += '<ul>'; inList = true; }
+      out += `<li>${inlineFmt(mBullet[1])}</li>`;
+    } else {
+      if (inList) { out += '</ul>'; inList = false; }
+      if (ln.trim()) out += `<p>${inlineFmt(ln)}</p>`;
+    }
+  }
+  if (inList) out += '</ul>';
+  return out || `<p>${inlineFmt(safe)}</p>`;
+}
+
+let AI_MODELS_LOADING = false;
+let AI_MODELS_STATUS = '';
+async function refreshAiModelsFromApi() {
+  if (AI_MODELS_LOADING) return;
+  const S = ctx.S;
+  const key = (S.cfg.geminiKey || '').trim();
+  const gasUrl = Validate.gasUrl(S.cfg.gasUrl);
+  const tok = getAppToken();
+  if (!key && !gasUrl) {
+    AI_MODELS_STATUS = L('Isi Gemini API Key atau Apps Script URL dulu.', 'Enter a Gemini API Key or Apps Script URL first.');
+    render();
+    return;
+  }
+  AI_MODELS_LOADING = true;
+  AI_MODELS_STATUS = L('Memuat daftar model live dari Google AI Studio...', 'Fetching live model list from Google AI Studio...');
+  render();
+  let rawModels = [];
+  let errTxt = '';
+  try {
+    if (key && navigator.onLine) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tmr = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key), { signal: ctrl ? ctrl.signal : undefined });
+        const data = await res.json();
+        if (res.ok && Array.isArray(data.models)) rawModels = data.models;
+        else errTxt = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+      } finally { if (tmr) clearTimeout(tmr); }
+    }
+    if (!rawModels.length && gasUrl && navigator.onLine) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tmr = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          signal: ctrl ? ctrl.signal : undefined,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'LIST_MODELS', role: S.roleMode, ownerPin: S.ownerPin, appToken: tok, token: tok, apiKey: key })
+        });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.models)) rawModels = data.models;
+        else if (!errTxt) errTxt = (data && (data.error || data.message)) || ('HTTP ' + res.status);
+      } finally { if (tmr) clearTimeout(tmr); }
+    }
+  } catch (e) {
+    errTxt = (e && e.name === 'AbortError') ? L('Timeout saat menghubungi Google AI Studio.', 'Timed out contacting Google AI Studio.') : sanitizeDiagText(e && e.message ? e.message : e);
+  }
+  AI_MODELS_LOADING = false;
+  if (rawModels.length) {
+    const filtered = rawModels
+      .filter(m => {
+        const id = String((m && (m.id || m.name)) || '').replace(/^models\//, '');
+        const methods = m.supportedGenerationMethods || ['generateContent'];
+        if (!id || !/gemini/i.test(id)) return false;
+        if (!methods.includes('generateContent')) return false;
+        if (/(embedding|imagen|veo|tts|live|transcribe|aqa|robotics|audio|image)/i.test(id)) return false;
+        return true;
+      })
+      .map(m => {
+        const id = String(m.id || m.name).replace(/^models\//, '');
+        const label = String(m.displayName || id).trim();
+        return { id, label: label === id ? id : `${label} (${id})` };
+      })
+      .sort((a, b) => {
+        const score = (id) => {
+          let sc = 0;
+          if (/gemini-4/i.test(id)) sc += 400;
+          else if (/gemini-3\.8/i.test(id)) sc += 380;
+          else if (/gemini-3\.7/i.test(id)) sc += 370;
+          else if (/gemini-3\.6/i.test(id)) sc += 360;
+          else if (/gemini-3\.5/i.test(id)) sc += 350;
+          else if (/gemini-3/i.test(id)) sc += 300;
+          else if (/gemini-2\.5/i.test(id)) sc += 250;
+          if (/hydrogen/i.test(id)) sc += 40;
+          if (/flash/i.test(id)) sc += 25;
+          if (/neon|pro|argon/i.test(id)) sc += 15;
+          if (/lite/i.test(id)) sc += 5;
+          if (/cyber|preview/i.test(id)) sc -= 15;
+          return sc;
+        };
+        return score(b.id) - score(a.id);
+      });
+    const uniq = [];
+    const seen = new Set();
+    filtered.forEach(m => { if (!seen.has(m.id)) { seen.add(m.id); uniq.push(m); } });
+    if (uniq.length) {
+      S.cfg.geminiModelsCache = uniq.slice(0, 30);
+      S.cfg.geminiModelsFetchedAt = new Date().toLocaleTimeString(S.lang === 'en' ? 'en-US' : 'id-ID', { hour: '2-digit', minute: '2-digit' });
+      save('ai_models_sync');
+      AI_MODELS_STATUS = L(`${uniq.length} model aktif disinkronkan dari AI Studio (${S.cfg.geminiModelsFetchedAt}).`, `${uniq.length} active models synced from AI Studio (${S.cfg.geminiModelsFetchedAt}).`);
+      pushStack(L('Model Gemini Diperbarui','Gemini Models Updated'), `${uniq.length} model aktif`, 'ok');
+    } else {
+      AI_MODELS_STATUS = L('Tidak ada model teks generateContent ditemukan.', 'No generateContent text models found.');
+    }
+  } else {
+    AI_MODELS_STATUS = errTxt ? L(`Gagal memuat model: ${errTxt}`, `Failed to load models: ${errTxt}`) : L('Gagal memuat daftar model.', 'Failed to fetch model list.');
+  }
+  render();
 }
 
 let AI_LAST_OPENERS = [], AI_LAST_TONE = 'soft', AI_ACTIVE_MODEL = '';
@@ -501,20 +674,21 @@ async function sendAiQuery(qText, opts = {}) {
   const gasUrl = Validate.gasUrl(S.cfg.gasUrl);
   const key = (S.cfg.geminiKey || '').trim();
   const mdl = getActiveAiModel();
-  const persona = S.cfg.aiPersona || 'tactical_copilot';
+  const personaMode = S.cfg.aiPersona || 'auto';
+  const persona = personaMode === 'auto' ? detectAdaptivePersona(qText) : personaMode;
   const curHr = new Date().getHours();
   const tok = getAppToken();
-  const aiTimeoutMs = Math.min(60, Math.max(10, Number(S.cfg && S.cfg.aiTimeoutSec) || 25)) * 1000;
+  const aiTimeoutMs = Math.min(60, Math.max(12, Number(S.cfg && S.cfg.aiTimeoutSec) || 35)) * 1000;
   let gasErrMsg = '';
   if (opts.refineMode === 'tone_toggle') AI_LAST_TONE = AI_LAST_TONE === 'soft' ? 'firm' : 'soft';
 
   if (!AI_FALLBACK_MODE && gasUrl && navigator.onLine) {
-    AI_MSGS.push({ role:'bot', typing:true, text:L('Mengetik...','Typing...') });
+    AI_MSGS.push({ role:'bot', typing:true, personaUsed:persona, personaMode, text:L('Menyusun jawaban...','Thinking...') });
     render();
     const _gasCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const _gasTmr = _gasCtrl ? setTimeout(() => _gasCtrl.abort(), aiTimeoutMs) : null;
     try {
-      const ctx = buildAiLiveContext();
+      const ctxStr = buildAiLiveContext();
       const res = await fetch(gasUrl, {
         method:'POST',
         signal:_gasCtrl ? _gasCtrl.signal : undefined,
@@ -528,7 +702,8 @@ async function sendAiQuery(qText, opts = {}) {
           apiKey:key,
           model:mdl,
           persona,
-          context:ctx,
+          personaMode,
+          context:ctxStr,
           history:histSnap,
           avoidOpenings:AI_LAST_OPENERS,
           currentHour:curHr,
@@ -540,7 +715,7 @@ async function sendAiQuery(qText, opts = {}) {
       if (data && data.ok && data.reply) {
         trackAiOpener(data.reply);
         AI_ACTIVE_MODEL = data.modelUsed || mdl;
-        AI_MSGS[AI_MSGS.length-1] = { role:'bot', text:data.reply, modelUsed:AI_ACTIVE_MODEL };
+        AI_MSGS[AI_MSGS.length-1] = { role:'bot', text:data.reply, modelUsed:AI_ACTIVE_MODEL, personaUsed:persona, personaMode, engine:'gemini' };
         render(); const box=$('.ai-box'); if(box)box.scrollTop=box.scrollHeight; return;
       }
       gasErrMsg = sanitizeDiagText((data && (data.error || data.message)) || ('HTTP ' + res.status + ' dari Apps Script'));
@@ -557,22 +732,25 @@ async function sendAiQuery(qText, opts = {}) {
   }
 
   if (!AI_FALLBACK_MODE && key && navigator.onLine) {
-    AI_MSGS.push({ role:'bot', typing:true, text:L('Mengetik...','Typing...') });
+    AI_MSGS.push({ role:'bot', typing:true, personaUsed:persona, personaMode, text:L('Menyusun jawaban...','Thinking...') });
     render();
-    const ctx = buildAiLiveContext();
+    const ctxStr = buildAiLiveContext();
     let reply = null;
+    const sysText = `${buildPersonaInstruction(persona)}\nBahasa: ${S.lang==='en'?'English':'Indonesian'}. Jam lokal: ${curHr}:00. Hindari pembuka: ${AI_LAST_OPENERS.join(' | ')}.`;
     const contents = histSnap.map(h => ({ role: h.role, parts: [{ text: h.text }] }));
-    contents.push({ role: 'user', parts: [{ text: `Persona: ${persona}. Bahasa: ${S.lang==='en'?'English':'Indonesian'}. JamLokal: ${curHr}:00. Hindari pembuka: ${AI_LAST_OPENERS.join(' | ')}. Konteks: ${ctx}\n\nPertanyaan: ${qText}` }] });
+    contents.push({ role: 'user', parts: [{ text: `TELEMETRI STUDIO:\n${ctxStr}\n\nPERTANYAAN:\n${qText}` }] });
     let usedDirectMdl = mdl;
-    for (const tryMdl of [mdl, 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3-flash'].filter((v,i,a)=>v&&a.indexOf(v)===i)) {
+    const liveIds = getAvailableAiModels().map(m => m.id);
+    const tryChain = [mdl, 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', ...liveIds.slice(0, 2)].filter((v,i,a)=>v&&a.indexOf(v)===i);
+    for (const tryMdl of tryChain) {
       const _dirCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const _dirTmr = _dirCtrl ? setTimeout(() => _dirCtrl.abort(), aiTimeoutMs) : null;
+      const _dirTmr = _dirCtrl ? setTimeout(() => _dirCtrl.abort(), Math.min(aiTimeoutMs, 20000)) : null;
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(tryMdl)}:generateContent?key=${encodeURIComponent(key)}`, {
           method:'POST',
           signal:_dirCtrl ? _dirCtrl.signal : undefined,
           headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({ contents, generationConfig: { temperature: 0.82, topP: 0.92, maxOutputTokens: 2048 } })
+          body:JSON.stringify({ systemInstruction: { parts: [{ text: sysText }] }, contents, generationConfig: { temperature: persona === 'strategist' ? 0.55 : (persona === 'buddy' ? 0.85 : 0.72), topP: 0.92, maxOutputTokens: 2048 } })
         });
         const data = await res.json();
         if (data?.candidates?.[0]?.content?.parts?.[0]?.text) { reply = data.candidates[0].content.parts[0].text; usedDirectMdl = tryMdl; break; }
@@ -583,7 +761,7 @@ async function sendAiQuery(qText, opts = {}) {
     if (reply) {
       trackAiOpener(reply);
       AI_ACTIVE_MODEL = usedDirectMdl;
-      AI_MSGS[AI_MSGS.length - 1] = { role:'bot', text:reply, modelUsed:usedDirectMdl };
+      AI_MSGS[AI_MSGS.length - 1] = { role:'bot', text:reply, modelUsed:usedDirectMdl, personaUsed:persona, personaMode, engine:'gemini' };
       render(); const box=$('.ai-box'); if(box)box.scrollTop=box.scrollHeight; return;
     }
     AI_MSGS.pop();
@@ -621,21 +799,32 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v5.2.7 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v5.2.7 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.0.9 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.0.9 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
+  const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
+  const expandSvg = AI_EXPANDED
+    ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>`
+    : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
+  const sendSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`;
   return `<div class="ai-workspace">
     <div class="ai-shell ${AI_EXPANDED?'expanded':''}">
       <div class="card ai-chat-card" style="margin:0">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <h3 style="margin:0;display:flex;align-items:center;gap:6px">${ic('bot',18)} Smart Assistant ${hp('aiAssistant')}</h3>
-            <span class="bdg ${aiOnline && !isLocalFallback ? 's-ok' : 's-mu'}">${aiOnline && !isLocalFallback ? `Gemini AI Connected (${esc(mdlName)})` : 'Offline / Local Engine'}</span>
+        <div class="ai-head">
+          <div class="ai-head-left">
+            <div class="ai-head-ico">${ic('bot',18)}</div>
+            <div style="min-width:0">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                <h3 style="margin:0;font-size:15px">Smart Assistant ${hp('aiAssistant')}</h3>
+                <span class="ai-status-pill ${aiOnline && !isLocalFallback ? 'is-live' : ''}">${aiOnline && !isLocalFallback ? `${esc(mdlName)}` : L('Mesin Lokal','Local Engine')}</span>
+              </div>
+              <div class="mu" style="font-size:11px;margin-top:1px">${L('Persona','Persona')}: <b>${esc(getPersonaLabel(curPersonaCfg))}</b></div>
+            </div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <button type="button" class="btn sm ghost ai-drawer-btn" data-a="toggleAiDrawer">${ic('list',14)} ${L('Context & Shortcuts','Context & Shortcuts')}</button>
-            <button type="button" class="btn sm ghost" data-a="clearAiChat">${ic('trash',14)} ${L('Clear Chat','Clear Chat')}</button>
-            <button type="button" class="btn sm ghost ai-expand-btn" data-a="toggleAiExpand">${AI_EXPANDED?L('Panel Kanan','Side Panel'):L('⤢ Expand Chat','⤢ Expand Chat')}</button>
+          <div class="ai-head-acts">
+            <button type="button" class="btn sm ghost ai-drawer-btn" data-a="toggleAiDrawer">${ic('list',14)} ${L('Pintasan','Shortcuts')}</button>
+            <button type="button" class="btn sm ghost" data-a="clearAiChat">${ic('trash',14)} ${L('Bersihkan','Clear')}</button>
+            <button type="button" class="btn sm ghost ai-expand-btn" data-a="toggleAiExpand">${expandSvg} ${AI_EXPANDED?L('Panel Kanan','Side Panel'):L('Perluas','Expand')}</button>
           </div>
         </div>
         <div class="ai-live-strip">
@@ -643,11 +832,26 @@ function renderAssistant() {
             ? `<span><b>${esc(S.vendor.name)}</b></span><span>·</span><span>${L('Paket Publik','Public Pkg')}: <b>${pubPkgCnt}</b></span><span>·</span><span>${navigator.onLine ? L('Online','Online') : L('Offline','Offline')}</span>`
             : `<span><b>${activeJobs.length}</b> ${L('Job','Jobs')}</span><span>·</span><span>${L('Omzet Bln','Monthly Rev')}: <b>${rp(revMo)}</b></span><span>·</span><span>Draft: <b>${unpaidCnt}</b></span><span>·</span><span>${L('Paket','Packages')}: <b>${S.katalogLayanan.length}</b></span>`}
         </div>
-        <div class="ai-box">${AI_MSGS.map((m,i)=>{ const isDraft = m.role==='bot' && !m.typing && isDraftOrClientMsg(m.text); const isInv = m.role==='bot' && !m.typing && isInvoiceRelevant(m.text); return `<div class="ai-msg ${m.role}">${m.typing?`<div class="ai-typing"><span></span><span></span><span></span></div>`:`<div>${esc(m.text)}</div>`}${m.role==='bot' && !m.typing?`${(isDraft || isInv) ? `<div class="ai-acts-bar">${isDraft?`<button type="button" class="ai-act-btn" data-a="copyAiIdx" data-v="${i}">${ic('copy',12)} ${L('Salin Draf','Copy Draft')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:compact1p">${ic('list',12)} ${L('Padatkan 1 Paragraf','Compact 1-Para')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:tone_toggle">${ic('sliders',12)} ${L('Ubah Nada (Lembut / Tegas)','Tone (Soft / Firm)')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:variation">${ic('sparkles',12)} ${L('Variasi Baru','New Variation')}</button>`:''}${isInv?`<button type="button" class="ai-act-btn" data-a="aiToInv" data-v="${i}">${ic('file',12)} ${L('Ke Invoice','To Invoice')}</button>`:''}</div>` : ''}`:''}</div>`; }).join('')}</div>
+        <div class="ai-box">${AI_MSGS.map((m,i)=>{
+          const isBot = m.role==='bot';
+          const isWelc = !!m.isWelcome || (i === 0 && isBot && /^Halo! Saya Smart Assistant/i.test(m.text||''));
+          const isDraft = isBot && !m.typing && !isWelc && isDraftOrClientMsg(m.text);
+          const isInv = isBot && !m.typing && !isWelc && isInvoiceRelevant(m.text);
+          const metaTag = isBot && !m.typing && !isWelc && (m.modelUsed || m.personaUsed)
+            ? `<div class="ai-msg-meta">${m.modelUsed?`<span class="ai-meta-tag">${esc(m.modelUsed)}</span>`:''}${m.personaUsed?`<span class="ai-meta-tag">${m.personaMode==='auto'?'Auto · ':''}${esc(getPersonaShort(m.personaUsed))}</span>`:''}</div>`
+            : '';
+          const actsBar = (isDraft || isInv)
+            ? `<div class="ai-acts-bar">${isDraft?`<button type="button" class="ai-act-btn" data-a="copyAiIdx" data-v="${i}">${ic('copy',12)} ${L('Salin Draf','Copy Draft')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:compact1p">${ic('list',12)} ${L('Padatkan 1 Paragraf','Compact 1-Para')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:tone_toggle">${ic('sliders',12)} ${L('Ubah Nada','Tone')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:variation">${ic('sparkles',12)} ${L('Variasi Baru','Variation')}</button>`:''}${isInv?`<button type="button" class="ai-act-btn" data-a="aiToInv" data-v="${i}">${ic('file',12)} ${L('Ke Invoice','To Invoice')}</button>`:''}</div>`
+            : '';
+          const inner = m.typing
+            ? `<div class="ai-typing-wrap"><div class="ai-typing"><span></span><span></span><span></span></div><span class="ai-typing-lbl">${esc(m.text || L('Menyusun jawaban...','Thinking...'))}${m.personaMode==='auto' && m.personaUsed ? ` (${esc(getPersonaShort(m.personaUsed))})` : ''}</span></div>`
+            : (isBot ? `<div class="ai-md">${formatAiMsgHtml(m.text)}</div>` : `<div>${esc(m.text)}</div>`);
+          return `<div class="ai-msg-row ${m.role}">${isBot?`<div class="ai-avatar">${ic('bot',14)}</div>`:''}<div class="ai-msg ${m.role}">${inner}${actsBar}${metaTag}</div></div>`;
+        }).join('')}</div>
         <div class="ai-quick-chips">${shortcuts.map(sc=>`<button type="button" class="ai-chip" data-a="askAi" data-v="${esc(sc[2])}">${esc(sc[0])}</button>`).join('')}</div>
-        <form id="aiForm" style="display:flex;gap:8px;margin-top:8px">
-          <input id="aiInp" placeholder="${L('Tanya target, harga, atau draf WA...','Ask targets, pricing, or WA drafts...')}" style="margin:0;flex:1">
-          <button type="submit" class="btn sm">${L('Kirim','Send')}</button>
+        <form id="aiForm" class="ai-composer">
+          <input id="aiInp" placeholder="${L('Tanya target profit, simulasi harga, atau draf WA...','Ask profit targets, pricing, or WA drafts...')}">
+          <button type="submit" class="btn sm ai-send-btn">${sendSvg}<span>${L('Kirim','Send')}</span></button>
         </form>
       </div>
       <div class="ai-rail ${AI_DRAWER_OPEN?'open':''}">
@@ -1497,7 +1701,7 @@ function renderSettings() {
     const quotaColor = quotaPct >= 85 ? 'var(--er)' : (quotaPct > 70 ? 'var(--wn)' : 'var(--ac)');
     const dupCount = S.jobs.length - new Set((S.jobs||[]).map(j=>String(j?.title||'').toLowerCase()+String(j?.eventDate||''))).size;
     panel = `<div class="guide-box"><b>${L('Kelola Data, Backup & Diagnostik Cloud:','Data Management, Backup & Cloud Diagnostics:')}</b> ${L('Cadangkan data lokal (JSON/CSV/Excel), hubungkan Google Apps Script untuk sinkronisasi otomatis, dan pantau kesehatan 7 lapisan sistem.','Back up local data (JSON/CSV/Excel), connect Google Apps Script for auto-sync, and monitor 7-layer system health.')}</div>
-      <div class="cols-eq set-data-grid" style="gap:14px;align-items:stretch">
+      <div class="cols-eq set-data-grid" style="gap:14px;align-items:start">
         <div class="card set-backup-card" style="margin:0">
           <h3>${L('Penyimpanan & Backup','Storage & Backups')} ${hp('cloudSync')}</h3>
           <div class="pv" style="margin-bottom:6px">${L('Terpakai','Used')}: <b>${usedMb} MB / 5 MB (${quotaPct}%)</b> <span class="mu" style="font-size:11px">(${usedKb} KB)</span> · Job: <b>${S.jobs.length}</b> · Trash: <b>${S.trash.length}</b> · ${L('Duplikat','Duplicates')}: <b>${dupCount}</b>
@@ -1527,16 +1731,40 @@ function renderSettings() {
             <button type="button" class="btn sm ghost" style="justify-content:center" data-a="clearSamples">${L('Mulai Nol','Start Fresh')}</button>
             <button type="button" class="btn sm danger" style="justify-content:center" data-a="resetAll">${L('Reset Data','Reset')}</button>
           </div>
-          ${c.gasUrl ? `<button type="button" class="btn sm ghost" style="width:100%;margin-top:8px;justify-content:center" data-a="runArchiveOldRecords">${L('Arsipkan Data Selesai > 1 Tahun ke Sheets','Archive Completed Data > 1 Year to Sheets')}</button>` : ''}
-          <div id="idbQuotaBox" style="margin-top:12px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--sf2);font-size:12px">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-              <b>${L('Kuota Browser & IndexedDB','Browser Quota & IndexedDB')}</b>
-              <button type="button" class="btn sm ghost" style="padding:3px 9px;font-size:11px" data-a="refreshIdbQuota">${L('Hitung Ulang','Recalculate')}</button>
+          ${c.gasUrl ? `<div class="sl-archive-row">
+            <div class="sl-archive-info">
+              <div class="sl-archive-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg></div>
+              <div class="sl-archive-txt">
+                <b>${L('Arsipkan ke Google Sheets','Archive to Google Sheets')}</b>
+                <span>${L('Pindahkan data selesai lebih dari 1 tahun agar aplikasi tetap ringan.','Move completed jobs older than 1 year to keep the app fast.')}</span>
+              </div>
+            </div>
+            <button type="button" class="btn sm ghost" data-a="runArchiveOldRecords">${L('Arsipkan','Archive')}</button>
+          </div>` : ''}
+          <div id="idbQuotaBox" class="sl-quota-card">
+            <div class="sl-quota-head">
+              <div class="sl-quota-title-wrap">
+                <div class="sl-quota-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg></div>
+                <div>
+                  <div class="sl-quota-title">
+                    <b>${L('Kuota Browser & IndexedDB','Browser Quota & IndexedDB')}</b>
+                    <span id="idbQuotaPill" class="sl-quota-pill">${L('Sehat','Healthy')}</span>
+                  </div>
+                  <div class="sl-quota-sub">${L('Pantau ruang offline, cache foto & draf lokal Anda','Monitor offline assets, photo caches & local drafts')}</div>
+                </div>
+              </div>
+              <button type="button" class="btn sm ghost sl-quota-refresh" data-a="refreshIdbQuota"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> ${L('Hitung Ulang','Recalculate')}</button>
             </div>
             <div id="idbQuotaBody" class="mu">${L('Memeriksa kapasitas penyimpanan IndexedDB...','Checking IndexedDB storage capacity...')}</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px">
-              <button type="button" class="btn sm ghost" style="justify-content:center;font-size:11px" data-a="pruneSortirDb">${L('Bersihkan Sesi Sortir Lama','Prune Old Sortir Sessions')}</button>
-              <button type="button" class="btn sm ghost" style="justify-content:center;font-size:11px" data-a="pruneStudioDb">${L('Bersihkan Draf Studio & Handoff','Prune Studio Drafts & Handoff')}</button>
+            <div class="sl-stor-actions">
+              <button type="button" class="sl-stor-act-btn" data-a="pruneSortirDb">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <span><b>${L('Bersihkan Sortir Lama','Prune Old Sortir')}</b><small>${L('Sisakan 3 sesi terbaru','Keep 3 latest sessions')}</small></span>
+              </button>
+              <button type="button" class="sl-stor-act-btn" data-a="pruneStudioDb">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                <span><b>${L('Bersihkan Draf Studio','Prune Studio Drafts')}</b><small>${L('Sisakan 2 draf terbaru','Keep 2 latest drafts')}</small></span>
+              </button>
             </div>
           </div>
         </div>
@@ -1580,20 +1808,26 @@ function renderSettings() {
           <div class="g2">
             <label>${L('Model Gemini','Gemini Model')}
               <select data-cfg="geminiModel">
-                <option value="gemini-3.8-flash" ${(c.geminiModel||'gemini-3.8-flash')==='gemini-3.8-flash'?'selected':''}>gemini-3.8-flash (${L('Cepat & Disarankan','Fast & Recommended')})</option>
-                <option value="gemini-4-hydrogen" ${c.geminiModel==='gemini-4-hydrogen'?'selected':''}>gemini-4-hydrogen (${L('Penalaran Mendalam','Deep Reasoning')})</option>
+                <option value="auto" ${(!c.geminiModel || c.geminiModel==='auto')?'selected':''}>${L('Otomatis (Terbaik & Aktif)','Auto (Best & Active)')} — ${esc(getActiveAiModel())}</option>
+                ${getAvailableAiModels().map(m => `<option value="${esc(m.id)}" ${c.geminiModel===m.id?'selected':''}>${esc(m.label)}</option>`).join('')}
                 <option value="custom" ${c.geminiModel==='custom'?'selected':''}>${L('Custom Model ID...','Custom Model ID...')}</option>
               </select>
+              <div class="ai-models-bar">
+                <span>${esc(AI_MODELS_STATUS || (c.geminiModelsFetchedAt ? L(`Daftar live AI Studio (${(c.geminiModelsCache||[]).length} model · ${c.geminiModelsFetchedAt})`, `Live AI Studio list (${(c.geminiModelsCache||[]).length} models · ${c.geminiModelsFetchedAt})`) : L('Klik Muat Live agar adaptif dengan rilis Google AI Studio terbaru.', 'Click Sync Live to adapt to the latest Google AI Studio models.')))}</span>
+                <button type="button" class="btn sm ghost" data-a="refreshAiModels" ${AI_MODELS_LOADING?'disabled':''} style="min-height:28px;padding:0 9px;font-size:11px">${AI_MODELS_LOADING?L('Memuat...','Syncing...'):L('Muat Model Live','Sync Live')}</button>
+              </div>
             </label>
             <label>${L('Gaya Respons AI (Persona)','AI Persona')}
               <select data-cfg="aiPersona">
-                <option value="tactical_copilot" ${(c.aiPersona||'tactical_copilot')==='tactical_copilot'?'selected':''}>Tactical Co-Pilot</option>
+                <option value="auto" ${(!c.aiPersona || c.aiPersona==='auto')?'selected':''}>${L('Otomatis (Adaptif sesuai topik)','Auto (Adapts to chat topic)')}</option>
+                <option value="tactical_copilot" ${c.aiPersona==='tactical_copilot'?'selected':''}>Tactical Co-Pilot</option>
                 <option value="strategist" ${c.aiPersona==='strategist'?'selected':''}>Sharp Business Strategist</option>
                 <option value="buddy" ${c.aiPersona==='buddy'?'selected':''}>Empathetic Studio Buddy</option>
               </select>
+              <div class="ai-persona-hint">${esc(getPersonaDesc(c.aiPersona || 'auto'))}</div>
             </label>
           </div>
-          ${c.geminiModel==='custom'?`<label>${L('Kode Model Custom','Custom Model ID')}<input data-cfg="geminiCustomModel" value="${esc(c.geminiCustomModel||'')}" placeholder="e.g. gemini-3.8-flash"></label>`:''}
+          ${c.geminiModel==='custom'?`<label>${L('Kode Model Custom','Custom Model ID')}<input data-cfg="geminiCustomModel" value="${esc(c.geminiCustomModel||'')}" placeholder="e.g. gemini-4-hydrogen"></label>`:''}
           <button type="button" class="btn sm" style="margin-top:8px" data-a="saveAiConfig">${L('Simpan Konfigurasi AI ke Backend','Save AI Config to Backend')}</button>
           <details style="margin-top:10px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px">
             <summary style="cursor:pointer;font-size:13px;font-weight:700">${L('Editor AI_System_Prompt (Google Sheets)','AI_System_Prompt Editor (Google Sheets)')}</summary>
@@ -2074,6 +2308,7 @@ function render() {
       downloadInvoiceJpg,
       downloadInvoicePdf,
       getActiveAiModel,
+      refreshAiModelsFromApi,
       getAppToken,
       isDraftOrClientMsg,
       isInvoiceRelevant,
