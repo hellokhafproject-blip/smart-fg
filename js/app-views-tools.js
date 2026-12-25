@@ -436,7 +436,8 @@ const FAQ_KB = [
 ];
 
 const DEFAULT_AI_MODELS = [
-  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Default Baru)' },
+  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Default Utama)' },
+  { id: 'gemini-helium', label: 'Gemini Helium (Fallback Cepat)' },
   { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Cepat & Stabil)' },
   { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Super Ringan)' },
   { id: 'gemini-4-neon', label: 'Gemini 4 Neon (Penalaran Tinggi)' }
@@ -451,11 +452,11 @@ function getAvailableAiModels() {
 function getActiveAiModel() {
   const S = ctx.S;
   const sel = String((S && S.cfg && S.cfg.geminiModel) || 'auto').trim();
-  if (sel === 'custom') return String((S && S.cfg && S.cfg.geminiCustomModel) || 'gemini-3.8-flash').trim();
+  if (sel === 'custom') return String((S && S.cfg && S.cfg.geminiCustomModel) || 'gemini-4-hydrogen').trim();
   if (sel === 'auto' || !sel) {
     const avail = getAvailableAiModels();
-    const preferred = avail.find(m => /hydrogen|3\.8-flash/i.test(m.id)) || avail.find(m => /flash/i.test(m.id)) || avail[0];
-    return (preferred && preferred.id) || 'gemini-3.8-flash';
+    const preferred = avail.find(m => /hydrogen/i.test(m.id)) || avail.find(m => /helium/i.test(m.id)) || avail.find(m => /3\.8-flash|flash/i.test(m.id)) || avail[0];
+    return (preferred && preferred.id) || 'gemini-4-hydrogen';
   }
   return sel;
 }
@@ -570,13 +571,14 @@ async function refreshAiModelsFromApi() {
         const methods = m.supportedGenerationMethods || ['generateContent'];
         if (!id || !/gemini/i.test(id)) return false;
         if (!methods.includes('generateContent')) return false;
-        if (/(embedding|imagen|veo|tts|live|transcribe|aqa|robotics|audio|image)/i.test(id)) return false;
+        if (/(embedding|imagen|veo|tts|live|transcribe|aqa|robotics|audio|image|nano-banana|computer-use|customtools|omni|decision|cyber)/i.test(id)) return false;
         return true;
       })
       .map(m => {
         const id = String(m.id || m.name).replace(/^models\//, '');
-        const label = String(m.displayName || id).trim();
-        return { id, label: label === id ? id : `${label} (${id})` };
+        const disp = String(m.displayName || id).trim();
+        const label = disp && disp !== id ? disp : id;
+        return { id, label };
       })
       .sort((a, b) => {
         const score = (id) => {
@@ -741,7 +743,7 @@ async function sendAiQuery(qText, opts = {}) {
     contents.push({ role: 'user', parts: [{ text: `TELEMETRI STUDIO:\n${ctxStr}\n\nPERTANYAAN:\n${qText}` }] });
     let usedDirectMdl = mdl;
     const liveIds = getAvailableAiModels().map(m => m.id);
-    const tryChain = [mdl, 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', ...liveIds.slice(0, 2)].filter((v,i,a)=>v&&a.indexOf(v)===i);
+    const tryChain = [mdl, 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', ...liveIds.slice(0, 2)].filter((v,i,a)=>v&&a.indexOf(v)===i);
     for (const tryMdl of tryChain) {
       const _dirCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const _dirTmr = _dirCtrl ? setTimeout(() => _dirCtrl.abort(), Math.min(aiTimeoutMs, 20000)) : null;
@@ -799,7 +801,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.0.9 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.0.9 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.0.15 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.0.15 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -832,23 +834,46 @@ function renderAssistant() {
             ? `<span><b>${esc(S.vendor.name)}</b></span><span>·</span><span>${L('Paket Publik','Public Pkg')}: <b>${pubPkgCnt}</b></span><span>·</span><span>${navigator.onLine ? L('Online','Online') : L('Offline','Offline')}</span>`
             : `<span><b>${activeJobs.length}</b> ${L('Job','Jobs')}</span><span>·</span><span>${L('Omzet Bln','Monthly Rev')}: <b>${rp(revMo)}</b></span><span>·</span><span>Draft: <b>${unpaidCnt}</b></span><span>·</span><span>${L('Paket','Packages')}: <b>${S.katalogLayanan.length}</b></span>`}
         </div>
-        <div class="ai-box">${AI_MSGS.map((m,i)=>{
-          const isBot = m.role==='bot';
-          const isWelc = !!m.isWelcome || (i === 0 && isBot && /^Halo! Saya Smart Assistant/i.test(m.text||''));
-          const isDraft = isBot && !m.typing && !isWelc && isDraftOrClientMsg(m.text);
-          const isInv = isBot && !m.typing && !isWelc && isInvoiceRelevant(m.text);
-          const metaTag = isBot && !m.typing && !isWelc && (m.modelUsed || m.personaUsed)
-            ? `<div class="ai-msg-meta">${m.modelUsed?`<span class="ai-meta-tag">${esc(m.modelUsed)}</span>`:''}${m.personaUsed?`<span class="ai-meta-tag">${m.personaMode==='auto'?'Auto · ':''}${esc(getPersonaShort(m.personaUsed))}</span>`:''}</div>`
-            : '';
-          const actsBar = (isDraft || isInv)
-            ? `<div class="ai-acts-bar">${isDraft?`<button type="button" class="ai-act-btn" data-a="copyAiIdx" data-v="${i}">${ic('copy',12)} ${L('Salin Draf','Copy Draft')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:compact1p">${ic('list',12)} ${L('Padatkan 1 Paragraf','Compact 1-Para')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:tone_toggle">${ic('sliders',12)} ${L('Ubah Nada','Tone')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:variation">${ic('sparkles',12)} ${L('Variasi Baru','Variation')}</button>`:''}${isInv?`<button type="button" class="ai-act-btn" data-a="aiToInv" data-v="${i}">${ic('file',12)} ${L('Ke Invoice','To Invoice')}</button>`:''}</div>`
-            : '';
-          const inner = m.typing
-            ? `<div class="ai-typing-wrap"><div class="ai-typing"><span></span><span></span><span></span></div><span class="ai-typing-lbl">${esc(m.text || L('Menyusun jawaban...','Thinking...'))}${m.personaMode==='auto' && m.personaUsed ? ` (${esc(getPersonaShort(m.personaUsed))})` : ''}</span></div>`
-            : (isBot ? `<div class="ai-md">${formatAiMsgHtml(m.text)}</div>` : `<div>${esc(m.text)}</div>`);
-          return `<div class="ai-msg-row ${m.role}">${isBot?`<div class="ai-avatar">${ic('bot',14)}</div>`:''}<div class="ai-msg ${m.role}">${inner}${actsBar}${metaTag}</div></div>`;
-        }).join('')}</div>
-        <div class="ai-quick-chips">${shortcuts.map(sc=>`<button type="button" class="ai-chip" data-a="askAi" data-v="${esc(sc[2])}">${esc(sc[0])}</button>`).join('')}</div>
+        <div class="ai-box">${(() => {
+          const isOnlyWelcome = AI_MSGS.length === 1 && AI_MSGS[0].role === 'bot' && (!!AI_MSGS[0].isWelcome || /^Halo! Saya Smart Assistant/i.test(AI_MSGS[0].text || ''));
+          if (isOnlyWelcome) {
+            const heroIcos = [
+              `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
+              `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>`,
+              `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+              `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+              `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>`,
+              `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`
+            ];
+            const heroTones = ['t-pr', 't-ok', 't-bl', 't-wn', 't-pr', 't-ok'];
+            return `<div class="ai-hero">
+              <div class="ai-hero-orb">${ic('bot', 26)}</div>
+              <h2 class="ai-hero-title">${clientMode ? L('Ada yang bisa kami bantu?', 'How can we help you today?') : L('Mau analisa atau racik apa hari ini?', 'What should we analyze or draft today?')}</h2>
+              <p class="ai-hero-sub">${clientMode
+                ? L('Tanyakan daftar paket resmi, status SOP pesanan, atau panduan memilih foto favorit Anda.', 'Ask about official packages, your order SOP status, or how to pick your favorite photos.')
+                : L('Terhubung langsung dengan data profit, paket, jadwal, dan alat studio Anda. Pilih pintasan di bawah atau ketik pertanyaan bebas.', 'Connected live to your profit, packages, schedule, and gear data. Pick a starter card below or type anything.')}</p>
+              <div class="ai-hero-grid">${shortcuts.map((sc, idx) => `<button type="button" class="ai-hero-card" data-a="askAi" data-v="${esc(sc[2])}"><span class="ai-hero-cico ${heroTones[idx % heroTones.length]}">${heroIcos[idx % heroIcos.length]}</span><span class="ai-hero-ctxt"><b>${esc(sc[0])}</b><small>${esc(sc[1])}</small></span></button>`).join('')}</div>
+            </div>`;
+          }
+          return AI_MSGS.map((m,i)=>{
+            const isBot = m.role==='bot';
+            const isWelc = !!m.isWelcome || (i === 0 && isBot && /^Halo! Saya Smart Assistant/i.test(m.text||''));
+            const dispTxt = isWelc ? L('Halo! Saya Smart Assistant berbasis data bisnis Anda. Tanyakan soal profit bulan ini, layanan paling cuan, invoice belum lunas, atau draf WhatsApp klien.', 'Hi! I am Smart Assistant connected to your studio data. Ask about monthly profit, top services, unpaid invoices, or client WhatsApp drafts.') : m.text;
+            const isDraft = isBot && !m.typing && !isWelc && isDraftOrClientMsg(m.text);
+            const isInv = isBot && !m.typing && !isWelc && isInvoiceRelevant(m.text);
+            const metaTag = isBot && !m.typing && !isWelc && (m.modelUsed || m.personaUsed)
+              ? `<div class="ai-msg-meta">${m.modelUsed?`<span class="ai-meta-tag">${esc(m.modelUsed)}</span>`:''}${m.personaUsed?`<span class="ai-meta-tag">${m.personaMode==='auto'?'Auto · ':''}${esc(getPersonaShort(m.personaUsed))}</span>`:''}</div>`
+              : '';
+            const actsBar = (isDraft || isInv)
+              ? `<div class="ai-acts-bar">${isDraft?`<button type="button" class="ai-act-btn" data-a="copyAiIdx" data-v="${i}">${ic('copy',12)} ${L('Salin Draf','Copy Draft')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:compact1p">${ic('list',12)} ${L('Padatkan 1 Paragraf','Compact 1-Para')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:tone_toggle">${ic('sliders',12)} ${L('Ubah Nada','Tone')}</button><button type="button" class="ai-act-btn" data-a="aiRefine" data-v="${i}:variation">${ic('sparkles',12)} ${L('Variasi Baru','Variation')}</button>`:''}${isInv?`<button type="button" class="ai-act-btn" data-a="aiToInv" data-v="${i}">${ic('file',12)} ${L('Ke Invoice','To Invoice')}</button>`:''}</div>`
+              : '';
+            const inner = m.typing
+              ? `<div class="ai-typing-wrap"><div class="ai-typing"><span></span><span></span><span></span></div><span class="ai-typing-lbl">${esc(m.text || L('Menyusun jawaban...','Thinking...'))}${m.personaMode==='auto' && m.personaUsed ? ` (${esc(getPersonaShort(m.personaUsed))})` : ''}</span></div>`
+              : (isBot ? `<div class="ai-md">${formatAiMsgHtml(dispTxt)}</div>` : `<div>${esc(dispTxt)}</div>`);
+            return `<div class="ai-msg-row ${m.role}">${isBot?`<div class="ai-avatar">${ic('bot',14)}</div>`:''}<div class="ai-msg ${m.role}">${inner}${actsBar}${metaTag}</div></div>`;
+          }).join('');
+        })()}</div>
+        ${AI_MSGS.length > 1 ? `<div class="ai-quick-chips">${shortcuts.map(sc=>`<button type="button" class="ai-chip" data-a="askAi" data-v="${esc(sc[2])}">${esc(sc[0])}</button>`).join('')}</div>` : ''}
         <form id="aiForm" class="ai-composer">
           <input id="aiInp" placeholder="${L('Tanya target profit, simulasi harga, atau draf WA...','Ask profit targets, pricing, or WA drafts...')}">
           <button type="submit" class="btn sm ai-send-btn">${sendSvg}<span>${L('Kirim','Send')}</span></button>
@@ -856,10 +881,34 @@ function renderAssistant() {
       </div>
       <div class="ai-rail ${AI_DRAWER_OPEN?'open':''}">
         ${AI_DRAWER_OPEN?`<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn sm ghost" data-a="toggleAiDrawer">✕ ${L('Tutup','Close')}</button></div>`:''}
-        <div class="card" style="margin:0"><h3 style="font-size:14px">${L('Sumber Pengetahuan Langsung','Live Knowledge Context')}</h3>${clientMode
-      ? `<div class="mini-3" style="margin-top:6px"><div class="mini-box"><small>${L('Paket','Pkg')}</small><b>${pubPkgCnt}</b></div><div class="mini-box"><small>Role</small><b>Client</b></div><div class="mini-box"><small>Status</small><b>${navigator.onLine?'OK':'Local'}</b></div></div>`
-      : `<div class="mini-3" style="margin-top:6px"><div class="mini-box"><small>Jobs</small><b>${activeJobs.length}</b></div><div class="mini-box"><small>${L('Paket','Pkg')}</small><b>${S.katalogLayanan.length}</b></div><div class="mini-box"><small>${L('Alat','Gear')}</small><b>${S.gearOwned.length}</b></div></div><div class="mini-3" style="margin-top:6px"><div class="mini-box"><small>Draft</small><b>${unpaidCnt}</b></div><div class="mini-box"><small>Booking</small><b>${S.bookings.length}</b></div><div class="mini-box"><small>Tasks</small><b>${S.tasks.filter(t=>!t.done).length}</b></div></div>`}</div>
-        <div class="card" style="margin:0"><h3 style="font-size:14px">${clientMode ? L('4 Pintasan Bantuan Klien','4 Client Help Shortcuts') : L('6 Pintasan Analisa Studio','6 Analysis Shortcuts')}</h3><div style="display:flex;flex-direction:column;gap:8px">${shortcuts.map(sc=>`<button type="button" class="ai-sc" data-a="askAi" data-v="${esc(sc[2])}"><div><b>${esc(sc[0])}</b><small class="mu">${esc(sc[1])}</small></div><span>&rsaquo;</span></button>`).join('')}</div></div>
+        <div class="card ai-rail-card" style="margin:0">
+          <div class="ai-rail-head">
+            <h3 style="font-size:13.5px;margin:0">${L('Konteks Data Langsung','Live Knowledge Context')}</h3>
+            <span class="ai-status-pill ${aiOnline && !isLocalFallback ? 'is-live' : ''}" style="font-size:10px;padding:2px 7px">${aiOnline && !isLocalFallback ? 'Live' : 'Local'}</span>
+          </div>
+          ${clientMode
+            ? `<div class="ai-kpi-grid"><div class="ai-kpi"><small>${L('Paket','Packages')}</small><b>${pubPkgCnt}</b></div><div class="ai-kpi"><small>Role</small><b>Client</b></div><div class="ai-kpi"><small>Status</small><b>${navigator.onLine?'Online':'Local'}</b></div></div>`
+            : `<div class="ai-kpi-grid">
+                <div class="ai-kpi"><small>Jobs</small><b>${activeJobs.length}</b></div>
+                <div class="ai-kpi"><small>${L('Paket','Packages')}</small><b>${S.katalogLayanan.length}</b></div>
+                <div class="ai-kpi"><small>${L('Alat','Gear')}</small><b>${S.gearOwned.length}</b></div>
+                <div class="ai-kpi"><small>Draft</small><b>${unpaidCnt}</b></div>
+                <div class="ai-kpi"><small>Booking</small><b>${S.bookings.length}</b></div>
+                <div class="ai-kpi"><small>Tasks</small><b>${S.tasks.filter(t=>!t.done).length}</b></div>
+              </div>`}
+        </div>
+        ${!clientMode ? `<div class="card ai-rail-card" style="margin:0">
+          <div class="ai-rail-head"><h3 style="font-size:13.5px;margin:0">${L('Mesin & Persona Aktif','Active Engine & Persona')}</h3></div>
+          <div class="ai-engine-box">
+            <div class="ai-eng-row"><span>${L('Model','Model')}</span><b>${esc(mdlName)}</b></div>
+            <div class="ai-eng-row"><span>${L('Persona','Persona')}</span><b>${esc(getPersonaLabel(curPersonaCfg))}</b></div>
+          </div>
+          <button type="button" class="btn sm ghost" style="width:100%;justify-content:center;margin-top:8px" data-a="goSettingsData">${ic('sliders',13)} ${L('Atur Model & Persona','Configure Model & Persona')}</button>
+        </div>` : ''}
+        <div class="card ai-rail-card" style="margin:0">
+          <h3 style="font-size:13.5px;margin:0 0 8px">${clientMode ? L('Pintasan Bantuan Klien','Client Help Shortcuts') : L('Pintasan Analisa Studio','Quick Analysis Shortcuts')}</h3>
+          <div style="display:flex;flex-direction:column;gap:7px">${shortcuts.map(sc=>`<button type="button" class="ai-sc" data-a="askAi" data-v="${esc(sc[2])}"><div><b>${esc(sc[0])}</b><small class="mu">${esc(sc[1])}</small></div><span>&rsaquo;</span></button>`).join('')}</div>
+        </div>
       </div>
     </div>
   </div>`;
@@ -1106,7 +1155,7 @@ function renderNotif() {
     ${(() => {
       const errs = (typeof window !== 'undefined' && typeof window.SL_GET_ERRS === 'function') ? window.SL_GET_ERRS() : [];
       if (!errs.length) {
-        return `<div class="card" style="margin-top:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:12.5px;color:var(--ok);font-weight:600">${L('0 error runtime tercatat pada perangkat ini','0 runtime errors logged on this device')}</span><span class="mu" style="font-size:11px">v5.8.12</span></div>`;
+        return `<div class="card" style="margin-top:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:12.5px;color:var(--ok);font-weight:600">${L('0 error runtime tercatat pada perangkat ini','0 runtime errors logged on this device')}</span><span class="mu" style="font-size:11px">v${APP_VERSION}</span></div>`;
       }
       const rows = errs.map(e => {
         const dt = e && e.ts ? new Date(e.ts).toLocaleString(S.lang === 'en' ? 'en-US' : 'id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
@@ -1805,27 +1854,31 @@ function renderSettings() {
               <button type="button" class="pin-eye" data-a="toggleGemKeyVis" aria-label="Toggle Key">${ic('eye',15)}</button>
             </div>
           </label>
-          <div class="g2">
-            <label>${L('Model Gemini','Gemini Model')}
+          <div class="g2 ai-cfg-grid">
+            <div class="ai-cfg-col">
+              <div class="ai-cfg-lbl-row">
+                <span class="ai-cfg-lbl">${L('Model Gemini','Gemini Model')}</span>
+                <button type="button" class="btn sm ghost ai-sync-live-btn" data-a="refreshAiModels" ${AI_MODELS_LOADING?'disabled':''}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> ${AI_MODELS_LOADING?L('Memuat...','Syncing...'):L('Sync Live','Sync Live')}</button>
+              </div>
               <select data-cfg="geminiModel">
-                <option value="auto" ${(!c.geminiModel || c.geminiModel==='auto')?'selected':''}>${L('Otomatis (Terbaik & Aktif)','Auto (Best & Active)')} — ${esc(getActiveAiModel())}</option>
+                <option value="auto" ${(!c.geminiModel || c.geminiModel==='auto')?'selected':''}>${L('Otomatis','Auto')} — ${esc(getActiveAiModel())}</option>
                 ${getAvailableAiModels().map(m => `<option value="${esc(m.id)}" ${c.geminiModel===m.id?'selected':''}>${esc(m.label)}</option>`).join('')}
                 <option value="custom" ${c.geminiModel==='custom'?'selected':''}>${L('Custom Model ID...','Custom Model ID...')}</option>
               </select>
-              <div class="ai-models-bar">
-                <span>${esc(AI_MODELS_STATUS || (c.geminiModelsFetchedAt ? L(`Daftar live AI Studio (${(c.geminiModelsCache||[]).length} model · ${c.geminiModelsFetchedAt})`, `Live AI Studio list (${(c.geminiModelsCache||[]).length} models · ${c.geminiModelsFetchedAt})`) : L('Klik Muat Live agar adaptif dengan rilis Google AI Studio terbaru.', 'Click Sync Live to adapt to the latest Google AI Studio models.')))}</span>
-                <button type="button" class="btn sm ghost" data-a="refreshAiModels" ${AI_MODELS_LOADING?'disabled':''} style="min-height:28px;padding:0 9px;font-size:11px">${AI_MODELS_LOADING?L('Memuat...','Syncing...'):L('Muat Model Live','Sync Live')}</button>
+              <div class="ai-persona-hint">${esc(AI_MODELS_STATUS || (c.geminiModelsFetchedAt ? L(`Live AI Studio: ${(c.geminiModelsCache||[]).length} model teks aktif (${c.geminiModelsFetchedAt}).`, `Live AI Studio: ${(c.geminiModelsCache||[]).length} active text models (${c.geminiModelsFetchedAt}).`) : L('Klik Sync Live untuk mengambil daftar model teks terbaru dari Google AI Studio.', 'Click Sync Live to pull the latest active text models from Google AI Studio.')))}</div>
+            </div>
+            <div class="ai-cfg-col">
+              <div class="ai-cfg-lbl-row">
+                <span class="ai-cfg-lbl">${L('Gaya Respons AI (Persona)','AI Persona')}</span>
               </div>
-            </label>
-            <label>${L('Gaya Respons AI (Persona)','AI Persona')}
               <select data-cfg="aiPersona">
-                <option value="auto" ${(!c.aiPersona || c.aiPersona==='auto')?'selected':''}>${L('Otomatis (Adaptif sesuai topik)','Auto (Adapts to chat topic)')}</option>
+                <option value="auto" ${(!c.aiPersona || c.aiPersona==='auto')?'selected':''}>${L('Otomatis (Adaptif)','Auto (Adaptive)')}</option>
                 <option value="tactical_copilot" ${c.aiPersona==='tactical_copilot'?'selected':''}>Tactical Co-Pilot</option>
                 <option value="strategist" ${c.aiPersona==='strategist'?'selected':''}>Sharp Business Strategist</option>
                 <option value="buddy" ${c.aiPersona==='buddy'?'selected':''}>Empathetic Studio Buddy</option>
               </select>
               <div class="ai-persona-hint">${esc(getPersonaDesc(c.aiPersona || 'auto'))}</div>
-            </label>
+            </div>
           </div>
           ${c.geminiModel==='custom'?`<label>${L('Kode Model Custom','Custom Model ID')}<input data-cfg="geminiCustomModel" value="${esc(c.geminiCustomModel||'')}" placeholder="e.g. gemini-4-hydrogen"></label>`:''}
           <button type="button" class="btn sm" style="margin-top:8px" data-a="saveAiConfig">${L('Simpan Konfigurasi AI ke Backend','Save AI Config to Backend')}</button>
@@ -2174,8 +2227,13 @@ function openCustomSelect(sel, btn) {
       menu.style.left = Math.min(window.innerWidth - mw - 12, Math.max(12, r.left)) + 'px';
       menu.style.top = '';
       menu.style.bottom = '';
-      const spaceBelow = window.innerHeight - r.bottom - 12;
-      if (spaceBelow < 180 && r.top > 200) {
+      const spaceBelow = Math.max(0, window.innerHeight - r.bottom - 14);
+      const spaceAbove = Math.max(0, r.top - 14);
+      const openUp = spaceBelow < 220 && spaceAbove > spaceBelow;
+      const avail = openUp ? spaceAbove : spaceBelow;
+      menu.style.maxHeight = Math.max(120, Math.min(300, avail - 6)) + 'px';
+      menu.style.overflowY = 'auto';
+      if (openUp) {
         menu.style.bottom = (window.innerHeight - r.top + 6) + 'px';
       } else {
         menu.style.top = (r.bottom + 6) + 'px';

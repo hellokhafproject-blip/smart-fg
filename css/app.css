@@ -2215,3 +2215,56 @@ html[data-low-spec="1"] #mobile-nav-scrim {
   .ai-send-btn span{display:none}
   .ai-send-btn{padding:0 11px!important}
 }
+
+/* === AI Config Alignment & Dropdown Ellipsis (v6.0.10) === */
+.ai-cfg-grid{align-items:stretch;gap:10px;margin-top:8px}
+.ai-cfg-col{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ai-cfg-col select{margin:0}
+.ai-cfg-lbl-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:24px}
+.ai-cfg-lbl{font-size:12px;font-weight:700;color:var(--mu)}
+.ai-sync-live-btn{display:inline-flex;align-items:center;gap:4px;min-height:24px!important;padding:0 8px!important;font-size:11px!important;border-radius:7px!important}
+.ai-cfg-col .ai-persona-hint{margin-top:0;flex:1 1 auto}
+.sl-csel-opt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* === Settings Left Menu True Fixed Lock (v6.0.11) === */
+@media (min-width: 900px) {
+  .set-shell > .set-panel { grid-column: 2; }
+  .set-nav.is-pinned {
+    position: fixed !important;
+    z-index: 40;
+    margin: 0 !important;
+    max-height: calc(100vh - 108px);
+    overflow-y: auto;
+    overflow-x: visible;
+  }
+}
+
+/* === Smart Assistant Hero Empty State & Rail Polish (v6.0.12) === */
+.ai-hero{margin:auto 0;padding:18px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+.ai-hero-orb{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--pr),#5b8cff);box-shadow:0 12px 30px color-mix(in srgb,var(--pr) 38%,transparent);margin-bottom:14px}
+.ai-hero-title{margin:0;font-size:clamp(18px,2.2vw,22px);font-weight:800;letter-spacing:-0.02em;color:var(--tx)}
+.ai-hero-sub{margin:6px 0 20px;max-width:520px;font-size:13px;line-height:1.5;color:var(--mu)}
+.ai-hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:720px;text-align:left}
+@media (max-width: 639px){.ai-hero-grid{grid-template-columns:1fr;gap:8px}}
+.ai-hero-card{display:flex;align-items:flex-start;gap:11px;padding:12px 13px;border-radius:13px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);text-align:left;cursor:pointer;transition:border-color .18s ease,transform .16s ease,background-color .18s ease}
+.ai-hero-card:hover{border-color:color-mix(in srgb,var(--pr) 55%,var(--ln));background:color-mix(in srgb,var(--pr) 8%,var(--p2));transform:translateY(-1px)}
+.ai-hero-card:active{transform:scale(.985)}
+.ai-hero-cico{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center}
+.ai-hero-cico.t-pr{color:var(--pr);background:color-mix(in srgb,var(--pr) 15%,transparent)}
+.ai-hero-cico.t-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.ai-hero-cico.t-bl{color:var(--bl);background:color-mix(in srgb,var(--bl) 15%,transparent)}
+.ai-hero-cico.t-wn{color:var(--wn);background:color-mix(in srgb,var(--wn) 15%,transparent)}
+.ai-hero-ctxt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.ai-hero-ctxt b{font-size:12.5px;font-weight:700;line-height:1.3;color:var(--tx)}
+.ai-hero-ctxt small{font-size:11px;line-height:1.35;color:var(--mu)}
+.ai-rail{display:flex;flex-direction:column;gap:12px}
+.ai-rail-card{padding:14px!important}
+.ai-rail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.ai-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ai-kpi{padding:8px 6px;border-radius:10px;border:1px solid var(--ln);background:var(--p2);text-align:center}
+.ai-kpi small{display:block;font-size:10px;color:var(--mu);font-weight:600;margin-bottom:2px}
+.ai-kpi b{font-size:15px;font-weight:800;color:var(--tx)}
+.ai-engine-box{display:flex;flex-direction:column;gap:6px;padding:9px 10px;border-radius:10px;background:var(--p2);border:1px solid var(--ln);font-size:11.5px}
+.ai-eng-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ai-eng-row span{color:var(--mu)}
+.ai-eng-row b{color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}

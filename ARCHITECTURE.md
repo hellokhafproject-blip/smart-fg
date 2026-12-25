@@ -1,14 +1,14 @@
 # Smart Log & Studio Suite V2 — Architecture Blueprint
 
-* **App Version**: `6.0.9`
+* **App Version**: `6.0.15`
 
 * **Live Hosting**: GitHub Pages (`https://hellokhafproject-blip.github.io/smart-fg/`)
 
-* **Backend**: Google Apps Script (`Code.gs.txt` → Web App `/exec`) + Google Sheets RDBMS + Gemini API (`gemini-3.8-flash`)
+* **Backend**: Google Apps Script (`Code.gs.txt` → Web App `/exec`) + Google Sheets RDBMS + Gemini API (live model discovery via AI Studio `/v1beta/models` / `LIST_MODELS`; default `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-3.5-flash-lite`, `gemini-4-neon` + persona `auto` adaptif)
 
 * **RBAC Model**: 2-Role Architecture (**Owner** & **Client**) — Crew role removed to maximize core stability, bundle efficiency, and cross-device performance.
 
-* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v6.0.9`.
+* **Release History & Changelogs**: Lihat [`CHANGELOG.md`](./CHANGELOG.md) untuk log perubahan lengkap dari `v2.5.0` hingga `v6.0.15`.
 
 ## 1. File Inventory (Current Production Set)
 
@@ -20,7 +20,7 @@
 | `assets/icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png` | Physical PNG PWA icons (`KHAF PROJECT` logo on `#121216`; terpisah `any` 78% & `maskable` 62% safe-zone) | 8.3 KB, 25.5 KB, 6.5 KB, 20.6 KB |
 | `404.html` | GitHub Pages fallback for unknown subpaths (resolusi path dinamis, auto-theme, SVG plug) | 160 lines (\~9.7 KB) |
 | `offline.html` | Service Worker fallback for offline refresh / shortcut launch (`tryReconnect()` + `?offline=1`) | 196 lines (\~11.5 KB) |
-| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v6.0.9` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, `./studio/*`, & maskable KHAF icons; **must remain at root** on GitHub Pages due to SW scope rules) | 167 lines |
+| `sw.js` | Network-First navigation, CSS, JS, Font & Sticker subresource SW (`smartlog-offline-v6.0.15` incl. `./css/app.css`, `./js/*.js`, `./sortir/*`, `./studio/*`, & maskable KHAF icons; **must remain at root** on GitHub Pages due to SW scope rules) | 167 lines |
 | `js/storage-meter.js` | Monitor kuota `localStorage` & `IndexedDB` (`SmartLogStorageMeter`) dengan peringatan kapasitas & pembersihan cache aman | 549 lines (~19.8 KB) |
 | `js/device-profiler.js` | Global Adaptive Runtime Engine: 4-Tier Device Profiler (`Tier 1–4`), `getProfile()`/`getTier()`, `data-device-tier`, `data-input-mode`, `data-viewport`, & `data-low-spec` | 244 lines (\~7.5 KB) |
 | `js/calc-engine.js` | Modular Calculation Engine (`SmartLogCalc`): `calcGearDepr`, `getSetupMetrics`, `computeMandiri`, `computeFreelance`, `computeVolume` | 304 lines (\~11.5 KB) |
@@ -43,7 +43,7 @@
 | `sortir/js/studio-ui.js` | `IntersectionObserver` + 4-concurrent thumb queue, Adaptive Tier Cache (`60`–`250` / `3`–`12`), Instant Thumbnail-First + Cancelable Async Upgrade (`++navRequestId`/`++cmpRequestId`), `150ms` nav throttle, Wrapper-Locked Face Reticle, Adaptive Split-Compare (`2`–`4` slots), Multi-Camera Clock Drift Sync, Battery Saver Badge, Tier 1–2 `>1.500` RAW Folder Guard, WhatsApp Client Matcher, dynamic `beforeunload` (`isScanning`/`isExporting`) | 2,891 lines (~111.2 KB) |
 | `studio/index.html` | **Studio Layout** SPA (`Carousel Sosmed` & `Magazine Cetak`): 3-step Workflow Bar (`#wfBar`), collapsible sidebars, Contextual Quick Bar (`#ctxQuickBar`), Filmstrip + Grid Overview (`G`) drag-reorder, interactive Canvas manipulation (`pointerdown/move/up`, resize handles, Z-order Layer panel), Drag-and-Drop tray/OS files, SVG icon system (`IC`/`ic()`), 300 DPI JPG/ZIP/PDF exporter, ID/EN & `smartlog.v4.unified` theme/favicon sync | 1,125 lines |
 | `studio/css/studio.css` | Stylesheet eksternal **Studio Layout** (tema, layout 3-kolom responsif `320px–8K`, `#pasteboardOverlay`, kontrol `36px/42px` sentuh) | 702 lines (~48.6 KB) |
-| `studio/js/reference-cloner.js` | **AI Reference-to-Layout Cloner** (`window.SmartLogReferenceCloner`, `v5.7.9`): 10 pilar vision lokal (zero-OOM `180×225`, Color/Mood DNA, Sobel + Seam-Line Splitter, Overlapping Z-Order, Shape Classifier, Font Lockup Matcher, Ornament Fingerprint, Cross-Slide Harmonizer, Semantic Photo-to-Slot & Confidence Score) | 1 file (client-side) |
+| `studio/js/reference-cloner.js` | **AI Reference-to-Layout Cloner** (`window.SmartLogReferenceCloner`): 10 pilar vision lokal (zero-OOM `180×225`, Color/Mood DNA, Sobel + Seam-Line Splitter, Overlapping Z-Order, Shape Classifier, Font Lockup Matcher, Ornament Fingerprint, Cross-Slide Harmonizer, Semantic Photo-to-Slot & Confidence Score) | 1 file (client-side) |
 | `studio/js/layout-templates.js` | Definisi **70** template Carousel (`Semua/1/2/3/4–6/7–12`), **60** template Magazine (**130** total), dan **50** `SERIES_PRESETS` (badge `eventCat`: Wedding/Wisuda/Event/Editorial) | 11,013 lines |
 | `studio/js/bg-remover.js` | Modul Hapus Latar AI on-demand (`SmartLogBgRemover`): tier model `fast`/`balanced`/`detail`, komposit resolusi penuh non-destructive, *Edge Feather* (`0–4 px`) & *Edge Choke* (`refineAlphaData`), plus impor PNG/WebP offline | 215 lines (~7.2 KB) |
 | `studio/js/motion-engine.js` | Mesin animasi slide Carousel (`SmartLogMotion`: 7 gaya gerak) & ekspor video WebM offline (`captureStream` + `MediaRecorder`) dengan cleanup aman | 195 lines (~6.7 KB) |
@@ -185,7 +185,7 @@
 
   * `help`: Panduan pengguna & dokumentasi ringkas (termasuk panduan mode Client).
 
-  * `settings`: Tab `Data & Cloud` (GAS URL, `appToken`, Gemini Model `gemini-3.8-flash` / `gemini-4-hydrogen`, **Deep Self-Check 6 Lapisan** `18000ms` sequential + auto-flush), `Appearance` (5 tema, 10 aksen, Identitas Brand `S.brand` & Launch Screen + export ikon PNG `512px`/`192px`), dan `Profile`.
+  * `settings`: Tab `Data & Cloud` (GAS URL, `appToken`, Gemini Model dinamis (**Sync Live** dari AI Studio `LIST_MODELS` + `gemini-3.8-flash` / `gemini-4-hydrogen` / `gemini-3.5-flash-lite` / `gemini-4-neon`), Persona **`auto` (Adaptif)** / Tactical / Strategist / Buddy, **Deep Self-Check 6 Lapisan** `18000ms` sequential + auto-flush), `Appearance` (5 tema, 10 aksen, Identitas Brand `S.brand` & Launch Screen + export ikon PNG `512px`/`192px`), dan `Profile`.
 
 * **Sub-Aplikasi `/sortir/`**:
 
@@ -193,7 +193,7 @@
 
 * **PWA & Halaman Fallback**:
 
-  * `sw.js` (`smartlog-offline-v6.0.9`), `manifest.json`, `404.html` (resolusi path dinamis + `Previous Page`), dan `offline.html` (cek status live + `tryReconnect()` + bypass `?offline=1`).
+  * `sw.js` (`smartlog-offline-v6.0.15`), `manifest.json`, `404.html` (resolusi path dinamis + `Previous Page`), dan `offline.html` (cek status live + `tryReconnect()` + bypass `?offline=1`).
 
 ## 9. Design System, UI/UX & Motion Spec
 
@@ -391,3 +391,14 @@ Seluruh catatan rilis kronologis (`v2.5.0` – `v4.6.1`) telah dipisahkan ke [`C
 - **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `5.8.4`, Service Worker: `smartlog-offline-v5.8.4`).
 - **Studio Layout (`studio/css/studio.css`, `studio/js/studio-ui.js`, `studio/js/studio-io.js`)**: Penyelarasan toolbar tablet `768–1023px` (`justify-content: flex-start`, tinggi seragam `36px`, `.mob-tabs` pill-track terpusat `max-width: 520px`, modal scrollable `max-height: 88dvh`), ruang kanvas lebih lega di `1024–1199px` (`192px | 1fr | 268px`), serta animasi **sliding active pill** pada tab modal ekspor `.exp-mode-tabs`.
 - **Photo Culling (`sortir/index.html`, `sortir/js/studio-ui.js`)**: Penambahan indikator **sliding active pill** `#ftPill` pada `#filterTabs` (selaras dengan animasi `Carousel ↔ Magazine` & `Grid ↔ Loupe`, menghormati `prefers-reduced-motion: reduce`), serta penyelarasan breakpoint tablet `768–1023px` & `1024–1199px` (`.topbar`, `.toolbar`, tinggi seragam `36px`, `.loupe-film-item` `64×48px`, `.compare-grid` 2 kolom, dan dialog `max-height: 86dvh`).
+
+## Sinkronisasi Menyeluruh & Audit Versi (`v6.0.13`)
+- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `6.0.13`, Backend: `BACKEND_VERSION = '6.0.13'`, Service Worker: `smartlog-offline-v6.0.15`).
+- **Backend `Code.gs.txt` & `copyGasCode`**: `BACKEND_VERSION`, `appKnowledgeGraph`, dan `ethicsAndMatrix` diperbarui dari `v6.0.1`/`v6.0.9` ke `v6.0.13` (identik byte-per-byte di `js/app-events.js`), mencakup dukungan live model discovery AI Studio (`LIST_MODELS`) dan mode persona `auto` adaptif.
+- **UI & Diagnostics**: Prompt pintasan Smart Assistant (`js/app-views-tools.js:803`) disinkronkan ke `v6.0.13`, badge error runtime (`js/app-views-tools.js:1157`) diubah menjadi dinamis `v${APP_VERSION}`, serta komentar versi internal pada `sortir/index.html` diselaraskan ke `v6.0.13`.
+
+## Sinkronisasi Fungsional, Asset & Runtime (`v6.0.15`)
+- **Repositori Resmi**: `https://hellokhafproject-blip.github.io/smart-fg/` (App Version: `6.0.15`, Backend: `BACKEND_VERSION = '6.0.15'`, `REQUIRED_BACKEND_VERSION = '6.0.15'`, Service Worker: `smartlog-offline-v6.0.15`).
+- **Perbaikan Migrasi Model Gemini**: Menghapus `'gemini-3.5-flash-lite'` dari daftar migrasi legacy di `index.html:583` agar tidak tertimpa ke `gemini-3.8-flash` saat reload.
+- **Knowledge Graph Offline (`js/ai-assistant.js`)**: `DEFAULT_APP_VER`, `KNOWLEDGE_GRAPH.version`, dan metrik Studio disinkronkan ke `v6.0.15` (**130 Template**, **50 Series Presets**, **92 Font `.woff2`**, **78 Stiker `.webp`**, **12 Bingkai `.webp`** sesuai jumlah aktual file di disk).
+- **Versi Modul & Backend**: `studio/js/reference-cloner.js`, `studio/js/studio-io.js`, `Code.gs.txt` (beserta `copyGasCode` di `js/app-events.js`, tanpa sisa tag `v5.8.1`/`v5.5.8`) semuanya berada di `6.0.15`.

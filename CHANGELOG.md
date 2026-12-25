@@ -1,3 +1,36 @@
+## v6.0.15 (2026-12-25)
+- **AI Default Persona (`auto`)**: Menyelaraskan fallback default `AI_PERSONA` di `Code.gs.txt` (`L1408` & `L1426`, beserta `copyGasCode` di `js/app-events.js`) dari `'tactical_copilot'` menjadi `'auto'` agar seragam dengan frontend.
+- **Gemini Model Priority (`hydrogen` → `helium`)**: Memperbarui default `GEMINI_MODEL` di `Code.gs.txt`, `getActiveAiModel()`, dan rantai fallback `modelChain`/`tryChain` agar memprioritaskan `'gemini-4-hydrogen'` lalu `'gemini-helium'` sebelum `'gemini-3.8-flash'` & `'gemini-3.5-flash-lite'`. Menambahkan `gemini-helium` ke `DEFAULT_AI_MODELS`.
+- **Cache Bump**: `APP_VERSION`, `BACKEND_VERSION`, `REQUIRED_BACKEND_VERSION`, `?v=` aset, `sw.js` (`smartlog-offline-v6.0.15`), `AI_OFFLINE_CACHE_NAME`, dan `ARCHITECTURE.md` disinkronkan ke `6.0.15`.
+
+## v6.0.14 (2026-12-25)
+- **Fix Gemini 3.5 Flash-Lite Migration Bug (`index.html:583`)**: Menghapus `'gemini-3.5-flash-lite'` dari daftar migrasi model lama sehingga pilihan model tersebut tidak lagi otomatis tertimpa ke `'gemini-3.8-flash'` saat halaman dimuat ulang.
+- **Sync Offline AI Knowledge Graph (`js/ai-assistant.js`)**: Memperbarui `DEFAULT_APP_VER`, `KNOWLEDGE_GRAPH.version`, dan keyword `app_overview` dari `v5.2.7`/`v5.2.8` ke `v6.0.14`, serta menyinkronkan angka aktual **130 Template**, **50 Series Presets**, **92 Font `.woff2`**, **78 Stiker `.webp`**, dan **12 Bingkai `.webp`**.
+- **Runtime Version Alignment**: Memperbarui `REQUIRED_BACKEND_VERSION` (`js/app-sync.js:817`), `SmartLogReferenceCloner.version` (`studio/js/reference-cloner.js`), payload ekspor proyek (`studio/js/studio-io.js`), sisa tag `v5.8.1`/`v5.5.8` di `Code.gs.txt` (+ sync `copyGasCode`), dan dokumentasi Gemini live model/persona `auto` di `ARCHITECTURE.md` (`L7` & `L188`).
+- **Cache Bump**: `APP_VERSION`, `?v=` aset, `sw.js` (`smartlog-offline-v6.0.14`), `AI_OFFLINE_CACHE_NAME`, `sortir/index.html`, dan `studio/index.html` disinkronkan ke `6.0.14`.
+
+## v6.0.13 (2026-12-25)
+- **Full Cross-Repo Version & Docs Sync**: Menyelaraskan seluruh referensi versi lama di `Code.gs.txt` (`BACKEND_VERSION`, `appKnowledgeGraph`, `ethicsAndMatrix` dari `v6.0.1`/`v6.0.9` ke `v6.0.13`), serta menyinkronkan ulang `copyGasCode` di `js/app-events.js` secara identik byte-per-byte.
+- **Dynamic Diagnostics Version Badge & Prompt Sync**: Mengubah label versi statis `v5.8.12` pada panel runtime diagnostics (`js/app-views-tools.js:1157`) menjadi dinamis `v${APP_VERSION}` dan memperbarui prompt pintasan Smart Assistant (`L803`) ke `Studio Layout v6.0.13`.
+- **Docs & Comment Parity**: Memperbarui `ARCHITECTURE.md` (header, `sw.js`, bagian sinkronisasi `v6.0.13`) dan 3 komentar kode internal lama di `sortir/index.html` ke `v6.0.13`.
+- **Cache Bump**: `APP_VERSION`, `?v=` aset, `sw.js` (`smartlog-offline-v6.0.13`), dan `AI_OFFLINE_CACHE_NAME` disinkronkan ke `6.0.13`.
+
+## v6.0.12 (2026-12-25)
+- **Smart Assistant Hero Empty State**: Mengganti ruang kosong besar di area chat dengan tampilan pembuka modern di tengah (orb ikon bot gradien, judul & subjudul dwibahasa, serta grid 2×3 kartu starter interaktif berikon warna) dan menyembunyikan baris chip duplikat hingga percakapan dimulai.
+- **Right Rail Engine & KPI Upgrade**: Memperbarui panel kanan Smart Assistant dengan grid 3×2 KPI lebih rapi, kartu baru **Mesin & Persona Aktif** beserta tombol cepat **Atur Model & Persona** ke `Settings > Data & Cloud`.
+- **Bilingual Welcome Fix**: Memastikan pesan sambutan awal mengikuti bahasa aktif (`ID` / `EN`) bukan teks Indonesia statis saat mode Inggris aktif.
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.12`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.12`.
+
+## v6.0.11 (2026-12-25)
+- **Settings Left Menu True Fixed Lock (`syncPinnedSetNav`)**: Mengunci `.set-nav` pada desktop (`>=900px`) menggunakan `position: fixed !important` (`.set-nav.is-pinned`) yang posisi `top`, `left`, `width`, dan `maxHeight`-nya dihitung otomatis tepat di bawah `#top` dan mengikuti lebar/posisi `.set-shell` (termasuk saat sidebar utama di-collapse/expand), sehingga submenu kiri Pengaturan tidak pernah ikut ter-scroll pada browser mana pun.
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.11`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.11`.
+
+## v6.0.10 (2026-12-25)
+- **Tighter Live Gemini Model Filter**: Memperketat filter `refreshAiModelsFromApi()` di `js/app-views-tools.js` agar mengecualikan model non-chat/khusus (`nano-banana`, `computer-use`, `customtools`, `omni`, `decision`, `cyber`) dan merapikan label dropdown menjadi nama ringkas tanpa duplikasi ID panjang.
+- **Viewport-Aware Dropdown (`.sl-csel-menu`)**: Memperbaiki `syncMenuPos()` di `js/app-views-tools.js` agar menghitung ruang atas & bawah layar (`spaceAbove` / `spaceBelow`), memilih arah terluas, dan menetapkan `maxHeight` dinamis + `overflowY: 'auto'` sehingga dropdown dengan banyak item tidak lagi terpotong di tepi atas atau bawah layar.
+- **Aligned AI Config Layout**: Memindahkan tombol **Sync Live** ke baris label **Model Gemini** sehingga kedua dropdown (**Model Gemini** & **AI Persona**) serta kotak keterangan di bawahnya sejajar simetris.
+- **Cache Bump**: `sw.js` (`smartlog-offline-v6.0.10`), `AI_OFFLINE_CACHE_NAME`, `?v=` aset, dan `ARCHITECTURE.md` disinkronkan ke `6.0.10`.
+
 ## v6.0.9 (2026-12-25)
 - **Fix Animasi Loading Chat Smart Assistant**: Menambahkan `display: block`, `transform: translate3d(0,0,0)`, `will-change: transform, opacity`, dan `animation-play-state: running !important` pada `.ai-typing span` di `css/app.css` agar 3 titik loading bergerak mulus di semua browser disertai label status `Menyusun jawaban...`.
 - **Smart Assistant UI Adaptive Upgrade**: Merancang ulang layout chat agar adaptif dari monitor lebar (`>=1280px`), laptop, tablet/iPad, hingga mobile (`clamp()` + `dvh`), menambahkan avatar bot, rendering markdown aman (`**bold**`, bullet list, inline `` `code` ``), badge model & persona aktif, composer bar modern, ikon SVG **Perluas**, menghapus tombol `Ke Invoice` palsu pada pesan sambutan (`isWelcome: true`), dan memperbarui pintasan panduan Studio dari `v5.2.7` ke `v6.0.9`.

@@ -1,13 +1,13 @@
 /**
  * js/ai-assistant.js
- * Smart Assistant Engine v5.2.8 — Fuzzy Typo Normalizer, Multi-Intent Parser,
- * Full-Spectrum Knowledge Graph (v5.2.7 + Photography Business),
+ * Smart Assistant Engine v6.0.15 — Fuzzy Typo Normalizer, Multi-Intent Parser,
+ * Full-Spectrum Knowledge Graph (v6.0.15 + Photography Business),
  * Autonomous Diagnostic Engine & Strict RBAC Firewall (Owner vs Client).
  */
 (function (global) {
   'use strict';
 
-  const DEFAULT_APP_VER = '5.2.8';
+  const DEFAULT_APP_VER = '6.0.15';
 
   // ==================== 1. FUZZY TYPO NORMALIZER ====================
   const ABBR_MAP = {
@@ -165,9 +165,9 @@
     };
   }
 
-  // ==================== 2. FULL-SPECTRUM KNOWLEDGE GRAPH (v5.2.7) ====================
+  // ==================== 2. FULL-SPECTRUM KNOWLEDGE GRAPH (v6.0.15) ====================
   const KNOWLEDGE_GRAPH = {
-    version: 'v5.2.7',
+    version: 'v6.0.15',
     coreSpa: {
       title: 'Core SPA (13 Rute & RBAC)',
       points: [
@@ -209,10 +209,10 @@
       ]
     },
     studioLayout: {
-      title: 'Studio Layout (`v5.2.7`) — Carousel & Magazine',
+      title: 'Studio Layout (`v6.0.15`) — Carousel & Magazine',
       points: [
-        '**110 Template** adaptif (*Gutter-Safe* & *Panoramic* dengan penanda `isPanoramic: true` — termasuk 11 spread lintas lipatan yang sudah ditandai penuh).',
-        '**39 Series Presets 10-Slide** untuk merangkai satu cerita utuh dalam 1 klik tanpa merusak rasio foto.',
+        '**130 Template** adaptif (*Gutter-Safe* & *Panoramic* dengan penanda `isPanoramic: true` — termasuk 11 spread lintas lipatan yang sudah ditandai penuh).',
+        '**50 Series Presets 10-Slide** untuk merangkai satu cerita utuh dalam 1 klik tanpa merusak rasio foto.',
         '**Arsitektur Cetak Dinamis**: kombinasi Output Size, Target Print Basis (`Closed` vs `Spread`), Safe Margin, dan **Bleed (`0/3/5 mm`)** yang terhubung langsung ke `getSpreadMetrics()` dan *automatic slot inset* `getAdaptedSlots(tpl, W, H, bleedMm)`.',
         '**Magnetic Smart Guides** & **Pasteboard** mempermudah perataan presisi; **Style Target Scope** 3-kolom simetris (`Hal. Ini / Pilih Hal. / Semua Hal.` dan `Slot Ini / Hal. Ini / Semua Hal.`).',
         'Toolbar kanvas minimalis berbasis ikon + tooltip (desktop), *scroll rail* 1 baris (tablet), dan menu popover `⋯` (`#stageMorePop`) dwibahasa ID/EN (mobile).'
@@ -221,7 +221,7 @@
     studioTypography: {
       title: 'Tipografi Modular, Font Mixing & Lockup',
       points: [
-        '**73 file font lokal `.woff2`** (termasuk Apfel Grotezk, Boska, Melodrama, Zodiak, Gambarino, PP Editorial New, Migra, Redaction, Basteleur, Le Murmure, Satoshi, Switzer, General Sans, Cabinet Grotesk, Clash Display, Telma, Aston Script, Photograph Signature).',
+        '**92 file font lokal `.woff2`** (termasuk Apfel Grotezk, Boska, Melodrama, Zodiak, Gambarino, PP Editorial New, Migra, Redaction, Basteleur, Le Murmure, Satoshi, Switzer, General Sans, Cabinet Grotesk, Clash Display, Telma, Aston Script, Photograph Signature).',
         '**Racik 3-Slot Font Mixing**: pisahkan font `Title`, `Accent`, dan `Sans/Body` dilengkapi penjaga anti-norak (`validateFontMix()`), tab `Preset 1-Klik | Racik 3 Slot`, serta *Live Preview*.',
         '**3 Mode Lockup Kanvas**: `Stack`, `Top Accent`, dan `Overlap` (miring `-5°` pada cover/hero/masthead) — kini aktif juga pada `quoteBottom` (`m_panoramic_quote`) dan ikut terekspor ke strip, PDF, PSD, serta ZIP.'
       ]
@@ -229,14 +229,14 @@
     studioAssets: {
       title: 'Stiker, Bingkai Baroque Terkalibrasi & Tema',
       points: [
-        '**75 Stiker/Ornamen `.webp`** terkurasi (Wax Seals, Minimal Tapes, Baroque/Gold Corners, Dark Envelopes, Analog Film, Line-Art) — seluruh 6 stiker legacy mati sudah dibersihkan.',
-        '**11 Bingkai Baroque/Oval Terkalibrasi** dengan rasio aspek (`asp`) eksak dari piksel asli `.webp` (`0.6132–1.0512`, bebas lompatan rasio 23–64%) dan *inner-hole bleed* presisi.',
+        '**78 Stiker/Ornamen `.webp`** terkurasi (Wax Seals, Minimal Tapes, Baroque/Gold Corners, Dark Envelopes, Analog Film, Line-Art) — seluruh 6 stiker legacy mati sudah dibersihkan.',
+        '**12 Bingkai Baroque/Oval/PRESS Terkalibrasi** dengan rasio aspek (`asp`) eksak dari piksel asli `.webp` (`0.6132–1.0512`, bebas lompatan rasio 23–64%) dan *inner-hole bleed* presisi.',
         '**Geometri Bentuk Presisi (`v5.2.7`)**: `Arch` memakai kurva elips sejati agar tidak meluber di slot landscape; `Stamp` simetris proporsional ke `min(w, h)`; `Torn` mulus tanpa lompatan sudut; serta `hairline`/`double_rule`/`matte`/`overlapInset` mengikuti kontur bentuk aktif.',
         '**Theme Palette (`v5.2.5`)**: grid 2 kolom kompak dengan *trio color chip* (`bg` + `text` + `accent`), baris warna kustom 1 baris dengan **Eyedropper / Pipet** warna langsung dari kanvas.'
       ]
     },
     studioExport: {
-      title: 'Pipeline Ekspor (`v5.2.7`) — WA Proofing, Print & PSD',
+      title: 'Pipeline Ekspor (`v6.0.15`) — WA Proofing, Print & PSD',
       points: [
         '**Proofing Watermark PDF**: ekspor pratinjau ber-watermark aman untuk dikirim ke **WhatsApp klien** sebelum pelunasan.',
         '**Panorama Split**: memotong kanvas *carousel* panjang menjadi slide-slide mulus siap unggah Instagram.',
@@ -272,7 +272,7 @@
     { id: 'studio_export',    ownerOnly: false, keys: ['ekspor', 'pdf', 'psd', 'zip', 'dpi', 'split', 'proofing', 'watermark', 'panorama', 'cetak'] },
     { id: 'photo_business',   ownerOnly: true,  keys: ['bisnis', 'fotografi', 'burnout', 'workflow', 'portofolio', 'branding', 'alur', 'susah'] },
     { id: 'client_packages',  ownerOnly: false, keys: ['paket', 'pricelist', 'katalog', 'layanan', 'harga'] },
-    { id: 'app_overview',     ownerOnly: false, keys: ['fitur', 'menu', 'rute', 'arsitektur', 'versi', 'bantuan', 'panduan', '5.2.7', '5.2.8'] }
+    { id: 'app_overview',     ownerOnly: false, keys: ['fitur', 'menu', 'rute', 'arsitektur', 'versi', 'bantuan', 'panduan', '6.0.15'] }
   ];
 
   function detectIntents(normInfo) {

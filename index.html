@@ -14,8 +14,8 @@
 <link rel="apple-touch-icon" id="appTouchIcon" href="./assets/icon-192.png">
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart FG &amp; Studio Suite V2</title>
-<script src="./vendor/chart.umd.min.js?v=6.0.9"></script>
-<link rel="stylesheet" href="./css/app.css?v=6.0.9">
+<script src="./vendor/chart.umd.min.js?v=6.0.15"></script>
+<link rel="stylesheet" href="./css/app.css?v=6.0.15">
 <style>
 html,body{background:#121216;color:#f4f4f6}
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
@@ -138,16 +138,16 @@ window.goSortirSmooth = function(e) {
 <div class="notif-stack" id="nstack" aria-live="polite"></div>
 
 <script src="./js/device-profiler.js"></script>
-<script src="./js/storage-meter.js?v=6.0.9"></script>
+<script src="./js/storage-meter.js?v=6.0.15"></script>
 <script src="./js/defaults.js"></script>
 <script src="./js/calc-engine.js"></script>
 <script src="./js/canvas-export.js"></script>
-<script src="./js/ai-assistant.js?v=6.0.9"></script>
-<script src="./js/app-sync.js?v=6.0.9"></script>
-<script src="./js/app-views-core.js?v=6.0.9"></script>
-<script src="./js/app-views-tools.js?v=6.0.9"></script>
-<script src="./js/app-events.js?v=6.0.9"></script>
-<script src="./js/app-diag.js?v=6.0.9"></script>
+<script src="./js/ai-assistant.js?v=6.0.15"></script>
+<script src="./js/app-sync.js?v=6.0.15"></script>
+<script src="./js/app-views-core.js?v=6.0.15"></script>
+<script src="./js/app-views-tools.js?v=6.0.15"></script>
+<script src="./js/app-events.js?v=6.0.15"></script>
+<script src="./js/app-diag.js?v=6.0.15"></script>
 <script>
 (()=>{
 'use strict';
@@ -158,7 +158,7 @@ const Validate = {
   gasUrl(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '6.0.9';
+const APP_VERSION = '6.0.15';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -580,7 +580,7 @@ function load() {
       if (p.brand && typeof p.brand === 'object') S.brand = Object.assign(defaultBrand(), p.brand);
       else S.brand = null;
       syncBrandMirrors();
-      if (['gemini-2.0-flash','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3-pro','gemini-3.5-flash-lite','gemini-1.5-flash','gemini-1.5-pro'].includes(S.cfg.geminiModel)) {
+      if (['gemini-2.0-flash','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3-pro','gemini-1.5-flash','gemini-1.5-pro'].includes(S.cfg.geminiModel)) {
         S.cfg.geminiModel = 'gemini-3.8-flash';
       }
       if (S.cfg.defaultLanding) V = S.cfg.defaultLanding;
@@ -952,8 +952,43 @@ function seedInitialData() {
 }
 
 /* Navigation & Theme */
+function syncPinnedSetNav() {
+  const nav = document.querySelector('.set-shell > .set-nav');
+  if (!nav) return;
+  if (window.innerWidth < 900) {
+    nav.classList.remove('is-pinned');
+    nav.style.top = '';
+    nav.style.left = '';
+    nav.style.width = '';
+    return;
+  }
+  const shell = nav.parentElement;
+  const topEl = document.getElementById('top');
+  if (!shell) return;
+  const topBottom = topEl ? Math.max(46, Math.round(topEl.getBoundingClientRect().bottom)) : 72;
+  const shellRect = shell.getBoundingClientRect();
+  const colW = window.innerWidth >= 1100 ? 240 : 210;
+  nav.classList.add('is-pinned');
+  nav.style.top = (topBottom + 14) + 'px';
+  nav.style.left = Math.max(8, Math.round(shellRect.left)) + 'px';
+  nav.style.width = colW + 'px';
+  nav.style.maxHeight = Math.max(200, window.innerHeight - topBottom - 28) + 'px';
+}
+window.syncPinnedSetNav = syncPinnedSetNav;
+if (typeof MutationObserver !== 'undefined') {
+  try {
+    const _snObs = new MutationObserver(() => {
+      requestAnimationFrame(syncPinnedSetNav);
+      setTimeout(syncPinnedSetNav, 340);
+    });
+    _snObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-collapsed', 'data-role'] });
+    const _viewEl = document.getElementById('view');
+    if (_viewEl) _snObs.observe(_viewEl, { childList: true });
+  } catch (_) {}
+}
 window.addEventListener('scroll', () => {
   document.documentElement.classList.toggle('is-scrolled', window.scrollY > 4);
+  syncPinnedSetNav();
 }, { passive: true });
 
 let DEFERRED_INSTALL_PROMPT = null;
@@ -965,6 +1000,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 window.addEventListener('resize', () => {
   const ts = document.getElementById('topSearch');
   if (ts) ts.placeholder = window.innerWidth <= 420 ? L('Cari...', 'Search...') : L('Cari cepat...', 'Quick search...');
+  syncPinnedSetNav();
 }, { passive: true });
 function syncMobileNavScrim() {
   const sc = document.getElementById('mobile-nav-scrim');
