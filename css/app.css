@@ -1459,6 +1459,10 @@ input[type="time"]{
     flex: none;
     animation: islandDotPulse 2.4s ease-in-out infinite;
   }
+  #topStatus.top-status.is-idle.is-unlinked #connBadge::before {
+    background: #94a3b8;
+    animation: none;
+  }
   #topStatus.top-status.is-idle.has-queue #connBadge::before {
     background: #f59e0b;
     animation: islandQueuePulse 2s ease-in-out infinite;
@@ -2525,3 +2529,60 @@ html[data-anim="reduced"] #view.anim-enter .cat-grid > .pkg-card { animation: no
 html[data-anim="reduced"] *,
 html[data-anim="reduced"] *::before,
 html[data-anim="reduced"] *::after { transition-duration: 140ms !important; }
+
+/* === v6.1.16 Mobile UX Suite: Sticky Calc Bar, Offline Queue Pill & Touch Polish === */
+.calc-mob-bar { display: none; }
+.net-queue-pill {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 260;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--ln);
+  background: var(--pn);
+  color: var(--tx);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+  cursor: pointer;
+}
+.net-queue-pill.is-offline {
+  background: rgba(245, 158, 11, .16);
+  border-color: rgba(245, 158, 11, .45);
+  color: #fbbf24;
+}
+.net-queue-pill.is-online {
+  background: rgba(16, 185, 129, .16);
+  border-color: rgba(16, 185, 129, .45);
+  color: #34d399;
+}
+@media (max-width: 900px) {
+  .calc-mob-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 118;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    border: 1px solid var(--ln);
+    background: color-mix(in srgb, var(--pn) 92%, transparent);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+  }
+  .calc-mob-info { display: flex; flex-direction: column; min-width: 0; }
+  .calc-mob-info small { font-size: 10.5px; color: var(--mu); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .calc-mob-info b { font-size: 15.5px; font-variant-numeric: tabular-nums; color: var(--tx); }
+  .calc-mob-bar .btn { min-height: 40px; padding: 0 14px; flex: 0 0 auto; }
+}
+@media (max-width: 480px) {
+  .top { gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .btn.sm { min-height: 38px; }
+}

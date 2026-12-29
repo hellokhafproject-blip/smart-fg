@@ -1120,7 +1120,7 @@ Diproduksi oleh ${brand}.`;
     if ($('#btnExportProjectJson')) {
       $('#btnExportProjectJson').addEventListener('click', () => {
         const payload = {
-          version: '6.1.13',
+          version: '6.2.2',
           exportedAt: new Date().toISOString(),
           mode: state.mode,
           presetId: state.presetId,

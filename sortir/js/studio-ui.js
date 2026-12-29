@@ -644,7 +644,7 @@ function refreshStyleFilterDropdown(counts) {
   }
 
   const prev = state.styleFilter || 'all';
-  const opts = [['all', 'Gaya & Cahaya: Semua']];
+  const opts = [['all', L('Gaya & Cahaya: Semua', 'Style & Light: All')]];
   for (const [tag, cnt] of tagCounts.entries()) {
     opts.push([`tag:${tag}`, `${tag} (${cnt})`]);
   }
@@ -703,17 +703,19 @@ function updateCountsAndTabs() {
   }
 
   const targetFolder = els.exportStageSelect?.value || 'Foto_Terpilih';
+  const _tfEnMap = { Foto_Terpilih: 'Selected_Photos', Siap_Edit: 'Ready_To_Edit', Siap_Upload: 'Ready_To_Upload' };
+  const targetFolderLabel = isEnUi() ? (_tfEnMap[targetFolder] || targetFolder) : targetFolder;
   const pickedBytes = pickedCount > 0 ? computePickedTotalBytes() : 0;
   const pickedSizeText = pickedBytes > 0 ? ` · ${formatPickedSizeEstimate(pickedBytes)}` : '';
   const pickedUnitLbl = L('Foto', 'Photos');
   if (caps.hasDirectoryPicker) {
     els.btnExportLabel.textContent = pickedCount > 0
       ? L(`Terpilih: ${pickedCount} ${pickedUnitLbl} (${formatPickedSizeEstimate(pickedBytes)})`, `Picked: ${pickedCount} ${pickedUnitLbl} (${formatPickedSizeEstimate(pickedBytes)})`)
-      : L(`Simpan ke '${targetFolder}' (0)`, `Save to '${targetFolder}' (0)`);
+      : L(`Simpan ke '${targetFolderLabel}' (0)`, `Save to '${targetFolderLabel}' (0)`);
   } else {
     els.btnExportLabel.textContent = pickedCount > 0
       ? L(`Ekspor ${pickedCount} ${pickedUnitLbl} (${formatPickedSizeEstimate(pickedBytes)})`, `Export ${pickedCount} ${pickedUnitLbl} (${formatPickedSizeEstimate(pickedBytes)})`)
-      : L(`Ekspor '${targetFolder}' (0)`, `Export '${targetFolder}' (0)`);
+      : L(`Ekspor '${targetFolderLabel}' (0)`, `Export '${targetFolderLabel}' (0)`);
   }
 
   // Bar Aksi Cepat Kontekstual per Tab
@@ -3646,10 +3648,17 @@ if (els.loupeNavPrev) els.loupeNavPrev.addEventListener('click', () => selectRel
 if (els.loupePrevBtn) els.loupePrevBtn.addEventListener('click', () => selectRelative(-1));
 if (els.loupeNavNext) els.loupeNavNext.addEventListener('click', () => selectRelative(1));
 if (els.loupeNextBtn) els.loupeNextBtn.addEventListener('click', () => selectRelative(1));
+function hapticPulse(ms = 12) {
+  try {
+    if (document.documentElement.dataset.anim !== 'none' && navigator.vibrate) navigator.vibrate(ms);
+  } catch (_) {}
+}
 if (els.loupePickBtn) els.loupePickBtn.addEventListener('click', () => {
+  hapticPulse(12);
   if (state.selectedId) triggerStatusWithAutoAdvance(state.selectedId, 'picked');
 });
 if (els.loupeRejectBtn) els.loupeRejectBtn.addEventListener('click', () => {
+  hapticPulse(18);
   if (state.selectedId) triggerStatusWithAutoAdvance(state.selectedId, 'rejected');
 });
 if (els.loupeNeutralBtn) els.loupeNeutralBtn.addEventListener('click', () => {
@@ -3673,7 +3682,17 @@ if (els.loupeStage) {
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      hapticPulse(8);
       selectRelative(dx < 0 ? 1 : -1);
+    } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+      const nowTap = Date.now();
+      if (nowTap - (els.loupeStage._lastTap || 0) < 280) {
+        els.loupeStage._lastTap = 0;
+        hapticPulse(10);
+        if (state.selectedId) openFaceZoomModal();
+      } else {
+        els.loupeStage._lastTap = nowTap;
+      }
     }
   }, { passive: true });
 }
@@ -3681,21 +3700,27 @@ if (els.loupeStage) {
 // ============================================================================
 // Unduh & Simpan Model AI MediaPipe Permanen ke CacheStorage (Offline 100%)
 // ============================================================================
-const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v6.1.13';
+const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v6.2.2';
+const AI_MODEL_PERSIST_CACHE = 'smartlog-ai-models-v1';
 const AI_OFFLINE_ASSETS = [
-  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs',
-  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.js',
-  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.wasm',
-  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_nosimd_internal.js',
-  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_nosimd_internal.wasm',
-  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
+  { url: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs', required: true },
+  { url: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.js', required: true },
+  { url: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.wasm', required: true },
+  { url: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', required: true },
+  { url: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_nosimd_internal.js', required: false },
+  { url: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_nosimd_internal.wasm', required: false }
 ];
 
 async function checkAiOfflineCacheStatus() {
   if (!els.btnCacheAiModel || !('caches' in window)) return false;
   try {
-    const cache = await caches.open(AI_OFFLINE_CACHE_NAME);
-    const hit = await cache.match('https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task');
+    const taskUrl = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+    const persistCache = await caches.open(AI_MODEL_PERSIST_CACHE);
+    let hit = await persistCache.match(taskUrl);
+    if (!hit) {
+      const legacyCache = await caches.open(AI_OFFLINE_CACHE_NAME);
+      hit = await legacyCache.match(taskUrl);
+    }
     const ready = Boolean(hit);
     els.btnCacheAiModel.classList.toggle('is-ready', ready);
     if (els.lblCacheAiModel) {
@@ -3707,9 +3732,31 @@ async function checkAiOfflineCacheStatus() {
   }
 }
 
+async function fetchAiAssetWithFallback(url) {
+  const attempts = [
+    { mode: 'cors', credentials: 'omit' },
+    { mode: 'no-cors', credentials: 'omit' }
+  ];
+  let lastErr = null;
+  for (const opts of attempts) {
+    const _aiAc = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const _aiTm = _aiAc ? setTimeout(() => { try { _aiAc.abort(); } catch (_) {} }, 45000) : 0;
+    try {
+      const res = await fetch(url, { ...opts, signal: _aiAc ? _aiAc.signal : undefined });
+      if (res && (res.ok || res.type === 'opaque')) return res;
+      lastErr = new Error(`HTTP ${res?.status || 'ERR'}`);
+    } catch (err) {
+      lastErr = err;
+    } finally {
+      if (_aiTm) clearTimeout(_aiTm);
+    }
+  }
+  throw lastErr || new Error('Failed to fetch');
+}
+
 async function cacheAiModelsForOffline() {
   if (!('caches' in window)) {
-    showToast('Browser ini tidak mendukung CacheStorage untuk penyimpanan model AI offline.');
+    showToast(L('Browser ini tidak mendukung CacheStorage untuk model AI offline.', 'This browser does not support CacheStorage for offline AI models.'));
     return;
   }
   if (!els.btnCacheAiModel) return;
@@ -3717,31 +3764,52 @@ async function cacheAiModelsForOffline() {
   els.btnCacheAiModel.disabled = true;
   els.btnCacheAiModel.classList.add('is-busy');
   let okCount = 0;
+  let skippedCount = 0;
+  let lastHost = '';
+  let optionalFailed = 0;
   try {
-    const cache = await caches.open(AI_OFFLINE_CACHE_NAME);
+    const cache = await caches.open(AI_MODEL_PERSIST_CACHE);
     for (let i = 0; i < AI_OFFLINE_ASSETS.length; i++) {
-      const url = AI_OFFLINE_ASSETS[i];
+      const item = AI_OFFLINE_ASSETS[i];
+      const url = item.url;
+      try { lastHost = new URL(url).hostname; } catch (_) { lastHost = ''; }
       if (els.lblCacheAiModel) {
-        els.lblCacheAiModel.textContent = `Mengunduh AI ${i + 1}/${AI_OFFLINE_ASSETS.length}...`;
+        els.lblCacheAiModel.textContent = L(`Mengunduh AI ${i + 1}/${AI_OFFLINE_ASSETS.length}...`, `Caching AI ${i + 1}/${AI_OFFLINE_ASSETS.length}...`);
       }
-      const _aiAc = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const _aiTm = _aiAc ? setTimeout(() => { try { _aiAc.abort(); } catch (_) {} }, 30000) : 0;
-      let res;
+      const existing = await cache.match(url);
+      if (existing) {
+        okCount++;
+        skippedCount++;
+        continue;
+      }
       try {
-        res = await fetch(url, { mode: 'cors', signal: _aiAc ? _aiAc.signal : undefined });
-      } finally {
-        if (_aiTm) clearTimeout(_aiTm);
+        const res = await fetchAiAssetWithFallback(url);
+        await cache.put(url, res.clone());
+        okCount++;
+      } catch (itemErr) {
+        if (!item.required) {
+          optionalFailed++;
+          continue;
+        }
+        throw itemErr;
       }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      await cache.put(url, res.clone());
-      okCount++;
     }
     els.btnCacheAiModel.classList.add('is-ready');
     if (els.lblCacheAiModel) els.lblCacheAiModel.textContent = L('AI Offline Siap', 'AI Offline Ready');
-    showToast(`Model AI MediaPipe (${okCount} file) tersimpan di CacheStorage untuk dipakai 100% offline.`);
+    const detailId = optionalFailed > 0 ? ` (${optionalFailed} file opsional dilewati)` : '';
+    const detailEn = optionalFailed > 0 ? ` (${optionalFailed} optional file skipped)` : '';
+    showToast(L(
+      `Model AI MediaPipe (${okCount} file${skippedCount ? ', ' + skippedCount + ' dari cache' : ''}) siap dipakai 100% offline${detailId}.`,
+      `MediaPipe AI model (${okCount} files${skippedCount ? ', ' + skippedCount + ' cached' : ''}) ready for 100% offline use${detailEn}.`
+    ));
   } catch (err) {
     if (els.lblCacheAiModel) els.lblCacheAiModel.textContent = L('Siapkan AI Offline', 'Cache AI Offline');
-    showToast(L(`Gagal mengunduh model AI offline (${err?.message || 'periksa koneksi internet'}).`, `Failed to download offline AI model (${err?.message || 'check internet connection'}).`));
+    const hostHint = lastHost ? ` dari ${lastHost}` : '';
+    const hostHintEn = lastHost ? ` from ${lastHost}` : '';
+    showToast(L(
+      `Gagal mengunduh model AI offline${hostHint} (${err?.message || 'cek koneksi'}). Coba matikan adblocker/Brave Shields atau ganti jaringan.`,
+      `Failed to download offline AI model${hostHintEn} (${err?.message || 'check connection'}). Try disabling adblocker/Brave Shields or switching network.`
+    ));
   } finally {
     els.btnCacheAiModel.disabled = false;
     els.btnCacheAiModel.classList.remove('is-busy');

@@ -1352,7 +1352,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
 .badge-engine.eng-br { box-shadow: inset 0 0 0 1px rgba(244,114,182,0.45); }
 
 
-/* v6.1.13 Motion, Accessibility & GPU Polish (Sortir Foto) */
+/* v6.2.2 Motion, Accessibility & GPU Polish (Sortir Foto) */
 button, .btn, .pill, .chip, .card, select, input { touch-action: manipulation; }
 .modal-body, .grid-scroll, .list-scroll { overscroll-behavior: contain; }
 button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
@@ -1409,7 +1409,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
       filter: brightness(1.18);
     }
   
-/* === v6.1.13 Sliding Active Pill for Filter Tabs & Tablet Ergonomics === */
+/* === v6.2.2 Sliding Active Pill for Filter Tabs & Tablet Ergonomics === */
 .filter-tabs {
   position: relative;
   isolation: isolate;
@@ -2201,10 +2201,18 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
 
           // Header & main buttons
           setSpan('btnPickFolder', 'Pilih Folder Foto', 'Choose Photo Folder');
-          setTxt('.brand-title-row span, .brand h1 span', 'Sortir Foto Cerdas', 'Smart Photo Culling');
-          setTxt('.privacy-pill span', '100% Privat & Lokal — Foto tidak diunggah ke server dan folder asli tidak diubah.', '100% Private & Local — Photos stay on your device and source folders remain untouched.');
-          setTxt('.empty-feature:nth-child(2) strong', 'Folder Asli Utuh', 'Original Folder Intact');
-          setTxt('.empty-feature:nth-child(3) strong', 'Hemat Memori', 'Memory Efficient');
+          setTxt('.title-wrap h1 span', 'Sortir Foto Cerdas', 'Smart Photo Culling');
+          setTxt('.title-wrap p', 'Kurasi foto terbaik dari ribuan jepretan dalam hitungan menit. File asli tetap aman di perangkat Anda.', 'Curate the best shots from thousands of photos in minutes. Original files stay safe on your device.');
+          setTxt('.trust-pill span', '100% Privat & Lokal — Foto tidak diunggah ke server dan folder asli tidak diubah.', '100% Private & Local — Photos are never uploaded and original folders stay untouched.');
+          var setSpecTitle = function(n, idTxt, enTxt) {
+            var st = document.querySelector('#emptyState .spec-card:nth-child(' + n + ') strong');
+            if (!st) return;
+            var tn = Array.prototype.find.call(st.childNodes, function(node) { return node.nodeType === 3 && node.textContent.trim().length > 0; });
+            if (tn) tn.textContent = ' ' + (isEn ? enTxt : idTxt);
+          };
+          setSpecTitle(1, 'Pemrosesan Paralel', 'Parallel Processing');
+          setSpecTitle(2, 'Folder Asli Utuh', 'Original Folder Untouched');
+          setSpecTitle(3, 'Hemat Memori', 'Memory Efficient');
           setSpan('btnPickFolderEmpty', 'Pilih Folder Foto', 'Choose Photo Folder');
           setSpan('btnSendToStudio', 'Kirim ke Studio Layout', 'Send to Studio Layout');
           setAttr('#btnSendToStudio', 'title', 'Kirim foto Terpilih langsung ke Studio Layout', 'Send picked photos directly to Studio Layout');
@@ -2322,8 +2330,8 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           setSpan('btnClockSyncClose', 'Batal', 'Cancel');
           setSpan('btnClockSyncApply', 'Terapkan & Urutkan Ulang', 'Apply & Re-Sort');
 
-          // Header, toolbar, relink & empty state completeness (v6.1.13)
-          setSpan('btnCompare', 'Bandingkan', 'Compare');
+          // Header, toolbar, relink & empty state completeness (v6.2.2)
+          // btnCompare handled with kbd span below
           setTxt('#btnExportLabel', "Simpan ke Folder 'Foto_Terpilih'", "Save to Folder 'Selected_Photos'");
           setAttr('#filterTabs', 'aria-label', 'Filter Hasil Sortir', 'Culling Result Filter');
           setAttr('#btnViewGrid', 'title', 'Mode Grid', 'Grid Mode');
@@ -2339,10 +2347,49 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           var ttlSel = document.getElementById('resumeTtlSelect');
           if (ttlSel) Array.prototype.forEach.call(ttlSel.options, function(o) { if (ttlMap[o.value]) o.textContent = isEn ? ttlMap[o.value][1] : ttlMap[o.value][0]; });
           setAttr('#btnDismissResume', 'title', 'Hapus sesi lokal dan kembali ke tampilan awal', 'Clear local session and return to start screen');
-          setTxt('#emptyState .empty-feature:nth-child(1) span', 'Ekstraksi pratinjau RAW cepat dan analisis wajah MediaPipe langsung di Web Worker.', 'Fast RAW preview extraction and MediaPipe face analysis directly in Web Workers.');
-          setTxt('#emptyState .empty-feature:nth-child(2) span', 'Mode salin default menjaga file asli tetap aman tanpa modifikasi atau unggah ke cloud.', 'Default copy mode keeps original files safe with no edits or cloud uploads.');
-          setTxt('#emptyState .empty-feature:nth-child(3) span', 'Lazy loading, antrean 4-foto, dan LRU Cache aman untuk ribuan foto.', 'Lazy loading, 4-photo queue, and LRU cache built for thousands of photos.');
+          setTxt('#emptyState .spec-card:nth-child(1) span', 'Ekstraksi pratinjau RAW cepat dan analisis wajah MediaPipe langsung di Web Worker.', 'Fast RAW preview extraction and MediaPipe face analysis directly in Web Workers.');
+          setTxt('#emptyState .spec-card:nth-child(2) span', 'Mode salin default menjaga file asli tetap aman tanpa modifikasi atau unggah ke cloud.', 'Default copy mode keeps original files safe without modification or cloud uploads.');
+          setTxt('#emptyState .spec-card:nth-child(3) span', 'Lazy loading, antrean 4-foto, dan LRU Cache 150 thumbnail + 6 High-Res slot aman untuk 1.000–5.000 foto.', 'Lazy loading, 4-photo queue, and LRU Cache (150 thumbnails + 6 High-Res slots) safe for 1,000–5,000 photos.');
           setTxt('#loadingText', 'Menunggu folder foto...', 'Waiting for photo folder...');
+          setTxt('#sessionMetaText', 'Menunggu folder foto...', 'Waiting for photo folder...');
+          var fzBtn = document.querySelector('#btnFaceZoom > span');
+          if (fzBtn) fzBtn.innerHTML = isEn ? 'Face Focus <span class="desktop-kbd">(Space)</span>' : 'Fokus Wajah <span class="desktop-kbd">(Spasi)</span>';
+          var cpBtn = document.querySelector('#btnCompare > span');
+          if (cpBtn) cpBtn.innerHTML = isEn ? 'Compare <span class="desktop-kbd">(C)</span>' : 'Bandingkan <span class="desktop-kbd">(C)</span>';
+          var hintEl = document.getElementById('sensAutoHint');
+          if (hintEl) {
+            hintEl.innerHTML = isEn
+              ? 'Quick flow: click <strong>Auto-Adjust Session</strong> after scanning (or after marking a few Picks/Rejects) to auto-match sharpness thresholds to this camera &amp; venue. The <em>Calibrate</em> button in the toolbar is only for downloading an optional technical JSON report.'
+              : 'Alur cepat: klik <strong>Auto-Adjust Sesi</strong> setelah scan (atau setelah menandai beberapa Pick/Reject) agar ambang tajam otomatis cocok dengan kamera &amp; venue acara ini. Tombol <em>Kalibrasi</em> di toolbar hanya untuk unduh laporan teknis JSON opsional.';
+          }
+          var wfData = [
+            ['Impor Folder', 'Pilih folder JPG/RAW lokal', 'Import Folder', 'Pick local JPG/RAW folder'],
+            ['Auto-Adjust', 'Cocokkan skor ke acara ini', 'Auto-Adjust', 'Match score to this shoot'],
+            ['Kurasi Cepat', 'Tandai Pick (P) / Reject (X)', 'Quick Culling', 'Mark Pick (P) / Reject (X)'],
+            ['Ekspor Hasil', 'Unduh XMP atau ZIP final', 'Export Results', 'Download XMP or final ZIP']
+          ];
+          Array.prototype.forEach.call(document.querySelectorAll('.workflow-strip .wf-step'), function(el, idx) {
+            var d = wfData[idx];
+            if (!d) return;
+            var st = el.querySelector('strong');
+            var sp = el.querySelector('.wf-txt span');
+            if (st) st.textContent = isEn ? d[2] : d[0];
+            if (sp) sp.textContent = isEn ? d[3] : d[1];
+          });
+          var kbdList = document.querySelector('.shortcut-bar .kbd-list');
+          if (kbdList) {
+            kbdList.innerHTML = isEn
+              ? '<span class="kbd-item"><kbd>&larr;</kbd><kbd>&rarr;</kbd> Navigate</span>'
+                + '<span class="kbd-item"><kbd>P</kbd> / <kbd>1</kbd> Pick</span>'
+                + '<span class="kbd-item"><kbd>X</kbd> / <kbd>0</kbd> Reject</span>'
+                + '<span class="kbd-item"><kbd>Space</kbd> Face Focus</span>'
+                + '<span class="kbd-item"><kbd>C</kbd> Compare</span>'
+              : '<span class="kbd-item"><kbd>&larr;</kbd><kbd>&rarr;</kbd> Navigasi</span>'
+                + '<span class="kbd-item"><kbd>P</kbd> / <kbd>1</kbd> Lolos</span>'
+                + '<span class="kbd-item"><kbd>X</kbd> / <kbd>0</kbd> Tolak</span>'
+                + '<span class="kbd-item"><kbd>Spasi</kbd> Fokus Wajah</span>'
+                + '<span class="kbd-item"><kbd>C</kbd> Bandingkan</span>';
+          }
           setTxt('#loadingEta', 'Menghitung sisa waktu...', 'Estimating time remaining...');
           setAttr('#loupePrevBtn', 'title', 'Sebelumnya (←)', 'Previous (←)');
           setAttr('#loupeNextBtn', 'title', 'Berikutnya (→)', 'Next (→)');
@@ -2448,7 +2495,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
-  <script src="../studio/js/studio-db.js?v=6.1.13"></script>
-  <script type="module" src="./js/studio-ui.js?v=6.1.13"></script>
+  <script src="../studio/js/studio-db.js?v=6.2.2"></script>
+  <script type="module" src="./js/studio-ui.js?v=6.2.2"></script>
 </body>
 </html>

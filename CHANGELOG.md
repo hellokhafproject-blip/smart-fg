@@ -1,3 +1,68 @@
+## v6.2.2 — Prioritas 2: Manajemen Sesi Perangkat Owner (`Active_Sessions` + Remote Kick) (2026-12-29)
+- **Tabel `Active_Sessions` & Pencabutan Sesi Server-Side (`Code.gs.txt`)**: Mencatat `device_id`, `device_label`, waktu aktif terakhir, dan status (`ACTIVE` / `REVOKED`) setiap kali perangkat Owner melakukan sinkronisasi. Menambahkan endpoint `LIST_SESSIONS`, `REVOKE_SESSION`, dan `REVOKE_OTHER_SESSIONS`.
+- **UI Perangkat Aktif (`js/app-views-tools.js`, `js/app-events.js`)**: Menambahkan kartu **Perangkat Aktif (Sesi Owner)** di **Settings → Data & Cloud** dengan badge `Perangkat Ini`, tombol **Muat / Segarkan**, **Cabut** per perangkat, dan **Keluar dari Perangkat Lain** (tanpa polling tambahan).
+- **Penanganan `SESSION_REVOKED` (`js/app-sync.js`)**: Perangkat yang sesinya dicabut otomatis memutus tautan lokal (`gasUrl` & `appToken` dibersihkan tanpa menghapus data di Google Sheets).
+
+## v6.2.1 — Prioritas 1: Anti-Link-Forwarding & Seat Cap Portal Klien (2026-12-29)
+- **Verifikasi `accessKey` di `public_portal` (`Code.gs.txt`)**: Endpoint `doGet?action=public_portal` kini wajib memeriksa `accessKey` proyek sebelum mengembalikan detail sesi & link Google Drive.
+- **Batas Perangkat (`Project_Access_Guards`) & Verifikasi 4 Digit No. WA (`Code.gs.txt`, `js/app-sync.js`, `js/app-views-core.js`)**: Setiap Magic Link privat kini dibatasi maksimal `2` perangkat secara default (dapat diatur `1 / 2 / 3 / Tanpa Batas`) dan mendukung tantangan 4 digit terakhir nomor WhatsApp pemesan (aman dengan *fallback* otomatis jika nomor WA belum tercatat).
+- **Kontrol Owner & Reset Akses (`js/defaults.js`, `js/app-views-tools.js`, `js/app-events.js`)**: Menambahkan sakelar `requireWa4`, dropdown `cc_max_dev`, dan tombol **Reset Akses Perangkat** (`RESET_PROJECT_GUARDS`) di **Settings → Portal Klien**.
+
+## v6.2.0 — Audit Sinkronisasi Perangkat Baru, Status Cloud Akurat & Default Ramah SaaS (2026-12-29)
+- **Anti-Polusi Pairing (`index.html`, `js/app-sync.js`)**: Job contoh awal diberi flag `_isSeededSample: true`, dilewati saat perangkat melakukan pairing via `?gas=`, serta diabaikan oleh `mergeStatesById()` dan `hasLocalData` pada `bootPull()`.
+- **`pair_url` Pull-Only (`js/app-sync.js`)**: Menambahkan `'pair_url'` ke `PREF_ONLY_SYNC_REASONS` dan mencegah `enqueue('pair_url')` memicu `sync_push` sebelum data Cloud ditarik.
+- **Indikator Status Cloud Akurat (`js/app-sync.js`, `css/app.css`)**: Menambahkan state `unlinked` (titik abu-abu `#94a3b8` + label `Mode Lokal (Belum Terhubung Cloud)`) saat `gasUrl` kosong sehingga tidak lagi menampilkan titik hijau palsu.
+- **Default Ramah SaaS (`js/defaults.js`)**: Identitas vendor bawaan diubah ke netral (`Studio Foto Anda`, field kontak/bank kosong) dan default `dc` pada katalog layanan direset ke `0`.
+
+## v6.1.20 — Direct Cost 2-Mode (Anti Dobel Hitung)
+- Mengganti checkbox `Use Catalog Standard Direct Cost` dengan saklar 2 mode tegas (`Estimasi Cepat` vs `Rincian Detail`) di Langkah 3 Kalkulator Harga (`js/app-views-core.js`).
+- Memisahkan perhitungan di `js/calc-engine.js`: mode `Estimasi Cepat` hanya menjumlahkan cadangan biaya katalog + sewa alat (pos rincian disembunyikan agar tidak dobel hitung); mode `Rincian Detail` mengabaikan angka katalog (Rp 0) dan hanya menghitung pos manual.
+- Menambahkan aksi `calcDcMode` di `js/app-events.js`.
+
+## v6.1.20 — Perbaikan Master Data & Templates (`MASTER_OPEN`)
+- Menambahkan `get/set MASTER_OPEN` ke objek `ctx` milik `app-events.js` di `index.html`.
+- Mengubah handler `toggleMstEdit` di `js/app-events.js` agar menggunakan `ctx.MASTER_OPEN` secara aman sehingga tidak lagi melempar `ReferenceError: MASTER_OPEN is not defined`.
+- Terverifikasi lewat uji klik Node.js pada seluruh 5 tab (`Regular`, `Volume`, `Freelance`, `Modifier`, `Template`): `Edit`, `Test in Calculator`/`Use`, dan `Delete` + `confirm` lulus semua.
+
+## v6.1.20 — Penyeragaman UI Kalkulator Harga (Freelance, Volume & Bundling)
+- Menambahkan quick-pick chips di tab `Freelance` (peran), `Volume` (layanan), dan `Bundling` (preset kombinasi 2 paket).
+- Menambahkan hero angka/status yang konsisten, empty state yang lebih informatif, serta pill vonis instan untuk `Vendor Offer` (saat tawaran > 0) dan `Planned Price / Person` (Volume).
+- Mengaktifkan `#calcMobBar` sticky mobile serta tombol `Bagikan`, `Salin Ringkasan`, dan `Reset` di seluruh 4 tab Kalkulator Harga.
+
+## v6.1.20 — Perbaikan Bug Kalkulator Harga (Self-Managed)
+- Memperbaiki tombol 5 Tier Harga (`calcPickTier`) dengan mendeklarasikan `CALC_TIER_IDX` dan menghubungkan getter/setter ke seluruh objek `ctx` di `index.html`.
+- Menghapus duplikasi chip layanan `What type of job?` dengan deduplikasi nama layanan di `mergeArr()` (`js/app-sync.js`) dan filter unik `uniqSvcs` di `renderCalc()` (`js/app-views-core.js`).
+
+## v6.1.20 (2026-12-29)
+### Mobile UX Suite (6 Peningkatan Bertahap)
+- **Step 1 — Kalkulator & Photo Culling Touch:**
+  - `js/app-views-core.js` + `css/app.css`: Menambahkan **Sticky Mobile Summary Bar (`#calcMobBar`)** di atas `.tabbar` (layar `<= 900px`) yang menampilkan harga tier aktif + tombol `Rincian ↑` (`scrollCalcSummary`).
+  - `sortir/js/studio-ui.js`: Menambahkan gestur **double-tap pada Loupe** untuk langsung membuka **Face Focus 100%**, serta **haptic feedback halus (`hapticPulse`)** pada swipe, Pick (`12ms`), dan Reject (`18ms`) yang otomatis nonaktif jika `Motion: Off`.
+- **Step 2 — Native Share & Ergonomi Keyboard:**
+  - `js/app-events.js` + `js/app-views-core.js`: Menambahkan tombol **`Bagikan` / `Share` (`shareCalcSummary`)** berbasis **Web Share API (`navigator.share`)** dengan fallback otomatis ke clipboard.
+  - `index.html`: Menambahkan auto-`inputmode="numeric"/"decimal"` untuk semua input angka + auto-scroll `focusin` agar tombol tidak tertutup keyboard virtual mobile.
+- **Step 3 — Offline Queue Pill & Micro-Polish:**
+  - `index.html` + `css/app.css`: Menambahkan **`#netQueuePill`** otomatis (`Offline · Mode Lokal` saat terputus, `Online · Ketuk untuk Sync` saat tersambung kembali).
+  - Menambahkan helper global `window.smartHaptic()` serta penyempurnaan target sentuh mobile (`< 480px`).
+
+## v6.1.15 (2026-12-29)
+### Photo Culling — Perbaikan `Siapkan AI Offline` & Persistent Model Cache
+- **`sw.js`**: Menambahkan cache persisten **`smartlog-ai-models-v1`** (tidak terhapus saat app update) serta handler **Cache-First** untuk file CDN MediaPipe (`cdn.jsdelivr.net/@mediapipe/tasks-vision` & `storage.googleapis.com/mediapipe-models/face_landmarker/`) agar model benar-benar bisa dipakai 100% offline.
+- **`sortir/js/studio-ui.js`**:
+  - Menyimpan model ke cache persisten `smartlog-ai-models-v1` (tetap kompatibel dengan `AI_OFFLINE_CACHE_NAME`).
+  - Menambahkan `fetchAiAssetWithFallback()` (`cors` → fallback `no-cors`, timeout `45s`) dan **resume otomatis** (melewati file yang sudah ada di cache).
+  - Menjadikan file `nosimd` opsional agar tidak menggagalkan seluruh proses unduhan.
+  - Menampilkan pesan error ID/EN spesifik berisi nama host (`cdn.jsdelivr.net` / `storage.googleapis.com`) beserta saran cek adblocker/Brave Shields/jaringan.
+
+## v6.1.14 (2026-12-29)
+### Photo Culling — Perbaikan Penuh Lokalisasi EN pada `sortir/`
+- **`sortir/index.html`**:
+  - Memperbaiki selektor i18n yang sebelumnya tidak cocok (`.title-wrap h1 span`, `.title-wrap p`, `.trust-pill span`, dan `.spec-card` 1–3 dengan ikon `<i data-lucide>` tetap utuh).
+  - Menambahkan terjemahan EN untuk `#btnFaceZoom` (`Face Focus (Space)`), `#btnCompare` (`Compare (C)`), `#sensAutoHint`, seluruh 4 langkah `.workflow-strip`, bar pintasan keyboard bawah (`.shortcut-bar .kbd-list`), dan `#sessionMetaText` (`Waiting for photo folder...`).
+- **`sortir/js/studio-ui.js`**:
+  - Memperbaiki label default dropdown `refreshStyleFilterDropdown()` menjadi `L('Gaya & Cahaya: Semua', 'Style & Light: All')`.
+  - Melokalkan nama folder tampilan pada tombol ekspor utama (`Selected_Photos`, `Ready_To_Edit`, `Ready_To_Upload`) saat mode EN tanpa mengubah nama folder teknis ekspor.
+
 ## v6.1.13 (2026-12-27)
 ### Photo Culling — Per-Burst Personal EAR Baseline & Filter Gaya Optik
 - **`sortir/js/worker-pool.js`**: Menambahkan **Per-Burst Personal Eye Baseline (`burstEarMedian` & `relativeEar`)** di dalam pengelompokan burst. Jika median bukaan mata subjek dalam satu burst memang sipit alami (`< 0.19`) dan frame saat ini masih `>= 78%` dari mediannya, status salah vonis `eyes_closed` otomatis diselamatkan (`eyeNaturalNarrow: true`).

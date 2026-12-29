@@ -1,4 +1,5 @@
-const OFFLINE_CACHE = 'smartlog-offline-v6.1.13';
+const OFFLINE_CACHE = 'smartlog-offline-v6.2.2';
+const AI_MODEL_CACHE = 'smartlog-ai-models-v1';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
 const SORTIR_SHELL_URL = './sortir/index.html';
@@ -73,7 +74,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== OFFLINE_CACHE).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== OFFLINE_CACHE && k !== AI_MODEL_CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
     try {
       const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -86,6 +87,22 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const reqUrl = new URL(event.request.url);
+  if (
+    (reqUrl.hostname === 'cdn.jsdelivr.net' && reqUrl.pathname.indexOf('/@mediapipe/tasks-vision') !== -1) ||
+    (reqUrl.hostname === 'storage.googleapis.com' && reqUrl.pathname.indexOf('/mediapipe-models/face_landmarker/') !== -1)
+  ) {
+    event.respondWith((async () => {
+      const mCache = await caches.open(AI_MODEL_CACHE);
+      const hit = await mCache.match(event.request);
+      if (hit) return hit;
+      const netRes = await fetch(event.request);
+      if (netRes && (netRes.ok || netRes.type === 'opaque')) {
+        try { mCache.put(event.request, netRes.clone()); } catch (ce) {}
+      }
+      return netRes;
+    })());
+    return;
+  }
   if (reqUrl.origin === self.location.origin && /\/studio\/assets\/.*\.(png|jpg|jpeg|webp|woff2|ttf|otf)$/i.test(reqUrl.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(OFFLINE_CACHE);

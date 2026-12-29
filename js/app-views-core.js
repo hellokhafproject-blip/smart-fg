@@ -895,7 +895,33 @@ function renderHome() {
   const S = ctx.S, V = ctx.V, INV = ctx.INV, CONN_STATE = ctx.CONN_STATE, LOG_FILTER = ctx.LOG_FILTER, SELECTED_LOG_ID = ctx.SELECTED_LOG_ID, CALC_TAB = ctx.CALC_TAB, C_JOB = ctx.C_JOB, C_FREE = ctx.C_FREE, C_VOL = ctx.C_VOL, LOG_LOADING = ctx.LOG_LOADING, ACTIVE_CLIENT_ID = ctx.ACTIVE_CLIENT_ID, ACTIVE_PID = ctx.ACTIVE_PID, ACTIVE_KEY = ctx.ACTIVE_KEY, SESSION_EXPIRED = ctx.SESSION_EXPIRED, SESSION_EXPIRED_CLIENT = ctx.SESSION_EXPIRED_CLIENT, IS_PUBLIC_BIO_MODE = ctx.IS_PUBLIC_BIO_MODE, QUICK_SYNC_SPIN_UNTIL = ctx.QUICK_SYNC_SPIN_UNTIL, SOP_FILTER = ctx.SOP_FILTER, CL_BK_IDX = ctx.CL_BK_IDX, CAT_SORT = ctx.CAT_SORT, CAT_Q = ctx.CAT_Q, SPOT_IDX = ctx.SPOT_IDX;
 
   if (isClient()) {
-    if (SESSION_EXPIRED && ACTIVE_PID) {
+    const __sa = (typeof window !== 'undefined' && window.__slSessionAuth) || {};
+  if (__sa.required && ACTIVE_PID && isClient()) {
+    const _r = __sa.reason || 'wa4_required';
+    const _isWa = (_r === 'wa4_required' || _r === 'invalid_wa4');
+    const _isSeat = _r === 'seat_limit';
+    const _title = _isWa ? L('Verifikasi Akses Proyek','Verify Project Access')
+      : (_isSeat ? L('Batas Perangkat Tercapai','Device Limit Reached')
+      : L('Tautan Proyek Tidak Valid','Invalid Project Link'));
+    const _desc = _isWa
+      ? (_r === 'invalid_wa4'
+        ? L('4 digit yang dimasukkan belum cocok dengan nomor WhatsApp pemesan.', 'Those 4 digits do not match the registered WhatsApp number.')
+        : L('Demi keamanan proyek Anda, masukkan 4 digit terakhir nomor WhatsApp pemesan.', 'For your privacy, enter the last 4 digits of the registered WhatsApp number.'))
+      : (_isSeat
+        ? L(`Tautan privat ini sudah aktif di maksimal ${__sa.maxDevices || 2} perangkat. Hubungi studio jika perlu reset perangkat.`, `This private link is already active on ${__sa.maxDevices || 2} devices. Contact the studio to reset access.`)
+        : L('Kode akses Magic Link tidak valid atau telah diubah oleh studio.', 'This Magic Link access key is invalid or was updated by the studio.'));
+    return `<div class="cl-card" style="max-width:460px;margin:40px auto;text-align:center;padding:28px 24px">
+      <div style="width:52px;height:52px;border-radius:16px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)">${ic('lock',24)}</div>
+      <h2 style="margin:0 0 8px;font-size:20px">${_title}</h2>
+      <p class="mu" style="margin:0 0 18px;font-size:13.5px;line-height:1.55">${_desc}</p>
+      ${_isWa ? `<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:14px">
+        <input id="slCliWa4Inp" type="text" inputmode="numeric" maxlength="4" placeholder="1234" style="width:130px;text-align:center;font-size:20px;font-weight:700;letter-spacing:6px;padding:10px 12px;border-radius:12px" aria-label="4 digit WA">
+        <button type="button" class="btn" data-a="submitClientWa4">${L('Buka Portal','Unlock Portal')}</button>
+      </div>` : ''}
+      <a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(getStudioWaUrl(L('Halo studio, saya butuh bantuan membuka link proyek: ','Hello studio, I need help opening my project link: ') + ACTIVE_PID))}">${ic('send',14)} ${L('Hubungi WhatsApp Studio','Contact Studio WhatsApp')}</a>
+    </div>`;
+  }
+  if (SESSION_EXPIRED && ACTIVE_PID) {
       const studioName = esc((S.vendor && S.vendor.name) || 'Khaf Project');
       const clientGreeting = SESSION_EXPIRED_CLIENT ? `<div class="mu" style="font-size:12.5px;margin-bottom:6px">${L('Sesi / Proyek','Session / Project')}: <b>${esc(SESSION_EXPIRED_CLIENT)}</b></div>` : '';
       return `
@@ -1361,8 +1387,16 @@ function renderCalc() {
   const tabs = `<div class="pills calc-mode-pills"><button type="button" class="pill ${CALC_TAB==='mandiri'?'on':''}" data-a="calcTab" data-v="mandiri">${L('Job Mandiri (1 Klien)','Self-Managed (1 Client)')}</button><button type="button" class="pill ${CALC_TAB==='freelance'?'on':''}" data-a="calcTab" data-v="freelance">${L('Freelance (Tawaran Vendor)','Freelance (Vendor Offer)')}</button><button type="button" class="pill ${CALC_TAB==='volume'?'on':''}" data-a="calcTab" data-v="volume">${L('Volume (Per Orang)','Volume (Per Person)')}</button><button type="button" class="pill ${CALC_TAB==='bundling'?'on':''}" data-a="calcTab" data-v="bundling">${L('Bundling (2–4 Paket)','Bundling (2–4 Packages)')}</button></div>`;
   let body = '';
   if (CALC_TAB === 'mandiri') {
-    const curSvc = S.katalogLayanan.find(x=>x.name===C_JOB.svc)||{};
-    const svcChips = S.katalogLayanan.map(x=>`<button type="button" class="calc-chip ${x.name===C_JOB.svc?'on':''}" data-a="calcPickSvc" data-v="${esc(x.name)}">${esc(x.name)}</button>`).join('');
+    const _seenSvc = new Set();
+    const uniqSvcs = (S.katalogLayanan || []).filter(x => {
+      if (!x || !x.name) return false;
+      const k = String(x.name).trim().toLowerCase();
+      if (_seenSvc.has(k)) return false;
+      _seenSvc.add(k);
+      return true;
+    });
+    const curSvc = uniqSvcs.find(x=>x.name===C_JOB.svc)||{};
+    const svcChips = uniqSvcs.map(x=>`<button type="button" class="calc-chip ${x.name===C_JOB.svc?'on':''}" data-a="calcPickSvc" data-v="${esc(x.name)}">${esc(x.name)}</button>`).join('');
     const modSlots = [0,1,2,3,4].map(i => `<div class="calc-mod-row"><select id="cj_mod${i}"><option value="">-- Modifier ${i+1} --</option>${S.modifiers.map(m=>`<option value="${m.id}" ${m.id===C_JOB.mods[i].id?'selected':''}>${esc(m.name)} (${m.type==='%'?pct(m.val):rp(m.val)})</option>`).join('')}</select><input id="cj_mq${i}" type="number" min="1" value="${C_JOB.mods[i].qty}" aria-label="Qty modifier ${i+1}"></div>`).join('');
     body = `
       <div class="calc-shell">
@@ -1375,7 +1409,7 @@ function renderCalc() {
             ${svcChips ? `<div class="calc-chip-grid">${svcChips}</div>` : ''}
             <label>${L('Nama Job','Job Title')}<input id="cj_title" value="${esc(C_JOB.title)}" placeholder="${L('Contoh: Foto Lamaran Budi & Sari','e.g. Engagement Budi & Sari')}"></label>
             <div class="g2">
-              <label>${L('Jenis Layanan','Service Type')}<select id="cj_svc"><option value="" ${!C_JOB.svc?'selected':''}>— ${L('Pilih Layanan','Select Service')} —</option>${S.katalogLayanan.map(x=>`<option ${x.name===C_JOB.svc?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+              <label>${L('Jenis Layanan','Service Type')}<select id="cj_svc"><option value="" ${!C_JOB.svc?'selected':''}>— ${L('Pilih Layanan','Select Service')} —</option>${uniqSvcs.map(x=>`<option ${x.name===C_JOB.svc?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
               <label>${L('Tipe Klien','Client Type')}<select id="cj_cli"><option value="" ${!C_JOB.client?'selected':''}>— ${L('Pilih Tipe Klien','Select Client Type')} —</option>${S.cfg.clientTypes.map(x=>`<option ${x.name===C_JOB.client?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
             </div>
             <label><span class="hp-wrap">${L('Override Kesulitan','Difficulty Override')} ${hp('kesulitan')}</span><select id="cj_diff"><option value="">${L('Default Katalog','Catalog Default')}</option>${Object.keys(S.cfg.kesulitan).map(k=>`<option ${k===C_JOB.diffOverride?'selected':''}>${k}</option>`).join('')}</select></label>
@@ -1410,7 +1444,18 @@ function renderCalc() {
               <span class="calc-step-num">3</span>
               <div><h3>${L('Uang yang keluar untuk job ini','Direct job costs & gear rental')}</h3><p class="mu">${L('Biaya nyata karena ada job ini (transport, makan, asisten, sewa alat/studio, cetak).','Out-of-pocket expenses caused by this job (transport, meals, crew, rentals, print).')}</p></div>
             </div>
-            <div class="srow" style="margin-bottom:10px"><span>${L('Pakai Paket Biaya Standar Katalog','Use Catalog Standard Direct Cost')} (${rp(curSvc.dc||0)})</span><input id="cjd_useStd" type="checkbox" ${C_JOB.dc.useStd?'checked':''} style="width:20px;min-height:20px;margin:0"></div>
+            <input id="cjd_useStd" type="checkbox" ${C_JOB.dc.useStd?'checked':''} hidden>
+            <div class="pills" style="margin:0 0 10px" role="tablist" aria-label="${L('Mode Biaya Langsung','Direct Cost Mode')}">
+              <button type="button" class="pill ${C_JOB.dc.useStd?'on':''}" data-a="calcDcMode" data-v="std">${L('Estimasi Cepat','Quick Estimate')} (${rp(curSvc.dc||0)})</button>
+              <button type="button" class="pill ${!C_JOB.dc.useStd?'on':''}" data-a="calcDcMode" data-v="detail">${L('Rincian Detail','Itemized Costs')}</button>
+            </div>
+            ${C_JOB.dc.useStd ? `
+            <div class="pv" style="margin:0 0 10px">${L('Memakai cadangan biaya langsung paket dari katalog sebesar','Uses the catalog lump-sum direct cost of')} <b>${rp(curSvc.dc||0)}</b>. ${L('Pos rincian disembunyikan agar tidak dobel hitung. Ubah angka default di Pengaturan → Master Data.','Itemized fields are hidden to prevent double-counting. Edit the default in Settings → Master Data.')}</div>
+            <div class="g2">
+              <label>${L('Paket Alat Sewa (Tambahan)','Rental Gear (Optional)')}<select id="cj_rent"><option value="">${L('Tanpa Sewa','No Rental')}</option>${S.gearRent.map(r=>`<option value="${r.id}" ${r.id===C_JOB.rentId?'selected':''}>${esc(r.name)} (${rp(r.rate)})</option>`).join('')}</select></label>
+              <label>${L('Hari Sewa','Rental Days')}<input id="cj_rdays" type="number" min="1" value="${esc(C_JOB.rentDays)}" placeholder="1"></label>
+            </div>` : `
+            <div class="pv" style="margin:0 0 10px">${L('Hanya angka yang kamu isi di bawah yang dihitung — biaya standar katalog otomatis diabaikan (Rp 0).','Only the costs entered below are counted — the catalog lump-sum is automatically set to Rp 0.')}</div>
             <div class="g2">
               <label>${L('Paket Alat Sewa','Rental Gear Package')}<select id="cj_rent"><option value="">${L('Tanpa Sewa','No Rental')}</option>${S.gearRent.map(r=>`<option value="${r.id}" ${r.id===C_JOB.rentId?'selected':''}>${esc(r.name)} (${rp(r.rate)})</option>`).join('')}</select></label>
               <label>${L('Hari Sewa','Rental Days')}<input id="cj_rdays" type="number" min="1" value="${esc(C_JOB.rentDays)}" placeholder="1"></label>
@@ -1429,7 +1474,7 @@ function renderCalc() {
                 <label>${L('MUA / Vendor','MUA / Vendor')}<input id="cjd_vendor" class="rp-inp" type="text" inputmode="numeric" value="${fmtInp(C_JOB.dc.vendor)}" placeholder="0"></label>
                 <label>${L('Tagih Vendor ke Klien?','Bill Vendor to Client?')}<select id="cjd_vendorPt"><option value="0" ${!C_JOB.dc.vendorPt?'selected':''}>${L('Tidak (HPP)','No (COGS)')}</option><option value="1" ${C_JOB.dc.vendorPt?'selected':''}>${L('Ya (Talangan)','Yes (Pass-Through)')}</option></select></label>
               </div>
-            </details>
+            </details>`}
             <div class="calc-subbar" id="calcSubDc"></div>
           </div>
 
@@ -1457,6 +1502,9 @@ function renderCalc() {
         </aside>
       </div>`;
   } else if (CALC_TAB === 'freelance') {
+    const _seenRole = new Set();
+    const uniqRoles = (S.katalogFreelance || []).filter(x => { if (!x || !x.name) return false; const k = String(x.name).trim().toLowerCase(); if (_seenRole.has(k)) return false; _seenRole.add(k); return true; });
+    const roleChips = uniqRoles.map(x => `<button type="button" class="calc-chip ${x.name===C_FREE.role?'on':''}" data-a="calcPickFreeRole" data-v="${esc(x.name)}">${esc(x.name)}</button>`).join('');
     body = `
       <div class="calc-shell">
         <div class="calc-steps">
@@ -1465,6 +1513,7 @@ function renderCalc() {
               <span class="calc-step-num">1</span>
               <div><h3>${L('Evaluasi Tawaran Vendor','Vendor Offer Evaluation')} ${hp('tarifUmum')}</h3><p class="mu">${L('Cek apakah fee dari vendor masih masuk akal setelah dipotong jam kerja, transport, dan susut alat.','Verify whether a vendor fee makes sense after hours, travel, and gear wear.')}</p></div>
             </div>
+            ${roleChips ? `<div class="calc-chip-grid">${roleChips}</div>` : ''}
             <label>${L('Nama Job / Vendor','Job / Vendor Name')}<input id="cf_title" value="${esc(C_FREE.title)}" placeholder="${L('Contoh: Vendor X - Wedding Kudus','e.g. Vendor X - Wedding')}"></label>
             <div class="g2"><label>${L('Peran','Role')}<select id="cf_role"><option value="" ${!C_FREE.role?'selected':''}>— ${L('Pilih Peran','Select Role')} —</option>${S.katalogFreelance.map(x=>`<option ${x.name===C_FREE.role?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>${L('Tawaran Vendor (Rp)','Vendor Offer (Rp)')}<input id="cf_offer" class="rp-inp" type="text" inputmode="numeric" value="${fmtInp(C_FREE.offer)}" placeholder="${L('Contoh: 250.000','e.g. 250.000')}"></label></div>
             <div class="g2"><label>${L('Makan Ditanggung?','Meals Provided?')}<select id="cf_meal"><option value="" ${!C_FREE.meal?'selected':''}>— ${L('Pilih','Select')} —</option><option ${C_FREE.meal==='Ya'?'selected':''}>Ya</option><option ${C_FREE.meal==='Tidak'?'selected':''}>Tidak</option></select></label><label>${L('Proyeksi Job/Bln','Est. Jobs/Month')}<input id="cf_jpm" type="number" min="1" value="${esc(C_FREE.jobsPerMonth)}" placeholder="${L('Contoh: 6','e.g. 6')}"></label></div>
@@ -1475,6 +1524,9 @@ function renderCalc() {
         <aside class="calc-sticky" id="calcResultPane"></aside>
       </div>`;
   } else if (CALC_TAB === 'volume') {
+    const _seenVol = new Set();
+    const uniqVols = (S.katalogVolume || []).filter(x => { if (!x || !x.name) return false; const k = String(x.name).trim().toLowerCase(); if (_seenVol.has(k)) return false; _seenVol.add(k); return true; });
+    const volChips = uniqVols.map(x => `<button type="button" class="calc-chip ${x.name===C_VOL.svc?'on':''}" data-a="calcPickVolSvc" data-v="${esc(x.name)}">${esc(x.name)}</button>`).join('');
     body = `
       <div class="calc-shell">
         <div class="calc-steps">
@@ -1483,6 +1535,7 @@ function renderCalc() {
               <span class="calc-step-num">1</span>
               <div><h3>${L('Kalkulator Volume (Per Orang)','Volume Pricing (Per Person)')} ${hp('jamTetap')}</h3><p class="mu">${L('Cocok untuk foto wisuda, raport, yearbook, atau grup massal dengan matriks N=20–500.','Ideal for school portraits, yearbooks, or bulk shoots with N=20–500 matrix.')}</p></div>
             </div>
+            ${volChips ? `<div class="calc-chip-grid">${volChips}</div>` : ''}
             <label>${L('Nama Job','Job Title')}<input id="cv_title" value="${esc(C_VOL.title)}" placeholder="${L('Contoh: Foto Raport TK Melati','e.g. School Portrait')}"></label>
             <div class="g2"><label>${L('Layanan Volume','Volume Service')}<select id="cv_svc"><option value="" ${!C_VOL.svc?'selected':''}>— ${L('Pilih Layanan','Select Service')} —</option>${S.katalogVolume.map(x=>`<option ${x.name===C_VOL.svc?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>${L('Tipe Klien','Client Type')}<select id="cv_cli"><option value="" ${!C_VOL.client?'selected':''}>— ${L('Pilih Tipe Klien','Select Client Type')} —</option>${S.cfg.clientTypes.map(x=>`<option ${x.name===C_VOL.client?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div>
             <div class="g2"><label>${L('Jumlah Peserta (N)','Participants (N)')}<input id="cv_n" type="number" min="1" value="${esc(C_VOL.n)}" placeholder="${L('Contoh: 80','e.g. 80')}"></label><label>${L('Jam Tersedia','Available Hours')}<input id="cv_av" type="number" min="0.5" step="0.5" value="${esc(C_VOL.availHours)}" placeholder="${L('Contoh: 4','e.g. 4')}"></label></div>
@@ -1495,7 +1548,14 @@ function renderCalc() {
   } else if (CALC_TAB === 'bundling') {
     const C_BND = ctx.C_BND || { title:'', client:'', items:['','','',''], ohSavePct:20, transportSaveRp:'', discountPct:10 };
     const bItems = Array.isArray(C_BND.items) ? C_BND.items : ['','','',''];
-    const katOpts = (selectedVal, req) => `<option value="" ${!selectedVal?'selected':''}>${req ? L('— Pilih Paket —','— Select Package —') : L('— Opsional —','— Optional —')}</option>` + (S.katalogLayanan || []).map(x => `<option value="${esc(x.name)}" ${x.name===selectedVal?'selected':''}>${esc(x.name)} (${rp(x.publicPrice, true)})</option>`).join('');
+    const _seenBnd = new Set();
+    const uniqBndSvcs = (S.katalogLayanan || []).filter(x => { if (!x || !x.name) return false; const k = String(x.name).trim().toLowerCase(); if (_seenBnd.has(k)) return false; _seenBnd.add(k); return true; });
+    const katOpts = (selectedVal, req) => `<option value="" ${!selectedVal?'selected':''}>${req ? L('— Pilih Paket —','— Select Package —') : L('— Opsional —','— Optional —')}</option>` + uniqBndSvcs.map(x => `<option value="${esc(x.name)}" ${x.name===selectedVal?'selected':''}>${esc(x.name)} (${rp(x.publicPrice, true)})</option>`).join('');
+    const bndPresets = [];
+    if (uniqBndSvcs.length >= 2) bndPresets.push({ label: `${uniqBndSvcs[0].name.split(' (')[0]} + ${uniqBndSvcs[1].name.split(' (')[0]}`, val: '0,1' });
+    if (uniqBndSvcs.length >= 3) bndPresets.push({ label: `${uniqBndSvcs[1].name.split(' (')[0]} + ${uniqBndSvcs[2].name.split(' (')[0]}`, val: '1,2' });
+    if (uniqBndSvcs.length >= 4) bndPresets.push({ label: `${uniqBndSvcs[3].name.split(' (')[0]} + ${uniqBndSvcs[4]?.name ? uniqBndSvcs[4].name.split(' (')[0] : uniqBndSvcs[0].name.split(' (')[0]}`, val: uniqBndSvcs[4] ? '3,4' : '3,0' });
+    const bndChips = bndPresets.map(pr => `<button type="button" class="calc-chip" data-a="calcPickBundlePreset" data-v="${pr.val}">${esc(pr.label)}</button>`).join('');
     body = `
       <div class="calc-shell">
         <div class="calc-steps">
@@ -1504,6 +1564,7 @@ function renderCalc() {
               <span class="calc-step-num">1</span>
               <div><h3>${L('Kalkulator Paket Bundling (2–4 Layanan)','Bundling Package Calculator (2–4 Services)')}</h3><p class="mu">${L('Gabungkan 2–4 paket dari katalog untuk menghitung penghematan overhead & batas diskon aman.','Combine 2–4 catalog packages to compute overhead savings & the maximum safe discount.')}</p></div>
             </div>
+            ${bndChips ? `<div class="calc-chip-grid">${bndChips}</div>` : ''}
             <label>${L('Nama Paket Bundling (Opsional)','Bundle Package Name (Optional)')}<input id="cb_title" value="${esc(C_BND.title||'')}" placeholder="${L('Contoh: All-In Wedding Gold (Prewed + Akad + Resepsi)','e.g. All-In Wedding Gold (Prewed + Ceremony + Reception)')}"></label>
             <div class="g2">
               <label>${L('Layanan 1 (Wajib)','Service 1 (Required)')}<select id="cb_s0">${katOpts(bItems[0]||'', true)}</select></label>
@@ -1526,7 +1587,7 @@ function renderCalc() {
         <aside class="calc-sticky" id="calcResultPane"></aside>
       </div>`;
   }
-  return tabs + body;
+  return tabs + body + `<div id="calcMobBar" class="calc-mob-bar"></div>`;
 }
 
 function hydrateTableLabels(root=document) {
@@ -1630,39 +1691,74 @@ function patchCalcResult() {
         <div class="calc-sum-actions">
           <button type="button" class="btn sm" data-a="sendCalcToCatat" data-v="mandiri">${ic('plus',14)} ${L('Catat sebagai Job','Log as Job')}</button>
           <button type="button" class="btn sm ghost" data-a="sendCalcToInv" data-v="${sel.finalPrice}">${L('Buat Invoice','Create Invoice')}</button>
+          <button type="button" class="btn sm ghost" data-a="shareCalcSummary">${L('Bagikan','Share')}</button>
           <button type="button" class="btn sm ghost" data-a="copyCalcSummary">${L('Salin Ringkasan','Copy Summary')}</button>
           <button type="button" class="btn sm ghost" data-a="resetCalcTab">${L('Reset','Reset')}</button>
         </div>`;
     }
+    const mobBar = document.getElementById('calcMobBar');
+    if (mobBar) {
+      mobBar.innerHTML = `<div class="calc-mob-info"><small>${esc(sel.name)}</small><b>${rp(sel.finalPrice)}</b></div><button type="button" class="btn sm" data-a="scrollCalcSummary">${L('Rincian ↑','Details ↑')}</button>`;
+    }
   } else if (CALC_TAB === 'freelance') {
     const r = computeFreelance(C_FREE, m);
+    const hasPosOffer = r.hasOffer && Number(C_FREE.offer) > 0;
+    const fCls = !hasPosOffer ? '' : (String(r.decision||'').includes('TOLAK') ? 'er' : (String(r.decision||'').includes('NEGO') ? 'wn' : 'ok'));
+    const fStandar = r.tiers[1] || r.tiers[0] || { label:'Layak', minFee:0 };
     pane.innerHTML = `<div class="card calc-summary-card">
       <div class="calc-sum-kicker">${L('KEPUTUSAN TAWARAN VENDOR','VENDOR OFFER VERDICT')}</div>
-      <div class="calc-price-hero" style="font-size:24px">${r.hasOffer ? esc(r.decision) : L('Masukkan Tawaran','Enter Offer')}</div>
-      <div class="calc-price-sub">${L('Total jam','Total hours')}: <b>${r.totalHours} ${L('jam','hrs')}</b>${isGuest()||!r.hasOffer?'':' · Net/Jam: <b>'+rp(r.netPerHr)+'</b>'+(r.jpm?' · '+L('Proyeksi','Est.')+' '+r.jpm+'×/bln: <b>'+rp(r.projMonth)+'</b> ('+pct(r.pctTarget)+' target)':'')}<br>${L('Saran Lembur','Overtime')}: <b>${rp(r.overtimeRate)}/jam</b> · Edit: <b>${rp(r.editRate)}/jam</b></div>
-      <div class="tbl-wrap"><table class="dt"><thead><tr><th>${L('Tier Minimal','Min Tier')}</th><th>${L('Tarif Min','Min Fee')}</th><th>${L('Per Jam','Per Hr')}</th><th>${L('Selisih','Diff')}</th></tr></thead><tbody>${r.tiers.map(tr=>`<tr><td><b>${esc(tr.label)}</b></td><td class="num">${rp(tr.minFee)}</td><td class="num">${rp(tr.perHour)}</td><td class="num ${tr.diff===null?'mu':(tr.diff>=0?'ok':'er')}">${tr.diff===null?'—':((tr.diff>=0?'+':'')+rp(tr.diff))}</td></tr>`).join('')}</tbody></table></div>
+      <div class="calc-price-hero ${fCls}" style="font-size:${hasPosOffer?26:22}px">${hasPosOffer ? esc(r.decision) : L('Masukkan Tawaran','Enter Offer')}</div>
+      <div class="calc-price-sub">${L('Total jam','Total hours')}: <b>${r.totalHours} ${L('jam','hrs')}</b>${isGuest()||!hasPosOffer?'':' · Net/Jam: <b>'+rp(r.netPerHr)+'</b>'+(r.jpm?' · '+L('Proyeksi','Est.')+' '+r.jpm+'×/bln: <b>'+rp(r.projMonth)+'</b> ('+pct(r.pctTarget)+' target)':'')}<br>${L('Saran Lembur','Overtime')}: <b>${rp(r.overtimeRate)}/jam</b> · Edit: <b>${rp(r.editRate)}/jam</b></div>
+      ${hasPosOffer ? `<div class="calc-verdict-pill is-${fCls||'ok'}" style="margin-bottom:10px">${L('Tawaran saat ini','Current offer')}: <b>${rp(Number(C_FREE.offer)||0)}</b> · ${L('Patokan layak','Fair baseline')}: <b>${rp(fStandar.minFee)}</b></div>` : `<div class="pv" style="margin-bottom:10px">${L('Pilih peran di kiri lalu isi nominal tawaran vendor untuk melihat vonis ambil, nego, atau tolak secara instan.','Select a role on the left and enter the vendor offer to get an instant accept, negotiate, or decline verdict.')}</div>`}
+      <div class="tbl-wrap"><table class="dt"><thead><tr><th>${L('Tier Minimal','Min Tier')}</th><th>${L('Tarif Min','Min Fee')}</th><th>${L('Per Jam','Per Hr')}</th><th>${L('Selisih','Diff')}</th></tr></thead><tbody>${r.tiers.map(tr=>`<tr><td><b>${esc(tr.label)}</b></td><td class="num">${rp(tr.minFee)}</td><td class="num">${rp(tr.perHour)}</td><td class="num ${!hasPosOffer||tr.diff===null?'mu':(tr.diff>=0?'ok':'er')}">${!hasPosOffer||tr.diff===null?'—':((tr.diff>=0?'+':'')+rp(tr.diff))}</td></tr>`).join('')}</tbody></table></div>
       <div class="calc-sum-actions" style="margin-top:12px">
-        <button type="button" class="btn sm" data-a="sendCalcToCatat" data-v="freelance">${L('Catat sebagai Job','Log as Job')}</button>
+        <button type="button" class="btn sm" data-a="sendCalcToCatat" data-v="freelance">${ic('plus',14)} ${L('Catat sebagai Job','Log as Job')}</button>
+        <button type="button" class="btn sm ghost" data-a="shareCalcSummary">${L('Bagikan','Share')}</button>
+        <button type="button" class="btn sm ghost" data-a="copyCalcSummary">${L('Salin Ringkasan','Copy Summary')}</button>
         <button type="button" class="btn sm ghost" data-a="resetCalcTab">${L('Reset','Reset')}</button>
       </div>
     </div>`;
+    const mobBar = document.getElementById('calcMobBar');
+    if (mobBar) {
+      mobBar.innerHTML = `<div class="calc-mob-info"><small>${hasPosOffer ? esc(r.decision) : L('Tarif Layak Min','Fair Min Fee')}</small><b>${rp(hasPosOffer ? Number(C_FREE.offer) : fStandar.minFee)}</b></div><button type="button" class="btn sm" data-a="scrollCalcSummary">${L('Rincian ↑','Details ↑')}</button>`;
+    }
   } else if (CALC_TAB === 'volume') {
     const r = computeVolume(C_VOL, m);
+    const vFloor = r.tiers[0] || { perOrg: 0, totalJob: 0 };
+    const vStd = r.tiers[2] || r.tiers[0] || { name:'Standar', perOrg: 0, totalJob: 0 };
+    const planPp = Number(C_VOL.planPerPerson) || 0;
+    const vVerdictCls = planPp < vFloor.perOrg ? 'er' : (planPp < vStd.perOrg ? 'wn' : 'ok');
+    const vVerdictTxt = planPp < vFloor.perOrg ? L('BONCOS (Di bawah batas bawah)','LOSS (Below floor)') : (planPp < vStd.perOrg ? L('TIPIS (Di bawah Standar)','THIN (Below Standard)') : L('AMAN / UNTUNG','SAFE / PROFITABLE'));
     pane.innerHTML = `<div class="card calc-summary-card">
-      <div class="calc-sum-kicker">${L('HARGA PER ORANG & MATRIKS','PER-PERSON PRICE & MATRIX')}</div>
-      <div class="pv" style="margin:6px 0 10px">${r.hasN ? `${L('Kapasitas','Capacity')}: <b>${r.neededPhotog} ${L('fotografer','photographers')}</b> (${r.shootHr.toFixed(1)} ${L('jam','hrs')}) · ${L('Impas Min','Break-even')} ${hp('impas')}: <b>${r.minImpas?r.minImpas+' '+L('peserta','pax'):'-'}</b>` : `<b>${L('Masukkan Jumlah Peserta (N)','Enter Participants (N)')}</b> ${L('untuk menghitung harga khusus N peserta (Matriks N=20–500 di bawah tetap aktif).','for exact N pricing (Matrix N=20–500 stays active below).')}`}</div>
+      <div class="calc-sum-kicker">${L('REKOMENDASI HARGA PER ORANG','PER-PERSON PRICE RECOMMENDATION')}</div>
+      <div class="calc-price-hero">${r.hasN ? `${rp(vStd.perOrg)}<small style="font-size:13px;font-weight:600;color:var(--mu)"> / ${L('org','pax')}</small>` : L('Isi Jumlah N','Enter N')}</div>
+      <div class="calc-price-sub">${r.hasN ? `${esc(vStd.name)} · Total Job: <b>${rp(vStd.totalJob)}</b> · ${L('Kapasitas','Capacity')}: <b>${r.neededPhotog} ${L('fotografer','photographers')}</b> (${r.shootHr.toFixed(1)} ${L('jam','hrs')}) · ${L('Impas Min','Break-even')} ${hp('impas')}: <b>${r.minImpas?r.minImpas+' '+L('peserta','pax'):'-'}</b>` : L('Masukkan jumlah peserta (N) untuk melihat harga khusus; matriks N=20–500 di bawah tetap aktif.','Enter participants (N) for exact pricing; N=20–500 matrix below stays active.')}</div>
+      ${r.hasN && planPp > 0 ? `<div class="calc-verdict-pill is-${vVerdictCls}" style="margin-bottom:10px">${L('Cek harga rencana','Planned price check')} (${rp(planPp)}/org): <b>${vVerdictTxt}</b></div>` : ''}
       <div class="tbl-wrap"><table class="dt"><thead><tr><th>Tier</th><th>${L('Harga/Org','Price/Pax')}</th><th>${L('Total Job','Total Job')}</th></tr></thead><tbody>${r.tiers.map(tr=>`<tr><td><b>${esc(tr.name)}</b></td><td class="num">${r.hasN?rp(tr.perOrg):'—'}</td><td class="num">${r.hasN?rp(tr.totalJob):'—'}</td></tr>`).join('')}</tbody></table></div>
       <div class="tbl-wrap" style="margin-top:10px"><table class="dt"><thead><tr><th>N</th><th>Batas Bawah</th><th>Aman</th><th>Standar</th><th>Premium</th><th>Prestige</th></tr></thead><tbody>${r.matrixN.map(mx=>`<tr><td class="num">${mx.qty}</td><td class="num">${rp(mx['Batas Bawah'])}</td><td class="num">${rp(mx['Aman'])}</td><td class="num">${rp(mx['Standar'])}</td><td class="num">${rp(mx['Premium'])}</td><td class="num">${rp(mx['Prestige'])}</td></tr>`).join('')}</tbody></table></div>
       <div class="calc-sum-actions" style="margin-top:12px">
-        <button type="button" class="btn sm" data-a="sendCalcToCatat" data-v="volume">${L('Catat sebagai Job','Log as Job')}</button>
+        <button type="button" class="btn sm" data-a="sendCalcToCatat" data-v="volume">${ic('plus',14)} ${L('Catat sebagai Job','Log as Job')}</button>
+        <button type="button" class="btn sm ghost" data-a="shareCalcSummary">${L('Bagikan','Share')}</button>
+        <button type="button" class="btn sm ghost" data-a="copyCalcSummary">${L('Salin Ringkasan','Copy Summary')}</button>
         <button type="button" class="btn sm ghost" data-a="resetCalcTab">${L('Reset','Reset')}</button>
       </div>
     </div>`;
+    const mobBar = document.getElementById('calcMobBar');
+    if (mobBar) {
+      mobBar.innerHTML = `<div class="calc-mob-info"><small>${r.hasN ? `${esc(vStd.name)} · ${C_VOL.n} org` : L('Volume Per Orang','Per Person')}</small><b>${r.hasN ? `${rp(vStd.perOrg)}/org` : '—'}</b></div><button type="button" class="btn sm" data-a="scrollCalcSummary">${L('Rincian ↑','Details ↑')}</button>`;
+    }
   } else if (CALC_TAB === 'bundling') {
     const C_BND = ctx.C_BND || { title:'', client:'', items:['','','',''], ohSavePct:20, transportSaveRp:'', discountPct:10 };
     const r = computeBundling(C_BND, m);
     if (!r.isValid) {
-      pane.innerHTML = `<div class="card calc-summary-card"><div class="calc-sum-kicker">${L('RINGKASAN BUNDLING','BUNDLING SUMMARY')}</div><div class="pv wn">${L('Pilih minimal <b>2 paket layanan</b> dari katalog di sebelah kiri untuk menghitung harga bundling, penghematan overhead, dan batas diskon maksimal yang aman.','Select at least <b>2 catalog packages</b> on the left to compute bundle pricing, overhead savings, and the maximum safe discount.')}</div></div>`;
+      pane.innerHTML = `<div class="card calc-summary-card">
+        <div class="calc-sum-kicker">${L('RINGKASAN BUNDLING','BUNDLING SUMMARY')}</div>
+        <div class="calc-price-hero" style="font-size:22px">${L('Pilih ≥2 Paket','Pick ≥2 Packages')}</div>
+        <div class="pv wn" style="margin:8px 0 12px">${L('Gunakan tombol preset cepat di kiri atau pilih minimal <b>2 paket layanan</b> untuk menghitung harga bundling, penghematan overhead, dan batas diskon maksimal yang aman.','Use a quick preset on the left or pick at least <b>2 catalog packages</b> to compute bundle pricing, overhead savings, and maximum safe discount.')}</div>
+        <div class="calc-sum-actions"><button type="button" class="btn sm ghost" data-a="resetCalcTab">${L('Reset','Reset')}</button></div>
+      </div>`;
+      const mobBar = document.getElementById('calcMobBar');
+      if (mobBar) mobBar.innerHTML = `<div class="calc-mob-info"><small>${L('Bundling','Bundling')}</small><b>${L('Pilih ≥2 paket','Pick ≥2')}</b></div><button type="button" class="btn sm" data-a="scrollCalcSummary">${L('Rincian ↑','Details ↑')}</button>`;
     } else {
       const vCls = r.verdict.includes('BONCOS') ? 'er' : (r.verdict.includes('TIPIS') ? 'wn' : 'ok');
       pane.innerHTML = `<div class="card calc-summary-card">
@@ -1678,8 +1774,13 @@ function patchCalcResult() {
           <button type="button" class="btn sm" data-a="saveBundleToCatalog">${ic('plus',14)} ${L('Simpan ke Katalog','Save to Catalog')}</button>
           <button type="button" class="btn sm ghost" data-a="sendCalcToCatat" data-v="bundling">${L('Catat sebagai Job','Log as Job')}</button>
           <button type="button" class="btn sm ghost" data-a="sendCalcToInv" data-v="${r.bundleOfferPrice}">${L('Buat Invoice','Create Invoice')}</button>
+          <button type="button" class="btn sm ghost" data-a="shareCalcSummary">${L('Bagikan','Share')}</button>
+          <button type="button" class="btn sm ghost" data-a="copyCalcSummary">${L('Salin Ringkasan','Copy Summary')}</button>
+          <button type="button" class="btn sm ghost" data-a="resetCalcTab">${L('Reset','Reset')}</button>
         </div>
       </div>`;
+      const mobBar = document.getElementById('calcMobBar');
+      if (mobBar) mobBar.innerHTML = `<div class="calc-mob-info"><small>${r.count} ${L('paket bundling','bundled pkgs')}</small><b>${rp(r.bundleOfferPrice, true)}</b></div><button type="button" class="btn sm" data-a="scrollCalcSummary">${L('Rincian ↑','Details ↑')}</button>`;
     }
   }
   hydrateTableLabels(pane);

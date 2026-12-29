@@ -14,8 +14,8 @@
 <link rel="apple-touch-icon" id="appTouchIcon" href="./assets/icon-192.png">
 <link rel="manifest" id="appManifest" href="./manifest.json">
 <title>Smart FG &amp; Studio Suite V2</title>
-<script src="./vendor/chart.umd.min.js?v=6.1.13"></script>
-<link rel="stylesheet" href="./css/app.css?v=6.1.13">
+<script src="./vendor/chart.umd.min.js?v=6.2.2"></script>
+<link rel="stylesheet" href="./css/app.css?v=6.2.2">
 <style>
 html,body{background:#121216;color:#f4f4f6}
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
@@ -138,16 +138,16 @@ window.goSortirSmooth = function(e) {
 <div class="notif-stack" id="nstack" aria-live="polite"></div>
 
 <script src="./js/device-profiler.js"></script>
-<script src="./js/storage-meter.js?v=6.1.13"></script>
+<script src="./js/storage-meter.js?v=6.2.2"></script>
 <script src="./js/defaults.js"></script>
 <script src="./js/calc-engine.js"></script>
 <script src="./js/canvas-export.js"></script>
-<script src="./js/ai-assistant.js?v=6.1.13"></script>
-<script src="./js/app-sync.js?v=6.1.13"></script>
-<script src="./js/app-views-core.js?v=6.1.13"></script>
-<script src="./js/app-views-tools.js?v=6.1.13"></script>
-<script src="./js/app-events.js?v=6.1.13"></script>
-<script src="./js/app-diag.js?v=6.1.13"></script>
+<script src="./js/ai-assistant.js?v=6.2.2"></script>
+<script src="./js/app-sync.js?v=6.2.2"></script>
+<script src="./js/app-views-core.js?v=6.2.2"></script>
+<script src="./js/app-views-tools.js?v=6.2.2"></script>
+<script src="./js/app-events.js?v=6.2.2"></script>
+<script src="./js/app-diag.js?v=6.2.2"></script>
 <script>
 (()=>{
 'use strict';
@@ -158,7 +158,7 @@ const Validate = {
   gasUrl(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '6.1.13';
+const APP_VERSION = '6.2.2';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
 let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
@@ -512,7 +512,7 @@ const hp = k => `<button type="button" class="hp" data-a="tip" data-v="${k}" ari
 
 const defaultState = () => window.SmartLogDefaults.defaultState();
 let S = defaultState();
-let V = 'home', LAST_V = '', CALC_TAB = 'mandiri', SET_TAB = 'profile', SET_MOB_OPEN = false, MASTER_TAB = 'layanan', ACTIVE_CLIENT_ID = '', ACTIVE_PID = '', ACTIVE_KEY = '', SESSION_EXPIRED = false, SESSION_EXPIRED_REASON = '', SESSION_EXPIRED_CLIENT = '', CC_BOOK_ID = 'global', SOP_FILTER = 'all', CL_REV_OPEN = false, CL_BK_IDX = 0, CL_CAR_CAT = 'ALL', CL_CAR_IDX = 0, CAT_FILTER = 'ALL', CAT_SORT = 'default', CAT_Q = '', EDIT_BOOKING_ID = null, EDIT_TASK_ID = null, TASK_FILTER = 'all', TASK_Q = '', CATAT_DIRTY = false, CATPKG_DIRTY = false, SUB_ANIM = false, MASTER_Q = '', MASTER_VIEW = 'compact', MASTER_OPEN = {};
+let V = 'home', LAST_V = '', CALC_TAB = 'mandiri', CALC_TIER_IDX = 2, SET_TAB = 'profile', SET_MOB_OPEN = false, MASTER_TAB = 'layanan', ACTIVE_CLIENT_ID = '', ACTIVE_PID = '', ACTIVE_KEY = '', SESSION_EXPIRED = false, SESSION_EXPIRED_REASON = '', SESSION_EXPIRED_CLIENT = '', CC_BOOK_ID = 'global', SOP_FILTER = 'all', CL_REV_OPEN = false, CL_BK_IDX = 0, CL_CAR_CAT = 'ALL', CL_CAR_IDX = 0, CAT_FILTER = 'ALL', CAT_SORT = 'default', CAT_Q = '', EDIT_BOOKING_ID = null, EDIT_TASK_ID = null, TASK_FILTER = 'all', TASK_Q = '', CATAT_DIRTY = false, CATPKG_DIRTY = false, SUB_ANIM = false, MASTER_Q = '', MASTER_VIEW = 'compact', MASTER_OPEN = {};
 const STD_CATS = window.SmartLogDefaults.STD_CATS;
 function normCat(raw) {
   const s = String(raw || '').trim();
@@ -948,7 +948,7 @@ function recordJob(data, opts={}) {
 
 function seedInitialData() {
   const now = Date.now(), day = 86400000;
-  recordJob({ title:'Contoh: Foto Lamaran', client:'Klien Contoh', mode:'Mandiri', svc:'Foto Lamaran (3 jam)', eventDate:new Date(now+3*day).toISOString().slice(0,10), estHours:11.5, hours:11.5, estCost:100000, cost:100000, income:1500000, tierUsed:'Standar', status:'Draft', note:'Data contoh awal (bisa dihapus)' }, { ts:now, quiet:true });
+  recordJob({ title:'Contoh: Foto Lamaran', client:'Klien Contoh', mode:'Mandiri', svc:'Foto Lamaran (3 jam)', eventDate:new Date(now+3*day).toISOString().slice(0,10), estHours:11.5, hours:11.5, estCost:0, cost:0, income:1500000, tierUsed:'Standar', status:'Draft', _isSeededSample:true, note:'Data contoh awal (bisa dihapus)' }, { ts:now, quiet:true });
   S.seeded = true;
   S.notifs.unshift({ id:uid(), ts:now, t:L('Siap Digunakan','Ready to Use'), msg:L('Mode semi-kosong aktif: seluruh fitur & katalog siap dipakai.','Semi-empty starter mode active: all features & catalog are ready.'), lvl:'info', read:false });
   save();
@@ -1368,6 +1368,7 @@ viewsCoreApi = window.SmartLogAppViewsCore.init({
   get LOG_FILTER() { return LOG_FILTER; },
   get SELECTED_LOG_ID() { return SELECTED_LOG_ID; },
   get CALC_TAB() { return CALC_TAB; },
+  get CALC_TIER_IDX() { return CALC_TIER_IDX; }, set CALC_TIER_IDX(v) { CALC_TIER_IDX = v; },
   get CAT_FILTER() { return CAT_FILTER; },
   set CAT_FILTER(v) { CAT_FILTER = v; },
   get C_JOB() { return C_JOB; },
@@ -1468,6 +1469,7 @@ viewsToolsApi = window.SmartLogAppViewsTools.init({
   get INV() { return INV; },
   get CHARTS() { return CHARTS; }, set CHARTS(v) { CHARTS = v; },
   get CALC_TAB() { return CALC_TAB; },
+  get CALC_TIER_IDX() { return CALC_TIER_IDX; }, set CALC_TIER_IDX(v) { CALC_TIER_IDX = v; },
   get SET_TAB() { return SET_TAB; },
   get SET_MOB_OPEN() { return SET_MOB_OPEN; },
   get MASTER_TAB() { return MASTER_TAB; },
@@ -1622,6 +1624,7 @@ eventsApi = window.SmartLogAppEvents.init({
   get AI_EXPANDED() { return AI_EXPANDED; }, set AI_EXPANDED(v) { AI_EXPANDED = v; },
   get AI_MSGS() { return AI_MSGS; }, set AI_MSGS(v) { AI_MSGS = v; },
   get CALC_TAB() { return CALC_TAB; }, set CALC_TAB(v) { CALC_TAB = v; },
+  get CALC_TIER_IDX() { return CALC_TIER_IDX; }, set CALC_TIER_IDX(v) { CALC_TIER_IDX = v; },
   get CATAT_DIRTY() { return CATAT_DIRTY; }, set CATAT_DIRTY(v) { CATAT_DIRTY = v; },
   get CATPKG_DIRTY() { return CATPKG_DIRTY; }, set CATPKG_DIRTY(v) { CATPKG_DIRTY = v; },
   get CAT_FILTER() { return CAT_FILTER; }, set CAT_FILTER(v) { CAT_FILTER = v; },
@@ -1648,6 +1651,7 @@ eventsApi = window.SmartLogAppEvents.init({
   get LAST_CLOUD_TS() { return LAST_CLOUD_TS; }, set LAST_CLOUD_TS(v) { LAST_CLOUD_TS = v; },
   get LOG_FILTER() { return LOG_FILTER; }, set LOG_FILTER(v) { LOG_FILTER = v; },
   get LOG_LOADING() { return LOG_LOADING; }, set LOG_LOADING(v) { LOG_LOADING = v; },
+  get MASTER_OPEN() { return MASTER_OPEN; }, set MASTER_OPEN(v) { MASTER_OPEN = v; },
   get MASTER_Q() { return MASTER_Q; }, set MASTER_Q(v) { MASTER_Q = v; },
   get MASTER_TAB() { return MASTER_TAB; }, set MASTER_TAB(v) { MASTER_TAB = v; },
   get MASTER_VIEW() { return MASTER_VIEW; }, set MASTER_VIEW(v) { MASTER_VIEW = v; },
@@ -1736,7 +1740,7 @@ try {
     else { try { const lv = JSON.parse(sessionStorage.getItem('sl_last_view') || 'null'); if (lv && lv.V) { V = lv.V; if (lv.CALC_TAB) CALC_TAB = lv.CALC_TAB; if (lv.SET_TAB) SET_TAB = lv.SET_TAB; if (typeof lv.SET_MOB_OPEN === 'boolean') SET_MOB_OPEN = lv.SET_MOB_OPEN; } } catch (e) {} }
   }
   // ?tok= is permanently blocked from URL for security (never persisted to S.cfg.appToken)
-  if (gParam) { S.cfg.gasUrl = gParam; if (!IS_PUBLIC_BIO_MODE) save(rParam==='client' ? '' : 'pair_url'); }
+  if (gParam) { S.cfg.gasUrl = gParam; window.__slPairBootPullOnly = true; if (!IS_PUBLIC_BIO_MODE) save(rParam==='client' ? '' : 'pair_url'); }
   // Clean sensitive query params from address bar while keeping ACTIVE_PID/ACTIVE_KEY in memory
   try {
     if (/^https?:$/i.test(location.protocol) && window.history && history.replaceState) {
@@ -1750,7 +1754,7 @@ try {
   } catch (_) {}
   // gasUrl configured privately by owner in Settings -> Data & Cloud (never hardcoded in public repo)
 } catch (e) {}
-if (!S.seeded && !S.jobs.length && !S.logs.length) seedInitialData();
+if (!window.__slPairBootPullOnly && !S.seeded && !S.jobs.length && !S.logs.length) seedInitialData();
 reconcileLogsAndJobs(S);
 render();
 setInterval(() => {
@@ -1942,6 +1946,72 @@ try {
     });
   }
 } catch (e) {}
+})();
+</script>
+
+<script id="v6116MobileEnhancements">
+(function(){
+  // Haptic helper (respects Motion: Off)
+  window.smartHaptic = function(ms) {
+    try {
+      if (document.documentElement.dataset.anim !== 'none' && navigator.vibrate) {
+        navigator.vibrate(ms || 12);
+      }
+    } catch (_) {}
+  };
+
+  // Auto-apply numeric inputmode & safe-scroll focused inputs above mobile keyboard
+  document.addEventListener('focusin', function(e) {
+    var el = e.target;
+    if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+    if (el.tagName === 'INPUT' && el.type === 'number' && !el.hasAttribute('inputmode')) {
+      el.setAttribute('inputmode', el.step && el.step.indexOf('.') !== -1 ? 'decimal' : 'numeric');
+    }
+    if (window.innerWidth <= 900) {
+      setTimeout(function() {
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+      }, 240);
+    }
+  }, true);
+
+  // Offline-First Venue Queue Pill
+  function ensureNetPill() {
+    var p = document.getElementById('netQueuePill');
+    if (!p) {
+      p = document.createElement('button');
+      p.id = 'netQueuePill';
+      p.type = 'button';
+      p.className = 'net-queue-pill';
+      p.hidden = true;
+      p.addEventListener('click', function() {
+        if (window.smartHaptic) window.smartHaptic(10);
+        if (navigator.onLine) {
+          p.hidden = true;
+          try { if (typeof syncPull === 'function') syncPull(); } catch (_) {}
+        }
+      });
+      document.body.appendChild(p);
+    }
+    return p;
+  }
+  function updateNetPill() {
+    var p = ensureNetPill();
+    var isEn = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+    if (!navigator.onLine) {
+      p.className = 'net-queue-pill is-offline';
+      p.textContent = isEn ? 'Offline · Local Mode' : 'Offline · Mode Lokal';
+      p.hidden = false;
+    } else if (p.classList.contains('is-offline')) {
+      p.className = 'net-queue-pill is-online';
+      p.textContent = isEn ? 'Back Online · Tap to Sync' : 'Online · Ketuk untuk Sync';
+      p.hidden = false;
+      setTimeout(function() { if (navigator.onLine) p.hidden = true; }, 3800);
+    }
+  }
+  window.addEventListener('offline', updateNetPill);
+  window.addEventListener('online', updateNetPill);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateNetPill);
+  else updateNetPill();
 })();
 </script>
 </body>

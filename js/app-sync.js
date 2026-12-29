@@ -24,7 +24,7 @@
     const PREF_ONLY_SYNC_REASONS = new Set([
       'theme_update', 'lang_change', 'setLang', 'ui_pref', 'view_pref',
       'sync_conflict_log', 'heal_fallback', 'self_check', 'manual_sync',
-      'privacy_update', 'heal_key', 'heal_storage', 'heal_server'
+      'privacy_update', 'heal_key', 'heal_storage', 'heal_server', 'pair_url'
     ]);
 
     function hasActiveCoreBizQueue() {
@@ -69,7 +69,9 @@
       const S = ctx.S;
       const qLen = (S && S.syncQueue ? S.syncQueue : []).length;
       const isBusy = !!saving || ctx.CONN_STATE === 'syncing';
+      const hasGas = !!(S && S.cfg && S.cfg.gasUrl && Validate.gasUrl(S.cfg.gasUrl));
       const isOff = ctx.CONN_STATE === 'offline';
+      const isUnlinked = !isOff && !isBusy && !hasGas;
       if (isBusy) {
         WAS_ISLAND_BUSY = true;
         ISLAND_JUST_DONE = false;
@@ -91,6 +93,7 @@
       st.classList.toggle('is-idle', isIdle);
       st.classList.toggle('is-active', isBusy);
       st.classList.toggle('is-offline', isOff);
+      st.classList.toggle('is-unlinked', isUnlinked);
       st.classList.toggle('is-expanded', ISLAND_EXPANDED || ISLAND_JUST_DONE);
       st.classList.toggle('is-done', ISLAND_JUST_DONE);
       st.classList.toggle('has-queue', hasQueue && isIdle);
@@ -125,10 +128,13 @@
       if (!b) return;
       const S = ctx.S;
       const qLen = (S && S.syncQueue ? S.syncQueue : []).length;
-      b.className = 'conn-pill ' + ctx.CONN_STATE;
+      const hasGas = !!(S && S.cfg && S.cfg.gasUrl && Validate.gasUrl(S.cfg.gasUrl));
+      const effState = ctx.CONN_STATE === 'offline' ? 'offline' : (!hasGas && ctx.CONN_STATE !== 'syncing' ? 'unlinked' : ctx.CONN_STATE);
+      b.className = 'conn-pill ' + effState;
       const verTxt = S && S._globalVersion ? ` (v.${S._globalVersion})` : '';
-      b.textContent = ctx.CONN_STATE === 'syncing' ? L('↻ Menyimpan...', '↻ Saving...') :
-        ctx.CONN_STATE === 'offline' ? L(`● Mode Offline — Tersimpan Lokal${qLen ? ` (${qLen} antrean)` : ''}`, `● Offline — Saved Locally${qLen ? ` (${qLen})` : ''}`) :
+      b.textContent = effState === 'syncing' ? L('↻ Menyimpan...', '↻ Saving...') :
+        effState === 'offline' ? L(`● Mode Offline — Tersimpan Lokal${qLen ? ` (${qLen} antrean)` : ''}`, `● Offline — Saved Locally${qLen ? ` (${qLen})` : ''}`) :
+        effState === 'unlinked' ? L('● Mode Lokal (Belum Terhubung Cloud)', '● Local Mode (Cloud Not Linked)') :
         `${L('● Tersinkronisasi', '● Synced')}${verTxt}${qLen ? ` (${qLen})` : ''}`;
 
       syncMobileIslandState(LAST_SAVING_STATE);
@@ -156,6 +162,14 @@
       if (n > 1700000000000) SL_SRV_OFFSET_MS = Math.max(-86400000, Math.min(86400000, n - Date.now()));
     }
 
+    function getDeviceLabel() {
+      try {
+        const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+        const os = /iPhone/i.test(ua) ? 'iPhone' : (/iPad/i.test(ua) ? 'iPad' : (/Android/i.test(ua) ? 'Android' : (/Win/i.test(ua) ? 'Windows' : (/Mac/i.test(ua) ? 'Mac' : (/Linux/i.test(ua) ? 'Linux' : 'Perangkat')))));
+        const br = /Edg\//i.test(ua) ? 'Edge' : (/Chrome\//i.test(ua) ? 'Chrome' : (/Firefox\//i.test(ua) ? 'Firefox' : (/Safari\//i.test(ua) ? 'Safari' : 'Browser')));
+        return br + ' · ' + os;
+      } catch (_) { return 'Perangkat Web'; }
+    }
     function serverNow() { return Date.now() + (Number(SL_SRV_OFFSET_MS) || 0); }
 
     let SL_SYNC_BASE_SNAP = {};
@@ -273,8 +287,10 @@
         const mergeArr = (aLoc, aSrv, isBooking = false, colName = '') => {
           const map = new Map();
           (Array.isArray(aSrv) ? aSrv : []).forEach(it => { if (it && it.id && !isTombstoned(it)) map.set(it.id, JSON.parse(JSON.stringify(it))); });
+          const srvHasItems = Array.isArray(aSrv) && aSrv.length > 0;
           (Array.isArray(aLoc) ? aLoc : []).forEach(it => {
             if (!it || !it.id || isTombstoned(it)) return;
+            if (it._isSeededSample && srvHasItems) return;
             if (!map.has(it.id)) { map.set(it.id, JSON.parse(JSON.stringify(it))); return; }
             const prev = map.get(it.id);
             const baseIt = (SL_SYNC_BASE_SNAP[colName] && SL_SYNC_BASE_SNAP[colName][it.id]) || null;
@@ -379,6 +395,26 @@
         ['jobs', 'logs', 'tasks', 'invoices', 'portfolio', 'katalogLayanan', 'katalogVolume', 'katalogFreelance', 'modifiers', 'templates', 'gearOwned', 'gearRent', 'overhead'].forEach(k => {
           out[k] = mergeArr(loc[k], srv[k], false, k);
         });
+        if (Array.isArray(out.katalogLayanan) && out.katalogLayanan.length > 1) {
+          const svcMap = new Map();
+          out.katalogLayanan.forEach(item => {
+            if (!item || !item.name) return;
+            const nk = String(item.name).trim().toLowerCase();
+            if (!svcMap.has(nk)) {
+              svcMap.set(nk, item);
+            } else {
+              const ex = svcMap.get(nk);
+              const exIsPkg = /^PKG-/i.test(String(ex.id || ''));
+              const curIsPkg = /^PKG-/i.test(String(item.id || ''));
+              const exRich = (Number(ex.mMid) || 0) + (Number(ex.dc) || 0) + (Number(ex.adm) || 0);
+              const curRich = (Number(item.mMid) || 0) + (Number(item.dc) || 0) + (Number(item.adm) || 0);
+              const keepCur = (exIsPkg && !curIsPkg) || (exIsPkg === curIsPkg && curRich > exRich);
+              const base = keepCur ? Object.assign({}, ex, item) : Object.assign({}, item, ex);
+              svcMap.set(nk, base);
+            }
+          });
+          out.katalogLayanan = Array.from(svcMap.values());
+        }
         out.bookings = mergeArr(loc.bookings, srv.bookings, true, 'bookings');
         out.trash = mergeArr(loc.trash, srv.trash, false, 'trash');
         out._conflicts = nextConflicts.slice(0, 30);
@@ -397,7 +433,21 @@
         ctx.CONN_STATE = 'syncing'; updateConnBadge();
         try {
           const sep = gasTarget.includes('?') ? '&' : '?';
-          const qs = ctx.ACTIVE_PID ? `&sessionId=${encodeURIComponent(ctx.ACTIVE_PID)}` : '';
+          let qs = ctx.ACTIVE_PID ? `&sessionId=${encodeURIComponent(ctx.ACTIVE_PID)}` : '';
+          if (ctx.ACTIVE_PID) {
+            if (ctx.ACTIVE_KEY) qs += `&key=${encodeURIComponent(ctx.ACTIVE_KEY)}`;
+            let cDev = '';
+            try {
+              const dk = 'sl_cli_dev_' + ctx.ACTIVE_PID;
+              cDev = localStorage.getItem(dk) || '';
+              if (!cDev) { cDev = 'cdev-' + Math.random().toString(36).slice(2, 10); localStorage.setItem(dk, cDev); }
+            } catch (_) { cDev = ''; }
+            if (cDev) qs += `&deviceId=${encodeURIComponent(cDev)}`;
+            try {
+              const wa4Saved = sessionStorage.getItem('sl_wa4_' + ctx.ACTIVE_PID) || '';
+              if (wa4Saved) qs += `&wa4=${encodeURIComponent(wa4Saved)}`;
+            } catch (_) {}
+          }
           const res = await this.requestWithRetry(`${gasTarget}${sep}action=public_portal${qs}`, { method: 'GET' }, 1, 18000, true);
           const data = await res.json();
           if (!data || data.ok === false) { ctx.CONN_STATE = 'online'; return false; }
@@ -424,6 +474,12 @@
             ctx.SESSION_EXPIRED_REASON = '';
             ctx.SESSION_EXPIRED_CLIENT = '';
           }
+          global.__slSessionAuth = {
+            required: data.sessionAuthRequired === true,
+            reason: data.authReason || '',
+            maxDevices: Number(data.maxDevices) || 2,
+            usedDevices: Number(data.usedDevices) || 0
+          };
           const nextBookings = [];
           if (!ctx.SESSION_EXPIRED && data.sessionProject && typeof data.sessionProject === 'object') {
             const sp = data.sessionProject;
@@ -493,11 +549,14 @@
               appToken: S.cfg.appToken || '',
               clientId: ctx.ACTIVE_CLIENT_ID,
               pid: ctx.ACTIVE_PID,
-              key: ctx.ACTIVE_KEY
+              key: ctx.ACTIVE_KEY,
+              deviceId: getDeviceId(),
+              deviceLabel: getDeviceLabel()
             })
           }, 1, 22000, !manual);
           const p = await res.json();
           if (p && p.ok === false) {
+            if (p.code === 'SESSION_REVOKED') { try { S.cfg.gasUrl = ''; S.cfg.appToken = ''; localStorage.removeItem('smartlog.v4.auth'); } catch (_) {} pushStack(L('Sesi Dicabut','Session Revoked'), p.message || L('Perangkat ini dikeluarkan dari Cloud.','This device was signed out from Cloud.'), 'er'); updateConnBadge(); render(); return; }
             logDiag('er', 'CloudPull', p.message || 'Pull ditolak server');
             if (manual) pushStack(L('Gagal Tarik Cloud', 'Cloud Pull Rejected'), p.message || 'Cek App Token & PIN.', 'er');
             ctx.CONN_STATE = 'online'; return;
@@ -505,7 +564,7 @@
           const st = p && p.state ? p.state : p;
           if (p && p.ok) recordBackendVersion(p.backendVersion || '');
           const srvTs = (p && p.serverUpdatedAt) ? Number(p.serverUpdatedAt) : 0;
-          const hasLocalData = (S.jobs && S.jobs.length > 0) || (S.bookings && S.bookings.length > 0) || (S.tasks && S.tasks.length > 0);
+          const hasLocalData = (S.jobs && S.jobs.some(j => j && !j._isSeededSample)) || (S.bookings && S.bookings.length > 0) || (S.tasks && S.tasks.length > 0);
           const serverEmpty = st && !st.seeded && !st._clearedAt && (!(st.jobs && st.jobs.length) && !(st.bookings && st.bookings.length) && !(st.tasks && st.tasks.length));
           if (Validate.schema(st)) {
             if (hasLocalData && serverEmpty) {
@@ -556,6 +615,7 @@
       },
       enqueue(reason) {
         const S = ctx.S;
+        if (reason === 'pair_url') { updateConnBadge(); return; }
         if (!S.cfg.gasUrl && !S.cfg.webhookUrl) return;
         if (S.cfg.autoSyncMode === 'manual') { updateConnBadge(); return; }
         S.syncQueue = (S.syncQueue || []).filter(q => q && typeof q === 'object' && q.reason);
@@ -586,7 +646,7 @@
               delete cleanState.ownerPin; if (cleanState.cfg) delete cleanState.cfg.appToken;
               const res = await this.requestWithRetry(gasTarget, {
                 method: 'POST',
-                body: JSON.stringify({ action: 'sync_push', role: S.roleMode, ownerPin: S.ownerPin, appToken: S.cfg.appToken || '', baseUpdatedAt: ctx.LAST_CLOUD_TS, ts: Date.now(), state: cleanState })
+                body: JSON.stringify({ action: 'sync_push', role: S.roleMode, ownerPin: S.ownerPin, appToken: S.cfg.appToken || '', deviceId: getDeviceId(), deviceLabel: getDeviceLabel(), baseUpdatedAt: ctx.LAST_CLOUD_TS, ts: Date.now(), state: cleanState })
               });
               const p = await res.json();
               if (p && p.ok) {
@@ -682,6 +742,7 @@
                   pushStack(L('Konflik Versi Cloud', 'Cloud Version Conflict'), L('Data di Sheets lebih baru. Klik Tarik dari Sheets sebelum menimpa.', 'Sheets data is newer. Pull from Sheets first.'), 'warn', 7000);
                 }
               } else {
+                if (p && p.code === 'SESSION_REVOKED') { try { S.cfg.gasUrl = ''; S.cfg.appToken = ''; localStorage.removeItem('smartlog.v4.auth'); } catch (_) {} S.syncQueue = []; pushStack(L('Sesi Dicabut','Session Revoked'), p.message || L('Perangkat ini dikeluarkan dari Cloud.','This device was signed out from Cloud.'), 'er'); render(); }
                 logDiag('er', 'CloudSync', (p && p.message) || 'Ditolak server saat sync_push', '', null, 'L1 · Network');
               }
             } else if (hookTarget) {
@@ -814,7 +875,7 @@
       return true;
     };
 
-    const REQUIRED_BACKEND_VERSION = '6.1.13';
+    const REQUIRED_BACKEND_VERSION = '6.2.2';
     const cmpVer = (a, b) => {
       const pa = String(a || '').split('.').map(n => parseInt(n, 10) || 0);
       const pb = String(b || '').split('.').map(n => parseInt(n, 10) || 0);
@@ -994,6 +1055,7 @@
       updateConnBadge,
       isCanvasSandbox,
       getDeviceId,
+      getDeviceLabel,
       syncClockOffset,
       serverNow,
       updateSyncBaseSnap,

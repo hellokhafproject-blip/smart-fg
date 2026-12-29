@@ -801,7 +801,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.1.13 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.1.13 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.2.2 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.2.2 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -1390,7 +1390,7 @@ function renderSettings() {
               <label>${L('Kunci Akses Unduhan Hasil','Final Download Lock')}<select id="cc_lock"><option value="auto" ${curLock==='auto'?'selected':''}>${L('Otomatis (Buka Setelah Lunas)','Auto (Unlock When Paid)')}</option><option value="locked" ${curLock==='locked'?'selected':''}>${L('Kunci Paksa (Admin Lock)','Force Lock')}</option><option value="unlocked" ${curLock==='unlocked'?'selected':''}>${L('Buka Paksa (Unlocked)','Force Unlock')}</option></select></label>
               <label>${L('Link Hasil Akhir / Google Drive (https://)','Final Delivery / Google Drive URL')}<input type="url" id="cc_dlurl" value="${esc(curUrl)}" placeholder="https://drive.google.com/..."></label>
             </div>
-            ${selBk ? `<div class="srow" style="margin-bottom:8px"><span>${L('Status Pembayaran Klien Ini (Lunas)','Payment Settled for This Client')}</span><div style="display:flex;align-items:center;gap:8px"><button type="button" class="btn sm ghost" data-a="copyClientLink" data-v="${esc(selBk.id)}">${L('Salin Magic Link Klien','Copy Client Magic Link')}</button><label class="tg"><input type="checkbox" id="cc_bk_paid" ${curPaid?'checked':''}><i></i></label></div></div>` : `<div class="srow" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><div><span>${L('Link Bio Global (Instagram / TikTok)','Global Bio Link (Instagram / TikTok)')} ${hp('magicLink')}</span><small class="mu" style="display:block;font-size:11.5px">${L('Tanpa tombol ganti mode & tanpa App Token.','No mode-switch button & no App Token exposed.')}</small>${!String(v.wa||'').replace(/[^0-9]/g,'') ? `<span class="bdg s-wn" style="margin-top:4px;display:inline-block">${L('⚠ WhatsApp Studio belum diisi di Profil','⚠ Studio WhatsApp is empty in Profile')}</span>` : ''}</div><button type="button" class="btn sm" data-a="copyBioLink">${ic('link',14)} ${L('Salin Link Bio Global','Copy Global Bio Link')}</button></div>`}
+            ${selBk ? `<div class="srow" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><span>${L('Status Pembayaran Klien Ini (Lunas)','Payment Settled for This Client')}</span><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-a="copyClientLink" data-v="${esc(selBk.id)}">${L('Salin Magic Link Klien','Copy Client Magic Link')}</button><button type="button" class="btn sm ghost" data-a="resetClientAccess" data-v="${esc(selBk.id)}">${L('Reset Akses Perangkat','Reset Device Access')}</button><label class="tg"><input type="checkbox" id="cc_bk_paid" ${curPaid?'checked':''}><i></i></label></div></div>` : `<div class="srow" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><div><span>${L('Link Bio Global (Instagram / TikTok)','Global Bio Link (Instagram / TikTok)')} ${hp('magicLink')}</span><small class="mu" style="display:block;font-size:11.5px">${L('Tanpa tombol ganti mode & tanpa App Token.','No mode-switch button & no App Token exposed.')}</small>${!String(v.wa||'').replace(/[^0-9]/g,'') ? `<span class="bdg s-wn" style="margin-top:4px;display:inline-block">${L('⚠ WhatsApp Studio belum diisi di Profil','⚠ Studio WhatsApp is empty in Profile')}</span>` : ''}</div><button type="button" class="btn sm" data-a="copyBioLink">${ic('link',14)} ${L('Salin Link Bio Global','Copy Global Bio Link')}</button></div>`}
           `;
         })()}
         <div class="g2" style="margin-top:6px">
@@ -1398,6 +1398,10 @@ function renderSettings() {
           <div class="srow"><span>${L('Tampilkan Galeri Carousel','Show Portfolio Carousel')}</span><label class="tg"><input type="checkbox" data-cc-chk="showPortfolio" ${c.clientCtrl?.showPortfolio!==false?'checked':''}><i></i></label></div>
           <div class="srow"><span>${L('Tampilkan Tagihan & Invoice','Show Billing & Invoice')}</span><label class="tg"><input type="checkbox" data-cc-chk="showBilling" ${c.clientCtrl?.showBilling!==false?'checked':''}><i></i></label></div>
           <div class="srow"><span>${L('Tampilkan Bantuan Klien','Show Client Concierge')}</span><label class="tg"><input type="checkbox" data-cc-chk="showConcierge" ${c.clientCtrl?.showConcierge!==false?'checked':''}><i></i></label></div>
+        </div>
+        <div class="g2" style="margin-top:8px">
+          <div class="srow"><span>${L('Wajib Verifikasi 4 Digit No. WA','Require WA Last 4 Digits')}</span><label class="tg"><input type="checkbox" data-cc-chk="requireWa4" ${c.clientCtrl?.requireWa4!==false?'checked':''}><i></i></label></div>
+          <label>${L('Batas Perangkat per Magic Link','Device Limit per Magic Link')}<select id="cc_max_dev"><option value="1" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===1?'selected':''}>1 ${L('Perangkat','Device')}</option><option value="2" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===2?'selected':''}>2 ${L('Perangkat (Default)','Devices (Default)')}</option><option value="3" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===3?'selected':''}>3 ${L('Perangkat','Devices')}</option><option value="0" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===0?'selected':''}>${L('Tanpa Batas','Unlimited')}</option></select></label>
         </div>
         <div class="g2" style="margin-top:8px">
           <label>${L('Masa Berlaku Link Klien (Hari)','Client Link Expiry (Days)')}<input type="number" min="7" max="365" step="1" data-cfg="clientSessionDays" value="${Math.min(365,Math.max(7,+c.clientSessionDays||60))}" placeholder="60"></label>
@@ -1944,6 +1948,33 @@ function renderSettings() {
           </div>
         </div>
       </div>
+      ${c.gasUrl ? `<div class="card" style="margin:14px 0 0">
+        <div class="set-ai-head" style="margin-bottom:8px">
+          <h3 style="margin:0">${L('Perangkat Aktif (Sesi Owner)','Active Devices (Owner Sessions)')}</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sm ghost" data-a="refreshSessions">${ic('sync',14)} ${L('Muat / Segarkan','Load / Refresh')}</button>
+            <button type="button" class="btn sm ghost" data-a="revokeOtherSessions">${L('Keluar dari Perangkat Lain','Sign Out Other Devices')}</button>
+          </div>
+        </div>
+        ${(()=>{
+          const curId = (typeof syncApi !== 'undefined' && syncApi.getDeviceId) ? syncApi.getDeviceId() : '';
+          const list = Array.isArray(window.__slActiveSessions) ? window.__slActiveSessions : null;
+          if (!list) return `<p class="mu" style="margin:0;font-size:12.5px">${L('Klik <b>Muat / Segarkan</b> untuk melihat daftar HP, tablet, atau laptop yang terhubung ke Cloud.','Click <b>Load / Refresh</b> to view devices connected to Cloud.')}</p>`;
+          const active = list.filter(x => x && String(x.status||'').toUpperCase() !== 'REVOKED');
+          if (!active.length) return `<p class="mu" style="margin:0;font-size:12.5px">${L('Belum ada sesi perangkat tercatat.','No active device sessions recorded yet.')}</p>`;
+          return `<ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">${active.map(ssItem => {
+            const isSelf = ssItem.deviceId === curId;
+            const seen = ssItem.lastSeenAt ? new Date(ssItem.lastSeenAt).toLocaleString(S.lang==='en'?'en-US':'id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '-';
+            return `<li style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:color-mix(in srgb,var(--pn) 65%,transparent)">
+              <div style="min-width:0">
+                <div style="font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>${esc(ssItem.deviceLabel || 'Perangkat Web')}</span>${isSelf ? `<span class="bdg s-ok" style="font-size:10px">${L('Perangkat Ini','This Device')}</span>` : ''}</div>
+                <small class="mu" style="font-size:11.5px">${esc(ssItem.deviceId)} · ${L('Aktif','Seen')}: ${esc(seen)}</small>
+              </div>
+              ${isSelf ? '' : `<button type="button" class="btn sm ghost" data-a="revokeSession" data-v="${esc(ssItem.deviceId)}">${L('Cabut','Revoke')}</button>`}
+            </li>`;
+          }).join('')}</ul>`;
+        })()}
+      </div>` : ''}
       <div class="card set-ai-card" style="margin:14px 0 0">
         <div class="set-ai-head">
           <h3 style="margin:0">${L('Konfigurasi Gemini AI (Tersinkron ke Backend)','Gemini AI Config (Synced to Backend)')}</h3>

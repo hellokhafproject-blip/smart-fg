@@ -164,7 +164,7 @@ function defaultState() {
   return {
     lang:'id', theme:'dark', roleMode:'owner', privacyMode:false, ownerPin:'', ownerPinHash:'',
     brand:{ mode:'preset', presetId:'cam', dotColor:'#EF4444', customDataUrl:'', title:'SMART FG', subtitle:'by KHAF PROJECT' },
-    vendor:{ name:'Kudus Studio Foto', email:'halo@kudusstudio.id', ig:'@kudusstudio.id', wa:'', addr:'Kabupaten Kudus, Jawa Tengah', bank:'Bank Jago Syariah (1234 5678 90)\nShopeePay / QRIS a.n. Kudus Studio', logoText:'KUDUS\nSTUDIO', logoImg:'' },
+    vendor:{ name:'Studio Foto Anda', email:'', ig:'', wa:'', addr:'', bank:'', logoText:'STUDIO', logoImg:'' },
     cfg:{
       wilayah:'Kabupaten Kudus', umk:2818585, level:'Pemula', faktorFreelance:1.15,
       hariKerja:22, jamHari:8, utilisasiOverride:'', feePayment:0.007, pajak:0, kontingensi:0.05,
@@ -184,7 +184,7 @@ function defaultState() {
       dense:'', tdense:'', fz:'15', acc:'#6a47e0', rad:'20', shadow:'soft', anim:'on', collapsed:'',
       showHero:true, showKpi:true, showAgenda:true, showCalc:true, showCatalog:true, showCatat:true, showLog:true, showSched:true, showTasks:true, showInv:true, showAi:false, showSum:true, showNotif:true, showHelp:true,
       brandName:'Smart FG', brandIcon:'cam', brandLogo:'', brandPreset:'cam', brandRecDot:'#EF4444', launchTitle:'SMART FG', launchSub:'by KHAF PROJECT', tabTitle:'', tabIcon:'cam',
-      clientCtrl:{ showProgress:true, showBilling:true, lockDownload:'auto', showPortfolio:true, showConcierge:true, sessionStage:2, deliveryUrl:'' }, heroIdx:0, heroColor:'', heroImg:'', heroOverlay:0.45, heroTitle:'', heroSub:'', tabStyle:'classic', moodboard:'studio-default', lastDarkMoodboard:'studio-default',
+      clientCtrl:{ showProgress:true, showBilling:true, lockDownload:'auto', showPortfolio:true, showConcierge:true, sessionStage:2, deliveryUrl:'', requireWa4:true, maxClientDevices:2 }, heroIdx:0, heroColor:'', heroImg:'', heroOverlay:0.45, heroTitle:'', heroSub:'', tabStyle:'classic', moodboard:'studio-default', lastDarkMoodboard:'studio-default',
       nOk:true, nSt:true, autoNotif:true, autoSave:true, daily:true, dailyHour:18, gasUrl:'', webhookUrl:'', geminiKey:'', geminiModel:'auto', geminiCustomModel:'', geminiModelsCache:[], geminiModelsFetchedAt:'', aiPersona:'auto', aiTimeoutSec:35, hasBackendAiKey:false, invPrefix:'KP-', invQuote:'', timeGuardOn:true, workStartHour:7, workEndHour:21, clientSessionDays:60, sopKeepDays:14, aiPromptSys:'', aiPromptExtra:''
     },
     gearOwned:[
@@ -207,11 +207,11 @@ function defaultState() {
       { id:'o6', name:'Dana ganti alat (cadangan)', tier:'Growth', amount:150000, active:false }
     ],
     katalogLayanan:[
-      { id:'kl1', category:'Lamaran & Prewed', name:'Foto Lamaran (3 jam)', adm:0.5, surv:0, trip:1, shoot:3, raw:350, fin:40, editMin:4, revPct:0.15, deliv:0.5, dc:50000, diff:'Mudah', mLow:450000, mMid:750000, mHigh:1300000, publicPrice:650000, deliverables:'3 jam liputan, 40 foto edit, Google Drive', showPublic:true },
-      { id:'kl2', category:'Lamaran & Prewed', name:'Prewedding Outdoor (5 jam)', adm:2, surv:2, trip:2, shoot:5, raw:900, fin:50, editMin:10, revPct:0.25, deliv:1, dc:250000, diff:'Standar', mLow:1500000, mMid:2500000, mHigh:4000000, publicPrice:2500000, deliverables:'5 jam sesi outdoor, 50 foto retouch, 2 cetak 16R', showPublic:true },
-      { id:'kl3', category:'Wedding', name:'Pernikahan Akad + Resepsi (8 jam)', adm:3, surv:2, trip:2, shoot:8, raw:2500, fin:300, editMin:3, revPct:0.2, deliv:2, dc:400000, diff:'Sulit', mLow:2500000, mMid:4000000, mHigh:6500000, publicPrice:3800000, deliverables:'8 jam liputan, 300 foto edit, 1 album kolase', showPublic:true },
-      { id:'kl4', category:'Wisuda & Keluarga', name:'Wisuda Personal (1,5 jam)', adm:0.5, surv:0.5, trip:1, shoot:1.5, raw:200, fin:20, editMin:4, revPct:0.2, deliv:0.5, dc:50000, diff:'Mudah', mLow:500000, mMid:750000, mHigh:1200000, publicPrice:750000, deliverables:'1.5 jam sesi kampus, 20 foto edit', showPublic:true },
-      { id:'kl5', category:'Wisuda & Keluarga', name:'Foto Keluarga (1,5 jam)', adm:0.5, surv:0.5, trip:1, shoot:1.5, raw:150, fin:15, editMin:6, revPct:0.2, deliv:0.5, dc:50000, diff:'Standar', mLow:600000, mMid:950000, mHigh:1500000, publicPrice:950000, deliverables:'1.5 jam sesi, 15 foto edit', showPublic:true }
+      { id:'kl1', category:'Lamaran & Prewed', name:'Foto Lamaran (3 jam)', adm:0.5, surv:0, trip:1, shoot:3, raw:350, fin:40, editMin:4, revPct:0.15, deliv:0.5, dc:0, diff:'Mudah', mLow:450000, mMid:750000, mHigh:1300000, publicPrice:650000, deliverables:'3 jam liputan, 40 foto edit, Google Drive', showPublic:true },
+      { id:'kl2', category:'Lamaran & Prewed', name:'Prewedding Outdoor (5 jam)', adm:2, surv:2, trip:2, shoot:5, raw:900, fin:50, editMin:10, revPct:0.25, deliv:1, dc:0, diff:'Standar', mLow:1500000, mMid:2500000, mHigh:4000000, publicPrice:2500000, deliverables:'5 jam sesi outdoor, 50 foto retouch, 2 cetak 16R', showPublic:true },
+      { id:'kl3', category:'Wedding', name:'Pernikahan Akad + Resepsi (8 jam)', adm:3, surv:2, trip:2, shoot:8, raw:2500, fin:300, editMin:3, revPct:0.2, deliv:2, dc:0, diff:'Sulit', mLow:2500000, mMid:4000000, mHigh:6500000, publicPrice:3800000, deliverables:'8 jam liputan, 300 foto edit, 1 album kolase', showPublic:true },
+      { id:'kl4', category:'Wisuda & Keluarga', name:'Wisuda Personal (1,5 jam)', adm:0.5, surv:0.5, trip:1, shoot:1.5, raw:200, fin:20, editMin:4, revPct:0.2, deliv:0.5, dc:0, diff:'Mudah', mLow:500000, mMid:750000, mHigh:1200000, publicPrice:750000, deliverables:'1.5 jam sesi kampus, 20 foto edit', showPublic:true },
+      { id:'kl5', category:'Wisuda & Keluarga', name:'Foto Keluarga (1,5 jam)', adm:0.5, surv:0.5, trip:1, shoot:1.5, raw:150, fin:15, editMin:6, revPct:0.2, deliv:0.5, dc:0, diff:'Standar', mLow:600000, mMid:950000, mHigh:1500000, publicPrice:950000, deliverables:'1.5 jam sesi, 15 foto edit', showPublic:true }
     ],
     katalogVolume:[
       { id:'kv1', name:'Foto Raport TK/SD (per anak)', fixHr:3, speed:20, rawPer:3, editMinPer:1.5, revPct:0.1, delivHr:1, printCost:3000, packCost:1000, dcFix:150000 },

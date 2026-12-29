@@ -82,9 +82,7 @@
     const rentPkg = (S.gearRent || []).find((r) => r.id === inp.rentId);
     const rentCost = rentPkg ? rentPkg.rate * (+inp.rentDays || 1) : 0;
     const d = inp.dc || {};
-    const nonPt =
-      (d.useStd ? svc.dc : 0) +
-      rentCost +
+    const itemizedNonPt =
       (+d.km || 0) * c.tarifTransportKm +
       (+d.tol || 0) +
       (+d.meal || 0) +
@@ -93,9 +91,11 @@
       (+d.prop || 0) +
       (d.printPt ? 0 : +d.print || 0) +
       (d.vendorPt ? 0 : +d.vendor || 0);
-    const passThroughBilled =
-      ((d.printPt ? +d.print || 0 : 0) + (d.vendorPt ? +d.vendor || 0 : 0)) *
-      (1 + c.handlingPassThrough);
+    const nonPt = rentCost + (d.useStd ? (+svc.dc || 0) : itemizedNonPt);
+    const passThroughBilled = d.useStd
+      ? 0
+      : ((d.printPt ? +d.print || 0 : 0) + (d.vendorPt ? +d.vendor || 0 : 0)) *
+        (1 + c.handlingPassThrough);
 
     let modPct = 0;
     let modRp = 0;
