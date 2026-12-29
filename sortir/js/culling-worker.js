@@ -22,7 +22,7 @@ const ANALYSIS_MAX_DIM = 1280;
 const EAR_CLOSED_DEFAULT = 0.18;
 const EAR_CLOSED_ADAPTIVE = 0.135;
 const DECODE_TIMEOUT_MS = 15000;
-const ANALYSIS_VERSION = 2;
+const ANALYSIS_VERSION = 3;
 
 const LEFT_EYE_IDX = [33, 160, 158, 133, 153, 144];
 const RIGHT_EYE_IDX = [362, 385, 387, 263, 373, 380];
@@ -273,6 +273,265 @@ function computeRegionLaplacianVariance(rgba, width, height, roiNorm) {
 }
 
 /**
+ * Normalisasi EXIF optik untuk penalaran kontekstual (ISO noise, slow shutter, shallow DOF, flash).
+ */
+function parseExifContext(exifMeta) {
+  const m = exifMeta || {};
+  const rawIso = Number(m.iso ?? m.ISO ?? 0);
+  const iso = Number.isFinite(rawIso) && rawIso > 0 ? rawIso : null;
+
+  let exposureTime = null;
+  const rawExp = m.exposureTime;
+  if (typeof rawExp === 'number' && Number.isFinite(rawExp) && rawExp > 0) {
+    exposureTime = rawExp;
+  } else if (typeof rawExp === 'string' && rawExp.includes('/')) {
+    const parts = rawExp.split('/').map(Number);
+    if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) exposureTime = parts[0] / parts[1];
+  } else if (Number.isFinite(Number(rawExp)) && Number(rawExp) > 0) {
+    exposureTime = Number(rawExp);
+  }
+
+  const rawF = Number(m.fNumber ?? m.aperture ?? 0);
+  const fNumber = Number.isFinite(rawF) && rawF > 0 ? rawF : null;
+  const rawFoc = Number(m.focalLength ?? 0);
+  const focalLength = Number.isFinite(rawFoc) && rawFoc > 0 ? rawFoc : null;
+
+  return {
+    iso,
+    exposureTime,
+    fNumber,
+    focalLength,
+    flashFired: m.flashFired === true,
+    isHighIso: iso !== null && iso >= 1600,
+    isVeryHighIso: iso !== null && iso >= 3200,
+    isSlowShutter: exposureTime !== null && exposureTime >= (1 / 60),
+    isShallowDof: fNumber !== null && fNumber <= 2.2,
+    software: String(m.software || '')
+  };
+}
+
+/**
+ * Area kulit inti wajah (menghindari hijab, rambut, bayangan dagu & kerah baju).
+ */
+function getSkinCoreBox(box) {
+  return {
+    x: Math.max(0, box.x + box.w * 0.20),
+    y: Math.max(0, box.y + box.h * 0.18),
+    w: Math.min(1 - Math.max(0, box.x + box.w * 0.20), Math.max(0.02, box.w * 0.60)),
+    h: Math.min(1 - Math.max(0, box.y + box.h * 0.18), Math.max(0.02, box.h * 0.56))
+  };
+}
+
+/**
+ * Estimasi noise floor sensor menggunakan sampel persentil rendah absolut Laplacian
+ * agar grain ISO tinggi tidak menipu sistem sebagai ketajaman palsu.
+ */
+function estimateNoiseFloor(rgba, width, height) {
+  if (!rgba || width < 16 || height < 16) return 0;
+  const lumaAt = (px, py) => {
+    const idx = (py * width + px) * 4;
+    return 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
+  };
+  const stepX = Math.max(2, Math.floor(width / 48));
+  const stepY = Math.max(2, Math.floor(height / 48));
+  const samples = [];
+  for (let y = 2; y < height - 2; y += stepY) {
+    for (let x = 2; x < width - 2; x += stepX) {
+      const c = lumaAt(x, y);
+      const lap = Math.abs(
+        lumaAt(x, y - 1) + lumaAt(x - 1, y) + lumaAt(x + 1, y) + lumaAt(x, y + 1) - 4 * c
+      );
+      samples.push(lap);
+    }
+  }
+  if (samples.length < 16) return 0;
+  samples.sort((a, b) => a - b);
+  // Persentil ke-35 mewakili area datar (kulit halus / dinding / bokeh) yang didominasi noise
+  const p35 = samples[Math.floor(samples.length * 0.35)] || 0;
+  return Math.round(p35 * 10) / 10;
+}
+
+/**
+ * Statistik persentil kecerahan & dominansi kanal warna (untuk membedakan skin exposure,
+ * side-light/chiaroscuro, silhouette, matte/moody, dan neon/stage light).
+ */
+function computeRegionPercentileStats(rgba, width, height, roiNorm) {
+  const x0 = Math.max(0, Math.floor(roiNorm.x * width));
+  const y0 = Math.max(0, Math.floor(roiNorm.y * height));
+  const x1 = Math.min(width - 1, Math.ceil((roiNorm.x + roiNorm.w) * width));
+  const y1 = Math.min(height - 1, Math.ceil((roiNorm.y + roiNorm.h) * height));
+  const spanX = Math.max(1, x1 - x0 + 1);
+  const spanY = Math.max(1, y1 - y0 + 1);
+  const stride = Math.max(1, Math.floor(Math.sqrt((spanX * spanY) / 1600)));
+
+  const lumas = [];
+  let sumR = 0, sumG = 0, sumB = 0;
+  let clippedHigh = 0, clippedLow = 0, count = 0;
+
+  for (let y = y0; y <= y1; y += stride) {
+    for (let x = x0; x <= x1; x += stride) {
+      const idx = (y * width + x) * 4;
+      const r = rgba[idx], g = rgba[idx + 1], b = rgba[idx + 2];
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      lumas.push(luma);
+      sumR += r; sumG += g; sumB += b;
+      if (luma > 244) clippedHigh++;
+      if (luma < 14) clippedLow++;
+      count++;
+    }
+  }
+  if (!count) {
+    return {
+      brightness: 128, clipRatio: 0, darkRatio: 0,
+      p10: 128, p50: 128, p75: 128, p90: 128, dynamicRange: 0,
+      channelDominance: 0
+    };
+  }
+  lumas.sort((a, b) => a - b);
+  const pick = (q) => Math.round(lumas[Math.min(lumas.length - 1, Math.floor(lumas.length * q))] * 10) / 10;
+  const rMean = sumR / count;
+  const gMean = sumG / count;
+  const bMean = sumB / count;
+  const meanMax = Math.max(rMean, gMean, bMean);
+  const meanMin = Math.min(rMean, gMean, bMean);
+  const channelDominance = meanMax > 10 ? Math.round(((meanMax - meanMin) / meanMax) * 1000) / 1000 : 0;
+  const p10 = pick(0.10);
+  const p50 = pick(0.50);
+  const p75 = pick(0.75);
+  const p90 = pick(0.90);
+  const mean = (0.299 * rMean + 0.587 * gMean + 0.114 * bMean);
+  return {
+    brightness: Math.round(mean * 10) / 10,
+    clipRatio: Math.round((clippedHigh / count) * 1000) / 1000,
+    darkRatio: Math.round((clippedLow / count) * 1000) / 1000,
+    p10, p50, p75, p90,
+    dynamicRange: Math.round((p90 - p10) * 10) / 10,
+    channelDominance
+  };
+}
+
+/**
+ * Metrik ketajaman v3: Laplacian tahan-noise + Tenengrad + anisotropi arah (motion blur/panning).
+ */
+function computeSharpnessMetrics(rgba, width, height, roiNorm, noiseFloor = 0, exifCtx = null) {
+  const x0 = Math.max(1, Math.floor(roiNorm.x * width));
+  const y0 = Math.max(1, Math.floor(roiNorm.y * height));
+  const x1 = Math.min(width - 2, Math.ceil((roiNorm.x + roiNorm.w) * width));
+  const y1 = Math.min(height - 2, Math.ceil((roiNorm.y + roiNorm.h) * height));
+  if (x1 <= x0 + 2 || y1 <= y0 + 2) {
+    return { rawSharpness: 0, cleanSharpness: 0, tenengrad: 0, anisotropy: 0, motionDir: 'isotropic' };
+  }
+
+  const lumaAt = (px, py) => {
+    const idx = (py * width + px) * 4;
+    return 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
+  };
+
+  let lapSum = 0, lapSqSum = 0;
+  let gxAbsSum = 0, gyAbsSum = 0;
+  let tenSum = 0;
+  let count = 0;
+
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const c = lumaAt(x, y);
+      const l = lumaAt(x - 1, y);
+      const r = lumaAt(x + 1, y);
+      const t = lumaAt(x, y - 1);
+      const b = lumaAt(x, y + 1);
+      const lap = l + r + t + b - 4 * c;
+      const gx = r - l;
+      const gy = b - t;
+      lapSum += lap;
+      lapSqSum += lap * lap;
+      gxAbsSum += Math.abs(gx);
+      gyAbsSum += Math.abs(gy);
+      tenSum += gx * gx + gy * gy;
+      count++;
+    }
+  }
+  if (!count) {
+    return { rawSharpness: 0, cleanSharpness: 0, tenengrad: 0, anisotropy: 0, motionDir: 'isotropic' };
+  }
+
+  const mean = lapSum / count;
+  const rawVar = Math.max(0, lapSqSum / count - mean * mean);
+  const rawSharpness = Math.round(rawVar * 1.8);
+
+  // Redam energi noise berdasarkan noiseFloor lokal & penalti ISO tinggi agar grain tidak dianggap tajam
+  const isoNoiseBoost = exifCtx?.isVeryHighIso ? 1.45 : (exifCtx?.isHighIso ? 1.2 : 1.0);
+  const noiseVar = Math.pow(Math.max(0, noiseFloor) * isoNoiseBoost * 0.9, 2);
+  const cleanVar = Math.max(0, rawVar - noiseVar * 0.65);
+
+  // Normalisasi skala dimensi ringan agar 1024px dan 1280px sebanding
+  const maxDim = Math.max(width, height);
+  const dimFactor = maxDim > 0 ? Math.max(0.85, Math.min(1.25, 1152 / maxDim)) : 1.0;
+  const cleanSharpness = Math.round(cleanVar * 1.8 * dimFactor);
+
+  const gradTotal = gxAbsSum + gyAbsSum;
+  const anisotropy = gradTotal > 1e-3 ? Math.round((Math.abs(gxAbsSum - gyAbsSum) / gradTotal) * 1000) / 1000 : 0;
+  let motionDir = 'isotropic';
+  if (anisotropy >= 0.30) {
+    // Jika |Gy| jauh lebih besar dari |Gx|, tepi horizontal tajam -> kabur/geser horizontal
+    motionDir = gyAbsSum > gxAbsSum ? 'horizontal_motion' : 'vertical_motion';
+  }
+
+  return {
+    rawSharpness,
+    cleanSharpness,
+    tenengrad: Math.round((tenSum / count) * 10) / 10,
+    anisotropy,
+    motionDir
+  };
+}
+
+/**
+ * Statistik latar belakang di luar subjek (untuk membedakan bokeh/DOF, siluet, dan strobist).
+ */
+function computeBackgroundStats(rgba, width, height, subjectBox, noiseFloor = 0, exifCtx = null) {
+  const zones = [
+    { x: 0.02, y: 0.04, w: 0.18, h: 0.42 },
+    { x: 0.80, y: 0.04, w: 0.18, h: 0.42 },
+    { x: 0.25, y: 0.02, w: 0.50, h: 0.16 }
+  ];
+  const valid = subjectBox
+    ? zones.filter((z) => boxIoU(z, subjectBox) < 0.15)
+    : zones;
+  const pool = valid.length ? valid : zones;
+
+  let bSum = 0, sSum = 0, cSum = 0;
+  for (const z of pool) {
+    const st = computeRegionStats(rgba, width, height, z);
+    const sh = computeSharpnessMetrics(rgba, width, height, z, noiseFloor, exifCtx);
+    bSum += st.brightness;
+    sSum += sh.cleanSharpness;
+    cSum += st.clipRatio;
+  }
+  const n = pool.length;
+  return {
+    bgBrightness: Math.round((bSum / n) * 10) / 10,
+    bgSharpness: Math.round(sSum / n),
+    bgClipRatio: Math.round((cSum / n) * 1000) / 1000
+  };
+}
+
+/**
+ * Ranking wajah utama yang cerdas: menyeimbangkan ukuran relatif, kedekatan ke tengah,
+ * arah frontal, dan ketajaman (dibatasi agar tamu di latar tidak mengalahkan subjek utama).
+ */
+function computeSmartFaceRankScore(box, sharpness, frontalConfidence) {
+  const area = Math.max(0.0005, box.w * box.h);
+  const cx = box.x + box.w * 0.5;
+  const cy = box.y + box.h * 0.5;
+  const distFromCenter = Math.hypot(cx - 0.5, cy - 0.44);
+  const centerWeight = Math.max(0.45, 1.0 - distFromCenter * 0.85);
+  const sizeWeight = Math.pow(Math.min(0.25, area), 0.55) * 10;
+  const sharpWeight = Math.min(3500, Math.max(40, sharpness)) / 3500;
+  return Math.round((sizeWeight * 0.46 + centerWeight * 0.24 + frontalConfidence * 0.14 + sharpWeight * 0.16) * 10000) / 100;
+}
+
+
+/**
  * Buat salinan ImageData dengan angkat bayangan ringan (Gamma Lift) khusus deteksi wajah
  * pada foto malam / direct-flash kontras tinggi.
  */
@@ -342,7 +601,7 @@ function computeEyeCenter(lm, box) {
   };
 }
 
-function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset = null) {
+function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset = null, noiseFloor = 0, exifCtx = null) {
   const list = [];
   if (!Array.isArray(landmarksList) || landmarksList.length === 0) return list;
 
@@ -357,10 +616,12 @@ function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropO
     }
     const box = computeFaceBox(lm);
     const ocularBox = getOcularBandBox(box);
+    const skinBox = getSkinCoreBox(box);
     const eL = computeEAR(lm, LEFT_EYE_IDX);
     const eR = computeEAR(lm, RIGHT_EYE_IDX);
-    const sharpness = Math.round(computeRegionLaplacianVariance(rgba, w, h, ocularBox) * 1.8);
-    const roiStats = computeRegionStats(rgba, w, h, box);
+    const sharpMeta = computeSharpnessMetrics(rgba, w, h, ocularBox, noiseFloor, exifCtx);
+    const sharpness = sharpMeta.cleanSharpness > 0 ? sharpMeta.cleanSharpness : sharpMeta.rawSharpness;
+    const skinStats = computeRegionPercentileStats(rgba, w, h, skinBox);
     const yaw = computeYawMetrics(lm);
 
     const bs = blendshapesList?.[f]?.categories || [];
@@ -376,7 +637,7 @@ function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropO
     const earThreshold = prayerOrSmile ? EAR_CLOSED_ADAPTIVE : EAR_CLOSED_DEFAULT;
     const faceEyesClosed = isSmallFace ? false : Math.min(eL, eR) < earThreshold;
     const eyeUncertain = isSmallFace;
-    const rankScore = (sharpness * sharpness) * yaw.frontalConfidence;
+    const rankScore = computeSmartFaceRankScore(box, sharpness, yaw.frontalConfidence);
 
     list.push({
       x: box.x,
@@ -389,15 +650,23 @@ function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropO
       isSmallFace,
       eyeUncertain,
       sharpness,
+      rawSharpness: sharpMeta.rawSharpness,
+      anisotropy: sharpMeta.anisotropy,
+      motionDir: sharpMeta.motionDir,
       frontalConfidence: yaw.frontalConfidence,
       eyesClosed: faceEyesClosed,
       earLeft: Math.round(eL * 1000) / 1000,
       earRight: Math.round(eR * 1000) / 1000,
-      brightness: roiStats.brightness,
-      clipRatio: roiStats.clipRatio,
+      brightness: skinStats.brightness,
+      clipRatio: skinStats.clipRatio,
+      skinP50: skinStats.p50,
+      skinP75: skinStats.p75,
+      skinP90: skinStats.p90,
+      skinDynamicRange: skinStats.dynamicRange,
+      channelDominance: skinStats.channelDominance,
       isCandid: yaw.isCandid,
       smileScore: smile,
-      rankScore: Math.round(rankScore * 100) / 100
+      rankScore
     });
   }
   return list;
@@ -744,27 +1013,109 @@ function computeDHash64(bitmap) {
   return hex;
 }
 
-function evaluateExposureAndStyle({ exposure, faceBrightness, faceClipRatio, facesDetected, isCandid, exifMeta }) {
+function evaluateExposureAndStyle({
+  exposure,
+  faceBrightness,
+  faceClipRatio,
+  skinStats = null,
+  bgStats = null,
+  subjectBgSharpRatio = 1.0,
+  anisotropy = 0,
+  motionDir = 'isotropic',
+  facesDetected = 0,
+  isCandid = false,
+  exifMeta = {},
+  exifCtx = null
+}) {
   const frameB = exposure.meanBrightness;
+  const ex = exifCtx || parseExifContext(exifMeta);
+  const bgB = bgStats ? bgStats.bgBrightness : frameB;
+  const sP50 = skinStats ? skinStats.p50 : faceBrightness;
+  const sP75 = skinStats ? skinStats.p75 : faceBrightness;
+  const sP90 = skinStats ? skinStats.p90 : faceBrightness;
+  const sDR = skinStats ? skinStats.dynamicRange : 40;
+  const sChanDom = skinStats ? skinStats.channelDominance : 0;
+
   let finalIssue = exposure.exposureIssue;
   let lightingTag = 'Natural Light';
+  let exposureProtected = false;
+  const styleFlags = [];
 
-  if (frameB < 42 && faceBrightness >= 70 && faceBrightness <= 190) {
+  const subjectToBgRatio = bgB > 4 ? sP75 / bgB : (sP75 >= 70 ? 4.0 : 1.0);
+  const isStrobistLowKey =
+    (frameB < 58 && sP75 >= 74 && sP90 <= 245 && subjectToBgRatio >= 1.85) ||
+    (ex.flashFired && bgB < 68 && sP75 >= 68);
+  const isSilhouette =
+    facesDetected > 0 && sP75 < 62 && bgB >= 132 && (bgB - sP75 >= 78);
+  const isChiaroscuro =
+    facesDetected > 0 && sP90 >= 95 && sP50 < 66 && sDR >= 52;
+  const isRimBacklight =
+    facesDetected > 0 && bgB >= 145 && sP75 >= 58 && sP75 <= 185 && (bgB - sP50 >= 42);
+  const isHighKey =
+    frameB > 208 && sP50 <= 228 && faceClipRatio < 0.22;
+  const isDirectFlash =
+    ex.flashFired || (frameB < 95 && sP75 > frameB + 26 && sP90 <= 250);
+  const isMoodyMatte =
+    exposure.darkClipRatio < 0.08 && frameB >= 34 && frameB <= 95 && sP75 >= 55 && sDR <= 68;
+  const isNeonStage =
+    sChanDom >= 0.42 && sP90 >= 58 && frameB < 105;
+
+  if (isSilhouette) {
     finalIssue = null;
+    exposureProtected = true;
+    lightingTag = 'Silhouette';
+    styleFlags.push('silhouette');
+  } else if (isStrobistLowKey) {
+    finalIssue = null;
+    exposureProtected = true;
     lightingTag = 'Low-Key / Strobist';
-  } else if (frameB > 215 && faceBrightness <= 220 && faceClipRatio < 0.22) {
+    styleFlags.push('strobist_low_key');
+  } else if (isHighKey) {
     finalIssue = null;
+    exposureProtected = true;
     lightingTag = 'High-Key / Studio';
-  } else if (exifMeta?.flashFired || (frameB < 90 && faceBrightness > frameB + 28)) {
+    styleFlags.push('high_key');
+  } else if (isChiaroscuro) {
+    finalIssue = null;
+    exposureProtected = true;
+    lightingTag = 'Chiaroscuro / Side Light';
+    styleFlags.push('chiaroscuro');
+  } else if (isNeonStage) {
+    finalIssue = null;
+    exposureProtected = true;
+    lightingTag = 'Neon / Stage Light';
+    styleFlags.push('neon_stage');
+  } else if (isRimBacklight) {
+    finalIssue = null;
+    exposureProtected = true;
+    lightingTag = 'Rim Light / Backlight';
+    styleFlags.push('rim_backlight');
+  } else if (isDirectFlash) {
+    exposureProtected = true;
     lightingTag = 'Direct Flash';
+    styleFlags.push('direct_flash');
+    if (sP50 > 240 && faceClipRatio > 0.35) finalIssue = 'overexposed';
+    else finalIssue = null;
+  } else if (isMoodyMatte) {
+    finalIssue = null;
+    exposureProtected = true;
+    lightingTag = 'Moody / Matte';
+    styleFlags.push('moody_matte');
   }
 
-  if (facesDetected > 0 && !finalIssue) {
-    if (faceBrightness < 32) finalIssue = 'underexposed';
-    else if (faceBrightness > 236 && faceClipRatio > 0.35) finalIssue = 'overexposed';
+  // Blur / Optics Style Flags
+  const bokehProtected = (subjectBgSharpRatio >= 1.80) || (ex.isShallowDof && subjectBgSharpRatio >= 1.35);
+  const intentionalMotion = anisotropy >= 0.30 && (ex.isSlowShutter || motionDir === 'horizontal_motion');
+  if (bokehProtected) styleFlags.push('bokeh_shallow_dof');
+  if (intentionalMotion) styleFlags.push('panning_motion');
+
+  // Final strict exposure check hanya jika tidak dilindungi oleh style artistik
+  if (facesDetected > 0 && !finalIssue && !exposureProtected) {
+    if (sP75 < 34 && sP90 < 48) finalIssue = 'underexposed';
+    else if (sP50 > 236 && faceClipRatio > 0.34) finalIssue = 'overexposed';
   }
 
-  const sw = String(exifMeta?.software || '').toLowerCase();
+  const sw = String(ex.software || '').toLowerCase();
   const isEditedVersion = /(lightroom|photoshop|snapseed|capture one|luminar|darktable|vsco|affinity)/i.test(sw);
 
   let sceneTag = 'Scene / Detail';
@@ -778,8 +1129,12 @@ function evaluateExposureAndStyle({ exposure, faceBrightness, faceClipRatio, fac
 
   return {
     exposureIssue: finalIssue,
+    exposureProtected,
     lightingTag,
     sceneTag,
+    styleFlags,
+    bokehProtected,
+    intentionalMotion,
     isEditedVersion
   };
 }
@@ -854,7 +1209,9 @@ async function analyzePhotoBuffer(msg) {
     const imageData = ctx.getImageData(0, 0, w, h);
     const rgba = imageData.data;
 
+    const exifCtx = parseExifContext(exifMeta);
     const exposure = analyzeExposure(rgba, w, h);
+    const noiseFloor = estimateNoiseFloor(rgba, w, h);
     const dHash = computeDHash64(bitmap);
 
     const needsGammaLift =
@@ -877,7 +1234,9 @@ async function analyzePhotoBuffer(msg) {
         rgba,
         w,
         h,
-        null
+        null,
+        noiseFloor,
+        exifCtx
       );
 
       // Pass 2: Jika masih 0 wajah (atau foto landscape berpotensi grup jauh), pindai pita atas-tengah
@@ -906,7 +1265,9 @@ async function analyzePhotoBuffer(msg) {
           rgba,
           w,
           h,
-          cropRect
+          cropRect,
+          noiseFloor,
+          exifCtx
         );
         for (const pf of pass2Faces) {
           const dup = detectedFaces.some((ef) => boxIoU(ef, pf) > 0.35);
@@ -937,10 +1298,11 @@ async function analyzePhotoBuffer(msg) {
                 h: Math.min(1, bb.height / h)
               };
               const ocularBox = getOcularBandBox(box);
-              const sharpness = Math.round(computeRegionLaplacianVariance(rgba, w, h, ocularBox) * 1.8);
-              const roiStats = computeRegionStats(rgba, w, h, box);
+              const sharpMeta = computeSharpnessMetrics(rgba, w, h, ocularBox, noiseFloor, exifCtx);
+              const sharpness = sharpMeta.cleanSharpness > 0 ? sharpMeta.cleanSharpness : sharpMeta.rawSharpness;
+              const roiStats = computeRegionPercentileStats(rgba, w, h, getSkinCoreBox(box));
               const frontalConfidence = 0.85;
-              const rankScore = (sharpness * sharpness) * frontalConfidence;
+              const rankScore = computeSmartFaceRankScore(box, sharpness, frontalConfidence);
               detectedFaces.push({
                 x: box.x,
                 y: box.y,
@@ -970,9 +1332,10 @@ async function analyzePhotoBuffer(msg) {
         detectionSource = 'ycbcr';
         for (const yf of ycbcrFaces) {
           const ocularBox = getOcularBandBox(yf);
-          const realSharpness = Math.round(computeRegionLaplacianVariance(rgba, w, h, ocularBox) * 1.8);
-          const roiStats = computeRegionStats(rgba, w, h, yf);
-          const rankScore = (realSharpness * realSharpness) * yf.frontalConfidence;
+          const sharpMeta = computeSharpnessMetrics(rgba, w, h, ocularBox, noiseFloor, exifCtx);
+          const realSharpness = sharpMeta.cleanSharpness > 0 ? sharpMeta.cleanSharpness : sharpMeta.rawSharpness;
+          const roiStats = computeRegionPercentileStats(rgba, w, h, getSkinCoreBox(yf));
+          const rankScore = computeSmartFaceRankScore(yf, realSharpness, yf.frontalConfidence);
           detectedFaces.push({
             x: yf.x,
             y: yf.y,
@@ -1107,17 +1470,49 @@ async function analyzePhotoBuffer(msg) {
       faceClipRatio = hotspotStats.clipRatio;
     }
 
+    const subjectBoxForBg = groupBoundingBox || faceBox || null;
+    const bgStats = computeBackgroundStats(rgba, w, h, subjectBoxForBg, noiseFloor, exifCtx);
+    const primarySkinBox = (facesDetected > 0 && faceBox) ? getSkinCoreBox(faceBox) : (faceBox || { x: 0.25, y: 0.25, w: 0.5, h: 0.5 });
+    const skinStats = computeRegionPercentileStats(rgba, w, h, primarySkinBox);
+    const primarySharpMeta = faceBox
+      ? computeSharpnessMetrics(rgba, w, h, facesDetected > 0 ? getOcularBandBox(faceBox) : faceBox, noiseFloor, exifCtx)
+      : { rawSharpness: blurScore, cleanSharpness: blurScore, anisotropy: 0, motionDir: 'isotropic' };
+    const subjectBgSharpRatio = bgStats.bgSharpness > 20
+      ? Math.round((Math.max(1, blurScore) / bgStats.bgSharpness) * 100) / 100
+      : (blurScore >= 600 ? 3.0 : 1.0);
+
     const styleEval = evaluateExposureAndStyle({
       exposure,
       faceBrightness,
       faceClipRatio,
+      skinStats,
+      bgStats,
+      subjectBgSharpRatio,
+      anisotropy: primarySharpMeta.anisotropy,
+      motionDir: primarySharpMeta.motionDir,
       facesDetected,
       isCandid,
-      exifMeta
+      exifMeta,
+      exifCtx
     });
 
-    const effectiveBlurThreshold = sceneType === 'group' ? 1170 : (sceneType === 'object' ? 1200 : 1500);
-    const isBlurry = blurScore < effectiveBlurThreshold;
+    const baseBlurThreshold = sceneType === 'group' ? 1170 : (sceneType === 'object' ? 1200 : 1500);
+    // Longgarkan ambang batas secara terkendali untuk shallow DOF / bokeh atau siluet yang memang kontras tepi
+    const effectiveBlurThreshold = styleEval.bokehProtected
+      ? Math.round(baseBlurThreshold * 0.68)
+      : (styleEval.styleFlags.includes('silhouette') ? Math.round(baseBlurThreshold * 0.72) : baseBlurThreshold);
+    const rawIsBlurry = blurScore < effectiveBlurThreshold;
+    const isBlurry = rawIsBlurry && !styleEval.intentionalMotion;
+
+    let blurType = 'sharp';
+    if (styleEval.intentionalMotion && rawIsBlurry) {
+      blurType = 'intentional_motion';
+    } else if (styleEval.bokehProtected && !isBlurry) {
+      blurType = 'bokeh_protected';
+    } else if (isBlurry) {
+      blurType = primarySharpMeta.anisotropy >= 0.28 ? 'camera_shake' : 'missed_focus';
+    }
+
     let aiCategory = 'passed';
     if (eyesClosed) {
       aiCategory = 'eyes_closed';
@@ -1126,6 +1521,10 @@ async function analyzePhotoBuffer(msg) {
     } else if (styleEval.exposureIssue) {
       aiCategory = 'exposure';
     }
+
+    const aiReasonDetail = aiCategory === 'passed'
+      ? (styleEval.styleFlags.length ? `Lolos (${styleEval.lightingTag}${styleEval.intentionalMotion ? ' · Motion' : ''})` : 'Lolos teknis')
+      : (aiCategory === 'eyes_closed' ? 'Mata terpejam' : (aiCategory === 'blurry' ? (blurType === 'camera_shake' ? 'Blur / shake' : 'Fokus lembut') : `Exposure (${styleEval.exposureIssue})`));
 
     return {
       photoId,
@@ -1151,8 +1550,22 @@ async function analyzePhotoBuffer(msg) {
       faceClipRatio,
       eyesClosed,
       exposureIssue: styleEval.exposureIssue,
+      exposureProtected: Boolean(styleEval.exposureProtected),
       lightingTag: styleEval.lightingTag,
       sceneTag: styleEval.sceneTag,
+      styleFlags: styleEval.styleFlags,
+      bokehProtected: Boolean(styleEval.bokehProtected),
+      intentionalMotion: Boolean(styleEval.intentionalMotion),
+      blurType,
+      blurAnisotropy: primarySharpMeta.anisotropy,
+      rawBlurScore: primarySharpMeta.rawSharpness,
+      noiseFloor,
+      subjectBgSharpRatio,
+      skinP50: skinStats.p50,
+      skinP75: skinStats.p75,
+      skinP90: skinStats.p90,
+      bgBrightness: bgStats.bgBrightness,
+      aiReasonDetail,
       isEditedVersion: styleEval.isEditedVersion,
       exifMeta: exifMeta || {},
       isCorrupt: false,

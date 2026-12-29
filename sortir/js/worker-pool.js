@@ -273,7 +273,13 @@ function mtExtractFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset =
     const earThreshold = prayerOrSmile ? 0.135 : 0.18;
     const faceEyesClosed = isSmallFace ? false : Math.min(eL, eR) < earThreshold;
     const eyeUncertain = isSmallFace;
-    const rankScore = (sharpness * sharpness) * yaw.frontalConfidence;
+    const _area = Math.max(0.0005, box.w * box.h);
+    const _cx = box.x + box.w * 0.5;
+    const _cy = box.y + box.h * 0.5;
+    const _centerW = Math.max(0.45, 1.0 - Math.hypot(_cx - 0.5, _cy - 0.44) * 0.85);
+    const _sizeW = Math.pow(Math.min(0.25, _area), 0.55) * 10;
+    const _sharpW = Math.min(3500, Math.max(40, sharpness)) / 3500;
+    const rankScore = (_sizeW * 0.46 + _centerW * 0.24 + yaw.frontalConfidence * 0.14 + _sharpW * 0.16) * 100;
 
     list.push({
       x: box.x,
@@ -400,11 +406,15 @@ async function refineItemWithMainThreadMediaPipe(item, entry, landmarker, analys
       groupBoundingBox = mtComputeUnionBox(corePool);
     }
 
-    const effectiveBlurThreshold = sceneType === 'group' ? 1170 : 1500;
+    const baseBlurThreshold = sceneType === 'group' ? 1170 : 1500;
+    const effectiveBlurThreshold = item.bokehProtected
+      ? Math.round(baseBlurThreshold * 0.68)
+      : ((Array.isArray(item.styleFlags) && item.styleFlags.includes('silhouette')) ? Math.round(baseBlurThreshold * 0.72) : baseBlurThreshold);
+    const isBlurry = blurScore < effectiveBlurThreshold && !item.intentionalMotion;
     let aiCategory = 'passed';
     if (eyesClosed) aiCategory = 'eyes_closed';
-    else if (blurScore < effectiveBlurThreshold) aiCategory = 'blurry';
-    else if (item.exposureIssue) aiCategory = 'exposure';
+    else if (isBlurry) aiCategory = 'blurry';
+    else if (item.exposureIssue && !item.exposureProtected) aiCategory = 'exposure';
 
     item.facesDetected = facesDetected;
     item.detectionSource = 'mediapipe-main';
@@ -586,6 +596,35 @@ export function clusterBurstPhotos(results, options = {}) {
             it.groupBoundingBox = ref.groupBoundingBox ? { ...ref.groupBoundingBox } : null;
             if (!it.isEditedVersion) it.sceneTag = ref.sceneTag;
             it.detectionSource = `${it.detectionSource || 'none'}+burst`;
+          }
+        }
+      }
+    }
+
+    // Per-Burst Personal Eye Baseline (EAR relatif): cegah mata sipit alami salah divonis merem
+    if (group.length >= 2) {
+      const earVals = [];
+      for (const it of group) {
+        if (it.earLeft != null && Number(it.facesDetected || 0) > 0 && Number(it.facesDetected || 0) <= 2) {
+          const minE = Math.min(Number(it.earLeft), Number(it.earRight ?? it.earLeft));
+          if (Number.isFinite(minE) && minE > 0.04) earVals.push(minE);
+        }
+      }
+      if (earVals.length >= 2) {
+        earVals.sort((a, b) => a - b);
+        const earMedian = earVals[Math.floor(earVals.length * 0.5)];
+        for (const it of group) {
+          if (it.earLeft == null) continue;
+          const minE = Math.min(Number(it.earLeft), Number(it.earRight ?? it.earLeft));
+          it.burstEarMedian = Math.round(earMedian * 1000) / 1000;
+          it.relativeEar = earMedian > 0 ? Math.round((minE / earMedian) * 1000) / 1000 : 1;
+          // Jika baseline mata subjek memang sipit alami (< 0.19) dan frame ini >= 78% dari mediannya -> bukan kedip
+          if (it.eyesClosed && earMedian < 0.19 && minE >= earMedian * 0.78) {
+            it.eyesClosed = false;
+            it.eyeNaturalNarrow = true;
+            if (it.aiCategory === 'eyes_closed') {
+              it.aiCategory = 'passed';
+            }
           }
         }
       }

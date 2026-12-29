@@ -413,6 +413,55 @@ button { cursor: pointer; border: 0; background: none; }
   flex-shrink: 0;
 }
 .sensitivity-panel.hidden { display: none; }
+.workflow-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 760px;
+  margin-top: 14px;
+}
+.wf-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--bg-soft, rgba(255,255,255,0.03));
+  border: 1px solid var(--border, rgba(255,255,255,0.09));
+  text-align: left;
+}
+.wf-num {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(124, 58, 237, 0.22);
+  color: #c4b5fd;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+}
+.wf-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.wf-txt strong { font-size: 11.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-txt span { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sens-hint {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+@media (max-width: 720px) {
+  .workflow-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .sens-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -1303,7 +1352,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
 .badge-engine.eng-br { box-shadow: inset 0 0 0 1px rgba(244,114,182,0.45); }
 
 
-/* v6.1.7 Motion, Accessibility & GPU Polish (Sortir Foto) */
+/* v6.1.13 Motion, Accessibility & GPU Polish (Sortir Foto) */
 button, .btn, .pill, .chip, .card, select, input { touch-action: manipulation; }
 .modal-body, .grid-scroll, .list-scroll { overscroll-behavior: contain; }
 button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
@@ -1360,7 +1409,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
       filter: brightness(1.18);
     }
   
-/* === v6.1.7 Sliding Active Pill for Filter Tabs & Tablet Ergonomics === */
+/* === v6.1.13 Sliding Active Pill for Filter Tabs & Tablet Ergonomics === */
 .filter-tabs {
   position: relative;
   isolation: isolate;
@@ -1701,6 +1750,10 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           <button type="button" class="btn btn-sm" data-preset="loose">Longgar</button>
           <button type="button" class="btn btn-sm active-toggle" data-preset="standard">Standar</button>
           <button type="button" class="btn btn-sm" data-preset="strict">Ketat</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAutoCalibrate" disabled title="Sesuaikan batas tajam &amp; cahaya otomatis dari distribusi foto sesi ini serta pilihan Pick/Reject manual Anda">
+            <i data-lucide="wand-2" width="13" height="13"></i>
+            <span id="lblAutoCalibrate">Auto-Adjust Sesi</span>
+          </button>
           <button type="button" class="btn btn-sm" id="btnCacheAiModel" title="Unduh & simpan model wajah MediaPipe (468 titik) ke CacheStorage untuk pemakaian 100% offline">
             <i data-lucide="download-cloud" width="13" height="13"></i>
             <span id="lblCacheAiModel">Siapkan AI Offline</span>
@@ -1725,6 +1778,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           <span class="hp-wrap"><span>Wajib Mata Terbuka (EAR &ge; 0.18)</span><button type="button" class="hp" data-hp="mataTerbuka" aria-label="Info EAR">?</button></span>
         </label>
       </div>
+      <p class="sens-hint" id="sensAutoHint">Alur cepat: klik <strong>Auto-Adjust Sesi</strong> setelah scan (atau setelah menandai beberapa Pick/Reject) agar ambang tajam otomatis cocok dengan kamera &amp; venue acara ini. Tombol <em>Kalibrasi</em> di toolbar hanya untuk unduh laporan teknis JSON opsional.</p>
     </section>
 
     <!-- Contextual Batch Actions Bar -->
@@ -1768,6 +1822,13 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
             <strong><i data-lucide="hard-drive" width="14" height="14" style="color:#a78bfa"></i> Hemat Memori</strong>
             <span>Lazy loading, antrean 4-foto, dan LRU Cache 150 thumbnail + 6 High-Res slot aman untuk 1.000–5.000 foto.</span>
           </div>
+        </div>
+
+        <div class="workflow-strip" aria-label="Alur Kerja Sortir Foto">
+          <div class="wf-step"><span class="wf-num">1</span><div class="wf-txt"><strong>Impor Folder</strong><span>Pilih folder JPG/RAW lokal</span></div></div>
+          <div class="wf-step"><span class="wf-num">2</span><div class="wf-txt"><strong>Auto-Adjust</strong><span>Cocokkan skor ke acara ini</span></div></div>
+          <div class="wf-step"><span class="wf-num">3</span><div class="wf-txt"><strong>Kurasi Cepat</strong><span>Tandai Pick (P) / Reject (X)</span></div></div>
+          <div class="wf-step"><span class="wf-num">4</span><div class="wf-txt"><strong>Ekspor Hasil</strong><span>Unduh XMP atau ZIP final</span></div></div>
         </div>
       </div>
 
@@ -2158,7 +2219,8 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           setSpan('btnClientList', 'Daftar Klien', 'Client List');
           setSpan('btnLogSheets', 'Catat Sheets', 'Log Sheets');
           setSpan('btnExportDiag', 'Kalibrasi', 'Calibrate');
-          setAttr('#btnExportDiag', 'title', 'Unduh Laporan Kalibrasi Akurasi JSON (tanpa file foto)', 'Download JSON Accuracy Calibration Report (no photo files)');
+          setAttr('#btnExportDiag', 'title', 'Opsional: unduh laporan teknis perbandingan AI vs pilihan manual (JSON)', 'Optional: download technical AI vs manual report (JSON)');
+          setSpan('btnAutoCalibrate', 'Auto-Adjust Sesi', 'Auto-Adjust Session');
 
           // Filter tabs
           setTxt('.tab-btn[data-filter="all"] span:not(.tab-count)', 'Semua Foto', 'All Photos');
@@ -2260,7 +2322,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           setSpan('btnClockSyncClose', 'Batal', 'Cancel');
           setSpan('btnClockSyncApply', 'Terapkan & Urutkan Ulang', 'Apply & Re-Sort');
 
-          // Header, toolbar, relink & empty state completeness (v6.1.7)
+          // Header, toolbar, relink & empty state completeness (v6.1.13)
           setSpan('btnCompare', 'Bandingkan', 'Compare');
           setTxt('#btnExportLabel', "Simpan ke Folder 'Foto_Terpilih'", "Save to Folder 'Selected_Photos'");
           setAttr('#filterTabs', 'aria-label', 'Filter Hasil Sortir', 'Culling Result Filter');
@@ -2386,7 +2448,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
-  <script src="../studio/js/studio-db.js?v=6.1.7"></script>
-  <script type="module" src="./js/studio-ui.js?v=6.1.7"></script>
+  <script src="../studio/js/studio-db.js?v=6.1.13"></script>
+  <script type="module" src="./js/studio-ui.js?v=6.1.13"></script>
 </body>
 </html>

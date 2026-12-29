@@ -106,9 +106,9 @@ if (typeof window !== 'undefined' && window.SmartLogDeviceProfiler && typeof win
 const caps = detectFileEngineCapabilities();
 
 const PRESETS = {
-  loose: { minSharp: 100, minBright: 40, maxBright: 230, requireEyes: false },
-  standard: { minSharp: 220, minBright: 65, maxBright: 215, requireEyes: true },
-  strict: { minSharp: 400, minBright: 80, maxBright: 200, requireEyes: true }
+  loose: { minSharp: 150, minBright: 35, maxBright: 235, requireEyes: false },
+  standard: { minSharp: 360, minBright: 60, maxBright: 220, requireEyes: true },
+  strict: { minSharp: 680, minBright: 75, maxBright: 205, requireEyes: true }
 };
 
 const state = {
@@ -198,6 +198,7 @@ const els = {
   exportStageSelect: $('#exportStageSelect'),
   btnExportXmp: $('#btnExportXmp'),
   btnExportDiag: $('#btnExportDiag'),
+  btnAutoCalibrate: $('#btnAutoCalibrate'),
   btnLogSheets: $('#btnLogSheets'),
   filterTabs: $('#filterTabs'),
   sessionMetaText: $('#sessionMetaText'),
@@ -466,24 +467,55 @@ function evaluateAiDecision(item) {
       const openCount = pool.filter((fb) => !fb.eyesClosed).length;
       eyesClosed = (openCount / pool.length) < 0.80;
     } else {
-      eyesClosed = Boolean(
+      const _minEar = item.earLeft != null ? Math.min(Number(item.earLeft), Number(item.earRight ?? item.earLeft)) : null;
+      const _isNaturalNarrow = Boolean(
+        item.eyeNaturalNarrow ||
+        (item.burstEarMedian != null && Number(item.burstEarMedian) < 0.19 && _minEar != null && _minEar >= Number(item.burstEarMedian) * 0.78)
+      );
+      eyesClosed = _isNaturalNarrow ? false : Boolean(
         item.eyesClosed ||
-          (item.earLeft != null && Math.min(item.earLeft, item.earRight ?? item.earLeft) < 0.18)
+        (_minEar != null && _minEar < 0.18)
       );
     }
   }
 
-  // Artistic Exposure Guard: lindungi Low-Key/Strobist & High-Key/Studio saat slider digeser
-  const isArtisticLowKey = item.lightingTag === 'Low-Key / Strobist' || (frameB < 38 && bright >= 72 && bright <= 185);
-  const isArtisticHighKey = item.lightingTag === 'High-Key / Studio' || (frameB > 218 && bright <= 220 && clipR < 0.18);
+  // Style & Artistic Guards v3: lindungi 10+ gaya fotografi nyata (Strobist, Silhouette, Chiaroscuro, Rim, Neon, High-Key, Moody, Direct Flash, Bokeh, Motion)
+  const flags = Array.isArray(item.styleFlags) ? item.styleFlags : [];
+  const skinP75 = item.skinP75 != null ? Number(item.skinP75) : bright;
+  const skinP50 = item.skinP50 != null ? Number(item.skinP50) : bright;
+  const bgB = item.bgBrightness != null ? Number(item.bgBrightness) : frameB;
+  const lTag = String(item.lightingTag || '');
+
+  const isArtisticLowKey = Boolean(
+    item.exposureProtected ||
+    lTag === 'Low-Key / Strobist' ||
+    flags.includes('strobist_low_key') ||
+    (frameB < 58 && skinP75 >= 72 && skinP75 <= 215 && (bgB <= 4 || skinP75 / bgB >= 1.85))
+  );
+  const isSilhouette = lTag === 'Silhouette' || flags.includes('silhouette') || (hasFace && skinP75 < 62 && bgB >= 132 && (bgB - skinP75 >= 78));
+  const isChiaroscuro = lTag === 'Chiaroscuro / Side Light' || flags.includes('chiaroscuro');
+  const isRimBacklight = lTag === 'Rim Light / Backlight' || flags.includes('rim_backlight');
+  const isNeonStage = lTag === 'Neon / Stage Light' || flags.includes('neon_stage');
+  const isMoodyMatte = lTag === 'Moody / Matte' || flags.includes('moody_matte');
+  const isDirectFlash = lTag === 'Direct Flash' || flags.includes('direct_flash');
+  const isArtisticHighKey = lTag === 'High-Key / Studio' || flags.includes('high_key') || (frameB > 208 && skinP50 <= 228 && clipR < 0.22);
+  const isProtectedDark = isArtisticLowKey || isSilhouette || isChiaroscuro || isRimBacklight || isNeonStage || isMoodyMatte || isDirectFlash;
+  const isBokehProtected = Boolean(item.bokehProtected || flags.includes('bokeh_shallow_dof'));
+  const isIntentionalMotion = Boolean(item.intentionalMotion || flags.includes('panning_motion'));
 
   if (s.requireEyes && eyesClosed) {
     return { pass: false, reason: 'eyes_closed', label: L('Mata Terpejam', 'Eyes Closed'), badgeCls: 'badge-warn' };
   }
 
-  const effectiveMinSharp = sceneType === 'group' ? Math.round(s.minSharp * 0.78) : (sceneType === 'object' ? Math.round(s.minSharp * 0.80) : s.minSharp);
-  if (sharp < effectiveMinSharp) {
-    return { pass: false, reason: 'blurry', label: L('Blur / Kurang Tajam', 'Blur / Soft'), badgeCls: 'badge-warn' };
+  let effectiveMinSharp = sceneType === 'group' ? Math.round(s.minSharp * 0.78) : (sceneType === 'object' ? Math.round(s.minSharp * 0.80) : s.minSharp);
+  if (isBokehProtected) effectiveMinSharp = Math.round(effectiveMinSharp * 0.68);
+  else if (isSilhouette) effectiveMinSharp = Math.round(effectiveMinSharp * 0.72);
+
+  if (sharp < effectiveMinSharp && !isIntentionalMotion) {
+    const blurLbl = item.blurType === 'camera_shake'
+      ? L('Blur / Goyang', 'Blur / Shake')
+      : L('Blur / Kurang Tajam', 'Blur / Soft');
+    return { pass: false, reason: 'blurry', label: blurLbl, badgeCls: 'badge-warn' };
   }
 
   // Relative Burst Scoring: foto dalam burst yang kalah tajam relatif (< 0.68) ikut terdeteksi
@@ -491,13 +523,26 @@ function evaluateAiDecision(item) {
     return { pass: false, reason: 'blurry', label: L('Kalah Tajam (Burst)', 'Softer (Burst)'), badgeCls: 'badge-warn' };
   }
 
-  if ((!isArtisticLowKey && bright < s.minBright) || (!isArtisticHighKey && bright > s.maxBright)) {
+  const darkMetric = hasFace ? skinP75 : bright;
+  const brightMetric = hasFace ? skinP50 : bright;
+  if ((!isProtectedDark && darkMetric < s.minBright) || (!isArtisticHighKey && !(isDirectFlash && clipR < 0.34) && brightMetric > s.maxBright)) {
     return { pass: false, reason: 'exposure', label: L('Cahaya Ekstrem', 'Extreme Exposure'), badgeCls: 'badge-warn' };
   }
+
+  let passLabel = sceneType === 'object' ? L('Lolos AI (Objek)', 'AI Pass (Object)') : (sceneType === 'group' ? L('Lolos AI (Grup)', 'AI Pass (Group)') : L('Lolos AI', 'AI Pass'));
+  if (isIntentionalMotion && sharp < effectiveMinSharp) passLabel = L('Lolos · Motion', 'Pass · Motion');
+  else if (isSilhouette) passLabel = L('Lolos · Silhouette', 'Pass · Silhouette');
+  else if (lTag === 'Low-Key / Strobist') passLabel = L('Lolos · Strobist', 'Pass · Strobist');
+  else if (isBokehProtected) passLabel = L('Lolos · Bokeh', 'Pass · Bokeh');
+  else if (isChiaroscuro) passLabel = L('Lolos · Side Light', 'Pass · Side Light');
+  else if (isNeonStage) passLabel = L('Lolos · Stage/Neon', 'Pass · Stage/Neon');
+  else if (isArtisticHighKey) passLabel = L('Lolos · High-Key', 'Pass · High-Key');
+  else if (isRimBacklight) passLabel = L('Lolos · Backlight', 'Pass · Backlight');
+
   return {
     pass: true,
     reason: 'pass',
-    label: sceneType === 'object' ? L('Lolos AI (Objek)', 'AI Pass (Object)') : (sceneType === 'group' ? L('Lolos AI (Grup)', 'AI Pass (Group)') : L('Lolos AI', 'AI Pass')),
+    label: passLabel,
     badgeCls: 'badge-pass'
   };
 }
@@ -590,6 +635,12 @@ function refreshStyleFilterDropdown(counts) {
     if (r.sceneTag && r.sceneTag !== '-' && r.sceneTag !== r.lightingTag) {
       tagCounts.set(r.sceneTag, (tagCounts.get(r.sceneTag) || 0) + 1);
     }
+    if (r.bokehProtected) {
+      tagCounts.set('Bokeh / Shallow DOF', (tagCounts.get('Bokeh / Shallow DOF') || 0) + 1);
+    }
+    if (r.intentionalMotion) {
+      tagCounts.set('Panning / Motion', (tagCounts.get('Panning / Motion') || 0) + 1);
+    }
   }
 
   const prev = state.styleFilter || 'all';
@@ -637,6 +688,7 @@ function updateCountsAndTabs() {
   els.btnExportXmp.disabled = pickedCount === 0 || exportBlocked;
   els.btnLogSheets.disabled = !hasPhotos;
   if (els.btnExportDiag) els.btnExportDiag.disabled = !hasPhotos;
+  if (els.btnAutoCalibrate) els.btnAutoCalibrate.disabled = !hasPhotos;
 
   if (els.relinkBanner) {
     els.relinkBanner.classList.toggle('hidden', !(hasPhotos && state.needsRelink));
@@ -708,7 +760,12 @@ function applyFilter() {
     }
     if (sf.startsWith('tag:')) {
       const targetTag = sf.slice(4);
-      baseList = baseList.filter((r) => r.lightingTag === targetTag || r.sceneTag === targetTag);
+      baseList = baseList.filter((r) =>
+        r.lightingTag === targetTag ||
+        r.sceneTag === targetTag ||
+        (targetTag === 'Bokeh / Shallow DOF' && r.bokehProtected) ||
+        (targetTag === 'Panning / Motion' && r.intentionalMotion)
+      );
     }
   }
 
@@ -3085,6 +3142,62 @@ function handleExportDiagJson() {
 }
 
 els.btnExportXmp.addEventListener('click', handleExportXmp);
+function handleAutoCalibrate() {
+  const valid = state.results.filter((r) => !r.isCorrupt && r.aiCategory !== 'corrupt' && !r.isDuplicate && r.aiCategory !== 'duplicate' && Number(r.blurScore) > 0);
+  if (valid.length < 3) {
+    showToast(L('Minimal butuh 3 foto teranalisis untuk Auto-Adjust.', 'At least 3 analyzed photos are needed for Auto-Adjust.'), 'warn');
+    return;
+  }
+
+  const sharpVals = valid.map((r) => Number(r.blurScore) || 0).sort((a, b) => a - b);
+  const brightVals = valid
+    .filter((r) => !r.exposureProtected)
+    .map((r) => Number(r.skinP75 != null ? r.skinP75 : r.brightness) || 128)
+    .sort((a, b) => a - b);
+  const pickQ = (arr, q) => arr.length ? arr[Math.min(arr.length - 1, Math.floor(arr.length * q))] : null;
+
+  // Baseline sesi: ambil persentil ke-32 ketajaman agar foto terbaik acara malam/indoor tetap lolos
+  let nextSharp = Math.round((pickQ(sharpVals, 0.32) || 360));
+  const picked = valid.filter((r) => r.userStatus === 'picked').map((r) => Number(r.blurScore) || 0);
+  const rejected = valid.filter((r) => r.userStatus === 'rejected').map((r) => Number(r.blurScore) || 0);
+  const manualCount = picked.length + rejected.length;
+
+  if (manualCount >= 3) {
+    const avg = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
+    if (picked.length >= 2) {
+      const pFloor = Math.round(Math.min(...picked) * 0.92);
+      nextSharp = Math.round(nextSharp * 0.45 + pFloor * 0.55);
+    }
+    if (rejected.length >= 2) {
+      const rAvg = Math.round(avg(rejected));
+      if (rAvg > nextSharp && rAvg <= nextSharp * 1.45) {
+        nextSharp = Math.round(nextSharp * 0.5 + (rAvg * 1.08) * 0.5);
+      }
+    }
+  }
+
+  nextSharp = Math.max(50, Math.min(2000, Math.round(nextSharp / 10) * 10));
+  const nextMinBright = brightVals.length >= 3
+    ? Math.max(20, Math.min(110, Math.round((pickQ(brightVals, 0.12) || 55) / 5) * 5))
+    : state.sensitivity.minBright;
+  const nextMaxBright = brightVals.length >= 3
+    ? Math.max(175, Math.min(245, Math.round((pickQ(brightVals, 0.94) || 220) / 5) * 5))
+    : state.sensitivity.maxBright;
+
+  state.sensitivity.minSharp = nextSharp;
+  state.sensitivity.minBright = Math.min(nextMinBright, nextMaxBright - 20);
+  state.sensitivity.maxBright = Math.max(nextMaxBright, state.sensitivity.minBright + 20);
+  syncSensitivityUiFromState();
+  els.sensitivityPanel.querySelectorAll('[data-preset]').forEach((b) => b.classList.remove('active-toggle'));
+  if (state.results.length) applyFilter();
+
+  const srcNote = manualCount >= 3
+    ? L(`${valid.length} foto & ${manualCount} pilihan manual`, `${valid.length} photos & ${manualCount} manual picks`)
+    : L(`${valid.length} foto sesi ini`, `${valid.length} session photos`);
+  showToast(L(`Auto-Adjust selesai: Tajam ≥ ${state.sensitivity.minSharp}, Cahaya ${state.sensitivity.minBright}–${state.sensitivity.maxBright} (${srcNote}).`, `Auto-Adjust done: Sharp ≥ ${state.sensitivity.minSharp}, Light ${state.sensitivity.minBright}–${state.sensitivity.maxBright} (${srcNote}).`), 'ok');
+}
+
+if (els.btnAutoCalibrate) els.btnAutoCalibrate.addEventListener('click', handleAutoCalibrate);
 if (els.btnExportDiag) els.btnExportDiag.addEventListener('click', handleExportDiagJson);
 els.btnLogSheets.addEventListener('click', () => syncSessionLogToSheets(true));
 
@@ -3568,7 +3681,7 @@ if (els.loupeStage) {
 // ============================================================================
 // Unduh & Simpan Model AI MediaPipe Permanen ke CacheStorage (Offline 100%)
 // ============================================================================
-const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v6.1.7';
+const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v6.1.13';
 const AI_OFFLINE_ASSETS = [
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs',
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/vision_wasm_internal.js',

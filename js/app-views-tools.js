@@ -801,7 +801,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.1.7 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.1.7 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.1.13 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.1.13 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -1758,20 +1758,55 @@ function renderSettings() {
         </div>
       </div>
       <div class="card">
-        <h3>3. ${L('Tipografi, Tata Letak & Animasi','Typography, Layout & Motion')}</h3>
+        <div class="app-card-hd">
+          <h3 style="margin:0">3. ${L('Tipografi, Tata Letak & Animasi','Typography, Layout & Motion')}</h3>
+          <div class="app-preset-row" role="group" aria-label="${L('Preset Tata Letak','Layout Presets')}">
+            <button type="button" class="app-preset-btn ${(c.fz||'15')==='15'&&(c.rad||'20')==='20'&&c.dense!=='1'&&c.contentWidth!=='wide'?'on':''}" data-a="applyLayoutPreset" data-v="default">${L('Default','Default')}</button>
+            <button type="button" class="app-preset-btn ${c.fz==='14'&&c.rad==='12'&&c.dense==='1'&&c.tdense==='1'?'on':''}" data-a="applyLayoutPreset" data-v="compact">${L('Compact Pro','Compact Pro')}</button>
+            <button type="button" class="app-preset-btn ${c.fz==='16'&&c.rad==='20'&&c.shadow==='soft'&&c.contentWidth==='wide'&&c.dense!=='1'?'on':''}" data-a="applyLayoutPreset" data-v="airy">${L('Airy','Airy')}</button>
+          </div>
+        </div>
         <div class="app-grid">
-          <label>${L('Halaman Pembuka','Landing Page')}<select data-cfg="defaultLanding"><option value="home" ${c.defaultLanding==='home'?'selected':''}>${t('navOverview')}</option><option value="calc" ${c.defaultLanding==='calc'?'selected':''}>${t('navCalc')}</option><option value="catat" ${c.defaultLanding==='catat'?'selected':''}>${t('navCatat')}</option><option value="sched" ${c.defaultLanding==='sched'?'selected':''}>${t('navSched')}</option></select></label>
-          <label>${L('Ukuran Huruf','Font Size')}<select data-cfg="fz"><option value="13" ${c.fz==='13'?'selected':''}>13px</option><option value="14" ${c.fz==='14'?'selected':''}>14px</option><option value="15" ${c.fz==='15'?'selected':''}>15px</option><option value="17" ${c.fz==='17'?'selected':''}>17px</option><option value="19" ${c.fz==='19'?'selected':''}>19px</option></select></label>
-          <label>${L('Sudut Kartu','Card Radius')}<select data-cfg="rad"><option value="0" ${c.rad==='0'?'selected':''}>0px</option><option value="12" ${c.rad==='12'?'selected':''}>12px</option><option value="20" ${c.rad==='20'?'selected':''}>20px</option></select></label>
+          <label>${L('Halaman Pembuka','Landing Page')}<select data-cfg="defaultLanding"><option value="home" ${c.defaultLanding==='home'?'selected':''}>${t('navOverview')}</option><option value="calc" ${c.defaultLanding==='calc'?'selected':''}>${t('navCalc')}</option><option value="catat" ${c.defaultLanding==='catat'?'selected':''}>${t('navCatat')}</option><option value="sched" ${c.defaultLanding==='sched'?'selected':''}>${t('navSched')}</option><option value="tasks" ${c.defaultLanding==='tasks'?'selected':''}>${t('navTasks')}</option><option value="sop" ${c.defaultLanding==='sop'?'selected':''}>${L('SOP & Antrean','SOP & Queue')}</option><option value="ai" ${c.defaultLanding==='ai'?'selected':''}>${t('navAi')}</option></select></label>
+          <label>${L('Ukuran Huruf','Font Size')}<select data-cfg="fz"><option value="13" ${c.fz==='13'?'selected':''}>13px</option><option value="14" ${c.fz==='14'?'selected':''}>14px</option><option value="15" ${c.fz==='15'?'selected':''}>15px</option><option value="16" ${c.fz==='16'?'selected':''}>16px</option><option value="17" ${c.fz==='17'?'selected':''}>17px</option><option value="19" ${c.fz==='19'?'selected':''}>19px</option></select></label>
+          <label>${L('Sudut Kartu','Card Radius')}<select data-cfg="rad"><option value="0" ${c.rad==='0'?'selected':''}>0px</option><option value="8" ${c.rad==='8'?'selected':''}>8px</option><option value="12" ${c.rad==='12'?'selected':''}>12px</option><option value="16" ${c.rad==='16'?'selected':''}>16px</option><option value="20" ${c.rad==='20'?'selected':''}>20px</option></select></label>
+          <label>${L('Lebar Konten','Content Width')}<select data-cfg="contentWidth"><option value="standard" ${(c.contentWidth||'standard')==='standard'?'selected':''}>${L('Standar','Standard')}</option><option value="wide" ${c.contentWidth==='wide'?'selected':''}>${L('Lebar (Wide)','Wide')}</option></select></label>
           <label>${L('Bayangan','Shadow')}<select data-cfg="shadow"><option value="soft" ${c.shadow==='soft'?'selected':''}>Soft</option><option value="flat" ${c.shadow==='flat'?'selected':''}>Flat</option></select></label>
-          <label>${L('Animasi','Animation')}<select data-cfg="anim"><option value="on" ${c.anim==='on'?'selected':''}>${L('Aktif','On')}</option><option value="none" ${c.anim==='none'?'selected':''}>${L('Matikan','Off')}</option></select></label>
+          <label>${L('Animasi','Motion')}<select data-cfg="anim"><option value="on" ${(c.anim||'on')==='on'?'selected':''}>${L('Penuh (Full)','Full')}</option><option value="reduced" ${c.anim==='reduced'?'selected':''}>${L('Ringan (Reduced)','Reduced')}</option><option value="none" ${c.anim==='none'?'selected':''}>${L('Matikan (Off)','Off')}</option></select></label>
         </div>
-        <div class="app-sw-grid">
-          <div class="srow" style="border:0"><span>${L('Tampilan Padat','Compact View')}</span><label class="tg"><input type="checkbox" data-cfg-chk="dense" ${c.dense==='1'?'checked':''}><i></i></label></div>
-          <div class="srow" style="border:0"><span>${L('Tabel Padat','Compact Tables')}</span><label class="tg"><input type="checkbox" data-cfg-chk="tdense" ${c.tdense==='1'?'checked':''}><i></i></label></div>
-          <div class="srow" style="border:0"><span>${L('Sidebar Ringkas','Compact Sidebar')}</span><label class="tg"><input type="checkbox" data-cfg-chk="collapsed" ${c.collapsed==='1'?'checked':''}><i></i></label></div>
+        <div class="app-sw-grid app-sw-4">
+          <div class="app-sw-card">
+            <div class="app-sw-txt"><b>${L('Tampilan Padat','Compact View')}</b><small>${L('Perkecil padding & jarak kartu','Tighter card padding & spacing')}</small></div>
+            <label class="tg"><input type="checkbox" data-cfg-chk="dense" ${c.dense==='1'?'checked':''}><i></i></label>
+          </div>
+          <div class="app-sw-card">
+            <div class="app-sw-txt"><b>${L('Tabel Padat','Compact Tables')}</b><small>${L('Rapatkan tinggi baris tabel data','Slimmer data table row height')}</small></div>
+            <label class="tg"><input type="checkbox" data-cfg-chk="tdense" ${c.tdense==='1'?'checked':''}><i></i></label>
+          </div>
+          <div class="app-sw-card">
+            <div class="app-sw-txt"><b>${L('Sidebar Ringkas','Compact Sidebar')}</b><small>${L('Ciutkan menu kiri jadi ikon','Collapse left nav to icons')}</small></div>
+            <label class="tg"><input type="checkbox" data-cfg-chk="collapsed" ${c.collapsed==='1'?'checked':''}><i></i></label>
+          </div>
+          <div class="app-sw-card">
+            <div class="app-sw-txt"><b>${L('Angka Sejajar','Tabular Numbers')}</b><small>${L('Lebar digit seragam di tabel & harga','Uniform digit widths in tables & prices')}</small></div>
+            <label class="tg"><input type="checkbox" data-cfg-chk="tabularNums" ${c.tabularNums==='1'?'checked':''}><i></i></label>
+          </div>
         </div>
-        <div style="display:flex;justify-content:flex-end;margin-top:10px">
+        <div class="app-preview-wrap" aria-label="${L('Pratinjau langsung tampilan','Live appearance preview')}">
+          <div class="app-preview-lbl">${L('Pratinjau Langsung','Live Preview')}</div>
+          <div class="app-preview-card">
+            <div class="app-preview-meta">
+              <b>${L('Paket Prewedding Studio','Studio Prewedding Package')}</b>
+              <small>${L('Contoh kartu dengan ukuran huruf, sudut, & bayangan aktif','Sample card reflecting active font size, radius & shadow')}</small>
+            </div>
+            <div class="app-preview-right">
+              <span class="app-preview-badge">Rp 2.500.000</span>
+              <span class="app-preview-chip">${L('Aktif','Active')}</span>
+            </div>
+          </div>
+        </div>
+        <div class="app-card-foot">
+          <small class="mu">${L('Perubahan diterapkan langsung & tersimpan otomatis secara lokal.','Changes apply live and save locally right away.')}</small>
           <button type="button" class="btn sm ghost" data-a="resetAppearance">${L('Reset Tampilan Default','Reset Default Appearance')}</button>
         </div>
       </div>

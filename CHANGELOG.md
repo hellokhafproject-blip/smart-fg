@@ -1,3 +1,47 @@
+## v6.1.13 (2026-12-27)
+### Photo Culling — Per-Burst Personal EAR Baseline & Filter Gaya Optik
+- **`sortir/js/worker-pool.js`**: Menambahkan **Per-Burst Personal Eye Baseline (`burstEarMedian` & `relativeEar`)** di dalam pengelompokan burst. Jika median bukaan mata subjek dalam satu burst memang sipit alami (`< 0.19`) dan frame saat ini masih `>= 78%` dari mediannya, status salah vonis `eyes_closed` otomatis diselamatkan (`eyeNaturalNarrow: true`).
+- **`sortir/js/studio-ui.js`**:
+  - `evaluateAiDecision()` menghormati `eyeNaturalNarrow` dan `burstEarMedian` saat filter dijalankan ulang real-time.
+  - `refreshStyleFilterDropdown()` & `applyFilter()` kini ikut menampilkan dan menyaring tag **`Bokeh / Shallow DOF`** serta **`Panning / Motion`** bersama seluruh tag pencahayaan v3 lainnya (`Strobist`, `Silhouette`, `High-Key`, `Chiaroscuro`, `Neon`, `Backlight`, `Moody`, `Direct Flash`).
+
+## v6.1.12 (2026-12-27)
+### Photo Culling — 1-Klik Auto-Adjust Sesi & Panduan Alur Kerja 4-Langkah
+- **`sortir/index.html` & `sortir/js/studio-ui.js`**:
+  - Menambahkan tombol **`Auto-Adjust Sesi` (`#btnAutoCalibrate`)** di panel sensitivitas AI: otomatis menyesuaikan `minSharp`, `minBright`, dan `maxBright` berdasarkan distribusi persentil foto sesi saat ini (`p32` ketajaman, `p12–p94` cahaya wajah non-*protected*) **dan** memadukannya dengan pilihan manual Pick/Reject (`>= 3` pilihan).
+  - Menambahkan **Workflow Strip 4-Langkah** (`1. Impor Folder` → `2. Auto-Adjust` → `3. Kurasi Cepat` → `4. Ekspor Hasil`) di `#emptyState` agar alur pemakaian Photo Culling langsung jelas tanpa membaca dokumentasi.
+  - Menambahkan catatan ringkas di panel sensitivitas dan memperjelas tooltip tombol `Kalibrasi` JSON sebagai laporan teknis opsional.
+  - Menyelaraskan nilai `PRESETS` (`loose: 150`, `standard: 360`, `strict: 680`).
+
+## v6.1.11 (2026-12-27)
+### Photo Culling v3 — Penalaran Fotografi Tingkat Lanjut & 10 Style Guards
+- **`sortir/js/culling-worker.js` (`ANALYSIS_VERSION = 3`)**:
+  - Menambahkan `estimateNoiseFloor()` + `computeSharpnessMetrics()` (Laplacian tahan-noise + Tenengrad + anisotropi arah `horizontal_motion`/`vertical_motion`) agar *grain* ISO tinggi tidak menipu skor ketajaman dan *panning/motion blur* artistik bisa dibedakan dari *camera shake*.
+  - Menambahkan `parseExifContext()` (`iso`, `exposureTime`, `fNumber`, `focalLength`, `flashFired`, `software`) untuk penalaran berbasis optik nyata.
+  - Menambahkan `getSkinCoreBox()` + `computeRegionPercentileStats()` (`p10`, `p50`, `p75`, `p90`, `dynamicRange`, `channelDominance`) agar hijab/rambut gelap dan bayangan dagu tidak mengacaukan penilaian *exposure* wajah.
+  - Menambahkan `computeBackgroundStats()` (`bgBrightness`, `bgSharpness`, `subjectBgSharpRatio`) untuk perlindungan **Bokeh / Shallow DOF**.
+  - Mengganti `rankScore` wajah utama dengan `computeSmartFaceRankScore()` (bobot seimbang ukuran relatif, posisi tengah, sudut frontal, dan ketajaman terbatas) sehingga tamu latar tidak lagi mencuri fokus subjek utama.
+  - Memperluas detektor gaya fotografi menjadi 10 pola nyata: **Low-Key / Strobist**, **Silhouette**, **High-Key / Studio**, **Chiaroscuro / Side Light**, **Neon / Stage Light**, **Rim Light / Backlight**, **Direct Flash**, **Moody / Matte**, **Bokeh / Shallow DOF**, dan **Panning / Motion**.
+- **`sortir/js/worker-pool.js`**: Menyelaraskan `rankScore` fallback main-thread dan menghormati flag `exposureProtected`, `bokehProtected`, serta `intentionalMotion`.
+- **`sortir/js/studio-ui.js`**: Memperbarui `evaluateAiDecision()` agar seluruh 10 style guards & metrik `skinP75`/`skinP50` aktif real-time beserta label badge kontekstual (`Lolos · Strobist`, `Lolos · Silhouette`, `Lolos · Bokeh`, `Lolos · Motion`, dll).
+- **Verifikasi**: 10/10 skenario fotografi nyata + pengujian buffer piksel (ISO-6400 noise floor, sharp edge, horizontal panning) lulus 100%.
+
+## v6.1.10 (2026-12-27)
+- **Settings Appearance > 3. Typography, Layout & Motion — Feature Upgrades (`index.html`, `js/app-views-tools.js`, `js/app-events.js`, `css/app.css`)**:
+  - **Preset 1-Klik (`applyLayoutPreset`)**: `Default`, `Compact Pro`, dan `Airy` langsung mengatur kombinasi `fz`, `rad`, `shadow`, `anim`, `dense`, `tdense`, `contentWidth`, dan `tabularNums`.
+  - **Content Width (`data-width`)**: Pilihan `Standard` atau `Wide` (`max-width: 1580px`) untuk monitor lebar.
+  - **Motion 3-Tingkat (`data-anim`)**: `Full (on)`, `Reduced (reduced)` (tanpa animasi geser/bounce berat, transisi `140ms`), dan `Off (none)`.
+  - **Tabular Numbers (`data-tabular="1"`)**: Toggle global `font-variant-numeric: tabular-nums` agar kolom angka Rupiah, margin, dan jam kerja sejajar lurus.
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.1.10`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.1.10`.
+
+## v6.1.9 (2026-12-27)
+- **Settings Appearance > 3. Typography, Layout & Motion Polish (`js/app-views-tools.js`, `css/app.css`)**: Mengubah 3 toggle (`Compact View`, `Compact Tables`, `Compact Sidebar`) menjadi mini-card terbungkus rapi lengkap dengan subteks 1 baris; menambahkan strip **Live Preview** yang langsung mengikuti perubahan `Font Size`, `Card Radius`, `Shadow`, dan `Compact View`; memperluas opsi **Card Radius** (`0px`, `8px`, `12px`, `16px`, `20px`) dan **Landing Page** (`+ Tasks`, `SOP & Antrean`, `Smart Assistant`); serta merapikan footer kartu dengan pembatas halus, catatan auto-save lokal, dan tombol `Reset Default Appearance`.
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.1.9`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.1.9`.
+
+## v6.1.8 (2026-12-25)
+- **Settings Data & Cloud Minor Spacing Fix (`css/app.css`)**: Menghapus `margin-top: auto` yang kolaps menjadi `0px` pada `.set-backup-card > .sl-archive-row` dan menggantinya dengan `margin-top: 14px` tegas sehingga blok `Archive to Google Sheets` memiliki jarak napas bersih di bawah tombol `Import JSON / Start Fresh / Reset`. Menambahkan `margin-bottom: 14px` pengaman di atas garis pembatas `App Installation (Mobile & Tablet)` pada kartu kanan (`Cloud Connectors`).
+- **Cache Bump**: Seluruh versi aktif, `sw.js` (`smartlog-offline-v6.1.8`), `Code.gs.txt`, `copyGasCode`, `README.md`, dan `ARCHITECTURE.md` disinkronkan ke `6.1.8`.
+
 ## v6.1.7 (2026-12-25)
 - **Client Portfolio Gallery — 2D Free Drag-and-Drop + FLIP (`js/app-views-tools.js`, `js/app-events.js`, `css/app.css`)**: Menambahkan pengurutan kartu portofolio bebas ke segala arah (**kiri, kanan, atas, bawah, diagonal**) di dalam batas `.pf-grid` menggunakan **Pointer Events** (`pointerdown`/`pointermove`/`pointerup` — mulus di mouse & sentuhan HP/tablet) dan **animasi FLIP GPU `translate3d`** (`260ms cubic-bezier(0.22, 1, 0.36, 1)`).
 - **Drag Handle Ergonomis & Keamanan Input**: Menggunakan ikon grip `⋮⋮` (`.pf-drag-handle`, `touch-action: none`) agar mengetik judul/caption, mengunggah cover, atau *scroll* halaman tidak pernah bentrok; kartu `New Slide` tetap terkunci di slot terakhir; perubahan urutan langsung tersimpan dan tersinkron ke *carousel* Portal Klien. Tombol `‹` / `›` tetap tersedia sebagai opsi cepat.
