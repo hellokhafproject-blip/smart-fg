@@ -659,7 +659,7 @@
                   try {
                     const incRes = await this.requestWithRetry(gasTarget, {
                       method: 'POST',
-                      body: JSON.stringify({ action: 'INCREMENTAL_PULL', since: 0, role: S.roleMode, ownerPin: S.ownerPin, appToken: S.cfg.appToken || '' })
+                      body: JSON.stringify({ action: 'INCREMENTAL_PULL', since: 0, role: S.roleMode, ownerPin: S.ownerPin, appToken: S.cfg.appToken || '', deviceId: getDeviceId(), deviceLabel: getDeviceLabel() })
                     }, 1, 22000, true);
                     const incJson = await incRes.json();
                     if (incJson && incJson.ok && incJson.changed) {
@@ -713,7 +713,7 @@
                 try {
                   const pullRes = await this.requestWithRetry(gasTarget, {
                     method: 'POST',
-                    body: JSON.stringify({ action: 'sync_pull_owner', role: S.roleMode, ownerPin: S.ownerPin, appToken: S.cfg.appToken || '' })
+                    body: JSON.stringify({ action: 'sync_pull_owner', role: S.roleMode, ownerPin: S.ownerPin, appToken: S.cfg.appToken || '', deviceId: getDeviceId(), deviceLabel: getDeviceLabel() })
                   }, 1, 22000, true);
                   const pullJson = await pullRes.json();
                   const srvState = pullJson && pullJson.state ? pullJson.state : pullJson;
@@ -725,7 +725,7 @@
                     delete cleanMerged.ownerPin; if (cleanMerged.cfg) delete cleanMerged.cfg.appToken;
                     const rePush = await this.requestWithRetry(gasTarget, {
                       method: 'POST',
-                      body: JSON.stringify({ action: 'sync_push', role: S.roleMode, ownerPin: S.ownerPin, appToken: S.cfg.appToken || '', forceOverwrite: true, ts: Date.now(), state: cleanMerged })
+                      body: JSON.stringify({ action: 'sync_push', role: S.roleMode, ownerPin: S.ownerPin, appToken: S.cfg.appToken || '', deviceId: getDeviceId(), deviceLabel: getDeviceLabel(), forceOverwrite: true, ts: Date.now(), state: cleanMerged })
                     }, 1, 22000, true);
                     const rpJson = await rePush.json();
                     if (rpJson && rpJson.ok) {
@@ -875,7 +875,7 @@
       return true;
     };
 
-    const REQUIRED_BACKEND_VERSION = '6.2.3';
+    const REQUIRED_BACKEND_VERSION = '6.2.4';
     const cmpVer = (a, b) => {
       const pa = String(a || '').split('.').map(n => parseInt(n, 10) || 0);
       const pb = String(b || '').split('.').map(n => parseInt(n, 10) || 0);
@@ -1032,7 +1032,31 @@
     });
 
     setInterval(pollCloudIfChanged, 15000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') triggerAutoPull(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        triggerAutoPull();
+        try {
+          const S = ctx.S;
+          const gasTarget = S && S.cfg && Validate.gasUrl(S.cfg.gasUrl);
+          const now = Date.now();
+          if (ctx.V === 'settings' && ctx.SET_TAB === 'data' && gasTarget && navigator.onLine !== false && S.roleMode === 'owner' && !global.__slActiveSessionsLoading && (now - Number(global.__slLastSessionsFetchAt || 0)) >= 20000) {
+            global.__slActiveSessionsLoading = true;
+            global.__slLastSessionsFetchAt = now;
+            const _ac = new AbortController(), _tm = setTimeout(() => _ac.abort(), 12000);
+            fetch(gasTarget, {
+              method: 'POST', signal: _ac.signal,
+              body: JSON.stringify({ action: 'LIST_SESSIONS', role: S.roleMode, ownerPin: S.ownerPin, appToken: (S.cfg && S.cfg.appToken) || '' })
+            }).then(r => r.json()).then(j => {
+              if (j && j.ok) { global.__slActiveSessions = Array.isArray(j.sessions) ? j.sessions : []; global.__slActiveSessionsError = ''; }
+            }).catch(() => {}).finally(() => {
+              clearTimeout(_tm);
+              global.__slActiveSessionsLoading = false;
+              if (ctx.V === 'settings' && ctx.SET_TAB === 'data' && typeof render === 'function') render();
+            });
+          }
+        } catch (_) {}
+      }
+    });
     global.addEventListener('focus', triggerAutoPull);
     global.addEventListener('online', () => {
       ctx.CONN_STATE = 'online';

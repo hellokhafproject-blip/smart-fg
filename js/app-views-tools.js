@@ -214,7 +214,7 @@ function renderInvoice() {
         <div class="g3"><label>No. Invoice<input id="inv_no" value="${esc(INV.no)}" placeholder="Contoh: KP-041226"></label><label>${L('Tanggal','Date')}<input id="inv_date" type="date" value="${esc(INV.date)}"></label><label>${L('Jatuh Tempo','Due Date')}<input id="inv_due" type="date" value="${esc(INV.due)}"></label></div>
         <div class="g3"><label>${L('Nama Klien','Client Name')}<input id="inv_cn" value="${esc(INV.clientName)}" placeholder="Contoh: Budi & Sari"></label><label>${L('No. WA Klien','Client WA')}<input id="inv_cwa" value="${esc(INV.clientWa)}" placeholder="0812-3456-7890"></label><label>${L('IG Klien','Client IG')}<input id="inv_cig" value="${esc(INV.clientIg)}" placeholder="@budisari"></label></div>
         <label>${L('Alamat Klien','Client Address')}<input id="inv_caddr" value="${esc(INV.clientAddr||'')}" placeholder="Contoh: Jl. Pemuda No. 45, Kab. Kudus"></label>
-        ${INV.items.map((it,i)=>`<div class="g3" style="margin-bottom:8px;align-items:center"><input value="${esc(it.desc)}" data-invi="${i}:desc" placeholder="Contoh: Paket Foto Lamaran" style="margin:0"><input type="number" min="1" value="${it.qty}" data-invi="${i}:qty" style="margin:0"><div style="display:flex;gap:6px"><input class="rp-inp" type="text" inputmode="numeric" value="${fmtNum(it.rate)}" data-invi="${i}:rate" placeholder="1.500.000" style="margin:0"><button type="button" class="ib" style="width:44px;height:44px" data-a="delInvItem" data-v="${i}">${ic('trash',14)}</button></div></div>`).join('')}
+        ${INV.items.map((it,i)=>`<div class="g3" style="margin-bottom:8px;align-items:center"><input value="${esc(it.desc)}" data-invi="${i}:desc" placeholder="Contoh: Paket Foto Lamaran" style="margin:0"><input type="number" min="1" value="${it.qty}" data-invi="${i}:qty" style="margin:0"><div style="display:flex;gap:6px"><input class="rp-inp" type="text" inputmode="numeric" value="${fmtNum(it.rate)}" data-invi="${i}:rate" placeholder="1.500.000" style="margin:0"><button type="button" class="ib" style="width:44px;height:44px" data-a="delInvItem" data-v="${i}" aria-label="${L('Hapus Item Tagihan','Delete Invoice Item')}" title="${L('Hapus Item Tagihan','Delete Invoice Item')}">${ic('trash',14)}</button></div></div>`).join('')}
         <button type="button" class="btn sm ghost" data-a="addInvItem">${ic('plus',14)} ${L('Tambah Item','Add Item')}</button>
         <details class="adv" style="margin-top:10px" ${window.innerWidth>=768?'open':''}><summary>${L('Diskon, DP & Catatan Footer (Opsional)','Discount, DP & Footer Note (Optional)')}</summary>
         <div class="g2" style="margin-top:6px"><label>${L('Diskon (Rp)','Discount (Rp)')}<input id="inv_disc" class="rp-inp" type="text" inputmode="numeric" value="${fmtNum(INV.discount||0)}"></label><label>${L('DP Sudah Dibayar (Rp)','DP Paid (Rp)')}<input id="inv_dp" class="rp-inp" type="text" inputmode="numeric" value="${fmtNum(INV.dp||0)}"></label></div>
@@ -225,7 +225,7 @@ function renderInvoice() {
           <button type="button" class="btn sm ghost" data-a="exportInvPdf">${ic('file',15)} ${L('Ekspor PDF','Export PDF')}</button>
           ${isGuest()?'':`<button type="button" class="btn sm ghost" data-a="saveInvArchive">${L('Simpan ke Arsip','Save Archive')}</button><button type="button" class="btn sm ghost" data-a="newInv">${L('Invoice Baru','New Invoice')}</button>`}
         </div>
-        ${isGuest()?'':`<div style="margin-top:16px;border-top:1px solid var(--ln);padding-top:12px"><h4 style="margin:0 0 8px;font-size:13.5px">${L('Arsip Invoice','Invoice Archive')} (${(S.invoices||[]).length})</h4><ul>${(S.invoices||[]).slice(0,12).map((ai,idx)=>`<li class="row clickable" data-a="loadInvArchive" data-v="${idx}"><div class="rb"><b>${esc(ai.no)} · ${esc(ai.clientName||'-')}</b><small>${esc(ai.date)} · ${rp(ai.total||0)}</small></div><button type="button" class="btn sm ghost" data-a="loadInvArchive" data-v="${idx}">${L('Buka','Open')}</button><button type="button" class="ib" style="width:30px;height:30px" data-a="delInvArchive" data-v="${idx}">${ic('trash',13)}</button></li>`).join('')||`<li class="mu">${L('Belum ada arsip invoice.','No archived invoices yet.')}</li>`}</ul></div>`}
+        ${isGuest()?'':`<div style="margin-top:16px;border-top:1px solid var(--ln);padding-top:12px"><h4 style="margin:0 0 8px;font-size:13.5px">${L('Arsip Invoice','Invoice Archive')} (${(S.invoices||[]).length})</h4><ul>${(S.invoices||[]).slice(0,12).map((ai,idx)=>`<li class="row clickable" data-a="loadInvArchive" data-v="${idx}"><div class="rb"><b>${esc(ai.no)} · ${esc(ai.clientName||'-')}</b><small>${esc(ai.date)} · ${rp(ai.total||0)}</small></div><button type="button" class="btn sm ghost" data-a="loadInvArchive" data-v="${idx}">${L('Buka','Open')}</button><button type="button" class="ib" style="width:30px;height:30px" data-a="delInvArchive" data-v="${idx}" aria-label="${L('Hapus Arsip Invoice','Delete Invoice Archive')}" title="${L('Hapus Arsip Invoice','Delete Invoice Archive')}">${ic('trash',13)}</button></li>`).join('')||`<li class="mu">${L('Belum ada arsip invoice.','No archived invoices yet.')}</li>`}</ul></div>`}
       </div>
       <div id="invPreviewWrap">${buildInvPreviewHtml()}</div>
     </div>`;
@@ -801,7 +801,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.2.3 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.2.3 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.2.4 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.2.4 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -930,7 +930,7 @@ function renderAssistant() {
                   <div class="ai-pulse-row"><span>${L('Tugas Terbuka','Open Tasks')}</span><b>${openTasks}</b></div>
                 </div>
                 <div class="ai-jump-grid">
-                  <button type="button" class="ai-jump-btn" data-a="go" data-v="invoice">${ic('doc',13)} ${L('Invoice','Invoice')}</button>
+                  <button type="button" class="ai-jump-btn" data-a="go" data-v="inv">${ic('doc',13)} ${L('Invoice','Invoice')}</button>
                   <button type="button" class="ai-jump-btn" data-a="go" data-v="schedule">${ic('cal',13)} ${L('Jadwal','Schedule')}</button>
                   <button type="button" class="ai-jump-btn" data-a="go" data-v="tasks">${ic('chk',13)} ${L('Tugas','Tasks')}</button>
                   <button type="button" class="ai-jump-btn" data-a="go" data-v="summary">${ic('chart',13)} ${L('Laporan','Reports')}</button>
@@ -1080,7 +1080,7 @@ function renderSummary() {
             <h3 style="margin:0">${L('Proyeksi Cashflow 12 Bulan (Peak vs Low Season) &amp; BEP','12-Month Cashflow Projection (Peak vs Low Season) &amp; BEP')}</h3>
             <small class="mu">${L('Target Impas Bulanan (BEP) = Overhead Tetap Bulanan + Penyusutan Alat Bulanan','Monthly Break-Even (BEP) = Monthly Overhead + Monthly Gear Depreciation')}</small>
           </div>
-          <button type="button" class="btn sm" data-a="askLowSeasonPromo" data-v="${esc(promoPayload)}" data-bep="${Math.round(bepMo)}">${ic('spark',14)} ${L('Buat Promo Low Season di Smart Assistant','Create Low Season Promo in Smart Assistant')}</button>
+          <button type="button" class="btn sm" data-a="askLowSeasonPromo" data-v="${esc(promoPayload)}" data-bep="${Math.round(bepMo)}">${ic('sparkles',14)} ${L('Buat Promo AI','Create AI Promo')}</button>
         </div>
         <div class="mini-3" style="margin-bottom:12px">
           <div class="mini-box"><small>${L('Target BEP / Bln','Monthly BEP')}</small><b>${rp(bepMo, true)}</b><div class="mu" style="font-size:10px">${L('Overhead','Overhead')}: ${rp(ohOnly, true)} · ${L('Susut','Depr')}: ${rp(deprMo, true)}</div></div>
@@ -1903,7 +1903,7 @@ function renderSettings() {
           <label>${L('Sub-Judul Launch Screen','Launch Screen Subtitle')}<input data-brand="subtitle" value="${esc(b.subtitle||'by KHAF PROJECT')}" placeholder="by KHAF PROJECT"></label>
         </div>
         <div class="mob-btn-2 brand-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-          <button type="button" class="btn sm" data-a="downloadPwaIcons">${ic('dl',14)} ${L('Unduh Ikon APK/PWA (512px & 192px)','Download APK/PWA Icons (512px & 192px)')}</button>
+          <button type="button" class="btn sm" data-a="downloadPwaIcons">${ic('dl',14)} ${L('Unduh Ikon PWA','Download PWA Icons')}</button>
           <button type="button" class="btn sm ghost" data-a="resetBrandIdentity">${L('Reset ke Default','Reset to Default')}</button>
         </div>
 </div>`; })()}`;
@@ -2033,11 +2033,12 @@ function renderSettings() {
             </li>`;
           }).join('')}</ul>`;
         })()}
+        <p class="mu" style="margin:10px 0 0;font-size:11.5px;line-height:1.4">${L('Hanya perangkat yang sudah terhubung Cloud (pair URL/Token) yang tercatat di sini.','Only devices linked to Cloud (pair URL/Token) are listed here.')}</p>
       </div>` : ''}
       <div class="card set-ai-card" style="margin:14px 0 0">
         <div class="set-ai-head">
           <h3 style="margin:0">${L('Konfigurasi Gemini AI (Tersinkron ke Backend)','Gemini AI Config (Synced to Backend)')}</h3>
-          <button type="button" class="btn sm" data-a="saveAiConfig">${L('Simpan Konfigurasi AI ke Backend','Save AI Config to Backend')}</button>
+          <button type="button" class="btn sm" data-a="saveAiConfig">${L('Simpan ke Cloud','Save to Cloud')}</button>
         </div>
           <label>Gemini API Key
             <div class="pin-wrap" style="width:100%;margin-top:4px">
@@ -2166,6 +2167,7 @@ function renderSettings() {
     if (_gasAuto) {
       window.__slActiveSessionsAttempted = true;
       window.__slActiveSessionsLoading = true;
+      window.__slLastSessionsFetchAt = Date.now();
       window.__slActiveSessionsError = '';
       setTimeout(() => {
         const _ac = new AbortController(), _tm = setTimeout(() => _ac.abort(), 12000);
@@ -2255,7 +2257,7 @@ function showRoleModal() {
   const m = $('#pinModal'); if (!m) return; m.hidden = false;
   m.innerHTML = `<div class="modal-card"><h3 style="margin:0 0 8px">${L('Pilih Mode Akses (RBAC)','Select Access Mode (RBAC)')}</h3><p class="mu" style="font-size:12.5px;margin:0 0 12px">${L('Simulasikan tampilan Client/Kru atau kembali ke Mode Owner. Cache tampilan dibersihkan otomatis saat berpindah mode.','Preview Client/Crew view or return to Owner Mode. UI state is cleared on switch.')}</p><div style="display:flex;flex-direction:column;gap:8px">
     <button type="button" class="btn sm ${S.roleMode==='owner'?'':'ghost'}" data-a="switchRole" data-v="owner">${ic('eye',15)} ${L('Mode Owner (Akses Penuh)','Owner Mode (Full Access)')}</button>
-    <button type="button" class="btn sm ${isClient()?'':'ghost'}" style="border-color:var(--bl);color:var(--bl)" data-a="switchRole" data-v="client">${ic('tag',15)} ${L('Lihat sebagai Client (Katalog & Invoice)','Preview as Client (Catalog & Invoice)')}</button>
+    <button type="button" class="btn sm ${isClient()?'':'ghost'}" style="border-color:var(--bl);color:var(--bl)" data-a="switchRole" data-v="client">${ic('tag',15)} ${L('Pratinjau Klien','Client Preview')}</button>
   </div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn sm ghost" data-a="closePin">${L('Tutup','Close')}</button></div></div>`;
 }
 try { ctx.PIN_LOCK_UNTIL = Number(sessionStorage.getItem('sl_pin_lock_until') || '0') || 0; } catch (_) {}

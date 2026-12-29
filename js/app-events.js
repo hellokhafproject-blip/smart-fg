@@ -1090,7 +1090,7 @@ ${tag}` : tag;
     } catch(err) { pushStack(L('JSON Tidak Valid','Invalid JSON'), err.message, 'er'); }
   }
   else if (a === 'clearSamples') { showConfirm(L('Kosongkan Job, Log & Jadwal?','Clear Jobs, Logs & Schedule?'), L('Pengaturan, Katalog, Alat, dan URL Cloud tetap aman tersimpan.','Settings, Catalogs, Gear, and Cloud URL will stay intact.'), ()=>{ ctx.S.seeded=true; ctx.S._clearedAt=Date.now(); ctx.S.jobs=[]; ctx.S.logs=[]; ctx.S.bookings=[]; ctx.S.tasks=[]; ctx.S.trash=[]; ctx.S.notifs=[]; ctx.INV=defaultInv(); save('clear_samples'); render(); pushStack(L('Siap Mulai dari Nol','Cleared for Fresh Start'),'','ok'); }); }
-  else if (a === 'resetAll') { showConfirm(L('Reset Semua Data ke Bawaan?','Reset All Data to Default?'), L('Seluruh Job, Katalog, Alat, dan Pengaturan lokal akan dikembalikan ke data awal.','All local Jobs, Catalogs, Gear, and Settings will be reset to factory defaults.'), ()=>{ const _g=ctx.S.cfg.gasUrl,_t=ctx.S.cfg.appToken,_p=ctx.S.ownerPin,_ph=ctx.S.ownerPinHash; ctx.S=defaultState(); if(_g)ctx.S.cfg.gasUrl=_g; if(_t)ctx.S.cfg.appToken=_t; if(_p)ctx.S.ownerPin=_p; if(_ph)ctx.S.ownerPinHash=_ph; ctx.S._clearedAt=Date.now(); seedInitialData(); save('reset_all'); render(); pushStack(L('Data Direset ke Awal','Data Reset to Defaults'),'','ok'); }); }
+  else if (a === 'resetAll') { showConfirm(L('Reset Semua Data ke Bawaan?','Reset All Data to Default?'), L('Seluruh Job, Katalog, Alat, dan Pengaturan lokal akan dikembalikan ke data awal.','All local Jobs, Catalogs, Gear, and Settings will be reset to factory defaults.'), ()=>{ const _g=ctx.S.cfg.gasUrl,_t=ctx.S.cfg.appToken,_p=ctx.S.ownerPin,_ph=ctx.S.ownerPinHash; ctx.S=defaultState(); if(_g)ctx.S.cfg.gasUrl=_g; if(_t)ctx.S.cfg.appToken=_t; if(_p)ctx.S.ownerPin=_p; if(_ph)ctx.S.ownerPinHash=_ph; ctx.S.seeded=true; ctx.S._clearedAt=Date.now(); save('reset_all'); render(); pushStack(L('Data Direset ke Awal','Data Reset to Defaults'),'','ok'); }); }
   else if (a === 'refreshIdbQuota') {
     if (window.SmartLogStorageMeter && typeof window.SmartLogStorageMeter.renderIntoDom === 'function') {
       const b = document.getElementById('idbQuotaBody');
@@ -1321,6 +1321,7 @@ ${tag}` : tag;
     if (window.__slActiveSessionsLoading) return;
     window.__slActiveSessionsLoading = true;
     window.__slActiveSessionsAttempted = true;
+    window.__slLastSessionsFetchAt = Date.now();
     window.__slActiveSessionsError = '';
     setBtnBusy(btn, true, L('Memuat...','Loading...'));
     const _acS = new AbortController(), _tmS = setTimeout(() => _acS.abort(), 12000);

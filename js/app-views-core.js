@@ -244,7 +244,7 @@ function renderTop() {
       ${gMode?'':`<div class="top-status is-idle" id="topStatus" data-a="toggleIsland" role="button" tabindex="0" aria-expanded="false"><span class="save-pill" id="saveBadge">● ${L('Tersimpan','Saved')}</span><span class="conn-pill online" id="connBadge">● ${L('Terhubung','Connected')}</span></div>`}
       <div class="top-ctrl-row"><button type="button" class="ib mob-srch-btn" data-a="openSearchModal" aria-label="${L('Cari Cepat','Quick Search')}" title="${L('Cari Cepat','Quick Search')}">${ic('search',18)}</button><div class="srch-wrap"><label class="srch" style="margin:0">${ic('search',16)}<input id="topSearch" autocomplete="off" placeholder="${(typeof window!=='undefined'&&window.innerWidth<=420)?L('Cari...','Search...'):L('Cari cepat...','Quick search...')}" value="${esc(LOG_FILTER.q)}"></label><div id="globalSearchPop" class="srch-pop" hidden></div></div>
       ${!gMode?`<button type="button" class="ib ${(typeof CloudAdapter!=='undefined'&&CloudAdapter.busy)||CONN_STATE==='syncing'||Date.now()<QUICK_SYNC_SPIN_UNTIL?'is-syncing':''}" data-a="quickSync" title="${L('Sinkronkan Data Cloud','Sync Cloud Data')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>`:""}${!gMode?`<button type="button" class="ib privacy-btn ${S.privacyMode?'is-active':''}" data-a="togglePrivacy" aria-label="${L('Mode Privasi Keuangan','Financial Privacy Mode')}" aria-pressed="${S.privacyMode?'true':'false'}" title="${S.privacyMode?L('Tampilkan Nominal (Privasi Aktif)','Show Figures (Privacy On)'):L('Sembunyikan Nominal (Mode Privasi)','Hide Figures (Privacy Mode)')}">${ic(S.privacyMode?'eyeOff':'eye',18)}</button>`:''}<button type="button" class="ib lang-btn" data-a="toggleLang">${S.lang.toUpperCase()}</button>
-      <button type="button" class="ib" data-a="toggleTheme">${ic(document.documentElement.dataset.theme==='dark'?'sun':'moon',18)}</button>
+      <button type="button" class="ib" data-a="toggleTheme" aria-label="${L('Ganti Tema Terang/Gelap','Toggle Light/Dark Theme')}" title="${L('Ganti Tema Terang/Gelap','Toggle Light/Dark Theme')}">${ic(document.documentElement.dataset.theme==='dark'?'sun':'moon',18)}</button>
       <button type="button" class="ib" data-a="go" data-v="notif">${ic('bell',18)}${alertsCount?`<span class="dot">${alertsCount}</span>`:''}</button></div>
     </div>`;
   syncMobileIslandState();
@@ -858,7 +858,7 @@ function renderSopAdminPanel(compact = false) {
           </div>
         </label>` : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          ${s.waktu_link_diserahkan && (!s.waktu_edit_diunggah || s.revisi_paused) ? `<button type="button" class="btn sm" data-a="sopConfirmEdit" data-v="${esc(b.id)}">${s.revisi_paused ? L('Konfirmasi Revisi Selesai','Confirm Revision Uploaded') : L('Konfirmasi Hasil Edit Diunggah','Confirm Edited Uploaded')}</button>` : ''}
+          ${s.waktu_link_diserahkan && (!s.waktu_edit_diunggah || s.revisi_paused) ? `<button type="button" class="btn sm" data-a="sopConfirmEdit" data-v="${esc(b.id)}">${L('Konfirmasi Edit','Confirm Edit')}</button>` : ''}
           ${st.isDormant ? `<button type="button" class="btn sm ghost" data-a="sopReactivate" data-v="${esc(b.id)}">${L('Reaktivasi Klien','Reactivate')}</button>` : ''}
           ${s.waktu_edit_diunggah && !st.finalMs && !s.revisi_paused ? `<button type="button" class="btn sm ghost" data-a="sopConfirmFinal" data-v="${esc(b.id)}">${L('Finalisasi Manual','Mark Final')}</button>` : ''}
           ${(s.pilihan_foto.length || s.pilihan_addon_foto.length) ? `<button type="button" class="btn sm ghost" data-a="sopCopyPhotos" data-v="${esc(b.id)}">${L('Salin List Foto','Copy Photo List')} (${s.pilihan_foto.length + s.pilihan_addon_foto.length})</button>
@@ -1033,7 +1033,7 @@ function renderHome() {
                 <span><b>${L('Terpilih','Selected')}:</b> ${pkgCnt} / ${sopSt.maxQ} ${L('Foto Paket','Package Photos')}</span>
                 <span class="bdg ${addonCnt>0?'s-wn':'s-mu'}"><b>Add-On:</b> +${addonCnt} ${L('Foto','Photos')}${addonCnt>0 ? ` (${rp(addonTotal)})` : ''}</span>
               </div>
-              <button type="button" id="cpkSubmitBtn" class="btn sm" data-a="sopClientSubmitPicker" data-v="${esc(actBk.id)}" ${canSubmitPicker?'':'disabled'}>${L('Kunci & Kirim Pilihan ke Studio','Lock & Submit Selection to Studio')}</button>
+              <button type="button" id="cpkSubmitBtn" class="btn sm" data-a="sopClientSubmitPicker" data-v="${esc(actBk.id)}" ${canSubmitPicker?'':'disabled'}>${L('Kirim Pilihan','Submit Selection')}</button>
             </div>
             <details style="margin-top:4px;font-size:12px">
               <summary class="mu" style="cursor:pointer">${L('Atau tempel daftar nama file secara manual','Or paste photo filenames manually')}</summary>
@@ -1079,7 +1079,7 @@ function renderHome() {
       dlBlock = `<div style="margin-top:8px"><span class="bdg ${sopSt.badgeCls}" style="font-size:11px">${esc(sopSt.badgeText)}</span></div>${printBadge}${driveBtn}`;
       var sopWorkspaceCard = sopInteractive ? `<section id="clientSopCard" class="cl-card" style="margin-bottom:20px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0;font-size:16px">${L('Aksi & Progres Proyek Anda','Your Project Actions & Progress')}</h3><span class="bdg ${sopSt.badgeCls}">${esc(sopSt.badgeText)}</span></div>${sopInteractive}</section>` : '';
     } else if (dlUrl) {
-      dlBlock = `<button type="button" class="btn sm" style="margin-top:10px;width:100%;user-select:none" data-a="openClientDrive" data-v="${esc(actBk?actBk.id:'')}" oncontextmenu="return false">${ic('dl',14)} ${L('Unduh Hasil Akhir (Google Drive)','Download Final Files')}</button>`;
+      dlBlock = `<button type="button" class="btn sm" style="margin-top:10px;width:100%;user-select:none" data-a="openClientDrive" data-v="${esc(actBk?actBk.id:'')}" oncontextmenu="return false">${ic('dl',14)} ${L('Unduh Hasil','Download Files')}</button>`;
     } else {
       dlBlock = `<div class="pv" style="margin:10px 0 0;font-size:12.5px">⏳ ${L('Menunggu Admin melampirkan link Google Drive utama.','Waiting for Admin to attach the primary Google Drive link.')}</div>`;
     }
@@ -1297,7 +1297,7 @@ function renderCatalog() {
                 <div class="pkg-price">${rp(pub)} <small>/ ${L('paket','pkg')}</small></div>
               </div>
               <h3 style="margin:0 0 4px;font-size:16px">${esc(svc.name)}</h3>
-              <button type="button" class="btn sm ${isFeat?'':'dark'}" style="width:100%;border-radius:99px;margin:10px 0 4px" data-a="${owner?'useCatalogInInv':'bookPackageWa'}" data-v="${esc(svc.name)}:${pub}">${owner ? L('Pilih Paket → Buat Invoice','Select → Create Invoice') : L('Booking / Tanya Paket (WhatsApp)','Book / Ask Package (WhatsApp)')}</button>
+              <button type="button" class="btn sm ${isFeat?'':'dark'}" style="width:100%;border-radius:99px;margin:10px 0 4px" data-a="${owner?'useCatalogInInv':'bookPackageWa'}" data-v="${esc(svc.name)}:${pub}">${owner ? L('Buat Invoice','Create Invoice') : L('Tanya via WA','Ask on WA')}</button>
               <ul class="pkg-list">${feats.map(ft=>`<li>${ic('check',15)}<span>${esc(ft)}</span></li>`).join('')}</ul>
             </div>
             ${owner ? `

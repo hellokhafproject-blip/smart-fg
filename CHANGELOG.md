@@ -1,3 +1,17 @@
+## v6.2.4 — Perangkat Baru 100% Kosong, Audit Ikon/Tombol & Penyempurnaan Active Devices (2026-12-29)
+- **Hapus Auto-Seed Perangkat Baru & Reset (`index.html`, `js/app-events.js`)**:
+  - Mematikan pemanggilan otomatis `seedInitialData()` saat boot (diganti `S.seeded = true;`) agar perangkat baru selalu mulai 100% kosong (`Rp 0`, `0 Job`, `0 tugas`), baik dengan maupun tanpa `?gas=`.
+  - Menghapus `seedInitialData()` dari aksi `resetAll` (`js/app-events.js`) sambil tetap mempertahankan definisi fungsi `seedInitialData()` untuk kebutuhan demo manual.
+- **Audit Button, Ikon SVG & Rute (`index.html`, `js/app-views-core.js`, `js/app-views-tools.js`)**:
+  - Menambahkan 5 ikon SVG yang hilang ke `const IC` (`sync`, `send`, `img`, `doc`, `chk`) dengan stroke/viewBox `24×24` konsisten.
+  - Mengganti `ic('spark'` → `ic('sparkles'` pada tombol promo low season (`js/app-views-tools.js`) dan memperbaiki rute tombol jump Invoice `data-v="invoice"` → `data-v="inv"`.
+  - Menambahkan `aria-label` dan `title` (`L()`) pada tombol icon-only `toggleTheme`, `delInvItem`, dan `delInvArchive`.
+  - Meringkas 8 label tombol panjang agar rapi 1 baris di layar HP 360px (`sopConfirmEdit`, `sopClientSubmitPicker`, `openClientDrive`, `bookPackageWa`/`useCatalogInInv`, `askLowSeasonPromo`, `downloadPwaIcons`, `saveAiConfig`, `switchRole`).
+- **Pelacakan & Auto-Refresh Active Devices (`js/app-sync.js`, `js/app-views-tools.js`, `js/app-events.js`)**:
+  - Menambahkan `deviceId: getDeviceId(), deviceLabel: getDeviceLabel()` pada body `INCREMENTAL_PULL`, `sync_pull_owner`, dan `sync_push` retry agar setiap perangkat terpair langsung tercatat di `Active_Sessions`.
+  - Menambahkan auto-refresh senyap daftar sesi saat `visibilitychange` (tab kembali fokus) ketika berada di **Settings → Data & Cloud** (online & `gasUrl` terisi, cooldown min. 20 detik).
+  - Menambahkan catatan 1 baris di bawah daftar sesi: *"Hanya perangkat yang sudah terhubung Cloud (pair URL/Token) yang tercatat di sini."*
+
 ## v6.2.3 — Perbaikan Bug Active Devices, Redesign Visibilitas Menu & Audit Help Center (2026-12-29)
 - **Fix Fatal `Active Devices` Backend & Frontend (`copyGasCode` / `Code.gs`, `index.html`, `js/app-events.js`, `js/app-views-tools.js`)**:
   - Memindahkan blok `touchActiveSession_` + pengecekan `SESSION_REVOKED` dari `handlePublicPortal_()` ke dalam `doPost()` tepat setelah validasi `ownerActions` / `verifyOwner()` untuk aksi `['sync_pull_owner', 'sync_push', 'DELTA_PUSH', 'INCREMENTAL_PULL']`, sehingga `handlePublicPortal_()` bebas dari variabel `action`/`payload`/`role`.
