@@ -1074,7 +1074,7 @@
   }
 
   global.SmartLogReferenceCloner = {
-    version: '6.2.2',
+    version: '6.2.3',
     analyzeReferenceFile,
     analyzeImageData,
     analyzeBatch,

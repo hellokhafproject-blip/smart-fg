@@ -1,3 +1,17 @@
+## v6.2.3 — Perbaikan Bug Active Devices, Redesign Visibilitas Menu & Audit Help Center (2026-12-29)
+- **Fix Fatal `Active Devices` Backend & Frontend (`copyGasCode` / `Code.gs`, `index.html`, `js/app-events.js`, `js/app-views-tools.js`)**:
+  - Memindahkan blok `touchActiveSession_` + pengecekan `SESSION_REVOKED` dari `handlePublicPortal_()` ke dalam `doPost()` tepat setelah validasi `ownerActions` / `verifyOwner()` untuk aksi `['sync_pull_owner', 'sync_push', 'DELTA_PUSH', 'INCREMENTAL_PULL']`, sehingga `handlePublicPortal_()` bebas dari variabel `action`/`payload`/`role`.
+  - Mengekspos `getDeviceId` lewat `ctx` ke `app-views-tools.js` dan mengganti `syncApi.getDeviceId()` di `app-views-tools.js` & `revokeOtherSessions` (`js/app-events.js`) agar badge `Perangkat Ini` tampil akurat dan perangkat sendiri tidak dapat mencabut dirinya sendiri.
+  - Menambahkan loading state `setBtnBusy()` dan konfirmasi `showConfirm()` pada `refreshSessions`, `revokeSession`, dan `revokeOtherSessions`.
+  - Menambahkan auto-fetch sesi 1x saat membuka **Settings → Data & Cloud** jika `window.__slActiveSessions` belum pernah dimuat (tetap menyediakan tombol **Muat / Segarkan** manual, tanpa polling berkala).
+- **Redesign Feature & Menu Visibility (Owner Only) (`js/app-views-tools.js`, `css/app.css`)**:
+  - Mempertahankan seluruh 11 flag `show*` agar kompatibel dengan state tersimpan.
+  - Mengelompokkan ke 3 grup rapi (**Bisnis Inti**, **Operasional & Jadwal**, **Analitik, AI & Sistem**) lengkap dengan ikon kecil, deskripsi 1 baris, badge counter `X/11 Aktif`, serta kartu toggle responsif (1 kolom HP, 2 kolom tablet/desktop tanpa item yatim janggal).
+- **Audit & Perbaikan Help Center (`js/app-views-tools.js`, `css/app.css`)**:
+  - Memperbaiki checkbox raksasa pada **Checklist Onboarding Studio Baru** dengan class khusus `.help-onboard-chk` (`18×18px`, `flex: 0 0 18px`, `accent-color: var(--ac)`) dan `align-items: center` agar teks rata kiri rapi.
+  - Memperbaiki rute tombol **Buka** langkah #3 (`log` → `catat`) dan langkah #4 (`invoice` → `inv`).
+  - Menambahkan progress bar tipis (`.help-onboard-progress`) di bawah header checklist dan merapikan padding/wrapping tombol di layar HP 360px maupun desktop.
+
 ## v6.2.2 — Prioritas 2: Manajemen Sesi Perangkat Owner (`Active_Sessions` + Remote Kick) (2026-12-29)
 - **Tabel `Active_Sessions` & Pencabutan Sesi Server-Side (`Code.gs.txt`)**: Mencatat `device_id`, `device_label`, waktu aktif terakhir, dan status (`ACTIVE` / `REVOKED`) setiap kali perangkat Owner melakukan sinkronisasi. Menambahkan endpoint `LIST_SESSIONS`, `REVOKE_SESSION`, dan `REVOKE_OTHER_SESSIONS`.
 - **UI Perangkat Aktif (`js/app-views-tools.js`, `js/app-events.js`)**: Menambahkan kartu **Perangkat Aktif (Sesi Owner)** di **Settings → Data & Cloud** dengan badge `Perangkat Ini`, tombol **Muat / Segarkan**, **Cabut** per perangkat, dan **Keluar dari Perangkat Lain** (tanpa polling tambahan).

@@ -2586,3 +2586,50 @@ html[data-anim="reduced"] *::after { transition-duration: 140ms !important; }
   .top { gap: 8px; padding-left: 12px; padding-right: 12px; }
   .btn.sm { min-height: 38px; }
 }
+
+/* === v6.2.3 Feature & Menu Visibility (Grouped Responsive Cards) === */
+.mv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.mv-head-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.mv-groups { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.mv-group-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid color-mix(in srgb, var(--ln) 75%, transparent); }
+.mv-group-title { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mu); }
+.mv-group-cnt { font-size: 11px; font-weight: 600; color: var(--mu); font-variant-numeric: tabular-nums; }
+.mv-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.mv-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--ln); border-radius: 12px; background: var(--p2); transition: border-color .16s ease, opacity .16s ease; min-width: 0; }
+.mv-card:hover { border-color: color-mix(in srgb, var(--tx) 20%, var(--ln)); }
+.mv-card.is-off { opacity: .68; }
+.mv-card-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
+.mv-ico { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--ac) 12%, transparent); color: var(--ac); border: 1px solid color-mix(in srgb, var(--ac) 20%, transparent); }
+.mv-card.is-off .mv-ico { background: color-mix(in srgb, var(--tx) 6%, transparent); color: var(--mu); border-color: var(--ln); }
+.mv-txt { min-width: 0; flex: 1 1 auto; }
+.mv-txt b { display: block; font-size: 13px; color: var(--tx); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mv-txt small { display: block; font-size: 11.5px; color: var(--mu); line-height: 1.35; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mv-card .tg { flex: 0 0 auto; margin: 0; }
+@media (min-width: 640px) {
+  .mv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .mv-grid > .mv-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .mv-head .btn { width: 100%; justify-content: center; }
+}
+
+/* === v6.2.3 Help Center Onboarding Checklist & Progress Bar === */
+.help-onboard-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.help-onboard-progress { width: 100%; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--ln) 85%, transparent); overflow: hidden; margin-bottom: 10px; }
+.help-onboard-fill { display: block; height: 100%; border-radius: 999px; background: var(--ac); transition: width .28s cubic-bezier(.22, 1, .36, 1); }
+.help-onboard-list { display: flex; flex-direction: column; }
+.help-onboard-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ln); }
+.help-onboard-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.help-onboard-lbl { display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0; flex: 1 1 auto; min-width: 0; text-align: left; }
+input.help-onboard-chk { width: 18px; height: 18px; min-width: 18px; min-height: 18px; flex: 0 0 18px; margin: 0; padding: 0; accent-color: var(--ac); border-radius: 4px; cursor: pointer; }
+.help-onboard-txt { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.4; color: var(--tx); text-align: left; overflow-wrap: anywhere; }
+.help-onboard-txt.is-done { text-decoration: line-through; opacity: .62; }
+.help-onboard-btn { flex: 0 0 auto; min-height: 34px; padding: 0 12px; white-space: nowrap; }
+@media (max-width: 480px) {
+  .help-onboard-row { gap: 8px; padding: 10px 0; }
+  .help-onboard-txt { font-size: 13px; }
+  .help-onboard-btn { min-height: 34px; padding: 0 11px; font-size: 12px; }
+  .help-wrap .srow { gap: 10px; }
+  .help-wrap .srow .btn { min-height: 34px; padding: 0 11px; font-size: 12px; }
+}
+

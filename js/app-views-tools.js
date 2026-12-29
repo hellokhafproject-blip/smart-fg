@@ -16,7 +16,7 @@
       openSearchModal, closeSearchModal, updateSaveBadge, updateConnBadge, safeStorageGet,
       sanitizeDiagText, copyDiagReport, pushStack, logDiag, save, load, setExportingGuard,
       canvasesToPdfDownload, canvasToPdfDownload, isGuest, isClient, isBioGlobal,
-      isPrivacyActive, Chart, SmartLogAI, SmartLogCanvas
+      isPrivacyActive, getDeviceId, Chart, SmartLogAI, SmartLogCanvas
     } = ctx;
 
 /* Schedule, Tasks, Invoice, Summary, Smart Assistant, Notifications, Help */
@@ -801,7 +801,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.2.2 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.2.2 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.2.3 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.2.3 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -1223,17 +1223,21 @@ function renderHelp() {
       const steps = [
         { k:'profile', go:'settings', id:'Isi Profil Studio & Kop Invoice', en:'Fill Studio Profile & Invoice Header' },
         { k:'calc', go:'calc', id:'Cek UMK, Kapasitas Kerja & 5 Profit Tier', en:'Verify UMK, Capacity & 5 Profit Tiers' },
-        { k:'job', go:'log', id:'Catat Job Pertama / Pilih Template', en:'Log First Job / Pick a Template' },
-        { k:'inv', go:'invoice', id:'Uji Buat Invoice / Link Portal Klien', en:'Test Invoice / Client Portal Link' },
+        { k:'job', go:'catat', id:'Catat Job Pertama / Pilih Template', en:'Log First Job / Pick a Template' },
+        { k:'inv', go:'inv', id:'Uji Buat Invoice / Link Portal Klien', en:'Test Invoice / Client Portal Link' },
         { k:'sec', go:'settings', id:'Aktifkan Auto-Lock Privasi & Backup JSON Pertama', en:'Enable Idle Privacy Lock & First JSON Backup' }
       ];
       const doneCnt = steps.filter(s => !!doneMap[s.k]).length;
-      return `<div class="card" style="margin-bottom:16px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      const pctDone = steps.length ? Math.round((doneCnt / steps.length) * 100) : 0;
+      return `<div class="card help-onboard-card" style="margin-bottom:16px">
+        <div class="help-onboard-head">
           <h3 style="margin:0">${L('Checklist Onboarding Studio Baru','New Studio Onboarding Checklist')}</h3>
           <span class="bdg ${doneCnt===steps.length?'s-ok':'s-mu'}">${doneCnt}/${steps.length} ${L('Selesai','Done')}</span>
         </div>
-        ${steps.map((s, idx) => `<div class="srow" style="gap:8px"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;flex:1"><input type="checkbox" data-a="toggleOnboard" data-v="${s.k}" ${doneMap[s.k]?'checked':''}><span style="${doneMap[s.k]?'text-decoration:line-through;opacity:.65':''}">${idx+1}. ${esc(L(s.id,s.en))}</span></label><button type="button" class="btn sm ghost" data-a="go" data-v="${s.go}">${L('Buka','Open')}</button></div>`).join('')}
+        <div class="help-onboard-progress" role="progressbar" aria-valuenow="${pctDone}" aria-valuemin="0" aria-valuemax="100" aria-label="${L('Progres onboarding studio','Studio onboarding progress')}">
+          <span class="help-onboard-fill" style="width:${pctDone}%"></span>
+        </div>
+        <div class="help-onboard-list">${steps.map((s, idx) => `<div class="help-onboard-row"><label class="help-onboard-lbl"><input type="checkbox" class="help-onboard-chk" data-a="toggleOnboard" data-v="${s.k}" ${doneMap[s.k]?'checked':''}><span class="help-onboard-txt ${doneMap[s.k]?'is-done':''}">${idx+1}. ${esc(L(s.id,s.en))}</span></label><button type="button" class="btn sm ghost help-onboard-btn" data-a="go" data-v="${s.go}">${L('Buka','Open')}</button></div>`).join('')}</div>
       </div>`;
     })()}
     <div class="cols-eq" style="gap:16px;margin-bottom:16px">
@@ -1814,14 +1818,65 @@ function renderSettings() {
           <button type="button" class="btn sm ghost" data-a="resetAppearance">${L('Reset Tampilan Default','Reset Default Appearance')}</button>
         </div>
       </div>
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
-          <h3 style="margin:0">4. ${L('Visibilitas Menu & Fitur (Khusus Owner)','Feature & Menu Visibility (Owner Only)')}</h3>
-          <button type="button" class="btn sm ghost" data-a="showAllMenus">${L('Tampilkan Semua','Show All')}</button>
-        </div>
-        <p class="mu" style="font-size:12.5px;margin:2px 0 8px">${L('Sembunyikan fitur yang belum diperlukan tanpa menghapus data. Mode Kru/Klien otomatis mengunci data modal & profit.','Hide unneeded features safely without deleting data. Crew/Client mode auto-locks internal financials.')}</p>
-        <div class="g2">${[['showCalc',t('navCalc')],['showCatalog',t('navCatalog')],['showCatat',t('navCatat')],['showLog',t('navLog')],['showSched',t('navSched')],['showTasks',t('navTasks')],['showInv',t('navInv')],['showAi',t('navAi')],['showSum',t('navSum')],['showNotif',t('navNotif')],['showHelp',t('navHelp')]].map(([k,lbl])=>`<div class="srow" style="padding:7px 0;border-bottom:1px solid var(--ln)"><span>${lbl}</span><label class="tg"><input type="checkbox" data-cfg-chk-bool="${k}" ${c[k]!==false?'checked':''}><i></i></label></div>`).join('')}</div>
+      ${(()=>{
+        const mvGroups = [
+          {
+            title: L('Bisnis Inti','Core Business'),
+            items: [
+              ['showCalc', t('navCalc'), 'calc', L('Simulasi HPP, 5 profit tier & harga aman','COGS, 5 profit tiers & safe pricing')],
+              ['showCatalog', t('navCatalog'), 'tag', L('Daftar paket publik & ekspor pricelist WA','Public packages & WhatsApp pricelist')],
+              ['showCatat', t('navCatat'), 'plus', L('Input sesi baru, kru & template cepat','Log sessions, crew & quick templates')],
+              ['showInv', t('navInv'), 'file', L('Buat invoice resmi JPEG/PDF & rekening','Official JPEG/PDF invoice & bank info')]
+            ]
+          },
+          {
+            title: L('Operasional & Jadwal','Operations & Schedule'),
+            items: [
+              ['showLog', t('navLog'), 'list', L('Riwayat job, pelunasan & catatan transaksi','Job history, payments & activity log')],
+              ['showSched', t('navSched'), 'cal', L('Kalender booking & cek bentrok tanggal','Booking calendar & conflict check')],
+              ['showTasks', t('navTasks'), 'tasks', L('Checklist tugas tim, edit & tenggat waktu','Team tasks, editing & deadlines')]
+            ]
+          },
+          {
+            title: L('Analitik, AI & Sistem','Analytics, AI & System'),
+            items: [
+              ['showSum', t('navSum'), 'chart', L('Laporan omzet, margin & arus kas studio','Revenue, margin & studio cashflow')],
+              ['showAi', t('navAi'), 'bot', L('Asisten cerdas bisnis & strategi harga','Smart business & pricing assistant')],
+              ['showNotif', t('navNotif'), 'bell', L('Peringatan tenggat, konflik & sync Cloud','Due reminders, conflicts & Cloud sync')],
+              ['showHelp', t('navHelp'), 'help', L('Panduan alur kerja & kamus istilah studio','Workflow guide & studio glossary')]
+            ]
+          }
+        ];
+        const allItems = mvGroups.flatMap(g => g.items);
+        const onCnt = allItems.filter(([k]) => c[k] !== false).length;
+        const totCnt = allItems.length;
+        return `<div class="card">
+          <div class="mv-head">
+            <div class="mv-head-left">
+              <h3 style="margin:0">4. ${L('Visibilitas Menu & Fitur (Khusus Owner)','Feature & Menu Visibility (Owner Only)')}</h3>
+              <span class="bdg ${onCnt===totCnt?'s-ok':'s-mu'}">${onCnt}/${totCnt} ${L('Aktif','Active')}</span>
             </div>
+            <button type="button" class="btn sm ghost" data-a="showAllMenus">${L('Tampilkan Semua','Show All')}</button>
+          </div>
+          <p class="mu" style="font-size:12.5px;margin:2px 0 0">${L('Sembunyikan fitur yang belum diperlukan tanpa menghapus data. Mode Kru/Klien otomatis mengunci data modal & profit.','Hide unneeded features safely without deleting data. Crew/Client mode auto-locks internal financials.')}</p>
+          <div class="mv-groups">${mvGroups.map(g => {
+            const gOn = g.items.filter(([k]) => c[k] !== false).length;
+            return `<div class="mv-group">
+              <div class="mv-group-hd"><span class="mv-group-title">${g.title}</span><span class="mv-group-cnt">${gOn}/${g.items.length}</span></div>
+              <div class="mv-grid">${g.items.map(([k, lbl, icon, desc]) => {
+                const isOn = c[k] !== false;
+                return `<div class="mv-card ${isOn?'':'is-off'}">
+                  <div class="mv-card-main">
+                    <span class="mv-ico">${ic(icon, 15)}</span>
+                    <div class="mv-txt"><b>${lbl}</b><small>${desc}</small></div>
+                  </div>
+                  <label class="tg" aria-label="${esc(lbl)}"><input type="checkbox" data-cfg-chk-bool="${k}" ${isOn?'checked':''}><i></i></label>
+                </div>`;
+              }).join('')}</div>
+            </div>`;
+          }).join('')}</div>
+        </div>`;
+      })()}
       ${(()=>{ const b = getBrand(); return `<div class="card">
         <h3>5. ${L('Identitas Brand & Launch Screen','Brand Identity & Launch Screen')}</h3>
         <div class="pv" style="display:flex;align-items:center;gap:14px;background:#121216;color:#F4F4F6;border:1px solid rgba(255,255,255,.1);margin-bottom:12px">
@@ -1952,18 +2007,22 @@ function renderSettings() {
         <div class="set-ai-head" style="margin-bottom:8px">
           <h3 style="margin:0">${L('Perangkat Aktif (Sesi Owner)','Active Devices (Owner Sessions)')}</h3>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn sm ghost" data-a="refreshSessions">${ic('sync',14)} ${L('Muat / Segarkan','Load / Refresh')}</button>
-            <button type="button" class="btn sm ghost" data-a="revokeOtherSessions">${L('Keluar dari Perangkat Lain','Sign Out Other Devices')}</button>
+            <button type="button" class="btn sm ghost" data-a="refreshSessions" ${window.__slActiveSessionsLoading?'disabled':''}>${window.__slActiveSessionsLoading?`<span class="spin-ic"></span> ${L('Memuat...','Loading...')}`:`${ic('sync',14)} ${L('Muat / Segarkan','Load / Refresh')}`}</button>
+            <button type="button" class="btn sm ghost" data-a="revokeOtherSessions" ${window.__slActiveSessionsLoading?'disabled':''}>${L('Keluar dari Perangkat Lain','Sign Out Other Devices')}</button>
           </div>
         </div>
         ${(()=>{
-          const curId = (typeof syncApi !== 'undefined' && syncApi.getDeviceId) ? syncApi.getDeviceId() : '';
+          const curId = (typeof getDeviceId === 'function' ? getDeviceId() : '');
           const list = Array.isArray(window.__slActiveSessions) ? window.__slActiveSessions : null;
-          if (!list) return `<p class="mu" style="margin:0;font-size:12.5px">${L('Klik <b>Muat / Segarkan</b> untuk melihat daftar HP, tablet, atau laptop yang terhubung ke Cloud.','Click <b>Load / Refresh</b> to view devices connected to Cloud.')}</p>`;
+          if (window.__slActiveSessionsLoading && !list) return `<p class="mu" style="margin:0;font-size:12.5px">${L('Memuat daftar perangkat aktif dari Cloud...','Loading active device sessions from Cloud...')}</p>`;
+          if (!list) {
+            if (window.__slActiveSessionsError) return `<p class="mu" style="margin:0;font-size:12.5px;color:var(--er)">${esc(window.__slActiveSessionsError)} — ${L('klik <b>Muat / Segarkan</b> untuk mencoba lagi.','click <b>Load / Refresh</b> to retry.')}</p>`;
+            return `<p class="mu" style="margin:0;font-size:12.5px">${L('Klik <b>Muat / Segarkan</b> untuk melihat daftar HP, tablet, atau laptop yang terhubung ke Cloud.','Click <b>Load / Refresh</b> to view devices connected to Cloud.')}</p>`;
+          }
           const active = list.filter(x => x && String(x.status||'').toUpperCase() !== 'REVOKED');
           if (!active.length) return `<p class="mu" style="margin:0;font-size:12.5px">${L('Belum ada sesi perangkat tercatat.','No active device sessions recorded yet.')}</p>`;
           return `<ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">${active.map(ssItem => {
-            const isSelf = ssItem.deviceId === curId;
+            const isSelf = !!(curId && ssItem.deviceId === curId);
             const seen = ssItem.lastSeenAt ? new Date(ssItem.lastSeenAt).toLocaleString(S.lang==='en'?'en-US':'id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '-';
             return `<li style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:color-mix(in srgb,var(--pn) 65%,transparent)">
               <div style="min-width:0">
@@ -2101,6 +2160,30 @@ function renderSettings() {
   const titlesMap = { profile:L('Profil Bisnis & Target','Profile & Goals'), client:L('Portal Client & Galeri','Client Portal & Gallery'), pricing:L('Pengaturan Harga (V2)','Pricing (V2)'), master:'Master Data & Templates', gear:L('Alat & Overhead','Gear & Overhead'), theme:L('Tampilan & Tema','Appearance'), data:L('Kelola Data & Cloud','Data & Cloud') };
   if (SET_TAB === 'data' && typeof window.SmartLogStorageMeter?.scheduleRender === 'function') {
     window.SmartLogStorageMeter.scheduleRender();
+  }
+  if (SET_TAB === 'data' && c.gasUrl && !isGuest() && (typeof navigator === 'undefined' || navigator.onLine !== false) && !Array.isArray(window.__slActiveSessions) && !window.__slActiveSessionsAttempted && !window.__slActiveSessionsLoading) {
+    const _gasAuto = Validate.gasUrl(c.gasUrl);
+    if (_gasAuto) {
+      window.__slActiveSessionsAttempted = true;
+      window.__slActiveSessionsLoading = true;
+      window.__slActiveSessionsError = '';
+      setTimeout(() => {
+        const _ac = new AbortController(), _tm = setTimeout(() => _ac.abort(), 12000);
+        fetch(_gasAuto, {
+          method: 'POST', signal: _ac.signal,
+          body: JSON.stringify({ action: 'LIST_SESSIONS', role: ctx.S.roleMode, ownerPin: ctx.S.ownerPin, appToken: (ctx.S.cfg && ctx.S.cfg.appToken) || '' })
+        }).then(r => r.json()).then(j => {
+          if (j && j.ok) { window.__slActiveSessions = Array.isArray(j.sessions) ? j.sessions : []; window.__slActiveSessionsError = ''; }
+          else { window.__slActiveSessionsError = (j && j.message) || L('Gagal memuat sesi perangkat','Failed to load device sessions'); }
+        }).catch(() => {
+          window.__slActiveSessionsError = L('Gagal menghubungi server','Failed to contact server');
+        }).finally(() => {
+          clearTimeout(_tm);
+          window.__slActiveSessionsLoading = false;
+          if (ctx.V === 'settings' && ctx.SET_TAB === 'data') render();
+        });
+      }, 0);
+    }
   }
   return `<div class="set-shell ${SET_MOB_OPEN?'mob-detail':''}"><div class="set-nav">${navBtn('profile',titlesMap.profile)}${navBtn('client',titlesMap.client)}${navBtn('pricing',titlesMap.pricing)}${navBtn('master',titlesMap.master)}${navBtn('gear',titlesMap.gear)}${navBtn('theme',titlesMap.theme)}${navBtn('data',titlesMap.data)}</div><div class="set-panel"><button type="button" class="btn sm ghost set-back" data-a="setBack">&lsaquo; ${L('Menu Pengaturan','Settings Menu')} · ${esc(titlesMap[SET_TAB]||'')}</button>${panel}</div></div>`;
 }
