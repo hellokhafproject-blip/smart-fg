@@ -874,7 +874,7 @@
       return true;
     };
 
-    const REQUIRED_BACKEND_VERSION = '6.2.5';
+    const REQUIRED_BACKEND_VERSION = '6.2.6';
     const cmpVer = (a, b) => {
       const pa = String(a || '').split('.').map(n => parseInt(n, 10) || 0);
       const pb = String(b || '').split('.').map(n => parseInt(n, 10) || 0);
@@ -1030,30 +1030,42 @@
       }
     });
 
+    let __slSessionsWindowStart = 0;
+    let __slWasInDataTab = false;
+    const pollActiveSessionsIfOpen = (force) => {
+      try {
+        const inData = (ctx.V === 'settings' && ctx.SET_TAB === 'data');
+        if (!inData) { __slWasInDataTab = false; return; }
+        const now = Date.now();
+        if (!__slWasInDataTab || force) { __slWasInDataTab = true; __slSessionsWindowStart = now; }
+        if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
+        const S = ctx.S;
+        if (!S || S.roleMode !== 'owner' || global.__slActiveSessionsLoading) return;
+        const gasTarget = Validate.gasUrl(S.cfg && S.cfg.gasUrl);
+        if (!gasTarget) return;
+        const intervalMs = (now - __slSessionsWindowStart < 180000) ? 8000 : 30000;
+        if (!force && (now - Number(global.__slLastSessionsFetchAt || 0)) < (intervalMs - 400)) return;
+        global.__slActiveSessionsLoading = true;
+        global.__slLastSessionsFetchAt = now;
+        const _ac = new AbortController(), _tm = setTimeout(() => _ac.abort(), 12000);
+        fetch(gasTarget, {
+          method: 'POST', signal: _ac.signal,
+          body: JSON.stringify({ action: 'LIST_SESSIONS', role: S.roleMode, ownerPin: S.ownerPin, appToken: (S.cfg && S.cfg.appToken) || '', deviceId: getDeviceId(), deviceLabel: getDeviceLabel() })
+        }).then(r => r.json()).then(j => {
+          if (j && j.ok) { global.__slActiveSessions = Array.isArray(j.sessions) ? j.sessions : []; global.__slActiveSessionsError = ''; }
+        }).catch(() => {}).finally(() => {
+          clearTimeout(_tm);
+          global.__slActiveSessionsLoading = false;
+          if (ctx.V === 'settings' && ctx.SET_TAB === 'data' && typeof render === 'function') render();
+        });
+      } catch (_) {}
+    };
     setInterval(pollCloudIfChanged, 15000);
+    setInterval(() => pollActiveSessionsIfOpen(false), 8000);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         triggerAutoPull();
-        try {
-          const S = ctx.S;
-          const gasTarget = S && S.cfg && Validate.gasUrl(S.cfg.gasUrl);
-          const now = Date.now();
-          if (ctx.V === 'settings' && ctx.SET_TAB === 'data' && gasTarget && navigator.onLine !== false && S.roleMode === 'owner' && !global.__slActiveSessionsLoading && (now - Number(global.__slLastSessionsFetchAt || 0)) >= 20000) {
-            global.__slActiveSessionsLoading = true;
-            global.__slLastSessionsFetchAt = now;
-            const _ac = new AbortController(), _tm = setTimeout(() => _ac.abort(), 12000);
-            fetch(gasTarget, {
-              method: 'POST', signal: _ac.signal,
-              body: JSON.stringify({ action: 'LIST_SESSIONS', role: S.roleMode, ownerPin: S.ownerPin, appToken: (S.cfg && S.cfg.appToken) || '' })
-            }).then(r => r.json()).then(j => {
-              if (j && j.ok) { global.__slActiveSessions = Array.isArray(j.sessions) ? j.sessions : []; global.__slActiveSessionsError = ''; }
-            }).catch(() => {}).finally(() => {
-              clearTimeout(_tm);
-              global.__slActiveSessionsLoading = false;
-              if (ctx.V === 'settings' && ctx.SET_TAB === 'data' && typeof render === 'function') render();
-            });
-          }
-        } catch (_) {}
+        pollActiveSessionsIfOpen(true);
       }
     });
     global.addEventListener('focus', triggerAutoPull);

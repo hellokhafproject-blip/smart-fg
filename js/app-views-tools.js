@@ -805,7 +805,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.2.14 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.2.14 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.2.17 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.2.17 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -2081,7 +2081,7 @@ function renderSettings() {
       </div>
       ${c.gasUrl ? `<div class="card" style="margin:14px 0 0">
         <div class="set-ai-head" style="margin-bottom:8px">
-          <h3 style="margin:0">${L('Perangkat Aktif (Sesi Owner)','Active Devices (Owner Sessions)')}</h3>
+          <h3 style="margin:0;display:flex;align-items:center;gap:6px">${L('Perangkat Aktif (Sesi Owner)','Active Devices (Owner Sessions)')}${hp('activeDevices')}</h3>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn sm ghost" data-a="refreshSessions" ${window.__slActiveSessionsLoading?'disabled':''}>${window.__slActiveSessionsLoading?`<span class="spin-ic"></span> ${L('Memuat...','Loading...')}`:`${ic('sync',14)} ${L('Muat / Segarkan','Load / Refresh')}`}</button>
             <button type="button" class="btn sm ghost" data-a="revokeOtherSessions" ${window.__slActiveSessionsLoading?'disabled':''}>${L('Keluar dari Perangkat Lain','Sign Out Other Devices')}</button>
@@ -2249,7 +2249,7 @@ function renderSettings() {
         const _ac = new AbortController(), _tm = setTimeout(() => _ac.abort(), 12000);
         fetch(_gasAuto, {
           method: 'POST', signal: _ac.signal,
-          body: JSON.stringify({ action: 'LIST_SESSIONS', role: ctx.S.roleMode, ownerPin: ctx.S.ownerPin, appToken: (ctx.S.cfg && ctx.S.cfg.appToken) || '' })
+          body: JSON.stringify({ action: 'LIST_SESSIONS', role: ctx.S.roleMode, ownerPin: ctx.S.ownerPin, appToken: (ctx.S.cfg && ctx.S.cfg.appToken) || '', deviceId: (typeof getDeviceId === 'function' ? getDeviceId() : ''), deviceLabel: (typeof getDeviceLabel === 'function' ? getDeviceLabel() : '') })
         }).then(r => r.json()).then(j => {
           if (j && j.ok) { window.__slActiveSessions = Array.isArray(j.sessions) ? j.sessions : []; window.__slActiveSessionsError = ''; }
           else { window.__slActiveSessionsError = (j && j.message) || L('Gagal memuat sesi perangkat','Failed to load device sessions'); }

@@ -8,7 +8,7 @@ Standar aturan wajib untuk agen AI (Google Antigravity / IDE / CLI) saat bekerja
 
 * **Live Site:** `https://hellokhafproject-blip.github.io/smart-fg/`
 
-* **Versi aktif saat ini:** `v6.2.14` (rilis berikutnya: `v6.2.14`).
+* **Versi aktif saat ini:** `v6.2.17` (rilis berikutnya: `v6.2.17`).
 
 * **Entry Point Produksi:** `index.html` di root (jangan ganti dengan file legacy).
 
@@ -36,7 +36,7 @@ Gunakan aturan rollover kustom berikut **pada setiap rilis**:
 
 * **`X`:** naik `+1` saat `Y` mencapai `10` (reset `Y` dan `Z` ke `0`).
 
-Contoh: `v6.2.14` → update minor berikutnya **`v6.2.14`**.
+Contoh: `v6.2.17` → update minor berikutnya **`v6.2.17`**.
 
 ## 3. Daftar Wajib Sinkronisasi Versi (13 File)
 

@@ -1,3 +1,18 @@
+## v6.2.17 — 2026-12-31 (Tooltip Kontekstual Active Devices & Sinkron AppKnowledge)
+- **Tooltip Kontekstual `(?)`:** Menambahkan entri dwibahasa `activeDevices` (ID/EN) di `js/defaults.js` dan memasang `hp('activeDevices')` pada header kartu **Perangkat Aktif (Sesi Owner)** di `js/app-views-tools.js`.
+- **Smart Assistant `AppKnowledge`:** Menambahkan catatan *smart polling* `Active Devices` (`8s → 30s`, Mode Owner + `gasUrl`) dan awal perangkat baru bersih (`gearOwned` kosong tanpa job contoh) di `js/ai-assistant.js`.
+- **Backend:** Tetap **`Code.gs v6.2.6`** (`REQUIRED_BACKEND_VERSION = '6.2.6'`).
+
+## v6.2.16 — 2026-12-31 (Smart Polling Active Devices 8 Detik + Auto-Backoff 30 Detik)
+- **Smart Polling (`js/app-sync.js`):** Memisahkan polling `Active Devices` ke helper `pollActiveSessionsIfOpen()` dengan interval **`8 detik`** selama `3 menit` pertama saat `Settings → Data` terbuka (`Mode Owner`, online, tab aktif), lalu otomatis melambat ke **`30 detik`** untuk menghemat kuota Google Apps Script. Dilengkapi guard anti-tumpuk (`!__slActiveSessionsLoading`) dan refresh instan saat kembali ke tab (`visibilitychange`).
+- **Backend:** Tetap **`Code.gs v6.2.6`** (`REQUIRED_BACKEND_VERSION = '6.2.6'`, tidak perlu ubah ulang backend jika sudah deploy `v6.2.6`).
+
+## v6.2.15 — 2026-12-31 (Perangkat Baru Bersih, Active Devices Real-Time & Hapus Duplikat Font)
+- **Pembersihan Seed & Default Alat:** Menghapus job contoh `Contoh: Foto Lamaran` (`Rp 1.500.000`) & notifikasi `Siap Digunakan` dari `seedInitialData()` di `index.html`, serta mengosongkan `gearOwned: []` default di `js/defaults.js` agar perangkat baru benar-benar bersih tanpa memicu `2 Alat Habis Umur Ekonomis`.
+- **Active Devices Real-Time (`Code.gs v6.2.6`):** Menambahkan `'LIST_SESSIONS'` ke pemicu `touchActiveSession_()` di `Code.gs`, mengirim `deviceId` & `deviceLabel` pada seluruh panggilan `LIST_SESSIONS` (`js/app-sync.js`, `js/app-events.js`, `js/app-views-tools.js`), serta auto-refresh daftar `Active Devices` tiap `>= 20 detik` di `pollCloudIfChanged` saat `Settings → Data` aktif.
+- **Hapus Duplikat Aset:** Menghapus folder yatim duplikat `studio/fonts/` (`92` file, `3,07 MB`, identik byte-for-byte dengan `studio/assets/fonts/`).
+- **Backend:** Naik ke **`Code.gs v6.2.6`** (`REQUIRED_BACKEND_VERSION = '6.2.6'`), wajib redeploy di Google Apps Script.
+
 ## v6.2.14 — 2026-12-31 (P2 GPU Progress Bar, Passive Scroll & VRAM Hygiene)
 - **GPU-Composited Progress Bar:** Mengubah `.prog>i` di `css/app.css` & `js/app-views-tools.js` dari `transition: width` ke `transform: scaleX(...)` dengan `transform-origin: left center` memakai token `--dur-slow` dan `--ease-out`.
 - **Passive Scroll Listener:** Menambahkan `{ passive: true }` pada `els.workspace.addEventListener('scroll', ...)` di `sortir/js/studio-ui.js` (seluruh listener `touchmove`/`scroll` non-`preventDefault` lainnya sudah terverifikasi pasif).

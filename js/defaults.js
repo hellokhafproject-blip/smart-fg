@@ -69,6 +69,7 @@ const GL_DATA = {
   gearDeprMode:{id:'Bulanan: masuk overhead rata per jam. Per Sesi: dikeluarkan dari overhead bulanan (anti double-counting) & hanya masuk HPP job yang memakai alat ini.',en:'Monthly: averaged into hourly overhead. Per Session: excluded from monthly overhead (no double-counting) & charged only when selected on a job.'},
   teamPayables:{id:'Daftar kru dengan skema tarif Rp/Sesi atau Persen (%). Saldo Terutang dihitung otomatis dari sesi aktif yang belum ditandai Lunas.',en:'Crew roster with per-session (Rp) or percentage (%) fee rules. Owed balance auto-sums active sessions not yet marked Paid.'},
   accrualCashSplit:{id:'DP/cicilan untuk sesi belum selesai dicatat sebagai Uang Muka Diterima. Omzet baru diakui saat sesi berstatus Selesai, mencegah double-counting.',en:'Deposits for upcoming sessions are tracked as Deferred Revenue. Revenue is recognized when a session is Done, preventing double-counting.'},
+  activeDevices:{id:'Menampilkan perangkat Mode Owner yang terhubung ke URL Code.gs & PIN yang sama. Otomatis refresh tiap 8 detik selama 3 menit pertama (lalu 30 detik agar hemat kuota GAS). Perangkat baru tanpa gasUrl hanya berjalan lokal & tidak muncul di sini.',en:'Shows Mode Owner devices linked to the same Code.gs URL & PIN. Auto-refreshes every 8s for the first 3 minutes (then 30s to save GAS quota). Unlinked devices run locally and do not appear here.'},
   profitTier:{id:'Margin laba bersih dihitung dari Harga Jual agar saat dipotong pajak/fee tidak tekor.',en:'Net margin calculated on Selling Price so fees never erode profit.'},
   cekPasar:{id:'Perbandingan harga paketmu terhadap rentang harga vendor lain di daerahmu (Min / Tengah / Atas).',en:'Compares your calculated price against local vendor market ranges (Low / Mid / High).'},
   directCost:{id:'Biaya langsung yang keluar khusus untuk 1 proyek ini (bensin, makan, asisten, cetak, sewa lokasi).',en:'Direct out-of-pocket expenses for this specific job (transport, meals, assistant, print).'},
@@ -123,6 +124,7 @@ const GL_LABELS = {
   gearDeprMode:{id:'Mode Penyusutan Alat',en:'Gear Depreciation Mode'},
   teamPayables:{id:'Master Tim & Honor Terutang',en:'Team Master & Crew Payables'},
   accrualCashSplit:{id:'Uang Masuk vs. Uang Muka vs. Omzet',en:'Cash-In vs. Deposit vs. Revenue'},
+  activeDevices:{id:'Perangkat Aktif (Sesi Owner)',en:'Active Devices (Owner Sessions)'},
   profitTier:{id:'Profit Tier (Margin)',en:'Profit Tier (Margin)'},
   cekPasar:{id:'Cek Pasar',en:'Market Check'},
   directCost:{id:'Direct Cost (Biaya Langsung)',en:'Direct Cost'},
@@ -195,12 +197,7 @@ function defaultState() {
       clientCtrl:{ showProgress:true, showBilling:true, lockDownload:'auto', showPortfolio:true, showConcierge:true, sessionStage:2, deliveryUrl:'', requireWa4:true, maxClientDevices:2 }, heroIdx:0, heroColor:'', heroImg:'', heroOverlay:0.45, heroTitle:'', heroSub:'', tabStyle:'classic', moodboard:'studio-default', lastDarkMoodboard:'studio-default',
       nOk:true, nSt:true, autoNotif:true, autoSave:true, daily:true, dailyHour:18, gasUrl:'', webhookUrl:'', geminiKey:'', geminiModel:'auto', geminiCustomModel:'', geminiModelsCache:[], geminiModelsFetchedAt:'', aiPersona:'auto', aiTimeoutSec:35, hasBackendAiKey:false, invPrefix:'KP-', invQuote:'', timeGuardOn:true, workStartHour:7, workEndHour:21, clientSessionDays:60, sopKeepDays:14, aiPromptSys:'', aiPromptExtra:''
     },
-    gearOwned:[
-      { id:'g1', name:'Mini PC Geekom IT13 (i7, 32GB)', cat:'Komputer', price:9900000, buyDate:'2024-03-08', lifeMo:48, resPct:0.15, photoPct:0.70, active:true },
-      { id:'g2', name:'Handphone Redmi Note 9 Pro', cat:'Komunikasi', price:3600000, buyDate:'2021-02-01', lifeMo:36, resPct:0, photoPct:0.30, active:true },
-      { id:'g3', name:'Godox V1S + AK-R1', cat:'Lighting', price:3500000, buyDate:'2026-11-13', lifeMo:48, resPct:0.20, photoPct:1.0, active:true },
-      { id:'g4', name:'HDD 2,5" 500GB + enklosur', cat:'Storage', price:850000, buyDate:'2017-06-01', lifeMo:36, resPct:0, photoPct:1.0, active:true }
-    ],
+    gearOwned:[],
     gearRent:[
       { id:'r1', name:'Paket a6400 + Sigma 30mm + 2 flash', rate:150000 },
       { id:'r2', name:'Paket a7C + Sigma 35mm f/1.4 + 2 flash', rate:150000 },
