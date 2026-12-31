@@ -1,3 +1,10 @@
+## v6.3.2 — 2026-12-31 (Smart Assistant Responsif 320px–8K & Fix Sidebar Flex-Shrink)
+
+### UI/UX & Responsivitas
+- **Smart Assistant Opsi A (`css/app.css`)**: Perluasan area kerja khusus Smart Assistant menggunakan `.main:has(.ai-shell)` dari mobile `320px` (1 kolom starter), tablet/laptop (2 kolom + rail `280px`), desktop `≥1280px` (`min(1720px, 100%)`, 3×2 starter grid di `≥1440px`, sticky rail), hingga FHD/2K/4K/8K (`min(2200px, 96%)` – `min(2640px, 94%)`) sambil menjaga panjang baca gelembung pesan (`max-width: 820px`).
+- **Sidebar Kiri (`css/app.css`)**: Menambahkan `flex-shrink: 0` pada `.side .logo`, `.side .lbl`, dan `.side .ni` agar label grup (`OVERVIEW`, dll.) tidak pernah terpotong vertikal pada layar pendek.
+- Tidak ada perubahan JS, skema `localStorage`, `IndexedDB`, maupun backend `Code.gs.txt` (`v6.2.6`).
+
 ## v6.3.1 — 2026-12-31 (Sidebar 5-Grup & Promosi Portal Client & Galeri ke Menu Mandiri)
 
 ### Navigasi & Arsitektur UI
