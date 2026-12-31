@@ -1,3 +1,19 @@
+## v6.3.1 — 2026-12-31 (Sidebar 5-Grup & Promosi Portal Client & Galeri ke Menu Mandiri)
+
+### Navigasi & Arsitektur UI
+- **Sidebar 5 Grup (`js/app-views-core.js`, `js/defaults.js`)**: Mengelompokkan ulang navigasi desktop menjadi **Utama**, **Harga & Penjualan**, **Proyek & Klien**, **Studio & AI**, dan **Sistem** (lengkap dengan simetri label ID/EN).
+- **Portal Client & Galeri Naik Kelas (`js/app-views-tools.js`, `js/app-views-core.js`, `js/app-events.js`)**: Mengekstrak blok `SET_TAB === 'client'` menjadi fungsi mandiri `renderClientPortal()` pada rute baru `portal`, menambahkan `portal` ke map `views`, `renderTop()` titles, mobile drawer (khusus Owner), dan whitelist `close404Home`.
+- **Visibilitas Menu & Kompatibilitas Lama**: Menambahkan flag `showPortal` (default `true`) di `cfg`, panel **Visibilitas Menu & Fitur**, dan `showAllMenus`, serta *redirect* aman bila bookmark/pemanggil lama membuka `setTab` `'client'`. Tidak ada perubahan skema `localStorage`, `IndexedDB`, maupun backend `Code.gs.txt` (`v6.2.6`).
+
+## v6.3.0 — 2026-12-31 (Glass Modal, Setup Perangkat Baru, Paginasi Diagnostik & a11y Rollover)
+- **Modal Glass-Blur & Aksesibilitas (`css/app.css`, `index.html`, `js/app-events.js`):** Standar `.modal` *center* adaptif dengan `-webkit-backdrop-filter: blur(14px)`, *safe-area padding*, animasi `modalGlassIn`/`modalGlassOut`, `.modal.has-kbd`, `role="dialog" aria-modal="true"` pada `#pinModal` & `#confirmModal`, serta shortcut keyboard `Escape`.
+- **Hubungkan Perangkat Baru (`index.html`, `js/app-views-tools.js`, `js/app-events.js`):** Modal `showDeviceSetupModal()` otomatis saat perangkat baru (URL GAS + App Token anti-autofill + PIN Owner, *skippable*, Enter-submit, dan tombol **Hubungkan Cepat** di **Konektor Cloud**). Perbaikan `.pin-wrap input` penuh `100%` dan grid simetris `Salin Code.gs`.
+- **Verifikasi PIN & Perangkat Aktif (`js/app-sync.js`, `js/app-events.js`, `js/app-views-tools.js`):** Fix `ctx.showPinModal('cloud')`, verifikasi PIN server (`sync_pull_owner` + `AbortController` 12d), reset error stale saat PIN berubah, dan redesain kartu **Perangkat Aktif** (tombol **Keluar dari Perangkat Lain** hanya tampil bila ada `> 1` perangkat aktif).
+- **Keluar & Hapus Aplikasi (`js/app-views-tools.js`, `js/app-events.js`):** Aksi 1-ketuk `wipeDeviceApp` menghapus `localStorage`, `sessionStorage`, 3 IndexedDB nyata (`SmartLog_Snapshots`, `SmartLogSortirDB`, `SmartLogStudioDB`), `Cache API`, dan unregister `Service Worker` tanpa menyentuh Google Sheets.
+- **Guard `SW_UPDATED` (`index.html`):** Menunda reload otomatis Service Worker selama user sedang mengetik atau modal terbuka agar modal setup tidak tertutup sendiri.
+- **Paginasi Log Diagnostik (`js/app-views-tools.js`, `js/app-events.js`, `css/app.css`, `index.html`):** `10` item/halaman per kategori (`Semua`, `Critical`, `Warning`, `OK`), tab angka `1 2 3 ...` muncul hanya bila jumlah item `> 10`, dan binding bersama `DIAG_PAGE` lintas `ctx`.
+- **Backend `Code.gs.txt`:** Tetap **`v6.2.6`** (tidak ada perubahan skema backend).
+
 ## v6.2.20 — 2026-12-31 (Auto-Prompt Verifikasi PIN Owner Saat CloudPull Ditolak)
 - **Auto-Recovery PIN Owner (`js/app-sync.js`):** Saat `CloudPull` ditolak dengan `UNAUTHORIZED` / `Akses ditolak` di Mode Owner, aplikasi otomatis menampilkan toast panduan (ID/EN) dan membuka `showPinModal()` (dengan *cooldown* anti-spam `60 detik`) tanpa memasang *login wall* di halaman awal.
 - **Backend:** Tetap **`Code.gs v6.2.6`** (`REQUIRED_BACKEND_VERSION = '6.2.6'`).

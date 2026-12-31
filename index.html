@@ -18,8 +18,8 @@
 <meta property="og:title" content="Smart FG &amp; Studio Suite V2">
 <meta property="og:description" content="Manajemen studio fotografi lengkap: booking, jadwal multi-kru, kalkulator HPP, pembayaran &amp; omzet, studio layout, dan sortir foto.">
 <title>Smart FG &amp; Studio Suite V2</title>
-<script defer src="./vendor/chart.umd.min.js?v=6.2.20"></script>
-<link rel="stylesheet" href="./css/app.css?v=6.2.20">
+<script defer src="./vendor/chart.umd.min.js?v=6.3.1"></script>
+<link rel="stylesheet" href="./css/app.css?v=6.3.1">
 <style>
 html,body{background:#121216;color:#f4f4f6}
 html[data-input-mode="touch"] .desktop-kbd{display:none!important}
@@ -135,23 +135,23 @@ window.goSortirSmooth = function(e) {
   <div id="mobile-nav-scrim" aria-hidden="true"></div><nav class="tabbar" id="tabbar" aria-label="Main menu"></nav>
 </div>
 <div class="mob-drawer-ov" id="mobDrawerOv" hidden></div><div class="mob-drawer-layer" id="mobDrawer" hidden></div>
-<div class="modal" id="pinModal" hidden></div>
-<div class="modal" id="confirmModal" hidden></div>
+<div class="modal" id="pinModal" role="dialog" aria-modal="true" hidden></div>
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true" hidden></div>
 <div class="modal srch-modal" id="searchModal" hidden></div>
 <div class="top-hairline" id="topHairline"></div><div class="splash-ov" id="globalSplash" hidden><div class="splash-inner"><div class="dot-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><small class="splash-sub" id="splashSub">Menyiapkan data...</small></div></div><div class="loader-ov" id="loader" hidden><div class="spinner"></div><span id="loaderTxt">Menghubungkan ke server...</span><div style="width:min(76vw,260px);height:6px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden"><i id="loaderBar" style="display:block;height:100%;width:15%;background:var(--pr);border-radius:99px;transition:width .22s ease"></i></div></div>
 <div class="notif-stack" id="nstack" aria-live="polite"></div>
 
 <script src="./js/device-profiler.js"></script>
-<script src="./js/storage-meter.js?v=6.2.20"></script>
+<script src="./js/storage-meter.js?v=6.3.1"></script>
 <script src="./js/defaults.js"></script>
 <script src="./js/calc-engine.js"></script>
 <script src="./js/canvas-export.js"></script>
-<script src="./js/ai-assistant.js?v=6.2.20"></script>
-<script src="./js/app-sync.js?v=6.2.20"></script>
-<script src="./js/app-views-core.js?v=6.2.20"></script>
-<script src="./js/app-views-tools.js?v=6.2.20"></script>
-<script src="./js/app-events.js?v=6.2.20"></script>
-<script src="./js/app-diag.js?v=6.2.20"></script>
+<script src="./js/ai-assistant.js?v=6.3.1"></script>
+<script src="./js/app-sync.js?v=6.3.1"></script>
+<script src="./js/app-views-core.js?v=6.3.1"></script>
+<script src="./js/app-views-tools.js?v=6.3.1"></script>
+<script src="./js/app-events.js?v=6.3.1"></script>
+<script src="./js/app-diag.js?v=6.3.1"></script>
 <script>
 (()=>{
 'use strict';
@@ -162,9 +162,9 @@ const Validate = {
   gasUrl(u) { const s = String(u||'').trim(); if(!s) return ''; return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(s) ? s : ''; },
   schema(p) { return p && typeof p === 'object' && typeof p.cfg === 'object' && Array.isArray(p.jobs); }
 };
-const APP_VERSION = '6.2.20';
+const APP_VERSION = '6.3.1';
 let CONN_STATE = navigator.onLine ? 'online' : 'offline';
-let DIAG_FILTER = 'all', DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
+let DIAG_FILTER = 'all', DIAG_PAGE = 1, DIAG_RUNNING = false, DIAG_STEP_TXT = '', DIAG_PCT = 0, AI_FALLBACK_MODE = false;
 const CLEAN_AI_HTML_ERR = 'Rate limit / kuota sementara tercapai (HTTP 429) — beralih otomatis ke Local Smart Engine';
 function sanitizeDiagText(val) {
   const s = String(val == null ? '' : val);
@@ -1495,6 +1495,7 @@ viewsToolsApi = window.SmartLogAppViewsTools.init({
   get AI_MSGS() { return AI_MSGS; },
   get AI_FALLBACK_MODE() { return AI_FALLBACK_MODE; },
   get DIAG_FILTER() { return DIAG_FILTER; },
+  get DIAG_PAGE() { return DIAG_PAGE; }, set DIAG_PAGE(v) { DIAG_PAGE = v; },
   get DIAG_RUNNING() { return DIAG_RUNNING; },
   get DIAG_STEP_TXT() { return DIAG_STEP_TXT; },
   get DIAG_PCT() { return DIAG_PCT; },
@@ -1583,6 +1584,7 @@ eventsApi = window.SmartLogAppEvents.init({
   openWaBookModal,
   showRoleModal,
   showPinModal,
+  showDeviceSetupModal,
   showGearModal,
   showOfflineOverlay,
   stopPinLockTimer,
@@ -1645,6 +1647,7 @@ eventsApi = window.SmartLogAppEvents.init({
   get C_BND() { return C_BND; }, set C_BND(v) { C_BND = v; },
   get DEFERRED_INSTALL_PROMPT() { return DEFERRED_INSTALL_PROMPT; }, set DEFERRED_INSTALL_PROMPT(v) { DEFERRED_INSTALL_PROMPT = v; },
   get DIAG_FILTER() { return DIAG_FILTER; }, set DIAG_FILTER(v) { DIAG_FILTER = v; },
+  get DIAG_PAGE() { return DIAG_PAGE; }, set DIAG_PAGE(v) { DIAG_PAGE = v; },
   get EDIT_BOOKING_ID() { return EDIT_BOOKING_ID; }, set EDIT_BOOKING_ID(v) { EDIT_BOOKING_ID = v; },
   get EDIT_TASK_ID() { return EDIT_TASK_ID; }, set EDIT_TASK_ID(v) { EDIT_TASK_ID = v; },
   get HELP_Q() { return HELP_Q; }, set HELP_Q(v) { HELP_Q = v; },
@@ -1690,6 +1693,7 @@ const diagApi = window.SmartLogAppDiag.init({
   get V() { return V; }, set V(v) { V = v; },
   get SET_TAB() { return SET_TAB; },
   get DIAG_FILTER() { return DIAG_FILTER; }, set DIAG_FILTER(v) { DIAG_FILTER = v; },
+  get DIAG_PAGE() { return DIAG_PAGE; }, set DIAG_PAGE(v) { DIAG_PAGE = v; },
   get DIAG_RUNNING() { return DIAG_RUNNING; }, set DIAG_RUNNING(v) { DIAG_RUNNING = v; },
   get DIAG_STEP_TXT() { return DIAG_STEP_TXT; }, set DIAG_STEP_TXT(v) { DIAG_STEP_TXT = v; },
   get DIAG_PCT() { return DIAG_PCT; }, set DIAG_PCT(v) { DIAG_PCT = v; },
@@ -1947,6 +1951,15 @@ try {
       const ver = String(ev.data.version || '');
       try {
         if (ver && sessionStorage.getItem('sl_sw_ver') !== ver && !_swRefreshing) {
+          const _pm = document.getElementById('pinModal');
+          const _cm = document.getElementById('confirmModal');
+          const _ae = document.activeElement;
+          const _isTyping = !!(_ae && /^(INPUT|TEXTAREA|SELECT)$/.test(_ae.tagName));
+          const _modalOpen = !!((_pm && !_pm.hidden) || (_cm && !_cm.hidden));
+          if (_isTyping || _modalOpen) {
+            window.__slPendingSwReload = ver;
+            return;
+          }
           _swRefreshing = true;
           sessionStorage.setItem('sl_sw_ver', ver);
           setTimeout(() => { location.reload(); }, 180);

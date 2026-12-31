@@ -805,7 +805,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.2.20 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.2.20 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.3.1 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.3.1 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -1304,113 +1304,10 @@ function renderHelp() {
     </div></div>`;
 }
 
-function renderSettings() {
-  let CHARTS = ctx.CHARTS;
-  const S = ctx.S, V = ctx.V, INV = ctx.INV, CALC_TAB = ctx.CALC_TAB, SET_TAB = ctx.SET_TAB, SET_MOB_OPEN = ctx.SET_MOB_OPEN, MASTER_TAB = ctx.MASTER_TAB, MASTER_OPEN = ctx.MASTER_OPEN, MASTER_Q = ctx.MASTER_Q, MASTER_VIEW = ctx.MASTER_VIEW, SCHED_VIEW = ctx.SCHED_VIEW, SCHED_DATE = ctx.SCHED_DATE, SCHED_FILTER = ctx.SCHED_FILTER, TASK_FILTER = ctx.TASK_FILTER, TASK_Q = ctx.TASK_Q, EDIT_BOOKING_ID = ctx.EDIT_BOOKING_ID, EDIT_TASK_ID = ctx.EDIT_TASK_ID, CC_BOOK_ID = ctx.CC_BOOK_ID, SUM_PERIOD = ctx.SUM_PERIOD, SUM_METRIC = ctx.SUM_METRIC, SUM_START = ctx.SUM_START, SUM_END = ctx.SUM_END, AI_DRAWER_OPEN = ctx.AI_DRAWER_OPEN, AI_EXPANDED = ctx.AI_EXPANDED, AI_MSGS = ctx.AI_MSGS, AI_FALLBACK_MODE = ctx.AI_FALLBACK_MODE, DIAG_FILTER = ctx.DIAG_FILTER, DIAG_RUNNING = ctx.DIAG_RUNNING, DIAG_STEP_TXT = ctx.DIAG_STEP_TXT, DIAG_PCT = ctx.DIAG_PCT, DEFERRED_INSTALL_PROMPT = ctx.DEFERRED_INSTALL_PROMPT, ACTIVE_CLIENT_ID = ctx.ACTIVE_CLIENT_ID, ACTIVE_PID = ctx.ACTIVE_PID, ACTIVE_KEY = ctx.ACTIVE_KEY, HELP_Q = ctx.HELP_Q;
-
+function renderClientPortal() {
+  const S = ctx.S, c = S.cfg, CC_BOOK_ID = ctx.CC_BOOK_ID;
   if (isGuest()) return `<div class="card"><div class="pv wn">${t('maskedNotice')}</div></div>`;
-  const m = getSetupMetrics(), c = S.cfg, v = S.vendor;
-  const navIcons = { profile:'tag', client:'eye', pricing:'calc', master:'list', gear:'sliders', theme:'palette', data:'dl' };
-  const navBtn = (id, label) => `<button type="button" class="${SET_TAB===id?'on':''}" data-a="setTab" data-v="${id}"><span class="set-nav-ico">${ic(navIcons[id]||'sliders',15)}</span><span class="set-nav-txt">${label}</span></button>`;
   let panel = '';
-
-  if (SET_TAB === 'profile') {
-    const hasPin = !!((S.ownerPin && S.ownerPin.length >= 4) || S.ownerPinHash);
-    panel = `<div class="guide-box"><b>${L('Profil Bisnis & Invoice:','Business Profile & Invoice:')}</b> ${L('Identitas usaha, logo, dan rekening bank ini otomatis tampil di kop setiap Invoice serta disinkronkan ke Google Sheets.','Your business identity, logo, and bank details appear on every exported Invoice and sync to Google Sheets.')}</div>
-      <div class="card">
-        <h3>${L('Identitas Bisnis & Kop Invoice','Business & Invoice Identity')} <span class="tag-inp">INPUT</span></h3>
-        <div class="g2">
-          <label>${L('Nama Aplikasi / Sidebar','App / Sidebar Name')}<input data-cfg="brandName" value="${esc(c.brandName||'Smart FG')}" placeholder="${L('Contoh: Kudus Studio','e.g. Kudus Studio')}"></label>
-          <label>${L('Judul Tab Browser','Browser Tab Title')}<input data-cfg="tabTitle" value="${esc(c.tabTitle||'')}" placeholder="${L('Default: Ikuti Nama Aplikasi','Default: Follow App Name')}"></label>
-        </div>
-        <div class="g2">
-          <label>${L('Ikon Tab Browser (Favicon)','Browser Tab Icon (Favicon)')}<select data-cfg="tabIcon"><option value="none" ${(c.tabIcon||'none')==='none'?'selected':''}>${L('Tanpa Ikon (Teks Saja — Default)','Text Only (No Icon — Default)')}</option><option value="cam" ${c.tabIcon==='cam'?'selected':''}>${L('Ikon Kamera Studio','Studio Camera Icon')}</option><option value="initials" ${c.tabIcon==='initials'?'selected':''}>${L('Inisial Brand (2 Huruf)','Brand Initials Badge')}</option><option value="logo" ${c.tabIcon==='logo'?'selected':''}>${L('Logo Kustom / Invoice','Custom / Invoice Logo')}</option></select></label>
-          <label>${L('Logo & Identitas Brand','Brand Logo & Identity')}<button type="button" class="btn ghost set-inline-btn" data-a="setTab" data-v="theme">${ic('palette',14)} ${L('Atur di Tampilan & Tema','Manage in Appearance')}</button></label>
-        </div>
-        <div class="g2">
-          <label>${L('Nama Bisnis','Business Name')}<input data-vnd="name" value="${esc(v.name)}" placeholder="${L('Contoh: Kudus Studio Foto','e.g. Kudus Photo Studio')}"></label>
-          <label>Email<input type="email" data-vnd="email" value="${esc(v.email)}" placeholder="${L('Contoh: halo@studio.id','e.g. hello@studio.id')}"></label>
-          <label>Instagram<input data-vnd="ig" value="${esc(v.ig)}" placeholder="${L('Contoh: @kudusstudio.id','e.g. @kudusstudio.id')}"></label>
-          <label>WhatsApp Studio<input data-vnd="wa" inputmode="tel" value="${esc(v.wa||'')}" placeholder="${L('Contoh: 6281234567890','e.g. 6281234567890')}"></label>
-          <label style="grid-column:1 / -1">${L('Alamat Studio','Studio Address')}<input data-vnd="addr" value="${esc(v.addr)}" placeholder="${L('Contoh: Kab. Kudus, Jawa Tengah','e.g. Kudus, Central Java')}"></label>
-        </div>
-        <label>${L('Rekening Bank / E-Wallet','Bank / E-Wallet')}<textarea data-vnd="bank" rows="3" style="min-height:80px;line-height:1.45" placeholder="${L('Contoh: BCA 1234567890 a.n. Studio','e.g. Bank Account / Payment Details')}">${esc(v.bank)}</textarea></label>
-        <div class="g2" style="margin-top:8px">
-          <label>${L('Awalan Nomor Invoice','Invoice Number Prefix')}<input data-cfg="invPrefix" maxlength="12" value="${esc(c.invPrefix||'KP-')}" placeholder="KP-"></label>
-          <label>${L('Catatan Footer Default Invoice','Default Invoice Footer Note')}<input data-cfg="invQuote" value="${esc(c.invQuote||'')}" placeholder="${L('Kosongkan = teks ucapan studio otomatis','Empty = auto studio thank-you note')}"></label>
-        </div>
-        <div class="g2 set-logo-row" style="margin-top:10px">
-          <label><span class="hp-wrap">${L('Teks Logo Invoice','Invoice Logo Text')} ${hp('logoText')}</span><textarea data-vnd="logoText" rows="2" placeholder="STUDIO">${esc(v.logoText)}</textarea></label>
-          <div class="pv set-logo-box">
-            <div style="font-size:11.5px;font-weight:600;color:var(--mu)">${L('Logo Gambar Kop Invoice','Invoice Header Logo')}</div>
-            <div style="font-size:12px;color:var(--tx)">${getBrand().mode==='upload'&&getBrand().customDataUrl?L('Otomatis memakai Logo Kustom aktif dari Tampilan & Tema.','Automatically synced from Appearance Custom Logo.'):L('Memakai Teks Logo Invoice (atau unggah Logo Kustom di Tampilan & Tema).','Using Invoice Logo Text (or upload a Custom Logo in Appearance).')}</div>
-          </div>
-        </div>
-        <div class="kop-prev">
-          <div class="kop-prev-brand">
-            ${v.logoImg ? `<img class="kop-prev-logo" src="${v.logoImg}" alt="Kop">` : `<div class="kop-prev-txt">${esc(v.logoText||'STUDIO').replace(/\n/g,'<br>')}</div>`}
-            <div style="min-width:0">
-              <div style="font-size:13px;font-weight:700;color:var(--tx)">${esc(v.name||'-')}</div>
-              <div style="font-size:11px;color:var(--mu);word-break:break-word">${esc(v.email||'-')} · ${esc(v.ig||'-')} · ${esc(v.addr||'-')}</div>
-            </div>
-          </div>
-          <span class="tag-ok">${L('Pratinjau Kop Invoice','Invoice Header Preview')}</span>
-        </div>
-        <div class="set-sync-bar">
-          <button type="button" class="btn sm" data-a="saveProfileSync">${L('Simpan & Sinkronkan','Save & Sync')}</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>${L('Target Bisnis, Bahasa & Keamanan PIN','Business Goals, Language & PIN Lock')} ${hp('targetBulanan')}</h3>
-        <div class="g2">
-          <label>${L('Target Omzet Bulanan','Monthly Revenue Goal')}<div class="rp-box"><span class="rp-pfx">Rp</span><input class="rp-inp" type="text" inputmode="numeric" data-cfg-rp="goalRevenue" value="${fmtNum(c.goalRevenue)}"></div></label>
-          <label>${L('Target Job / Bulan','Monthly Job Goal')}<input type="number" min="1" step="1" data-cfg="goalJobs" value="${Math.max(1,+c.goalJobs||1)}"></label>
-        </div>
-        <div class="srow" style="flex-wrap:wrap;gap:8px">
-          <span>${L('Bahasa (ID / EN)','Language (ID / EN)')}</span>
-          <div class="set-lang-seg" data-lang="${S.lang==='en'?'en':'id'}" role="group" aria-label="${L('Bahasa','Language')}"><span class="set-lang-pill" aria-hidden="true"></span><button type="button" class="set-lang-btn ${S.lang==='id'?'on':''}" data-a="setLang" data-v="id">Indonesia</button><button type="button" class="set-lang-btn ${S.lang==='en'?'on':''}" data-a="setLang" data-v="en">English</button></div>
-        </div>
-        <div class="sl-tog-card ${c.timeGuardOn!==false?'is-active':''}">
-          <div class="sl-tog-head">
-            <div>
-              <span style="font-weight:600">${L('Jam Operasional Smart Assistant','Smart Assistant Working Hours')}</span> ${hp('timeGuard')}
-              <div class="mu" style="font-size:11px;margin-top:2px">${L('Pengingat etika waktu saat menyusun follow-up / quotation di luar jam kerja.','Time-etiquette reminder when drafting follow-ups outside working hours.')}</div>
-            </div>
-            <label class="tg"><input type="checkbox" data-cfg-chk-bool="timeGuardOn" ${c.timeGuardOn!==false?'checked':''}><i></i></label>
-          </div>
-          <div class="sl-collapse ${c.timeGuardOn!==false?'is-open':''}">
-            <div class="sl-collapse-inner">
-              <div class="sl-tog-body" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <span class="mu" style="font-size:12px;margin-right:4px">${L('Rentang Jam Kerja:','Working Hours:')}</span>
-                <input type="number" min="0" max="23" step="1" data-cfg="workStartHour" value="${Number.isFinite(+c.workStartHour)?+c.workStartHour:7}" ${c.timeGuardOn===false?'disabled':''} style="width:68px;min-height:36px;margin:0;text-align:center" title="${L('Jam Mulai (0–23)','Start Hour (0–23)')}">
-                <span class="mu" style="font-size:12px">${L('s/d','to')}</span>
-                <input type="number" min="0" max="23" step="1" data-cfg="workEndHour" value="${Number.isFinite(+c.workEndHour)?+c.workEndHour:21}" ${c.timeGuardOn===false?'disabled':''} style="width:68px;min-height:36px;margin:0;text-align:center" title="${L('Jam Tutup (0–23)','End Hour (0–23)')}">
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="srow set-pin-row" style="flex-wrap:wrap;gap:10px">
-          <div>
-            <span class="hp-wrap"><span>${L('PIN Kunci Mode Owner','Owner Lock PIN')}</span> ${hp('ownerPin')}</span>
-            <span class="pill ${hasPin?'ok':'mu'}" style="margin-left:6px;padding:2px 8px;font-size:10.5px;pointer-events:none">${hasPin?L('PIN Aktif','PIN Active'):L('Tanpa PIN','No PIN')}</span>
-            <div class="mu" style="font-size:11px;margin-top:2px">${L('4–6 digit angka. Kosongkan untuk menonaktifkan kunci PIN.','4–6 numeric digits. Leave empty to disable PIN lock.')}</div>
-          </div>
-          <div class="pin-ctrl-col">
-            <div class="pin-ctrl">
-              <div class="pin-wrap">
-                <input id="ownerPinInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" value="${esc(S.ownerPin)}" placeholder="${(!S.ownerPin && S.ownerPinHash)?L('•••• (Tersinkron Cloud)','•••• (Cloud Synced)'):L('4–6 digit PIN','4–6 digit PIN')}">
-                <button type="button" class="pin-eye" data-a="togglePinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button>
-              </div>
-              ${hasPin ? `<button type="button" class="btn sm ghost pin-clear-btn" data-a="clearOwnerPin">${L('Hapus PIN','Clear PIN')}</button>` : ''}
-            </div>
-            <div id="pinLenHint" class="pin-len-hint" hidden></div>
-          </div>
-        </div>
-        <div class="set-sync-bar">
-          <button type="button" class="btn sm" data-a="saveProfileSync">${L('Simpan & Sinkronkan','Save & Sync')}</button>
-        </div>
-      </div>`;
-  } else if (SET_TAB === 'client') {
     panel = `<div class="guide-box"><b>${L('Portal Client & Galeri Karya:','Client Portal & Visual Gallery:')}</b> ${L('Kelola tahapan progres, kunci unduhan Google Drive per klien, dan kurasi foto portofolio pada Carousel Mode Client.','Manage per-client milestones, Google Drive download locks, and curate Client Portal carousel items.')}</div>
       <div class="card">
         <h3>${L('Kontrol Portal Client (Kendali Admin)','Client Portal Controls (Admin Only)')} ${hp('lockDownload')}</h3>
@@ -1562,6 +1459,119 @@ function renderSettings() {
           </article>
         </div>
       </div>`;
+  return `<div class="portal-shell">${panel}</div>`;
+}
+
+function renderSettings() {
+  let CHARTS = ctx.CHARTS;
+  const S = ctx.S, V = ctx.V, INV = ctx.INV, CALC_TAB = ctx.CALC_TAB, SET_TAB = ctx.SET_TAB, SET_MOB_OPEN = ctx.SET_MOB_OPEN, MASTER_TAB = ctx.MASTER_TAB, MASTER_OPEN = ctx.MASTER_OPEN, MASTER_Q = ctx.MASTER_Q, MASTER_VIEW = ctx.MASTER_VIEW, SCHED_VIEW = ctx.SCHED_VIEW, SCHED_DATE = ctx.SCHED_DATE, SCHED_FILTER = ctx.SCHED_FILTER, TASK_FILTER = ctx.TASK_FILTER, TASK_Q = ctx.TASK_Q, EDIT_BOOKING_ID = ctx.EDIT_BOOKING_ID, EDIT_TASK_ID = ctx.EDIT_TASK_ID, CC_BOOK_ID = ctx.CC_BOOK_ID, SUM_PERIOD = ctx.SUM_PERIOD, SUM_METRIC = ctx.SUM_METRIC, SUM_START = ctx.SUM_START, SUM_END = ctx.SUM_END, AI_DRAWER_OPEN = ctx.AI_DRAWER_OPEN, AI_EXPANDED = ctx.AI_EXPANDED, AI_MSGS = ctx.AI_MSGS, AI_FALLBACK_MODE = ctx.AI_FALLBACK_MODE, DIAG_FILTER = ctx.DIAG_FILTER, DIAG_RUNNING = ctx.DIAG_RUNNING, DIAG_STEP_TXT = ctx.DIAG_STEP_TXT, DIAG_PCT = ctx.DIAG_PCT, DEFERRED_INSTALL_PROMPT = ctx.DEFERRED_INSTALL_PROMPT, ACTIVE_CLIENT_ID = ctx.ACTIVE_CLIENT_ID, ACTIVE_PID = ctx.ACTIVE_PID, ACTIVE_KEY = ctx.ACTIVE_KEY, HELP_Q = ctx.HELP_Q;
+
+  if (isGuest()) return `<div class="card"><div class="pv wn">${t('maskedNotice')}</div></div>`;
+  const m = getSetupMetrics(), c = S.cfg, v = S.vendor;
+  const navIcons = { profile:'tag', pricing:'calc', master:'list', gear:'sliders', theme:'palette', data:'dl' };
+  const navBtn = (id, label) => `<button type="button" class="${SET_TAB===id?'on':''}" data-a="setTab" data-v="${id}"><span class="set-nav-ico">${ic(navIcons[id]||'sliders',15)}</span><span class="set-nav-txt">${label}</span></button>`;
+  let panel = '';
+
+  if (SET_TAB === 'profile') {
+    const hasPin = !!((S.ownerPin && S.ownerPin.length >= 4) || S.ownerPinHash);
+    panel = `<div class="guide-box"><b>${L('Profil Bisnis & Invoice:','Business Profile & Invoice:')}</b> ${L('Identitas usaha, logo, dan rekening bank ini otomatis tampil di kop setiap Invoice serta disinkronkan ke Google Sheets.','Your business identity, logo, and bank details appear on every exported Invoice and sync to Google Sheets.')}</div>
+      <div class="card">
+        <h3>${L('Identitas Bisnis & Kop Invoice','Business & Invoice Identity')} <span class="tag-inp">INPUT</span></h3>
+        <div class="g2">
+          <label>${L('Nama Aplikasi / Sidebar','App / Sidebar Name')}<input data-cfg="brandName" value="${esc(c.brandName||'Smart FG')}" placeholder="${L('Contoh: Kudus Studio','e.g. Kudus Studio')}"></label>
+          <label>${L('Judul Tab Browser','Browser Tab Title')}<input data-cfg="tabTitle" value="${esc(c.tabTitle||'')}" placeholder="${L('Default: Ikuti Nama Aplikasi','Default: Follow App Name')}"></label>
+        </div>
+        <div class="g2">
+          <label>${L('Ikon Tab Browser (Favicon)','Browser Tab Icon (Favicon)')}<select data-cfg="tabIcon"><option value="none" ${(c.tabIcon||'none')==='none'?'selected':''}>${L('Tanpa Ikon (Teks Saja — Default)','Text Only (No Icon — Default)')}</option><option value="cam" ${c.tabIcon==='cam'?'selected':''}>${L('Ikon Kamera Studio','Studio Camera Icon')}</option><option value="initials" ${c.tabIcon==='initials'?'selected':''}>${L('Inisial Brand (2 Huruf)','Brand Initials Badge')}</option><option value="logo" ${c.tabIcon==='logo'?'selected':''}>${L('Logo Kustom / Invoice','Custom / Invoice Logo')}</option></select></label>
+          <label>${L('Logo & Identitas Brand','Brand Logo & Identity')}<button type="button" class="btn ghost set-inline-btn" data-a="setTab" data-v="theme">${ic('palette',14)} ${L('Atur di Tampilan & Tema','Manage in Appearance')}</button></label>
+        </div>
+        <div class="g2">
+          <label>${L('Nama Bisnis','Business Name')}<input data-vnd="name" value="${esc(v.name)}" placeholder="${L('Contoh: Kudus Studio Foto','e.g. Kudus Photo Studio')}"></label>
+          <label>Email<input type="email" data-vnd="email" value="${esc(v.email)}" placeholder="${L('Contoh: halo@studio.id','e.g. hello@studio.id')}"></label>
+          <label>Instagram<input data-vnd="ig" value="${esc(v.ig)}" placeholder="${L('Contoh: @kudusstudio.id','e.g. @kudusstudio.id')}"></label>
+          <label>WhatsApp Studio<input data-vnd="wa" inputmode="tel" value="${esc(v.wa||'')}" placeholder="${L('Contoh: 6281234567890','e.g. 6281234567890')}"></label>
+          <label style="grid-column:1 / -1">${L('Alamat Studio','Studio Address')}<input data-vnd="addr" value="${esc(v.addr)}" placeholder="${L('Contoh: Kab. Kudus, Jawa Tengah','e.g. Kudus, Central Java')}"></label>
+        </div>
+        <label>${L('Rekening Bank / E-Wallet','Bank / E-Wallet')}<textarea data-vnd="bank" rows="3" style="min-height:80px;line-height:1.45" placeholder="${L('Contoh: BCA 1234567890 a.n. Studio','e.g. Bank Account / Payment Details')}">${esc(v.bank)}</textarea></label>
+        <div class="g2" style="margin-top:8px">
+          <label>${L('Awalan Nomor Invoice','Invoice Number Prefix')}<input data-cfg="invPrefix" maxlength="12" value="${esc(c.invPrefix||'KP-')}" placeholder="KP-"></label>
+          <label>${L('Catatan Footer Default Invoice','Default Invoice Footer Note')}<input data-cfg="invQuote" value="${esc(c.invQuote||'')}" placeholder="${L('Kosongkan = teks ucapan studio otomatis','Empty = auto studio thank-you note')}"></label>
+        </div>
+        <div class="g2 set-logo-row" style="margin-top:10px">
+          <label><span class="hp-wrap">${L('Teks Logo Invoice','Invoice Logo Text')} ${hp('logoText')}</span><textarea data-vnd="logoText" rows="2" placeholder="STUDIO">${esc(v.logoText)}</textarea></label>
+          <div class="pv set-logo-box">
+            <div style="font-size:11.5px;font-weight:600;color:var(--mu)">${L('Logo Gambar Kop Invoice','Invoice Header Logo')}</div>
+            <div style="font-size:12px;color:var(--tx)">${getBrand().mode==='upload'&&getBrand().customDataUrl?L('Otomatis memakai Logo Kustom aktif dari Tampilan & Tema.','Automatically synced from Appearance Custom Logo.'):L('Memakai Teks Logo Invoice (atau unggah Logo Kustom di Tampilan & Tema).','Using Invoice Logo Text (or upload a Custom Logo in Appearance).')}</div>
+          </div>
+        </div>
+        <div class="kop-prev">
+          <div class="kop-prev-brand">
+            ${v.logoImg ? `<img class="kop-prev-logo" src="${v.logoImg}" alt="Kop">` : `<div class="kop-prev-txt">${esc(v.logoText||'STUDIO').replace(/\n/g,'<br>')}</div>`}
+            <div style="min-width:0">
+              <div style="font-size:13px;font-weight:700;color:var(--tx)">${esc(v.name||'-')}</div>
+              <div style="font-size:11px;color:var(--mu);word-break:break-word">${esc(v.email||'-')} · ${esc(v.ig||'-')} · ${esc(v.addr||'-')}</div>
+            </div>
+          </div>
+          <span class="tag-ok">${L('Pratinjau Kop Invoice','Invoice Header Preview')}</span>
+        </div>
+        <div class="set-sync-bar">
+          <button type="button" class="btn sm" data-a="saveProfileSync">${L('Simpan & Sinkronkan','Save & Sync')}</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>${L('Target Bisnis, Bahasa & Keamanan PIN','Business Goals, Language & PIN Lock')} ${hp('targetBulanan')}</h3>
+        <div class="g2">
+          <label>${L('Target Omzet Bulanan','Monthly Revenue Goal')}<div class="rp-box"><span class="rp-pfx">Rp</span><input class="rp-inp" type="text" inputmode="numeric" data-cfg-rp="goalRevenue" value="${fmtNum(c.goalRevenue)}"></div></label>
+          <label>${L('Target Job / Bulan','Monthly Job Goal')}<input type="number" min="1" step="1" data-cfg="goalJobs" value="${Math.max(1,+c.goalJobs||1)}"></label>
+        </div>
+        <div class="srow" style="flex-wrap:wrap;gap:8px">
+          <span>${L('Bahasa (ID / EN)','Language (ID / EN)')}</span>
+          <div class="set-lang-seg" data-lang="${S.lang==='en'?'en':'id'}" role="group" aria-label="${L('Bahasa','Language')}"><span class="set-lang-pill" aria-hidden="true"></span><button type="button" class="set-lang-btn ${S.lang==='id'?'on':''}" data-a="setLang" data-v="id">Indonesia</button><button type="button" class="set-lang-btn ${S.lang==='en'?'on':''}" data-a="setLang" data-v="en">English</button></div>
+        </div>
+        <div class="sl-tog-card ${c.timeGuardOn!==false?'is-active':''}">
+          <div class="sl-tog-head">
+            <div>
+              <span style="font-weight:600">${L('Jam Operasional Smart Assistant','Smart Assistant Working Hours')}</span> ${hp('timeGuard')}
+              <div class="mu" style="font-size:11px;margin-top:2px">${L('Pengingat etika waktu saat menyusun follow-up / quotation di luar jam kerja.','Time-etiquette reminder when drafting follow-ups outside working hours.')}</div>
+            </div>
+            <label class="tg"><input type="checkbox" data-cfg-chk-bool="timeGuardOn" ${c.timeGuardOn!==false?'checked':''}><i></i></label>
+          </div>
+          <div class="sl-collapse ${c.timeGuardOn!==false?'is-open':''}">
+            <div class="sl-collapse-inner">
+              <div class="sl-tog-body" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="mu" style="font-size:12px;margin-right:4px">${L('Rentang Jam Kerja:','Working Hours:')}</span>
+                <input type="number" min="0" max="23" step="1" data-cfg="workStartHour" value="${Number.isFinite(+c.workStartHour)?+c.workStartHour:7}" ${c.timeGuardOn===false?'disabled':''} style="width:68px;min-height:36px;margin:0;text-align:center" title="${L('Jam Mulai (0–23)','Start Hour (0–23)')}">
+                <span class="mu" style="font-size:12px">${L('s/d','to')}</span>
+                <input type="number" min="0" max="23" step="1" data-cfg="workEndHour" value="${Number.isFinite(+c.workEndHour)?+c.workEndHour:21}" ${c.timeGuardOn===false?'disabled':''} style="width:68px;min-height:36px;margin:0;text-align:center" title="${L('Jam Tutup (0–23)','End Hour (0–23)')}">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="srow set-pin-row" style="flex-wrap:wrap;gap:10px">
+          <div>
+            <span class="hp-wrap"><span>${L('PIN Kunci Mode Owner','Owner Lock PIN')}</span> ${hp('ownerPin')}</span>
+            <span class="pill ${hasPin?'ok':'mu'}" style="margin-left:6px;padding:2px 8px;font-size:10.5px;pointer-events:none">${hasPin?L('PIN Aktif','PIN Active'):L('Tanpa PIN','No PIN')}</span>
+            <div class="mu" style="font-size:11px;margin-top:2px">${L('4–6 digit angka. Kosongkan untuk menonaktifkan kunci PIN.','4–6 numeric digits. Leave empty to disable PIN lock.')}</div>
+          </div>
+          <div class="pin-ctrl-col">
+            <div class="pin-ctrl">
+              <div class="pin-wrap">
+                <input id="ownerPinInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" value="${esc(S.ownerPin)}" placeholder="${(!S.ownerPin && S.ownerPinHash)?L('•••• (Tersinkron Cloud)','•••• (Cloud Synced)'):L('4–6 digit PIN','4–6 digit PIN')}">
+                <button type="button" class="pin-eye" data-a="togglePinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button>
+              </div>
+              ${hasPin ? `<button type="button" class="btn sm ghost pin-clear-btn" data-a="clearOwnerPin">${L('Hapus PIN','Clear PIN')}</button>` : ''}
+            </div>
+            <div id="pinLenHint" class="pin-len-hint" hidden></div>
+          </div>
+        </div>
+        <div class="set-sync-bar">
+          <button type="button" class="btn sm" data-a="saveProfileSync">${L('Simpan & Sinkronkan','Save & Sync')}</button>
+        </div>
+      </div>`;
+  } else if (SET_TAB === 'client') {
+    ctx.V = 'portal';
+    ctx.SET_TAB = 'profile';
+    return renderClientPortal();
   } else if (SET_TAB === 'pricing') {
     const matchedReg = UMK_REGIONS.find(r=>r.umk===c.umk), matchedFee = FEE_PRESETS.find(f=>Math.abs(f.val-c.feePayment)<0.0001);
     panel = `<div class="guide-box"><b>${L('Pengaturan Harga (Rumus V2):','Pricing Settings (V2 Formula):')}</b> ${L('Pilih UMK wilayah Indonesia atau ketik manual. Pilih Fee Payment 0% untuk Tunai/Transfer Bank, atau 0,7% untuk QRIS.','Select regional UMK or enter manually. Choose 0% Payment Fee for Cash/Bank Transfer, or 0.7% for QRIS.')}</div>
@@ -1910,7 +1920,8 @@ function renderSettings() {
             items: [
               ['showLog', t('navLog'), 'list', L('Riwayat job, pelunasan & catatan transaksi','Job history, payments & activity log')],
               ['showSched', t('navSched'), 'cal', L('Kalender booking & cek bentrok tanggal','Booking calendar & conflict check')],
-              ['showTasks', t('navTasks'), 'tasks', L('Checklist tugas tim, edit & tenggat waktu','Team tasks, editing & deadlines')]
+              ['showTasks', t('navTasks'), 'tasks', L('Checklist tugas tim, edit & tenggat waktu','Team tasks, editing & deadlines')],
+              ['showPortal', t('navPortal'), 'eye', L('Tahapan progres, kunci unduhan Drive & galeri','Progress milestones, Drive locks & gallery')]
             ]
           },
           {
@@ -2044,7 +2055,10 @@ function renderSettings() {
           </div>` : ''}
         </div>
         <div class="card" style="margin:0">
-          <h3>${L('Konektor Cloud (Apps Script & Webhook)','Cloud Connectors (Apps Script & Webhook)')} ${hp('syncConflict')}</h3>
+          <div class="sess-head" style="margin-bottom:6px">
+            <h3 style="margin:0">${L('Konektor Cloud (Apps Script & Webhook)','Cloud Connectors (Apps Script & Webhook)')} ${hp('syncConflict')}</h3>
+            ${!c.gasUrl ? `<button type="button" class="btn sm" data-a="openDeviceSetup">${ic('sync',13)} ${L('Hubungkan Cepat','Quick Connect')}</button>` : ''}
+          </div>
           <label>Apps Script URL<input type="url" data-cfg="gasUrl" value="${esc(c.gasUrl||'')}" placeholder="https://script.google.com/macros/s/.../exec"></label>
           ${(() => {
             if (!c.gasUrl) return '';
@@ -2067,10 +2081,10 @@ function renderSettings() {
           </label>
           <label>${L('Webhook URL (Opsional)','Webhook URL (Optional)')}<input type="url" data-cfg="webhookUrl" value="${esc(c.webhookUrl||'')}" placeholder="https://hooks.example.com/..."></label>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin-top:8px">
-            <button type="button" class="btn sm" style="width:100%;justify-content:center" data-a="syncGasPush">${L('Kirim ke Cloud','Push Cloud')}</button>
-            <button type="button" class="btn sm ghost" data-a="syncGasPull">${L('Tarik dari Sheets','Pull Sheets')}</button>
-            <button type="button" class="btn sm ghost" data-a="copyGasCode">${L('Salin Code.gs','Copy Code.gs')}</button>
-            ${c.gasUrl ? `<button type="button" class="btn sm ghost" data-a="copyPairUrl">${L('Salin Link Pairing','Copy Pairing Link')}</button>` : ''}
+            <button type="button" class="btn sm" style="width:100%;justify-content:center" data-a="syncGasPush" ${!c.gasUrl?'disabled':''}>${L('Kirim ke Cloud','Push Cloud')}</button>
+            <button type="button" class="btn sm ghost" data-a="syncGasPull" ${!c.gasUrl?'disabled':''}>${L('Tarik dari Sheets','Pull Sheets')}</button>
+            <button type="button" class="btn sm ghost" style="width:100%;justify-content:center${!c.gasUrl?';grid-column:1 / -1':''}" data-a="copyGasCode">${L('Salin Code.gs','Copy Code.gs')}</button>
+            ${c.gasUrl ? `<button type="button" class="btn sm ghost" style="width:100%;justify-content:center" data-a="copyPairUrl">${L('Salin Link Pairing','Copy Pairing Link')}</button>` : ''}
           </div>
           <div class="set-install-box">
             <h4 style="margin:0 0 6px;font-size:13.5px">${L('Instalasi Aplikasi (Mobile & Tablet)','App Installation (Mobile & Tablet)')}</h4>
@@ -2265,7 +2279,7 @@ function renderSettings() {
       </div>
       <div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px"><h3 style="margin:0">Trash (${S.trash.length})</h3>${S.trash.length>1?`<button type="button" class="btn sm danger" data-a="emptyTrash">${L('Kosongkan Trash','Empty Trash')}</button>`:''}</div><ul>${S.trash.map((tj,i)=>`<li class="srow" style="flex-wrap:wrap;gap:8px"><div style="flex:1;min-width:160px"><b>${esc(tj.title)}</b></div><div style="display:flex;gap:6px;flex:none"><button type="button" class="btn sm ghost" data-a="restoreTrash" data-v="${i}">${L('Pulihkan','Restore')}</button><button type="button" class="btn sm danger" data-a="purgeTrash" data-v="${i}">${L('Hapus','Delete')}</button></div></li>`).join('')||`<li class="mu">${L('Kosong.','Empty.')}</li>`}</ul></div>`;
   }
-  const titlesMap = { profile:L('Profil Bisnis & Target','Profile & Goals'), client:L('Portal Client & Galeri','Client Portal & Gallery'), pricing:L('Pengaturan Harga (V2)','Pricing (V2)'), master:'Master Data & Templates', gear:L('Alat & Overhead','Gear & Overhead'), theme:L('Tampilan & Tema','Appearance'), data:L('Kelola Data & Cloud','Data & Cloud') };
+  const titlesMap = { profile:L('Profil Bisnis & Target','Profile & Goals'), pricing:L('Pengaturan Harga (V2)','Pricing (V2)'), master:'Master Data & Templates', gear:L('Alat & Overhead','Gear & Overhead'), theme:L('Tampilan & Tema','Appearance'), data:L('Kelola Data & Cloud','Data & Cloud') };
   if (SET_TAB === 'data' && typeof window.SmartLogStorageMeter?.scheduleRender === 'function') {
     window.SmartLogStorageMeter.scheduleRender();
   }
@@ -2294,7 +2308,7 @@ function renderSettings() {
       }, 0);
     }
   }
-  return `<div class="set-shell ${SET_MOB_OPEN?'mob-detail':''}"><div class="set-nav">${navBtn('profile',titlesMap.profile)}${navBtn('client',titlesMap.client)}${navBtn('pricing',titlesMap.pricing)}${navBtn('master',titlesMap.master)}${navBtn('gear',titlesMap.gear)}${navBtn('theme',titlesMap.theme)}${navBtn('data',titlesMap.data)}</div><div class="set-panel"><button type="button" class="btn sm ghost set-back" data-a="setBack">&lsaquo; ${L('Menu Pengaturan','Settings Menu')} · ${esc(titlesMap[SET_TAB]||'')}</button>${panel}</div></div>`;
+  return `<div class="set-shell ${SET_MOB_OPEN?'mob-detail':''}"><div class="set-nav">${navBtn('profile',titlesMap.profile)}${navBtn('pricing',titlesMap.pricing)}${navBtn('master',titlesMap.master)}${navBtn('gear',titlesMap.gear)}${navBtn('theme',titlesMap.theme)}${navBtn('data',titlesMap.data)}</div><div class="set-panel"><button type="button" class="btn sm ghost set-back" data-a="setBack">&lsaquo; ${L('Menu Pengaturan','Settings Menu')} · ${esc(titlesMap[SET_TAB]||'')}</button>${panel}</div></div>`;
 }
 
 function showConfirm(title, msg, onYes, yesLabel) {
@@ -2435,7 +2449,7 @@ function showDeviceSetupModal() {
         <input id="setupGasUrlInp" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
       </label>
       <label>${L('App Token (Opsional jika tidak disetel)','App Token (Optional if unset)')}
-        <div class="pin-wrap" style="width:100%"><input id="setupAppTokInp" type="password" placeholder="${L('Tempel App Token','Paste App Token')}" autocomplete="off"><button type="button" class="pin-eye" data-a="toggleSetupTokVis" aria-label="${L('Lihat/Sembunyikan Token','Show/Hide Token')}">${ic('eye',15)}</button></div>
+        <div class="pin-wrap" style="width:100%"><input id="setupAppTokInp" name="sl_gas_tok" type="password" placeholder="${L('Tempel App Token','Paste App Token')}" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"><button type="button" class="pin-eye" data-a="toggleSetupTokVis" aria-label="${L('Lihat/Sembunyikan Token','Show/Hide Token')}">${ic('eye',15)}</button></div>
       </label>
       <label>${L('PIN Owner (4–6 digit)','Owner PIN (4–6 digits)')}
         <div class="pin-wrap" style="width:100%"><input id="setupOwnerPinInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="${L('Samakan dengan PC','Same as PC')}" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-a=connectNewDevice]')?.click();}"><button type="button" class="pin-eye" data-a="toggleSetupPinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button></div>
@@ -2447,6 +2461,16 @@ function showDeviceSetupModal() {
       <button type="button" class="btn sm ghost" style="width:100%;justify-content:center" data-a="skipNewDeviceSetup">${L('Pakai Mode Lokal Saja','Use Local Mode Only')}</button>
     </div>
   </div>`;
+  const _inputs = m.querySelectorAll('input');
+  _inputs.forEach(inp => {
+    inp.addEventListener('focus', () => {
+      m.classList.add('has-kbd');
+      setTimeout(() => { try { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }, 120);
+    });
+    inp.addEventListener('blur', () => {
+      setTimeout(() => { if (!m.contains(document.activeElement)) m.classList.remove('has-kbd'); }, 150);
+    });
+  });
   setTimeout(() => $('#setupGasUrlInp')?.focus(), 40);
 }
 function showGearModal(idx) {
@@ -2726,7 +2750,7 @@ function render() {
     try { sessionStorage.setItem('sl_last_view', JSON.stringify({ V: curV, CALC_TAB, SET_TAB, SET_MOB_OPEN })); } catch (e) {}
   }
   renderSide(); renderTabbar(); renderTop();
-  const views = { home:renderHome, calc:renderCalc, catalog:renderCatalog, catat:renderCatat, log:renderLogView, sum:renderSummary, sched:renderSchedule, tasks:renderTasks, inv:renderInvoice, ai:renderAssistant, notif:renderNotif, help:renderHelp, settings:renderSettings };
+  const views = { home:renderHome, calc:renderCalc, catalog:renderCatalog, catat:renderCatat, log:renderLogView, sum:renderSummary, sched:renderSchedule, tasks:renderTasks, inv:renderInvoice, portal:renderClientPortal, ai:renderAssistant, notif:renderNotif, help:renderHelp, settings:renderSettings };
   const vEl=$('#view'), chg=curV!==ctx.LAST_V; ctx.LAST_V=curV; if(chg){vEl.classList.remove('anim-enter');void vEl.offsetWidth;} if(views[curV]){ vEl.innerHTML=views[curV](); } else { vEl.innerHTML=renderHome(); show404Overlay(); } if(ctx.SUB_ANIM){ ctx.SUB_ANIM=false; const tgt=vEl.querySelector('.set-panel,.cols,.cat-grid,.diag-list')||vEl; tgt.classList.remove('sub-anim'); void tgt.offsetWidth; tgt.classList.add('sub-anim'); } if(chg)vEl.classList.add('anim-enter'); if(curV==='calc')patchCalcResult(); if(curV==='catat')patchCatatPreview(); if(curV==='sum')initCharts(); hydrateTableLabels(); enhanceCustomSelects(document); updateSaveBadge(false); updateConnBadge();
 }
 

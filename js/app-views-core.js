@@ -24,25 +24,30 @@ function buildNavItemsHtml() {
   const openTasks = S.tasks.filter(tk => !tk.done).length;
   const ops = [
     nav('home','home',t('navOverview')),
+    (!gMode && isFeatOn('showCatat')) ? nav('catat','plus',t('navCatat')) : '',
+    (!gMode && isFeatOn('showLog')) ? nav('log','list',t('navLog')) : '',
+    (!gMode && isFeatOn('showSum')) ? nav('sum','chart',t('navSum')) : ''
+  ].filter(Boolean);
+  const sales = [
     (!gMode && isFeatOn('showCalc')) ? nav('calc','calc',t('navCalc')) : '',
     isFeatOn('showCatalog') ? nav('catalog','tag',t('navCatalog')) : '',
-    (!gMode && isFeatOn('showCatat')) ? nav('catat','plus',t('navCatat')) : '',
-    (!gMode && isFeatOn('showLog')) ? nav('log','list',t('navLog')) : ''
+    isFeatOn('showInv') ? nav('inv','file',t('navInv')) : ''
   ].filter(Boolean);
-  const mgmt = [
+  const clients = [
     isFeatOn('showSched') ? nav('sched','cal',t('navSched')) : '',
     (!isClient() && isFeatOn('showTasks')) ? nav('tasks','tasks',t('navTasks'), openTasks?`<span class="dot">${openTasks}</span>`:'') : '',
-    isFeatOn('showInv') ? nav('inv','file',t('navInv')) : '',
+    (!gMode && isFeatOn('showPortal')) ? nav('portal','eye',t('navPortal')) : ''
+  ].filter(Boolean);
+  const creative = [
     !gMode ? `<a class="ni" href="./sortir/" style="text-decoration:none" onclick="return goSortirSmooth(event)" title="${L('Sortir Foto Cerdas','Smart Photo Culling')}">${ic('cam')}<span>${L('Sortir Foto','Photo Culling')}</span></a>` : '',
     !gMode ? `<a class="ni" href="./studio/" style="text-decoration:none" onclick="return goStudioSmooth(event)" title="${L('Studio Magazine & Carousel','Magazine & Carousel Studio')}">${ic('grid')}<span>${L('Studio Layout','Studio Layout')}</span></a>` : '',
-    (!gMode && isFeatOn('showAi')) ? nav('ai','bot',t('navAi')) : '',
-    (!gMode && isFeatOn('showSum')) ? nav('sum','chart',t('navSum')) : ''
+    (!gMode && isFeatOn('showAi')) ? nav('ai','bot',t('navAi')) : ''
   ].filter(Boolean);
   const sys = [
     (!gMode && isFeatOn('showNotif')) ? nav('notif','bell',t('navNotif'), alertsCount?`<span class="dot">${alertsCount}</span>`:'') : '',
     isFeatOn('showHelp') ? nav('help','help',t('navHelp')) : ''
   ].filter(Boolean);
-  return `<div class="lbl">${t('secOps')}</div>${ops.join('')}${mgmt.length?`<div class="lbl">${t('secMgmt')}</div>${mgmt.join('')}`:''}${sys.length?`<div class="lbl">${t('secSys')}</div>${sys.join('')}`:''}<div style="flex:1"></div>${gMode ? '' : nav('settings','gear',t('navSet'))}`;
+  return `<div class="lbl">${t('secOps')}</div>${ops.join('')}${sales.length?`<div class="lbl">${t('secSales')}</div>${sales.join('')}`:''}${clients.length?`<div class="lbl">${t('secClient')}</div>${clients.join('')}`:''}${creative.length?`<div class="lbl">${t('secCreative')}</div>${creative.join('')}`:''}${sys.length?`<div class="lbl">${t('secSys')}</div>${sys.join('')}`:''}<div style="flex:1"></div>${gMode ? '' : nav('settings','gear',t('navSet'))}`;
 }
 function renderBrandLogo(sz=22) {
   let CAT_FILTER = ctx.CAT_FILTER, CL_REV_OPEN = ctx.CL_REV_OPEN, CL_CAR_CAT = ctx.CL_CAR_CAT, CL_CAR_IDX = ctx.CL_CAR_IDX, CATAT_DIRTY = ctx.CATAT_DIRTY, CATPKG_DIRTY = ctx.CATPKG_DIRTY;
@@ -86,6 +91,7 @@ function renderMobDrawer() {
     isFeatOn('showLog') ? item('log','list',t('navLog')) : '',
     (!tabHas.has('sched') && isFeatOn('showSched')) ? item('sched','cal',t('navSched')) : '',
     (!tabHas.has('tasks') && isFeatOn('showTasks')) ? item('tasks','tasks',t('navTasks'), openTasks?`<span class="nb">${openTasks}</span>`:'') : '',
+    (!tabHas.has('portal') && isFeatOn('showPortal')) ? item('portal','eye',t('navPortal')) : '',
     `<a class="ni" href="./sortir/" style="text-decoration:none" onclick="return goSortirSmooth(event)">${ic('cam',17)}<span style="flex:1">${L('Sortir Foto','Photo Culling')}</span></a>`,
     `<a class="ni" href="./studio/" style="text-decoration:none" onclick="return goStudioSmooth(event)">${ic('grid',17)}<span style="flex:1">${L('Studio Layout','Studio Layout')}</span></a>`,
     isFeatOn('showSum') ? item('sum','chart',t('navSum')) : '',
@@ -232,7 +238,7 @@ function renderTop() {
     </div>`;
     return;
   }
-  const titles = { home:t('navOverview'), calc:t('navCalc'), catalog:t('navCatalog'), catat:t('navCatat'), log:t('navLog'), sum:t('navSum'), sched:t('navSched'), tasks:t('navTasks'), inv:t('navInv'), ai:t('navAi'), notif:t('navNotif'), help:t('navHelp'), settings:t('navSet') };
+  const titles = { home:t('navOverview'), calc:t('navCalc'), catalog:t('navCatalog'), catat:t('navCatat'), log:t('navLog'), sum:t('navSum'), sched:t('navSched'), tasks:t('navTasks'), inv:t('navInv'), portal:t('navPortal'), ai:t('navAi'), notif:t('navNotif'), help:t('navHelp'), settings:t('navSet') };
   const alertsCount = getSystemAlertsAndSOPs().length + S.notifs.filter(n=>!n.read).length;
   const gMode = isGuest();
   $('#top').innerHTML = `

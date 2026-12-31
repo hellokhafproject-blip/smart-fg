@@ -9,6 +9,34 @@
     const toast = (msg, kind = 'info') => (typeof pushStack === 'function' ? pushStack(String(msg || ''), '', kind === 'warn' ? 'wn' : kind) : undefined);
 
 /* Events */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const cm = $('#confirmModal');
+  if (cm && !cm.hidden) {
+    ctx.CONFIRM_CB = null;
+    cm.hidden = true;
+    return;
+  }
+  const pm = $('#pinModal');
+  if (pm && !pm.hidden) {
+    if (ctx.CATPKG_DIRTY) {
+      showConfirm(L('Perubahan Paket Belum Disimpan','Unsaved Package Changes'), L('Tutup jendela ini dan buang perubahan?','Close and discard unsaved changes?'), () => { ctx.CATPKG_DIRTY = false; stopPinLockTimer(); pm.hidden = true; });
+      return;
+    }
+    stopPinLockTimer();
+    pm.classList.add('is-closing');
+    setTimeout(() => {
+      pm.hidden = true;
+      pm.classList.remove('is-closing', 'has-kbd');
+      if (window.__slPendingSwReload) {
+        const vSw = String(window.__slPendingSwReload);
+        window.__slPendingSwReload = '';
+        try { sessionStorage.setItem('sl_sw_ver', vSw); } catch (_) {}
+        location.reload();
+      }
+    }, 150);
+  }
+});
 document.addEventListener('click', e => {
   if (!e.target.closest('.srch-wrap')) { const gp = $('#globalSearchPop'); if (gp) gp.hidden = true; }
   if (e.target.id === 'mobDrawerOv' || e.target.id === 'mobDrawer') { const dr=$('#mobDrawer'), ov=$('#mobDrawerOv'); if(dr) dr.hidden=true; if(ov) ov.hidden=true; renderTabbar(); return; }
@@ -152,8 +180,8 @@ document.addEventListener('click', e => {
     }
     save('theme_update'); render();
   }
-  else if (a === 'showAllMenus') { ['showCalc','showCatalog','showCatat','showLog','showSched','showTasks','showInv','showAi','showSum','showNotif','showHelp'].forEach(k=>ctx.S.cfg[k]=true); save('theme_update'); render(); pushStack(L('Semua Menu Ditampilkan','All Menus Shown'),'','ok'); }
-  else if (a === 'close404Home') { $('#pinModal').hidden=true; if(!['home','calc','catalog','catat','log','sum','sched','tasks','inv','ai','notif','help','settings'].includes(ctx.V)) ctx.V='home'; try{ if(location.search.includes('view=')||location.search.includes('v=')) history.replaceState(null,'',location.pathname); }catch(ex){} render(); }
+  else if (a === 'showAllMenus') { ['showCalc','showCatalog','showCatat','showLog','showSched','showTasks','showInv','showPortal','showAi','showSum','showNotif','showHelp'].forEach(k=>ctx.S.cfg[k]=true); save('theme_update'); render(); pushStack(L('Semua Menu Ditampilkan','All Menus Shown'),'','ok'); }
+  else if (a === 'close404Home') { $('#pinModal').hidden=true; if(!['home','calc','catalog','catat','log','sum','sched','tasks','inv','portal','ai','notif','help','settings'].includes(ctx.V)) ctx.V='home'; try{ if(location.search.includes('view=')||location.search.includes('v=')) history.replaceState(null,'',location.pathname); }catch(ex){} render(); }
   else if (a === 'retryConnCheck') { if (navigator.onLine) { $('#pinModal').hidden=true; CloudAdapter.flush(); pushStack(L('Koneksi Terhubung Kembali','Back Online'),'','ok'); } else { pushStack(L('Masih Offline','Still Offline'), L('Periksa Wi-Fi atau data seluler Anda.','Check your Wi-Fi or mobile data.'), 'warn'); } }
   else if (a === 'closeConfirm') { ctx.CONFIRM_CB=null; $('#confirmModal').hidden=true; }
   else if (a === 'doConfirm') { $('#confirmModal').hidden=true; if(ctx.CONFIRM_CB){const fn=ctx.CONFIRM_CB;ctx.CONFIRM_CB=null;fn();} }
@@ -301,7 +329,7 @@ document.addEventListener('click', e => {
     render();
     pushStack(L('Kalkulator Direset','Calculator Reset'), L('Input pada tab ini dikembalikan kosong.','Inputs on this tab have been cleared.'), 'ok');
   }
-  else if (a === 'setTab') { ctx.SUB_ANIM = true; ctx.SET_TAB = v; ctx.SET_MOB_OPEN = true; render(); if (window.scrollY > 40) window.scrollTo(0, 0); }
+  else if (a === 'setTab') { if (v === 'client') { ctx.SUB_ANIM = true; ctx.V = 'portal'; ctx.SET_TAB = 'profile'; render(); window.scrollTo(0, 0); return; } ctx.SUB_ANIM = true; ctx.SET_TAB = v; ctx.SET_MOB_OPEN = true; render(); if (window.scrollY > 40) window.scrollTo(0, 0); }
   else if (a === 'setBack') { ctx.SET_MOB_OPEN = false; render(); }
   else if (a === 'mTab') { ctx.SUB_ANIM = true; ctx.MASTER_TAB = v; render(); }
   else if (a === 'mView') { ctx.SUB_ANIM = true; ctx.MASTER_VIEW = v; render(); }
@@ -477,9 +505,21 @@ document.addEventListener('click', e => {
     }
   }
   else if (a === 'openPinVerify') { showPinModal('cloud'); }
+  else if (a === 'openDeviceSetup') { if (typeof ctx.showDeviceSetupModal === 'function') ctx.showDeviceSetupModal(); }
   else if (a === 'skipNewDeviceSetup') {
     try { localStorage.setItem('sl_setup_dismissed', '1'); } catch (_) {}
-    const pm = $('#pinModal'); if (pm) pm.hidden = true;
+    const pm = $('#pinModal');
+    if (pm) {
+      pm.classList.add('is-closing');
+      setTimeout(() => {
+        pm.hidden = true; pm.classList.remove('is-closing', 'has-kbd');
+        if (window.__slPendingSwReload) {
+          const vSw = String(window.__slPendingSwReload); window.__slPendingSwReload = '';
+          try { sessionStorage.setItem('sl_sw_ver', vSw); } catch (_) {}
+          location.reload();
+        }
+      }, 150);
+    }
   }
   else if (a === 'connectNewDevice') {
     const rawUrl = ($('#setupGasUrlInp')?.value || '').trim();

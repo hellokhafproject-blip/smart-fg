@@ -1,13 +1,13 @@
 /**
  * js/ai-assistant.js
- * Smart Assistant Engine v6.2.20 — Fuzzy Typo Normalizer, Multi-Intent Parser,
- * Full-Spectrum Knowledge Graph (v6.2.20 + Photography Business),
+ * Smart Assistant Engine v6.3.1 — Fuzzy Typo Normalizer, Multi-Intent Parser,
+ * Full-Spectrum Knowledge Graph (v6.3.1 + Photography Business),
  * Autonomous Diagnostic Engine & Strict RBAC Firewall (Owner vs Client).
  */
 (function (global) {
   'use strict';
 
-  const DEFAULT_APP_VER = '6.2.20';
+  const DEFAULT_APP_VER = '6.3.1';
 
   // ==================== 1. FUZZY TYPO NORMALIZER ====================
   const ABBR_MAP = {
@@ -165,9 +165,9 @@
     };
   }
 
-  // ==================== 2. FULL-SPECTRUM KNOWLEDGE GRAPH (v6.2.20) ====================
+  // ==================== 2. FULL-SPECTRUM KNOWLEDGE GRAPH (v6.3.1) ====================
   const KNOWLEDGE_GRAPH = {
-    version: 'v6.2.20',
+    version: 'v6.3.1',
     coreSpa: {
       title: 'Core SPA (13 Rute & RBAC)',
       points: [
@@ -209,7 +209,7 @@
       ]
     },
     studioLayout: {
-      title: 'Studio Layout (`v6.2.20`) — Carousel & Magazine',
+      title: 'Studio Layout (`v6.3.1`) — Carousel & Magazine',
       points: [
         '**130 Template** adaptif (*Gutter-Safe* & *Panoramic* dengan penanda `isPanoramic: true` — termasuk 11 spread lintas lipatan yang sudah ditandai penuh).',
         '**50 Series Presets 10-Slide** untuk merangkai satu cerita utuh dalam 1 klik tanpa merusak rasio foto.',
@@ -236,7 +236,7 @@
       ]
     },
     studioExport: {
-      title: 'Pipeline Ekspor (`v6.2.20`) — WA Proofing, Print & PSD',
+      title: 'Pipeline Ekspor (`v6.3.1`) — WA Proofing, Print & PSD',
       points: [
         '**Proofing Watermark PDF**: ekspor pratinjau ber-watermark aman untuk dikirim ke **WhatsApp klien** sebelum pelunasan.',
         '**Panorama Split**: memotong kanvas *carousel* panjang menjadi slide-slide mulus siap unggah Instagram.',
@@ -272,7 +272,7 @@
     { id: 'studio_export',    ownerOnly: false, keys: ['ekspor', 'pdf', 'psd', 'zip', 'dpi', 'split', 'proofing', 'watermark', 'panorama', 'cetak'] },
     { id: 'photo_business',   ownerOnly: true,  keys: ['bisnis', 'fotografi', 'burnout', 'workflow', 'portofolio', 'branding', 'alur', 'susah'] },
     { id: 'client_packages',  ownerOnly: false, keys: ['paket', 'pricelist', 'katalog', 'layanan', 'harga'] },
-    { id: 'app_overview',     ownerOnly: false, keys: ['fitur', 'menu', 'rute', 'arsitektur', 'versi', 'bantuan', 'panduan', '6.2.20'] }
+    { id: 'app_overview',     ownerOnly: false, keys: ['fitur', 'menu', 'rute', 'arsitektur', 'versi', 'bantuan', 'panduan', '6.3.1'] }
   ];
 
   function detectIntents(normInfo) {
