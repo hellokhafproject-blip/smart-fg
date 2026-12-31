@@ -662,6 +662,8 @@ syncApi = window.SmartLogAppSync.init({
   applyThemeTokens: () => applyThemeTokens(),
   applyTabBranding: () => applyTabBranding(),
   reconcileLogsAndJobs: (st) => reconcileLogsAndJobs(st),
+  showPinModal: (...args) => showPinModal(...args),
+  showDeviceSetupModal: (...args) => showDeviceSetupModal(...args),
   get S() { return S; },
   set S(v) { S = v; },
   get INV() { return INV; },
@@ -1434,6 +1436,7 @@ function showRoleModal(...args) { return viewsToolsApi.showRoleModal(...args); }
 function stopPinLockTimer(...args) { return viewsToolsApi.stopPinLockTimer(...args); }
 function syncPinLockUi(...args) { return viewsToolsApi.syncPinLockUi(...args); }
 function showPinModal(...args) { return viewsToolsApi.showPinModal(...args); }
+function showDeviceSetupModal(...args) { return viewsToolsApi.showDeviceSetupModal(...args); }
 function showGearModal(...args) { return viewsToolsApi.showGearModal(...args); }
 function renderStatusScene(...args) { return viewsToolsApi.renderStatusScene(...args); }
 function show404Overlay(...args) { return viewsToolsApi.show404Overlay(...args); }
@@ -1756,6 +1759,13 @@ try {
 if (!window.__slPairBootPullOnly && !S.seeded && !S.jobs.length && !S.logs.length) { S.seeded = true; }
 reconcileLogsAndJobs(S);
 render();
+try {
+  const _hasLocalRec = (Array.isArray(S.jobs) && S.jobs.some(j => j && !j._isSeededSample)) || (Array.isArray(S.bookings) && S.bookings.length > 0) || (Array.isArray(S.tasks) && S.tasks.length > 0);
+  const _dismissed = localStorage.getItem('sl_setup_dismissed') === '1';
+  if (!isClient() && !IS_PUBLIC_BIO_MODE && !(S.cfg && S.cfg.gasUrl) && !_hasLocalRec && !_dismissed && !window.__slPairBootPullOnly) {
+    setTimeout(() => { try { if (typeof showDeviceSetupModal === 'function') showDeviceSetupModal(); } catch (_) {} }, 320);
+  }
+} catch (_) {}
 setInterval(() => {
   try {
     if (V === 'catat' && $('#jobForm')) {

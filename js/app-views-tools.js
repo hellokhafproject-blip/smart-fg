@@ -2031,6 +2031,7 @@ function renderSettings() {
             <button type="button" class="btn sm ghost" style="justify-content:center" data-a="clearSamples">${L('Mulai Nol','Start Fresh')}</button>
             <button type="button" class="btn sm danger" style="justify-content:center" data-a="resetAll">${L('Reset Data','Reset')}</button>
           </div>
+          <button type="button" class="btn sm ghost wipe-app-btn" data-a="wipeDeviceApp">${ic('trash',14)} ${L('Keluar & Hapus Aplikasi','Sign Out & Remove App Data')}</button>
           ${c.gasUrl ? `<div class="sl-archive-row">
             <div class="sl-archive-info">
               <div class="sl-archive-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg></div>
@@ -2080,36 +2081,40 @@ function renderSettings() {
         </div>
       </div>
       ${c.gasUrl ? `<div class="card" style="margin:14px 0 0">
-        <div class="set-ai-head" style="margin-bottom:8px">
-          <h3 style="margin:0;display:flex;align-items:center;gap:6px">${L('Perangkat Aktif (Sesi Owner)','Active Devices (Owner Sessions)')}${hp('activeDevices')}</h3>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn sm ghost" data-a="refreshSessions" ${window.__slActiveSessionsLoading?'disabled':''}>${window.__slActiveSessionsLoading?`<span class="spin-ic"></span> ${L('Memuat...','Loading...')}`:`${ic('sync',14)} ${L('Muat / Segarkan','Load / Refresh')}`}</button>
-            <button type="button" class="btn sm ghost" data-a="revokeOtherSessions" ${window.__slActiveSessionsLoading?'disabled':''}>${L('Keluar dari Perangkat Lain','Sign Out Other Devices')}</button>
-          </div>
+        <div class="sess-head">
+          <h3 class="sess-title">${L('Perangkat Aktif (Sesi Owner)','Active Devices (Owner Sessions)')}${hp('activeDevices')}</h3>
+          <button type="button" class="btn sm ghost" data-a="refreshSessions" ${window.__slActiveSessionsLoading?'disabled':''}>${window.__slActiveSessionsLoading?`<span class="spin-ic"></span> ${L('Memuat...','Loading...')}`:`${ic('sync',14)} ${L('Segarkan','Refresh')}`}</button>
         </div>
         ${(()=>{
           const curId = (typeof getDeviceId === 'function' ? getDeviceId() : '');
           const list = Array.isArray(window.__slActiveSessions) ? window.__slActiveSessions : null;
           if (window.__slActiveSessionsLoading && !list) return `<p class="mu" style="margin:0;font-size:12.5px">${L('Memuat daftar perangkat aktif dari Cloud...','Loading active device sessions from Cloud...')}</p>`;
           if (!list) {
-            if (window.__slActiveSessionsError) return `<p class="mu" style="margin:0;font-size:12.5px;color:var(--er)">${esc(window.__slActiveSessionsError)} — ${L('klik <b>Muat / Segarkan</b> untuk mencoba lagi.','click <b>Load / Refresh</b> to retry.')}</p>`;
-            return `<p class="mu" style="margin:0;font-size:12.5px">${L('Klik <b>Muat / Segarkan</b> untuk melihat daftar HP, tablet, atau laptop yang terhubung ke Cloud.','Click <b>Load / Refresh</b> to view devices connected to Cloud.')}</p>`;
+            if (window.__slActiveSessionsError) {
+              const _isAuthErr = /akses ditolak|mode owner|pin|unauthorized/i.test(String(window.__slActiveSessionsError || ''));
+              if (_isAuthErr) {
+                return `<div class="sess-err-box"><p class="sess-err-txt">${L('PIN Owner di perangkat ini belum cocok dengan Cloud. Masukkan PIN yang sama dengan PC agar sinkron & muncul di daftar ini.','Owner PIN on this device does not match Cloud yet. Enter the same PIN as PC to sync & appear here.')}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-a="openPinVerify">${ic('lock',13)} ${L('Verifikasi PIN Owner','Verify Owner PIN')}</button></div></div>`;
+              }
+              return `<div class="sess-err-box"><p class="sess-err-txt is-er">${esc(window.__slActiveSessionsError)}</p></div>`;
+            }
+            return `<p class="mu" style="margin:0;font-size:12.5px">${L('Ketuk <b>Segarkan</b> untuk melihat perangkat yang terhubung ke Cloud.','Tap <b>Refresh</b> to view devices linked to Cloud.')}</p>`;
           }
           const active = list.filter(x => x && String(x.status||'').toUpperCase() !== 'REVOKED');
           if (!active.length) return `<p class="mu" style="margin:0;font-size:12.5px">${L('Belum ada sesi perangkat tercatat.','No active device sessions recorded yet.')}</p>`;
-          return `<ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">${active.map(ssItem => {
+          const otherCount = active.filter(x => !(curId && x.deviceId === curId)).length;
+          return `<ul class="sess-list">${active.map(ssItem => {
             const isSelf = !!(curId && ssItem.deviceId === curId);
             const seen = ssItem.lastSeenAt ? new Date(ssItem.lastSeenAt).toLocaleString(S.lang==='en'?'en-US':'id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '-';
-            return `<li style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:color-mix(in srgb,var(--pn) 65%,transparent)">
+            return `<li class="sess-item">
               <div style="min-width:0">
                 <div style="font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>${esc(ssItem.deviceLabel || 'Perangkat Web')}</span>${isSelf ? `<span class="bdg s-ok" style="font-size:10px">${L('Perangkat Ini','This Device')}</span>` : ''}</div>
                 <small class="mu" style="font-size:11.5px">${esc(ssItem.deviceId)} · ${L('Aktif','Seen')}: ${esc(seen)}</small>
               </div>
               ${isSelf ? '' : `<button type="button" class="btn sm ghost" data-a="revokeSession" data-v="${esc(ssItem.deviceId)}">${L('Cabut','Revoke')}</button>`}
             </li>`;
-          }).join('')}</ul>`;
+          }).join('')}</ul>${otherCount > 0 ? `<div class="sess-foot"><span class="mu" style="font-size:11.5px">${L(`${otherCount} perangkat lain aktif`,`${otherCount} other active device(s)`)}</span><button type="button" class="btn sm ghost" style="color:var(--er);border-color:color-mix(in srgb,var(--er) 40%,transparent)" data-a="revokeOtherSessions" ${window.__slActiveSessionsLoading?'disabled':''}>${L('Keluar dari Perangkat Lain','Sign Out Other Devices')}</button></div>` : ''}`;
         })()}
-        <p class="mu" style="margin:10px 0 0;font-size:11.5px;line-height:1.4">${L('Hanya perangkat yang sudah terhubung Cloud (pair URL/Token) yang tercatat di sini.','Only devices linked to Cloud (pair URL/Token) are listed here.')}</p>
+        <p class="sess-note">${L('Hanya perangkat dengan URL/Token & PIN Owner yang sama yang tercatat di sini.','Only devices with the same URL/Token & Owner PIN are listed here.')}</p>
       </div>` : ''}
       <div class="card set-ai-card" style="margin:14px 0 0">
         <div class="set-ai-head">
@@ -2221,14 +2226,40 @@ function renderSettings() {
             const scoreHtml = total ? `<div class="diag-score-wrap"><div class="diag-score-ring" style="--sc-col:${scTone}">${score}%</div><div class="diag-score-meta"><b>${cEr ? L('Perlu Perhatian Segera','Needs Immediate Attention') : (cWn ? L('Berjalan Baik (Ada Peringatan)','Running Well (Warnings)') : L('Semua Sistem Sehat & Optimal','All Systems Healthy'))}</b><small class="mu">${cOk} OK · ${cWn} Warn · ${cEr} Critical · ${allLogs[0] ? tm(allLogs[0].ts, S.lang) : ''}</small><div class="diag-score-bar"><div class="diag-score-fill" style="transform:scaleX(${(score/100).toFixed(4)});background:${scTone}"></div></div></div></div>` : '';
             const filterHtml = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><div class="pills" style="margin:0">${[['all',`${L('Semua','All')} (${total})`],['er',`Critical (${cEr})`],['warn',`Warning (${cWn})`],['ok',`OK (${cOk})`]].map(([fk,fl])=>`<button type="button" class="pill ${DIAG_FILTER===fk?'on':''}" data-a="diagFilter" data-v="${fk}">${fl}</button>`).join('')}</div>${total?`<button type="button" class="btn sm ghost" data-a="clearDiagLogs">${L('Bersihkan Log','Clear Logs')}</button>`:''}</div>`;
             const list = allLogs.filter(dl=>DIAG_FILTER==='all'||(DIAG_FILTER==='er'?dl.lvl==='er':DIAG_FILTER==='warn'?(dl.lvl==='warn'||dl.lvl==='wn'):dl.lvl==='ok'));
-            const itemsHtml = list.slice(0,30).map((dl,di)=>{
+            const perPage = 10;
+            const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+            const curPage = Math.min(Math.max(1, Number(ctx.DIAG_PAGE) || 1), totalPages);
+            ctx.DIAG_PAGE = curPage;
+            const startIdx = (curPage - 1) * perPage;
+            const pageItems = list.slice(startIdx, startIdx + perPage);
+            const itemsHtml = pageItems.map((dl,di)=>{
               const badge=dl.lvl==='ok'?'s-ok':dl.lvl==='er'?'s-er':'s-wn';
               const lbl=dl.lvl==='ok'?'OK':dl.lvl==='er'?'CRITICAL':'WARN';
               const cls=dl.lvl==='er'?'lvl-er':(dl.lvl==='warn'||dl.lvl==='wn')?'lvl-warn':'';
               const delay = di < 6 ? `style="animation-delay:${(di*0.03).toFixed(2)}s"` : '';
               return `<div class="diag-item ${cls}" ${delay}><div class="diag-top"><div style="flex:1;min-width:200px"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="bdg ${badge}">${lbl}</span>${dl.layer?`<span class="bdg s-mu">${esc(dl.layer)}</span>`:''}<b>${esc(dl.msg)}</b></div><div class="diag-meta"><span>${esc(dl.src)}</span><span>·</span><span>${tm(dl.ts,S.lang)}</span>${dl.ms!==null&&dl.ms!==undefined?`<span>· ${dl.ms}ms</span>`:''}</div>${dl.detail?`<details class="diag-acc"><summary>${L('Lihat Detail Teknis','Technical Details')}</summary><pre>${esc(dl.detail)}</pre></details>`:''}</div>${dl.fixId?`<button type="button" class="btn sm" data-a="autoHeal" data-v="${esc(dl.fixId)}">${fixLabel(dl.fixId)}</button>`:''}</div></div>`;
             }).join('')||`<p class="mu" style="margin:6px 0">${L('Belum ada catatan diagnostik pada filter ini.','No diagnostic logs for this filter.')}</p>`;
-            return scoreHtml + filterHtml + `<div class="diag-list">${itemsHtml}</div>`;
+            let pagerHtml = '';
+            if (list.length > perPage) {
+              const pageNums = [];
+              if (totalPages <= 7) {
+                for (let p = 1; p <= totalPages; p++) pageNums.push(p);
+              } else {
+                pageNums.push(1);
+                if (curPage > 3) pageNums.push('...');
+                const lo = Math.max(2, curPage - 1), hi = Math.min(totalPages - 1, curPage + 1);
+                for (let p = lo; p <= hi; p++) pageNums.push(p);
+                if (curPage < totalPages - 2) pageNums.push('...');
+                pageNums.push(totalPages);
+              }
+              const endIdx = Math.min(startIdx + pageItems.length, list.length);
+              const tabsHtml = pageNums.map(p => p === '...'
+                ? `<span class="diag-pg-gap" aria-hidden="true">…</span>`
+                : `<button type="button" class="diag-pg-btn ${p===curPage?'is-on':''}" data-a="diagPage" data-v="${p}" ${p===curPage?'aria-current="page"':''} aria-label="${L('Halaman','Page')} ${p}">${p}</button>`
+              ).join('');
+              pagerHtml = `<nav class="diag-pager" aria-label="${L('Halaman Log Diagnostik','Diagnostic Log Pages')}"><span class="diag-pager-info">${startIdx+1}–${endIdx} ${L('dari','of')} ${list.length}</span><div class="diag-pager-tabs"><button type="button" class="diag-pg-btn" data-a="diagPage" data-v="${curPage-1}" ${curPage<=1?'disabled':''} aria-label="${L('Sebelumnya','Previous')}">‹</button>${tabsHtml}<button type="button" class="diag-pg-btn" data-a="diagPage" data-v="${curPage+1}" ${curPage>=totalPages?'disabled':''} aria-label="${L('Berikutnya','Next')}">›</button></div></nav>`;
+            }
+            return scoreHtml + filterHtml + `<div class="diag-list">${itemsHtml}</div>` + pagerHtml;
           })()}
         `}
       </div>
@@ -2379,14 +2410,44 @@ function syncPinLockUi() {
     }
   }
 }
-function showPinModal() {
-  let CHARTS = ctx.CHARTS;
-  const S = ctx.S, V = ctx.V, INV = ctx.INV, CALC_TAB = ctx.CALC_TAB, SET_TAB = ctx.SET_TAB, SET_MOB_OPEN = ctx.SET_MOB_OPEN, MASTER_TAB = ctx.MASTER_TAB, MASTER_OPEN = ctx.MASTER_OPEN, MASTER_Q = ctx.MASTER_Q, MASTER_VIEW = ctx.MASTER_VIEW, SCHED_VIEW = ctx.SCHED_VIEW, SCHED_DATE = ctx.SCHED_DATE, SCHED_FILTER = ctx.SCHED_FILTER, TASK_FILTER = ctx.TASK_FILTER, TASK_Q = ctx.TASK_Q, EDIT_BOOKING_ID = ctx.EDIT_BOOKING_ID, EDIT_TASK_ID = ctx.EDIT_TASK_ID, CC_BOOK_ID = ctx.CC_BOOK_ID, SUM_PERIOD = ctx.SUM_PERIOD, SUM_METRIC = ctx.SUM_METRIC, SUM_START = ctx.SUM_START, SUM_END = ctx.SUM_END, AI_DRAWER_OPEN = ctx.AI_DRAWER_OPEN, AI_EXPANDED = ctx.AI_EXPANDED, AI_MSGS = ctx.AI_MSGS, AI_FALLBACK_MODE = ctx.AI_FALLBACK_MODE, DIAG_FILTER = ctx.DIAG_FILTER, DIAG_RUNNING = ctx.DIAG_RUNNING, DIAG_STEP_TXT = ctx.DIAG_STEP_TXT, DIAG_PCT = ctx.DIAG_PCT, DEFERRED_INSTALL_PROMPT = ctx.DEFERRED_INSTALL_PROMPT, ACTIVE_CLIENT_ID = ctx.ACTIVE_CLIENT_ID, ACTIVE_PID = ctx.ACTIVE_PID, ACTIVE_KEY = ctx.ACTIVE_KEY, HELP_Q = ctx.HELP_Q;
-
-  const m = $('#pinModal'); m.hidden = false;
-  m.innerHTML = `<div class="modal-card pin-modal-card"><div class="pin-modal-head"><span class="pin-modal-ico" aria-hidden="true">${ic('lock',18)}</span><div><h3>${L('Masukkan PIN Owner','Enter Owner PIN')}</h3><p class="mu">${L('Masukkan 4–6 digit PIN untuk membuka akses penuh Owner.','Enter your 4–6 digit PIN to unlock full Owner access.')}</p></div></div><div class="pin-wrap pin-modal-wrap"><input id="pinCheckInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="${L('PIN (4–6 digit)','PIN (4–6 digits)')}" autofocus onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-a=verifyPin]')?.click();}"><button type="button" class="pin-eye" data-a="toggleCheckPinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button></div><div id="pinLockMsg" hidden></div><div class="pin-modal-actions"><button type="button" class="btn sm ghost" data-a="closePin">${L('Batal','Cancel')}</button><button type="button" class="btn sm" data-a="verifyPin">${L('Buka','Unlock')}</button></div></div>`;
+function showPinModal(mode) {
+  const m = $('#pinModal'); if (!m) return; m.hidden = false;
+  const isCloud = mode === 'cloud';
+  const desc = isCloud
+    ? L('Masukkan PIN Owner yang sama dengan PC agar perangkat ini sinkron & tercatat di Perangkat Aktif.', 'Enter the same Owner PIN as PC so this device syncs & appears in Active Devices.')
+    : L('Masukkan 4–6 digit PIN untuk membuka akses penuh Owner.', 'Enter your 4–6 digit PIN to unlock full Owner access.');
+  m.innerHTML = `<div class="modal-card pin-modal-card"><div class="pin-modal-head"><span class="pin-modal-ico" aria-hidden="true">${ic('lock',18)}</span><div><h3>${isCloud ? L('Verifikasi PIN Owner','Verify Owner PIN') : L('Masukkan PIN Owner','Enter Owner PIN')}</h3><p class="mu">${desc}</p></div></div><div class="pin-wrap pin-modal-wrap"><input id="pinCheckInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="${L('PIN (4–6 digit)','PIN (4–6 digits)')}" autofocus onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-a=verifyPin]')?.click();}"><button type="button" class="pin-eye" data-a="toggleCheckPinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button></div><div id="pinLockMsg" hidden></div><div class="pin-modal-actions"><button type="button" class="btn sm ghost" data-a="closePin">${L('Batal','Cancel')}</button><button type="button" class="btn sm" data-a="verifyPin">${isCloud ? L('Verifikasi','Verify') : L('Buka','Unlock')}</button></div></div>`;
   syncPinLockUi();
   if (Date.now() >= ctx.PIN_LOCK_UNTIL) setTimeout(() => $('#pinCheckInp')?.focus(), 30);
+}
+function showDeviceSetupModal() {
+  const m = $('#pinModal'); if (!m) return; m.hidden = false;
+  m.innerHTML = `<div class="modal-card setup-modal-card">
+    <div class="pin-modal-head">
+      <span class="pin-modal-ico" aria-hidden="true">${ic('sync',18)}</span>
+      <div>
+        <h3>${L('Hubungkan Perangkat Baru','Connect New Device')}</h3>
+        <p class="mu">${L('Masukkan koneksi Cloud agar data studio langsung tersinkron di perangkat ini.','Enter your Cloud details to sync studio data to this device.')}</p>
+      </div>
+    </div>
+    <div class="setup-modal-fields">
+      <label>${L('URL Google Apps Script','Google Apps Script URL')}
+        <input id="setupGasUrlInp" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+      </label>
+      <label>${L('App Token (Opsional jika tidak disetel)','App Token (Optional if unset)')}
+        <div class="pin-wrap" style="width:100%"><input id="setupAppTokInp" type="password" placeholder="${L('Tempel App Token','Paste App Token')}" autocomplete="off"><button type="button" class="pin-eye" data-a="toggleSetupTokVis" aria-label="${L('Lihat/Sembunyikan Token','Show/Hide Token')}">${ic('eye',15)}</button></div>
+      </label>
+      <label>${L('PIN Owner (4–6 digit)','Owner PIN (4–6 digits)')}
+        <div class="pin-wrap" style="width:100%"><input id="setupOwnerPinInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="${L('Samakan dengan PC','Same as PC')}" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-a=connectNewDevice]')?.click();}"><button type="button" class="pin-eye" data-a="toggleSetupPinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button></div>
+      </label>
+    </div>
+    <div id="setupModalMsg" class="setup-modal-msg" hidden></div>
+    <div class="pin-modal-actions" style="flex-direction:column;gap:8px">
+      <button type="button" class="btn sm" style="width:100%;justify-content:center" data-a="connectNewDevice">${L('Hubungkan & Tarik Data','Connect & Pull Data')}</button>
+      <button type="button" class="btn sm ghost" style="width:100%;justify-content:center" data-a="skipNewDeviceSetup">${L('Pakai Mode Lokal Saja','Use Local Mode Only')}</button>
+    </div>
+  </div>`;
+  setTimeout(() => $('#setupGasUrlInp')?.focus(), 40);
 }
 function showGearModal(idx) {
   let CHARTS = ctx.CHARTS;
@@ -2707,6 +2768,7 @@ function render() {
       stopPinLockTimer,
       syncPinLockUi,
       showPinModal,
+      showDeviceSetupModal,
       showGearModal,
       renderStatusScene,
       show404Overlay,

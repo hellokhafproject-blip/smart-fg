@@ -15,7 +15,7 @@ document.addEventListener('click', e => {
   if (e.target.id === 'searchModal') { closeSearchModal(); return; }
   const btn = e.target.closest('[data-a]'); if (!btn) return;
   const { a, v } = btn.dataset;
-  const OWNER_ONLY_ACTIONS = new Set(['delJob','saveActual','sync_push','quickSync','goSortirSmooth','goStudioSmooth','exportData','resetAll','copyGasCode','copyPairUrl','saveAiConfig','getPrompt','updatePrompt','archiveOldRecords','confirmDelGear','confirmDelOverhead','runDeepCheck','runAutoHeal','createGcalEvent','clearSwCachesOnly','restoreTrash','emptyTrash','sopUnlockSelection','goSortirWithClientPicks']);
+  const OWNER_ONLY_ACTIONS = new Set(['delJob','saveActual','sync_push','quickSync','goSortirSmooth','goStudioSmooth','exportData','resetAll','wipeDeviceApp','copyGasCode','copyPairUrl','saveAiConfig','getPrompt','updatePrompt','archiveOldRecords','confirmDelGear','confirmDelOverhead','runDeepCheck','runAutoHeal','createGcalEvent','clearSwCachesOnly','restoreTrash','emptyTrash','sopUnlockSelection','goSortirWithClientPicks']);
   if ((isGuest() || ctx.IS_PUBLIC_BIO_MODE) && OWNER_ONLY_ACTIONS.has(a)) {
     return pushStack(L('Terkunci','Locked'), t('maskedNotice'), 'warn');
   }
@@ -191,8 +191,9 @@ document.addEventListener('click', e => {
     else doPull();
   }
   else if (a === 'exportExcel') { const rows=ctx.S.jobs.map(j=>`<tr><td>${esc(j.eventDate)}</td><td>${esc(j.title)}</td><td>${esc(j.client)}</td><td>${esc(j.mode)}</td><td>${esc(j.svc)}</td><td>${j.hours}</td><td>${j.cost}</td><td>${j.income}</td><td>${Math.round(j.net)}</td><td>${esc(j.status)}</td></tr>`).join(''); const xls=`<html><head><meta charset="utf-8"></head><body><table border="1"><tr><th>Tanggal</th><th>Job</th><th>Klien</th><th>Mode</th><th>Layanan</th><th>Jam</th><th>Biaya</th><th>Omzet</th><th>Laba</th><th>Status</th></tr>${rows}</table></body></html>`; const el=document.createElement('a'); el.href=URL.createObjectURL(new Blob([xls],{type:'application/vnd.ms-excel'})); el.download='SmartLog_Jobs.xls'; el.click(); setTimeout(() => URL.revokeObjectURL(el.href), 2000); pushStack('Excel Exported','','ok'); }
-  else if (a === 'diagFilter') { ctx.SUB_ANIM = true; ctx.DIAG_FILTER = v; render(); }
-  else if (a === 'clearDiagLogs') { ctx.S.diagLogs = []; save('clear_diag'); render(); }
+  else if (a === 'diagFilter') { ctx.SUB_ANIM = true; ctx.DIAG_FILTER = v; ctx.DIAG_PAGE = 1; render(); }
+  else if (a === 'diagPage') { const np = Number(v); if (np >= 1) { ctx.SUB_ANIM = true; ctx.DIAG_PAGE = np; render(); } }
+  else if (a === 'clearDiagLogs') { ctx.S.diagLogs = []; ctx.DIAG_PAGE = 1; save('clear_diag'); render(); }
   else if (a === 'forceClearCache') {
     showConfirm(
       L('Bersihkan Cache & Muat Ulang?', 'Clear Cache & Reload?'),
@@ -406,13 +407,64 @@ document.addEventListener('click', e => {
       return;
     }
     const enteredPin = ($('#pinCheckInp')?.value||'').trim();
+    const hasLocalPin = !!(ctx.S.ownerPin || ctx.S.ownerPinHash);
     const pinOk = (ctx.S.ownerPin && enteredPin === ctx.S.ownerPin) || (ctx.S.ownerPinHash && hashPin(enteredPin) === ctx.S.ownerPinHash);
-    if (pinOk) {
+    const gasTarget = Validate.gasUrl(ctx.S.cfg && ctx.S.cfg.gasUrl);
+    if (pinOk && !(!hasLocalPin && gasTarget)) {
       ctx.PIN_FAILS = 0; ctx.PIN_LOCK_UNTIL = 0;
       try { sessionStorage.removeItem('sl_pin_lock_until'); sessionStorage.setItem('sl_owner_authed', '1'); } catch (_) {}
       stopPinLockTimer();
       if (!ctx.S.ownerPin && enteredPin) ctx.S.ownerPin = enteredPin;
       $('#pinModal').hidden=true; ctx.S.roleMode='owner'; save(); render();
+      if (gasTarget && navigator.onLine) {
+        window.__slActiveSessionsError = ''; window.__slActiveSessions = null; window.__slActiveSessionsAttempted = false;
+        setTimeout(() => { try { CloudAdapter.pull(true); } catch (_) {} }, 100);
+      }
+    } else if (gasTarget && navigator.onLine && enteredPin.length >= 4) {
+      setBtnBusy(btn, true, L('Memeriksa...','Checking...'));
+      const _acPin = new AbortController(), _tmPin = setTimeout(() => _acPin.abort(), 12000);
+      fetch(gasTarget, {
+        method: 'POST', signal: _acPin.signal,
+        body: JSON.stringify({
+          action: 'sync_pull_owner',
+          role: 'owner',
+          ownerPin: enteredPin,
+          appToken: (ctx.S.cfg && ctx.S.cfg.appToken) || '',
+          deviceId: (typeof getDeviceId === 'function' ? getDeviceId() : ''),
+          deviceLabel: (typeof getDeviceLabel === 'function' ? getDeviceLabel() : '')
+        })
+      }).then(r => r.json()).then(p => {
+        if (p && p.ok !== false) {
+          ctx.PIN_FAILS = 0; ctx.PIN_LOCK_UNTIL = 0;
+          try { sessionStorage.removeItem('sl_pin_lock_until'); sessionStorage.setItem('sl_owner_authed', '1'); } catch (_) {}
+          stopPinLockTimer();
+          ctx.S.ownerPin = enteredPin;
+          ctx.S.ownerPinHash = hashPin(enteredPin);
+          ctx.S.roleMode = 'owner';
+          window.__slActiveSessionsError = '';
+          window.__slActiveSessions = null;
+          window.__slActiveSessionsAttempted = false;
+          $('#pinModal').hidden = true;
+          save('profile_update');
+          pushStack(L('PIN Terverifikasi','PIN Verified'), L('Perangkat tersinkron dengan Cloud.','Device synced with Cloud.'), 'ok');
+          CloudAdapter.pull(true);
+          render();
+        } else {
+          ctx.PIN_FAILS++;
+          if (ctx.PIN_FAILS >= 5) {
+            ctx.PIN_LOCK_UNTIL = Date.now() + 30000;
+            ctx.PIN_FAILS = 0;
+            try { sessionStorage.setItem('sl_pin_lock_until', String(ctx.PIN_LOCK_UNTIL)); } catch (_) {}
+          }
+          syncPinLockUi();
+          pushStack(L('PIN Salah','Wrong PIN'), (p && p.message) || (ctx.PIN_LOCK_UNTIL > Date.now() ? L('Dikunci 30 detik.','Locked for 30s.') : ''), 'er');
+        }
+      }).catch(() => {
+        pushStack(L('Gagal Memeriksa PIN','Failed to Verify PIN'), L('Periksa koneksi internet Anda.','Check your internet connection.'), 'er');
+      }).finally(() => {
+        clearTimeout(_tmPin);
+        setBtnBusy(btn, false);
+      });
     } else {
       ctx.PIN_FAILS++;
       if (ctx.PIN_FAILS >= 5) {
@@ -424,8 +476,60 @@ document.addEventListener('click', e => {
       pushStack(L('PIN Salah','Wrong PIN'), ctx.PIN_LOCK_UNTIL > nowMs ? L('Dikunci 30 detik.','Locked for 30s.') : '', 'er');
     }
   }
-  else if (a === 'togglePinVis' || a === 'toggleCheckPinVis') { const pi = $(a === 'toggleCheckPinVis' ? '#pinCheckInp' : '#ownerPinInp'); if (pi) { const show = pi.type === 'password'; pi.type = show ? 'text' : 'password'; btn.classList.toggle('is-shown', show); if (typeof ic === 'function') btn.innerHTML = ic(show ? 'eyeOff' : 'eye', 15); } }
-  else if (a === 'clearOwnerPin') { ctx.S.ownerPin = ''; ctx.S.ownerPinHash = ''; save('profile_update'); render(); pushStack(L('PIN Dihapus','PIN Cleared'),'','ok'); }
+  else if (a === 'openPinVerify') { showPinModal('cloud'); }
+  else if (a === 'skipNewDeviceSetup') {
+    try { localStorage.setItem('sl_setup_dismissed', '1'); } catch (_) {}
+    const pm = $('#pinModal'); if (pm) pm.hidden = true;
+  }
+  else if (a === 'connectNewDevice') {
+    const rawUrl = ($('#setupGasUrlInp')?.value || '').trim();
+    const tok = ($('#setupAppTokInp')?.value || '').trim();
+    const pin = ($('#setupOwnerPinInp')?.value || '').replace(/[^0-9]/g, '').slice(0, 6);
+    const msgEl = $('#setupModalMsg');
+    const showErr = (txt) => { if (msgEl) { msgEl.textContent = txt; msgEl.hidden = false; } };
+    if (msgEl) { msgEl.hidden = true; msgEl.textContent = ''; }
+    const gasUrl = Validate.gasUrl(rawUrl);
+    if (!gasUrl) { showErr(L('URL Google Apps Script tidak valid (harus berakhiran /exec dari script.google.com).', 'Invalid Google Apps Script URL (must be a script.google.com /exec URL).')); return; }
+    if (pin && pin.length < 4) { showErr(L('PIN Owner minimal 4 digit angka.', 'Owner PIN must be at least 4 digits.')); return; }
+    if (!navigator.onLine) { showErr(L('Perangkat sedang offline. Sambungkan internet untuk menarik data.', 'Device is offline. Connect to the internet to pull data.')); return; }
+    setBtnBusy(btn, true, L('Menghubungkan...','Connecting...'));
+    const _acSet = new AbortController(), _tmSet = setTimeout(() => _acSet.abort(), 12000);
+    fetch(gasUrl, {
+      method: 'POST', signal: _acSet.signal,
+      body: JSON.stringify({
+        action: 'sync_pull_owner',
+        role: 'owner',
+        ownerPin: pin,
+        appToken: tok,
+        deviceId: (typeof getDeviceId === 'function' ? getDeviceId() : ''),
+        deviceLabel: (typeof getDeviceLabel === 'function' ? getDeviceLabel() : '')
+      })
+    }).then(r => r.json()).then(p => {
+      if (p && p.ok !== false) {
+        ctx.S.cfg.gasUrl = gasUrl;
+        ctx.S.cfg.appToken = tok;
+        ctx.S.ownerPin = pin;
+        ctx.S.ownerPinHash = pin ? hashPin(pin) : '';
+        ctx.S.roleMode = 'owner';
+        try { localStorage.removeItem('sl_setup_dismissed'); sessionStorage.setItem('sl_owner_authed', '1'); } catch (_) {}
+        const pm = $('#pinModal'); if (pm) pm.hidden = true;
+        save('profile_update');
+        pushStack(L('Perangkat Terhubung','Device Connected'), L('Menarik data dari Google Sheets...','Pulling data from Google Sheets...'), 'ok');
+        window.__slActiveSessions = null; window.__slActiveSessionsAttempted = false;
+        CloudAdapter.pull(true);
+        render();
+      } else {
+        showErr((p && p.message) || L('Koneksi ditolak. Periksa URL, App Token, dan PIN Owner.', 'Connection rejected. Check URL, App Token, and Owner PIN.'));
+      }
+    }).catch(() => {
+      showErr(L('Gagal menghubungi server. Periksa URL dan koneksi internet.', 'Failed to contact server. Check the URL and internet connection.'));
+    }).finally(() => {
+      clearTimeout(_tmSet);
+      setBtnBusy(btn, false);
+    });
+  }
+  else if (a === 'togglePinVis' || a === 'toggleCheckPinVis' || a === 'toggleSetupTokVis' || a === 'toggleSetupPinVis') { const idMap = { toggleCheckPinVis:'#pinCheckInp', toggleSetupTokVis:'#setupAppTokInp', toggleSetupPinVis:'#setupOwnerPinInp' }; const pi = $(idMap[a] || '#ownerPinInp'); if (pi) { const show = pi.type === 'password'; pi.type = show ? 'text' : 'password'; btn.classList.toggle('is-shown', show); if (typeof ic === 'function') btn.innerHTML = ic(show ? 'eyeOff' : 'eye', 15); } }
+  else if (a === 'clearOwnerPin') { ctx.S.ownerPin = ''; ctx.S.ownerPinHash = ''; window.__slActiveSessionsError = ''; window.__slActiveSessions = null; window.__slActiveSessionsAttempted = false; save('profile_update'); render(); pushStack(L('PIN Dihapus','PIN Cleared'),'','ok'); }
   else if (a === 'clCarCat') {
     ctx.CL_CAR_CAT = v; ctx.CL_CAR_IDX = 0;
     const sec = document.querySelector('.cl-gallery-sec');
@@ -1163,6 +1267,46 @@ ${tag}` : tag;
   }
   else if (a === 'clearSamples') { showConfirm(L('Kosongkan Job, Log & Jadwal?','Clear Jobs, Logs & Schedule?'), L('Pengaturan, Katalog, Alat, dan URL Cloud tetap aman tersimpan.','Settings, Catalogs, Gear, and Cloud URL will stay intact.'), ()=>{ ctx.S.seeded=true; ctx.S._clearedAt=Date.now(); ctx.S.jobs=[]; ctx.S.logs=[]; ctx.S.bookings=[]; ctx.S.tasks=[]; ctx.S.trash=[]; ctx.S.notifs=[]; ctx.INV=defaultInv(); save('clear_samples'); render(); pushStack(L('Siap Mulai dari Nol','Cleared for Fresh Start'),'','ok'); }); }
   else if (a === 'resetAll') { showConfirm(L('Reset Semua Data ke Bawaan?','Reset All Data to Default?'), L('Seluruh Job, Katalog, Alat, dan Pengaturan lokal akan dikembalikan ke data awal.','All local Jobs, Catalogs, Gear, and Settings will be reset to factory defaults.'), ()=>{ const _g=ctx.S.cfg.gasUrl,_t=ctx.S.cfg.appToken,_p=ctx.S.ownerPin,_ph=ctx.S.ownerPinHash; ctx.S=defaultState(); if(_g)ctx.S.cfg.gasUrl=_g; if(_t)ctx.S.cfg.appToken=_t; if(_p)ctx.S.ownerPin=_p; if(_ph)ctx.S.ownerPinHash=_ph; ctx.S.seeded=true; ctx.S._clearedAt=Date.now(); save('reset_all'); render(); pushStack(L('Data Direset ke Awal','Data Reset to Defaults'),'','ok'); }); }
+  else if (a === 'wipeDeviceApp') {
+    showConfirm(
+      L('Keluar & Hapus Aplikasi?','Sign Out & Remove App Data?'),
+      L('Semua data & login di HP/laptop ini akan dihapus bersih seperti baru pertama kali dibuka. Data kamu di Google Sheets tetap aman.','All data & login on this device will be wiped clean like a fresh install. Your Google Sheets data stays safe.'),
+      async () => {
+        try { localStorage.clear(); } catch (_) {}
+        try { sessionStorage.clear(); } catch (_) {}
+        const cleanupJobs = [];
+        try {
+          if (window.indexedDB) {
+            const knownDbs = ['SmartLog_Snapshots', 'SmartLogSortirDB', 'SmartLogStudioDB'];
+            if (typeof indexedDB.databases === 'function') {
+              const dbs = await indexedDB.databases();
+              (dbs || []).forEach(d => { if (d && d.name && !knownDbs.includes(d.name)) knownDbs.push(d.name); });
+            }
+            knownDbs.forEach(name => {
+              cleanupJobs.push(new Promise(res => {
+                try {
+                  const req = indexedDB.deleteDatabase(name);
+                  req.onsuccess = req.onerror = req.onblocked = () => res();
+                } catch (_) { res(); }
+              }));
+            });
+          }
+        } catch (_) {}
+        try {
+          if (window.caches && caches.keys) {
+            cleanupJobs.push(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).catch(() => {}));
+          }
+        } catch (_) {}
+        try {
+          if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+            cleanupJobs.push(navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))).catch(() => {}));
+          }
+        } catch (_) {}
+        try { await Promise.race([Promise.all(cleanupJobs), new Promise(r => setTimeout(r, 2500))]); } catch (_) {}
+        location.reload();
+      }
+    );
+  }
   else if (a === 'refreshIdbQuota') {
     if (window.SmartLogStorageMeter && typeof window.SmartLogStorageMeter.renderIntoDom === 'function') {
       const b = document.getElementById('idbQuotaBody');

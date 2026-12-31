@@ -566,8 +566,9 @@
                 global.__slLastPinPromptAt = _nowP;
                 pushStack(L('Verifikasi PIN Owner Diperlukan', 'Owner PIN Required'), L('Masukkan PIN Owner yang sama dengan PC agar perangkat ini sinkron & tercatat di Perangkat Aktif.', 'Enter the same Owner PIN as PC so this device syncs & appears in Active Devices.'), 'wn', 6500);
                 const _pm = $('#pinModal');
-                if (typeof global.showPinModal === 'function' && (!_pm || _pm.hidden)) {
-                  setTimeout(() => { try { global.showPinModal(); } catch (_) {} }, 120);
+                const _openPin = typeof ctx.showPinModal === 'function' ? ctx.showPinModal : global.showPinModal;
+                if (typeof _openPin === 'function' && (!_pm || _pm.hidden)) {
+                  setTimeout(() => { try { _openPin('cloud'); } catch (_) {} }, 120);
                 }
               }
             } else if (manual) {
