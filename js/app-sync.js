@@ -14,6 +14,7 @@
     const isClient = ctx.isClient;
     const logDiag = ctx.logDiag;
     const pushStack = ctx.pushStack;
+    const toast = (msg, kind = 'info') => (typeof pushStack === 'function' ? pushStack(String(msg || ''), '', kind === 'warn' ? 'wn' : kind) : undefined);
     const render = ctx.render;
     const save = ctx.save;
     const setTopHairline = ctx.setTopHairline;
@@ -558,7 +559,20 @@
           if (p && p.ok === false) {
             if (p.code === 'SESSION_REVOKED') { try { S.cfg.gasUrl = ''; S.cfg.appToken = ''; localStorage.removeItem('smartlog.v4.auth'); } catch (_) {} pushStack(L('Sesi Dicabut','Session Revoked'), p.message || L('Perangkat ini dikeluarkan dari Cloud.','This device was signed out from Cloud.'), 'er'); updateConnBadge(); render(); return; }
             logDiag('er', 'CloudPull', p.message || 'Pull ditolak server');
-            if (manual) pushStack(L('Gagal Tarik Cloud', 'Cloud Pull Rejected'), p.message || 'Cek App Token & PIN.', 'er');
+            const _isPinErr = S.roleMode === 'owner' && (p.code === 'UNAUTHORIZED' || /akses ditolak|mode owner|pin/i.test(String(p.message || '')));
+            if (_isPinErr) {
+              const _nowP = Date.now();
+              if (manual || (_nowP - (global.__slLastPinPromptAt || 0) >= 60000)) {
+                global.__slLastPinPromptAt = _nowP;
+                pushStack(L('Verifikasi PIN Owner Diperlukan', 'Owner PIN Required'), L('Masukkan PIN Owner yang sama dengan PC agar perangkat ini sinkron & tercatat di Perangkat Aktif.', 'Enter the same Owner PIN as PC so this device syncs & appears in Active Devices.'), 'wn', 6500);
+                const _pm = $('#pinModal');
+                if (typeof global.showPinModal === 'function' && (!_pm || _pm.hidden)) {
+                  setTimeout(() => { try { global.showPinModal(); } catch (_) {} }, 120);
+                }
+              }
+            } else if (manual) {
+              pushStack(L('Gagal Tarik Cloud', 'Cloud Pull Rejected'), p.message || 'Cek App Token & PIN.', 'er');
+            }
             ctx.CONN_STATE = 'online'; return;
           }
           const st = p && p.state ? p.state : p;

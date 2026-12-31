@@ -6,6 +6,7 @@
     const {
       $, L, t, rp, pct, esc, fmtNum, parseRp, glLabel, glText, uid, localDateStr, addDaysStr, normCat, kpFromDate, copyTextSafe, withLoader, setBtnBusy, setExportingGuard, showGlobalSplash, pushStack, logDiag, save, saveCalcSim, load, render, defaultState, defaultInv, defaultBrand, getBrand, syncBrandMirrors, findMoodboard, switchThemeSmooth, syncLaunchScreenVisuals, applyTabBranding, getDeviceProf, getSetupMetrics, computeMandiri, computeFreelance, computeVolume, computeBundling, calcCrewEstimate, computeJobOhShare, getSvcsForMode, getClientCtrl, getClientPortfolioList, syncClientDeck, renderClientCarousel, renderGlobalSearchPop, renderMobSearchPop, openSearchModal, closeSearchModal, renderMobDrawer, renderTabbar, syncMobCaret, patchFocusDeck, patchCalcResult, patchCatatPreview, patchInvPreview, syncCatatModeUI, syncCatatCrewBox, renderLogView, renderHelp, renderPricelistCanvas, showCatPkgModal, showConfirm, animateRemoveRow, updateInspectNetPreview, openWaBookModal, showRoleModal, showPinModal, showGearModal, showOfflineOverlay, stopPinLockTimer, syncPinLockUi, calcInvTotals, downloadInvoiceJpg, downloadInvoicePdf, triggerCanvasJpgDownload, canvasToPdfDownload, sendAiQuery, stripMdForCopy, getActiveAiModel, refreshAiModelsFromApi, getAppToken, copyDiagReport, runDeepSelfCheckClient, runAutoHeal, forceClearCacheReload, CloudAdapter, markDeletedId, reconcileLogsAndJobs, recordJob, seedInitialData, serverNow, getDeviceId, getStudioWaUrl, hashPin, genAccessKey, ensureSop, inferSopDefaults, parsePhotoNames, sopClientAction, toggleMobileIsland, isFeatOn, isGuest, Validate, BRAND_PRESET_ICONS, UMK_REGIONS
     } = ctx;
+    const toast = (msg, kind = 'info') => (typeof pushStack === 'function' ? pushStack(String(msg || ''), '', kind === 'warn' ? 'wn' : kind) : undefined);
 
 /* Events */
 document.addEventListener('click', e => {
@@ -310,7 +311,7 @@ document.addEventListener('click', e => {
   else if (a === 'setLang') { window._slLastThemeSwitchAt = Date.now(); if (ctx.S.lang === v) return; ctx.S.lang = v; try { document.documentElement.lang = v; const cur = JSON.parse(localStorage.getItem('SL_STUDIO_BRAND') || '{}'); cur.lang = v; localStorage.setItem('SL_STUDIO_BRAND', JSON.stringify(cur)); } catch(_){} try { window.dispatchEvent(new CustomEvent('smartfg:langchange', { detail: { lang: v } })); } catch(_){} const seg = btn && btn.closest('.set-lang-seg'); if (seg) { seg.dataset.lang = v; seg.querySelectorAll('.set-lang-btn').forEach(b => b.classList.toggle('on', b.dataset.v === v)); } save('lang_change'); if (ctx.S.cfg.anim !== 'none' && seg) { setTimeout(() => render(), 280); } else { render(); } }
   else if (a === 'exportReportCsv') {
     if (isGuest()) return pushStack(L('Akses Ditolak','Access Denied'), '', 'warn');
-    if (isPrivacyActive()) return pushStack(L('Matikan Privacy Mode','Turn Off Privacy Mode'), L('Nonaktifkan Privacy Mode sebelum mengekspor angka riil ke CSV.','Disable Privacy Mode before exporting real figures to CSV.'), 'warn');
+    if (typeof ctx.isPrivacyActive === 'function' && ctx.isPrivacyActive()) return pushStack(L('Matikan Privacy Mode','Turn Off Privacy Mode'), L('Nonaktifkan Privacy Mode sebelum mengekspor angka riil ke CSV.','Disable Privacy Mode before exporting real figures to CSV.'), 'warn');
     const J = (typeof getPeriodJobs === 'function' ? getPeriodJobs() : (ctx.S.jobs || []));
     const escCsv = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const rows = [['Tanggal','Judul Job','Layanan','Mode','Status','Omzet','Biaya','Laba Bersih','Jam']];
@@ -930,7 +931,7 @@ ${tag}` : tag;
           const tok = getAppToken();
           const res = await fetch(gasUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'SAVE_AI_CONFIG', role:ctx.S.roleMode, ownerPin:ctx.S.ownerPin, appToken:tok, token:tok, geminiApiKey:ctx.S.cfg.geminiKey||'', geminiModel:getActiveAiModel(), aiPersona:ctx.S.cfg.aiPersona||'tactical_copilot' }), signal: _aiAc ? _aiAc.signal : undefined });
           const dj = await res.json();
-          if (dj?.ok) { ctx.S.cfg.hasBackendAiKey = !!dj.hasApiKey; AI_ACTIVE_MODEL = ''; save(); pushStack(L('Konfigurasi AI Tersimpan di Cloud','AI Config Saved to Cloud'), dj.model, 'ok'); return; }
+          if (dj?.ok) { ctx.S.cfg.hasBackendAiKey = !!dj.hasApiKey; if ('AI_ACTIVE_MODEL' in ctx) ctx.AI_ACTIVE_MODEL = ''; save(); pushStack(L('Konfigurasi AI Tersimpan di Cloud','AI Config Saved to Cloud'), dj.model, 'ok'); return; }
           pushStack(L('Gagal Simpan ke Cloud','Cloud Save Rejected'), (dj && (dj.error || dj.message)) || 'Cek App Token & Script Properties.', 'er'); return;
         } catch (err) {
           const emsg = err?.name === 'AbortError' ? L('Koneksi timeout (12 dtk).', 'Connection timeout (12s).') : (err?.message || 'Apps Script error');

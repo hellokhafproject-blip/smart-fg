@@ -1,3 +1,16 @@
+## v6.2.20 — 2026-12-31 (Auto-Prompt Verifikasi PIN Owner Saat CloudPull Ditolak)
+- **Auto-Recovery PIN Owner (`js/app-sync.js`):** Saat `CloudPull` ditolak dengan `UNAUTHORIZED` / `Akses ditolak` di Mode Owner, aplikasi otomatis menampilkan toast panduan (ID/EN) dan membuka `showPinModal()` (dengan *cooldown* anti-spam `60 detik`) tanpa memasang *login wall* di halaman awal.
+- **Backend:** Tetap **`Code.gs v6.2.6`** (`REQUIRED_BACKEND_VERSION = '6.2.6'`).
+
+## v6.2.19 — 2026-12-31 (Fix 2 `ReferenceError` Scope `ctx.` di `js/app-events.js`)
+- **Audit Scope `init(ctx)` (`js/app-events.js`):** Memperbaiki `isPrivacyActive()` tanpa `ctx.` (baris `314`, saat ekspor analitik) dan `AI_ACTIVE_MODEL = ''` tanpa `ctx.` (baris `934`, *strict-mode crash* saat menyimpan konfigurasi AI ke Cloud).
+- **Backend:** Tetap **`Code.gs v6.2.6`** (`REQUIRED_BACKEND_VERSION = '6.2.6'`).
+
+## v6.2.18 — 2026-12-31 (Fix P0 `toast is not defined` & Restorasi Animasi Dynamic Island Mobile)
+- **Fix P0 `ReferenceError: toast is not defined`:** Menambahkan shim lokal `toast()` yang meneruskan ke `pushStack()` di dalam `init(ctx)` pada `js/app-events.js` (memperbaiki 16 panggilan termasuk `refreshSessions`, `revokeSession`, `revokeOtherSessions`, `resetClientAccess`) dan `js/app-sync.js` (1 panggilan peringatan penyimpanan penuh).
+- **Restorasi Animasi Dynamic Island Mobile (`css/app.css`):** Mengembalikan `#topStatus.top-status.is-active/.is-offline/.is-expanded` ke `position: absolute; top: 10px; right: 16px; max-width: calc(100vw - 32px)` agar transisi *liquid-spring* `max-width`/`padding` kembali mulus tanpa loncatan header (*zero-CLS*), tetap dengan latar *frosted* pekat agar teks selalu terbaca.
+- **Backend:** Tetap **`Code.gs v6.2.6`** (`REQUIRED_BACKEND_VERSION = '6.2.6'`).
+
 ## v6.2.17 — 2026-12-31 (Tooltip Kontekstual Active Devices & Sinkron AppKnowledge)
 - **Tooltip Kontekstual `(?)`:** Menambahkan entri dwibahasa `activeDevices` (ID/EN) di `js/defaults.js` dan memasang `hp('activeDevices')` pada header kartu **Perangkat Aktif (Sesi Owner)** di `js/app-views-tools.js`.
 - **Smart Assistant `AppKnowledge`:** Menambahkan catatan *smart polling* `Active Devices` (`8s → 30s`, Mode Owner + `gasUrl`) dan awal perangkat baru bersih (`gearOwned` kosong tanpa job contoh) di `js/ai-assistant.js`.
