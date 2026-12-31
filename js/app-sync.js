@@ -655,7 +655,6 @@
                   const skipSet = new Set();
                   skippedIds.forEach(id => { skipSet.add(id); skipSet.add(id.replace(/^(PRJ|LOG|TSK|PKG|USR)-/i, '')); });
                   S.syncQueue = (S.syncQueue || []).filter(q => q && q.id && !skipSet.has(String(q.id)) && !skipSet.has(String(q.id).replace(/^(PRJ|LOG|TSK|PKG|USR)-/i, '')));
-                  S.syncQueue = [];
                   try {
                     const incRes = await this.requestWithRetry(gasTarget, {
                       method: 'POST',
@@ -875,7 +874,7 @@
       return true;
     };
 
-    const REQUIRED_BACKEND_VERSION = '6.2.4';
+    const REQUIRED_BACKEND_VERSION = '6.2.5';
     const cmpVer = (a, b) => {
       const pa = String(a || '').split('.').map(n => parseInt(n, 10) || 0);
       const pb = String(b || '').split('.').map(n => parseInt(n, 10) || 0);

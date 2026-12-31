@@ -2778,7 +2778,7 @@ els.btnCopyFilenames.addEventListener('click', async () => {
 // Scroll & Resize Listeners
 els.workspace.addEventListener('scroll', () => {
   if (state.results.length) renderVirtualGrid();
-});
+}, { passive: true });
 window.addEventListener('scroll', () => {
   if (window.innerWidth <= 768 && state.results.length) renderVirtualGrid();
 }, { passive: true });
@@ -3700,7 +3700,7 @@ if (els.loupeStage) {
 // ============================================================================
 // Unduh & Simpan Model AI MediaPipe Permanen ke CacheStorage (Offline 100%)
 // ============================================================================
-const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v6.2.4';
+const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v6.2.14';
 const AI_MODEL_PERSIST_CACHE = 'smartlog-ai-models-v1';
 const AI_OFFLINE_ASSETS = [
   { url: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs', required: true },

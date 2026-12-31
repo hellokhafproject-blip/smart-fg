@@ -84,7 +84,7 @@ window.SmartLogAppDiag = {
 
   async function runDeepSelfCheckClient(silent = false) {
     if (ctx.DIAG_RUNNING) return;
-    const hasGasPre = !!Validate.url(ctx.S.cfg.gasUrl);
+    const hasGasPre = !!Validate.gasUrl(ctx.S.cfg.gasUrl);
     const hasKeyPre = !!(ctx.S.cfg.geminiKey && ctx.S.cfg.geminiKey.trim().startsWith('AIza'));
     const stepsPlan = 6 + ((hasGasPre && navigator.onLine) ? 1 : 0) + ((!hasGasPre && hasKeyPre && navigator.onLine) ? 1 : 0);
     const totalSteps = Math.max(6, stepsPlan);
@@ -201,7 +201,7 @@ window.SmartLogAppDiag = {
       await new Promise(r => setTimeout(r, 140));
     }
     const hasClientGeminiKey = !!(ctx.S.cfg.geminiKey && ctx.S.cfg.geminiKey.trim().startsWith('AIza'));
-    const hasGas = !!Validate.url(ctx.S.cfg.gasUrl);
+    const hasGas = !!Validate.gasUrl(ctx.S.cfg.gasUrl);
     if (hasClientGeminiKey && hasGas) {
       addRes('warn', 'KeyAudit', L('API Key Gemini tersimpan di localStorage browser padahal Backend GAS aktif', 'Gemini API Key stored in browser localStorage while GAS Backend is active'), 'Demi keamanan, hapus key dari browser dan gunakan Script Properties di Apps Script.', 1, 'L3 · Security', 'clear_client_key');
     } else if (hasClientGeminiKey) {

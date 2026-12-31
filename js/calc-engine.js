@@ -9,20 +9,39 @@
   function calcGearDepr(S) {
     const ref = new Date();
     let total = 0;
+    let sessionTotal = 0;
+    const sessionMap = {};
     const items = (S.gearOwned || []).map((g) => {
+      const deprMode = g.deprMode === 'session' ? 'session' : 'month';
       const bd = g.buyDate ? new Date(g.buyDate) : null;
       const moUsed = bd
         ? Math.max(0, (ref.getFullYear() - bd.getFullYear()) * 12 + (ref.getMonth() - bd.getMonth()))
         : 0;
-      const expired = g.lifeMo > 0 && moUsed >= g.lifeMo;
-      const depr =
-        g.active && g.price > 0 && g.lifeMo > 0 && !expired
-          ? (g.price * (g.photoPct || 1) * (1 - (g.resPct || 0))) / g.lifeMo
-          : 0;
-      total += depr;
-      return { ...g, moUsed, expired, depr };
+      const lifeSessions = Math.max(0, Math.round(+g.lifeSessions || 0));
+      const sessionsUsed = Math.max(0, Math.round(+g.sessionsUsed || 0));
+      const netPrice = g.price * (g.photoPct || 1) * (1 - (g.resPct || 0));
+      let expired = false;
+      let depr = 0;
+      let deprPerSession = 0;
+      if (deprMode === 'session') {
+        expired = lifeSessions > 0 && sessionsUsed >= lifeSessions;
+        deprPerSession =
+          g.active && g.price > 0 && lifeSessions > 0 && !expired
+            ? netPrice / lifeSessions
+            : 0;
+        if (g.id) sessionMap[g.id] = deprPerSession;
+        sessionTotal += deprPerSession;
+      } else {
+        expired = g.lifeMo > 0 && moUsed >= g.lifeMo;
+        depr =
+          g.active && g.price > 0 && g.lifeMo > 0 && !expired
+            ? netPrice / g.lifeMo
+            : 0;
+        total += depr;
+      }
+      return { ...g, deprMode, lifeSessions, sessionsUsed, moUsed, expired, depr, deprPerSession };
     });
-    return { total, items };
+    return { total, sessionTotal, sessionMap, items };
   }
 
   function getSetupMetrics(S) {
@@ -50,6 +69,8 @@
       jamBillable,
       tarifJam,
       gearDepr: gearInfo.total,
+      gearSessionTotal: gearInfo.sessionTotal,
+      gearSessionMap: gearInfo.sessionMap,
       gearItems: gearInfo.items,
       totalOverhead,
       overheadJam,
@@ -111,7 +132,11 @@
       }
     });
 
-    const dcHpp = nonPt + modInt;
+    const sessionMap = (m && m.gearSessionMap) ? m.gearSessionMap : calcGearDepr(S).sessionMap;
+    const rawGearIds = Array.isArray(inp.gearIds) ? inp.gearIds : (Array.isArray(svc.gearIds) ? svc.gearIds : []);
+    const gearIds = rawGearIds.filter((id, i) => id && rawGearIds.indexOf(id) === i);
+    const gearSessionCost = gearIds.reduce((sum, id) => sum + (Number(sessionMap[id]) || 0), 0);
+    const dcHpp = nonPt + modInt + gearSessionCost;
     const upah = totalHours * m.tarifJam * diffFactor;
     const oh = totalHours * m.overheadJam;
     const hpp = (upah + oh + dcHpp) * (1 + c.kontingensi + cli.addKont);
@@ -165,6 +190,8 @@
       upah,
       oh,
       dcHpp,
+      gearSessionCost,
+      gearIds,
       kontingensiRp,
       cutPct,
       passThroughBilled,
@@ -510,12 +537,202 @@
     };
   }
 
+  function compareMarkupMargin(hpp, targetPct, cutPct) {
+    const base = Math.max(0, Number(hpp) || 0);
+    const pct = Math.max(0, Math.min(0.95, Number(targetPct) || 0));
+    const cut = Math.max(0, Math.min(0.5, Number(cutPct) || 0));
+    const markupPrice = base * (1 + pct);
+    const marginDenom = 1 - pct - cut;
+    const validMargin = marginDenom > 0;
+    const marginPrice = validMargin ? base / marginDenom : base;
+    const diffRp = Math.max(0, marginPrice - markupPrice);
+    const markupNetPct = markupPrice > 0 ? (markupPrice * (1 - cut) - base) / markupPrice : 0;
+    return { pct, hpp: base, cutPct: cut, markupPrice, marginPrice, diffRp, markupNetPct, validMargin };
+  }
+
+  function _toMinClock(s) {
+    const parts = String(s || '09:00').split(':');
+    const h = Number(parts[0]);
+    const m = Number(parts[1]);
+    return (isNaN(h) ? 9 : h) * 60 + (isNaN(m) ? 0 : m);
+  }
+
+  function getEffectiveCrew(booking, job) {
+    const src = (booking && Array.isArray(booking.crew) && booking.crew.length)
+      ? booking.crew
+      : (job && Array.isArray(job.crew) && job.crew.length ? job.crew : null);
+    if (src) {
+      return src.slice(0, 3).map((c) => ({
+        memberId: c.memberId || '',
+        name: String(c.name || '').trim(),
+        role: String(c.role || '').trim(),
+        payType: c.payType === 'pct' ? 'pct' : 'session',
+        rate: Number(c.rate) || 0,
+        fee: Math.max(0, Number(c.fee) || 0),
+        paid: !!c.paid,
+        paidAt: c.paidAt || null
+      })).filter((c) => c.name);
+    }
+    if (job && job.crewName) {
+      const nm = String(job.crewName || '').trim();
+      if (nm) {
+        return [{
+          memberId: '',
+          name: nm,
+          role: String(job.crewRole || '').trim(),
+          payType: 'session',
+          rate: Math.max(0, Number(job.crewFee) || 0),
+          fee: Math.max(0, Number(job.crewFee) || 0),
+          paid: !!job.crewPaid,
+          paidAt: job.crewPaidAt || null,
+          legacy: true
+        }];
+      }
+    }
+    return [];
+  }
+
+  function findScheduleConflicts(bookings, jobs, opts) {
+    const o = opts || {};
+    const jobById = {};
+    (Array.isArray(jobs) ? jobs : []).forEach((j) => { if (j && j.id) jobById[j.id] = j; });
+    const active = (Array.isArray(bookings) ? bookings : []).filter((b) => {
+      if (!b || b.status === 'Batal' || !b.date) return false;
+      if (o.excludeId && b.id === o.excludeId) return false;
+      if (o.minDate && String(b.date) < String(o.minDate)) return false;
+      return true;
+    }).map((b) => {
+      const j = b.jobId ? jobById[b.jobId] : null;
+      const startMin = _toMinClock(b.time || '09:00');
+      const dur = Math.max(30, Math.round(Number(b.durationMin) || ((j && Number(j.hours) > 0) ? Number(j.hours) * 60 : 120)));
+      const endMin = startMin + dur;
+      const crew = getEffectiveCrew(b, j);
+      return { b, j, startMin, endMin, crew };
+    });
+
+    const pairs = [];
+    const byBookingId = {};
+    const addTag = (id, who) => {
+      if (!id) return;
+      if (!byBookingId[id]) byBookingId[id] = [];
+      if (byBookingId[id].indexOf(who) === -1) byBookingId[id].push(who);
+    };
+
+    for (let i = 0; i < active.length; i++) {
+      for (let j = i + 1; j < active.length; j++) {
+        const a = active[i], c = active[j];
+        if (String(a.b.date) !== String(c.b.date)) continue;
+        if (!(a.startMin < c.endMin && c.startMin < a.endMin)) continue;
+        const who = [];
+        if (!a.b.delegated && !c.b.delegated) who.push('Owner');
+        a.crew.forEach((cm) => {
+          const matched = c.crew.some((cm2) =>
+            (cm.memberId && cm2.memberId && cm.memberId === cm2.memberId) ||
+            (cm.name.toLowerCase() === cm2.name.toLowerCase())
+          );
+          if (matched && who.indexOf(cm.name) === -1) who.push(cm.name);
+        });
+        if (!who.length) continue;
+        pairs.push({ date: a.b.date, a: a.b, b: c.b, who });
+        who.forEach((w) => { addTag(a.b.id, w); addTag(c.b.id, w); });
+      }
+    }
+    return { pairs, byBookingId };
+  }
+
+  function summarizeCrewPayables(bookings, jobs) {
+    const jobById = {};
+    (Array.isArray(jobs) ? jobs : []).forEach((j) => { if (j && j.id) jobById[j.id] = j; });
+    const map = {};
+    (Array.isArray(bookings) ? bookings : []).forEach((b) => {
+      if (!b || b.status === 'Batal') return;
+      const j = b.jobId ? jobById[b.jobId] : null;
+      const crew = getEffectiveCrew(b, j);
+      crew.forEach((c) => {
+        const key = (c.memberId || c.name.toLowerCase());
+        if (!map[key]) {
+          map[key] = { key, memberId: c.memberId || '', name: c.name, role: c.role || '', owed: 0, paidTotal: 0, sessions: 0, unpaidItems: [] };
+        }
+        map[key].sessions += 1;
+        if (c.paid) map[key].paidTotal += c.fee;
+        else {
+          map[key].owed += c.fee;
+          map[key].unpaidItems.push({ bookingId: b.id, jobId: b.jobId || '', title: b.title || '', date: b.date || '', name: c.name, fee: c.fee });
+        }
+      });
+    });
+    const list = Object.values(map).sort((a, b) => b.owed - a.owed || a.name.localeCompare(b.name));
+    const totalOwed = list.reduce((s, x) => s + x.owed, 0);
+    const totalPaid = list.reduce((s, x) => s + x.paidTotal, 0);
+    return { list, totalOwed, totalPaid };
+  }
+
+  function summarizeCashVsRevenue(payments, bookings, jobs) {
+    const payArr = Array.isArray(payments) ? payments : [];
+    const bkArr = Array.isArray(bookings) ? bookings : [];
+    const jbArr = Array.isArray(jobs) ? jobs : [];
+    const jobById = {};
+    jbArr.forEach((j) => { if (j && j.id) jobById[j.id] = j; });
+    const bkById = {};
+    bkArr.forEach((b) => { if (b && b.id) bkById[b.id] = b; });
+
+    const paidByBk = {};
+    let cashIn = 0;
+    payArr.forEach((p) => {
+      if (!p) return;
+      const amt = Math.max(0, Number(p.amount) || 0);
+      const signed = p.type === 'refund' ? -amt : amt;
+      cashIn += signed;
+      if (p.bookingId) {
+        paidByBk[p.bookingId] = (paidByBk[p.bookingId] || 0) + signed;
+      }
+    });
+
+    let omzetRecognized = 0;
+    let deferredDp = 0;
+    let receivable = 0;
+    const byBookingId = {};
+
+    bkArr.forEach((b) => {
+      if (!b || !b.id) return;
+      const st = String(b.status || '').trim();
+      const j = b.jobId ? jobById[b.jobId] : null;
+      const bkValue = Math.max(0, Number(j && j.income) || 0);
+      const paidNet = paidByBk[b.id] || 0;
+      const remaining = Math.max(0, bkValue - paidNet);
+      byBookingId[b.id] = { paidNet, bkValue, remaining, status: st };
+      if (st === 'Batal') return;
+      if (st === 'Selesai') {
+        omzetRecognized += bkValue;
+        receivable += remaining;
+      } else {
+        if (paidNet > 0) deferredDp += paidNet;
+      }
+    });
+
+    // Also include standalone jobs without a booking record that are already Selesai
+    const linkedJobIds = new Set(bkArr.filter((b) => b && b.jobId).map((b) => b.jobId));
+    jbArr.forEach((j) => {
+      if (!j || !j.id || linkedJobIds.has(j.id)) return;
+      if (String(j.status || '').trim() === 'Selesai') {
+        omzetRecognized += Math.max(0, Number(j.income) || 0);
+      }
+    });
+
+    return { cashIn, deferredDp, omzetRecognized, receivable, byBookingId };
+  }
+
   global.SmartLogCalc = {
     calcGearDepr,
     getSetupMetrics,
     computeMandiri,
     computeFreelance,
     computeVolume,
-    computeBundling
+    computeBundling,
+    compareMarkupMargin,
+    getEffectiveCrew,
+    findScheduleConflicts,
+    summarizeCrewPayables,
+    summarizeCashVsRevenue
   };
 })(typeof window !== 'undefined' ? window : globalThis);

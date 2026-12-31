@@ -1,13 +1,13 @@
 /**
  * js/ai-assistant.js
- * Smart Assistant Engine v6.2.4 — Fuzzy Typo Normalizer, Multi-Intent Parser,
- * Full-Spectrum Knowledge Graph (v6.2.4 + Photography Business),
+ * Smart Assistant Engine v6.2.14 — Fuzzy Typo Normalizer, Multi-Intent Parser,
+ * Full-Spectrum Knowledge Graph (v6.2.14 + Photography Business),
  * Autonomous Diagnostic Engine & Strict RBAC Firewall (Owner vs Client).
  */
 (function (global) {
   'use strict';
 
-  const DEFAULT_APP_VER = '6.2.4';
+  const DEFAULT_APP_VER = '6.2.14';
 
   // ==================== 1. FUZZY TYPO NORMALIZER ====================
   const ABBR_MAP = {
@@ -165,9 +165,9 @@
     };
   }
 
-  // ==================== 2. FULL-SPECTRUM KNOWLEDGE GRAPH (v6.2.4) ====================
+  // ==================== 2. FULL-SPECTRUM KNOWLEDGE GRAPH (v6.2.14) ====================
   const KNOWLEDGE_GRAPH = {
-    version: 'v6.2.4',
+    version: 'v6.2.14',
     coreSpa: {
       title: 'Core SPA (13 Rute & RBAC)',
       points: [
@@ -209,7 +209,7 @@
       ]
     },
     studioLayout: {
-      title: 'Studio Layout (`v6.2.4`) — Carousel & Magazine',
+      title: 'Studio Layout (`v6.2.14`) — Carousel & Magazine',
       points: [
         '**130 Template** adaptif (*Gutter-Safe* & *Panoramic* dengan penanda `isPanoramic: true` — termasuk 11 spread lintas lipatan yang sudah ditandai penuh).',
         '**50 Series Presets 10-Slide** untuk merangkai satu cerita utuh dalam 1 klik tanpa merusak rasio foto.',
@@ -236,7 +236,7 @@
       ]
     },
     studioExport: {
-      title: 'Pipeline Ekspor (`v6.2.4`) — WA Proofing, Print & PSD',
+      title: 'Pipeline Ekspor (`v6.2.14`) — WA Proofing, Print & PSD',
       points: [
         '**Proofing Watermark PDF**: ekspor pratinjau ber-watermark aman untuk dikirim ke **WhatsApp klien** sebelum pelunasan.',
         '**Panorama Split**: memotong kanvas *carousel* panjang menjadi slide-slide mulus siap unggah Instagram.',
@@ -272,7 +272,7 @@
     { id: 'studio_export',    ownerOnly: false, keys: ['ekspor', 'pdf', 'psd', 'zip', 'dpi', 'split', 'proofing', 'watermark', 'panorama', 'cetak'] },
     { id: 'photo_business',   ownerOnly: true,  keys: ['bisnis', 'fotografi', 'burnout', 'workflow', 'portofolio', 'branding', 'alur', 'susah'] },
     { id: 'client_packages',  ownerOnly: false, keys: ['paket', 'pricelist', 'katalog', 'layanan', 'harga'] },
-    { id: 'app_overview',     ownerOnly: false, keys: ['fitur', 'menu', 'rute', 'arsitektur', 'versi', 'bantuan', 'panduan', '6.2.4'] }
+    { id: 'app_overview',     ownerOnly: false, keys: ['fitur', 'menu', 'rute', 'arsitektur', 'versi', 'bantuan', 'panduan', '6.2.14'] }
   ];
 
   function detectIntents(normInfo) {
@@ -473,7 +473,7 @@
       `Alat=[${(S.gearOwned || []).filter((g) => g.active).map((g) => g.name).join(', ')}]`,
       `DraftBelumLunas=${d.unpaid.length} (${rp(d.unpaidVal)}), ArsipInvoice=[${invList || '-'}]`,
       `JadwalMendatang=[${upBk || '-'}], BookingAktif=${d.upBookings.length}, TugasTerbuka=${d.openTasks.length}`,
-      `AppKnowledge=[${KNOWLEDGE_GRAPH.version}: 13 rute SPA, Kalkulator 5-Tier, SOP 5-Fase (SLA 30j) & 4 Alur Drive, LWW 3-Way Sync & StorageMeter, Sortir Foto 3-Layer/XMP/Clock-Sync/Kalibrasi JSON/TTL, Studio Layout 110 Template/39 Series Presets/Racik 3-Slot Font Mixing & Lockup/73 woff2/75 webp/11 Baroque Frames asp-calibrated/Bleed-getSpreadMetrics/Proofing WA PDF/300DPI Split Spread/Layered PSD]`,
+      `AppKnowledge=[${KNOWLEDGE_GRAPH.version}: 13 rute SPA, Kalkulator 5-Tier (Penyusutan Alat Per Sesi anti double-counting + Simulasi Markup vs. Margin), Master Tim (Rp/Sesi & %) + Honor Terutang, Deteksi Bentrok Jadwal Multi-Kru (Owner + 3 kru), Buku Pembayaran (Uang Masuk / Uang Muka Diterima / Omzet Selesai / Piutang), SOP 5-Fase (SLA 30j) & 4 Alur Drive, LWW 3-Way Sync & StorageMeter, Sortir Foto 3-Layer/XMP/Clock-Sync/Kalibrasi JSON/TTL, Studio Layout 110 Template/39 Series Presets/Racik 3-Slot Font Mixing & Lockup/73 woff2/75 webp/11 Baroque Frames asp-calibrated/Bleed-getSpreadMetrics/Proofing WA PDF/300DPI Split Spread/Layered PSD]`,
       _lenHint
     ].join(' | ');
     return _allowFin

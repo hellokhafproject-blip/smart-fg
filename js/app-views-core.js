@@ -779,12 +779,15 @@ async function sopClientAction(bookingId, subAction, extra = {}) {
     b.stage = 4;
   }
   save('sop_client_' + subAction);
-  const gasUrl = Validate.url(S.cfg.gasUrl);
+  const gasUrl = Validate.gasUrl(S.cfg.gasUrl);
   if (gasUrl && navigator.onLine) {
     const _sopAc = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const _sopTm = _sopAc ? setTimeout(() => { try { _sopAc.abort(); } catch (_) {} }, 12000) : 0;
     try {
-      const res = await fetch(gasUrl, { method:'POST', body: JSON.stringify({ action:'sop_client_action', role:'client', bookingId, key:ACTIVE_KEY, subAction, appToken:S.cfg.appToken||'', ...extra }), signal: _sopAc ? _sopAc.signal : undefined });
+      let _wa4 = '', _devId = '';
+      try { _wa4 = sessionStorage.getItem('sl_wa4_' + bookingId) || ''; } catch (_) {}
+      try { _devId = localStorage.getItem('sl_cli_dev_' + bookingId) || ''; } catch (_) {}
+      const res = await fetch(gasUrl, { method:'POST', body: JSON.stringify({ action:'sop_client_action', role:'client', bookingId, key:ACTIVE_KEY, wa4:_wa4, deviceId:_devId, subAction, appToken:S.cfg.appToken||'', ...extra }), signal: _sopAc ? _sopAc.signal : undefined });
       const data = await res.json();
       if (data && data.ok && data.sop) { b.sop = data.sop; save('sop_sync'); }
     } catch (e) {
@@ -1475,6 +1478,14 @@ function renderCalc() {
                 <label>${L('Tagih Vendor ke Klien?','Bill Vendor to Client?')}<select id="cjd_vendorPt"><option value="0" ${!C_JOB.dc.vendorPt?'selected':''}>${L('Tidak (HPP)','No (COGS)')}</option><option value="1" ${C_JOB.dc.vendorPt?'selected':''}>${L('Ya (Talangan)','Yes (Pass-Through)')}</option></select></label>
               </div>
             </details>`}
+            ${(()=>{
+              const _sg = (S.gearOwned || []).filter(g => g && g.active && g.deprMode === 'session');
+              if (!_sg.length) return '';
+              const _selG = Array.isArray(C_JOB.gearIds) ? C_JOB.gearIds : [];
+              const _mG = getSetupMetrics();
+              const _sMap = _mG.gearSessionMap || {};
+              return `<div style="margin:10px 0 8px"><small class="mu" style="display:block;margin-bottom:5px"><b>${L('Alat Per Sesi (Opsional — anti double-counting)','Per-Session Gear (Optional — no double-counting)')}</b></small><div style="display:flex;gap:6px;flex-wrap:wrap">${_sg.map(g => `<button type="button" class="calc-chip ${_selG.includes(g.id)?'on':''}" data-a="calcToggleGear" data-v="${esc(g.id)}">${esc(g.name)} (${rp(_sMap[g.id]||0)})</button>`).join('')}</div></div>`;
+            })()}
             <div class="calc-subbar" id="calcSubDc"></div>
           </div>
 
@@ -1496,6 +1507,16 @@ function renderCalc() {
                 <input id="cj_plan" class="rp-inp" type="text" inputmode="numeric" value="${fmtInp(C_JOB.planPrice)}" placeholder="${L('Contoh: 1.500.000','e.g. 1.500.000')}">
               </div>
               <div id="calcPlanVerdict" class="calc-plan-verdict"></div>
+            </div>
+            <div class="calc-check-box" style="margin-top:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+                <label for="cj_simPct" class="calc-check-lbl" style="margin:0">${L('Simulasi Markup vs. Margin','Markup vs. Margin Simulator')} ${hp('simMarkupMargin')}</label>
+                <div style="display:flex;align-items:center;gap:4px">
+                  <input id="cj_simPct" type="number" min="1" max="90" step="1" value="${Math.max(1,Math.min(90,+(C_JOB.simPct||30)))}" style="width:62px;padding:4px 7px;text-align:right;margin:0">
+                  <span class="mu" style="font-size:12px">%</span>
+                </div>
+              </div>
+              <div id="calcSimMm"></div>
             </div>
             <div id="calcSummaryActions"></div>
           </div>
@@ -1630,7 +1651,7 @@ function patchCalcResult() {
     }
     const subDc = $('#calcSubDc');
     if (subDc) {
-      subDc.innerHTML = `<span>${L('Total biaya langsung (DC)','Total direct cost (DC)')}${r.passThroughBilled ? ` <small class="mu">(+${rp(r.passThroughBilled)} ${L('talangan','pass-thru')})</small>` : ''}</span><b>${guest ? '—' : rp(r.dcHpp)}</b>`;
+      subDc.innerHTML = `<span>${L('Total biaya langsung (DC)','Total direct cost (DC)')}${r.gearSessionCost ? ` <small class="mu">(${L('incl. susut sesi','incl. sess depr')} ${rp(r.gearSessionCost)})</small>` : ''}${r.passThroughBilled ? ` <small class="mu">(+${rp(r.passThroughBilled)} ${L('talangan','pass-thru')})</small>` : ''}</span><b>${guest ? '—' : rp(r.dcHpp)}</b>`;
     }
 
     // Stacked breakdown bar values
@@ -1683,6 +1704,18 @@ function patchCalcResult() {
       } else {
         pv.innerHTML = `<small class="mu">${L('Ketik harga yang biasa kamu pasang untuk cek untung atau ruginya secara instan.','Enter your usual quote to instantly check profit or loss.')}</small>`;
       }
+    }
+
+    const simMm = $('#calcSimMm');
+    if (simMm && !guest && window.SmartLogCalc && typeof window.SmartLogCalc.compareMarkupMargin === 'function') {
+      const sPct = Math.max(1, Math.min(90, +(C_JOB.simPct || 30)));
+      const cmp = window.SmartLogCalc.compareMarkupMargin(r.hpp, sPct / 100, r.cutPct);
+      simMm.innerHTML = `<div class="g2" style="gap:6px;font-size:12px">
+        <div style="padding:7px 9px;border-radius:9px;border:1px solid var(--ln);background:var(--pn)"><small class="mu">${L('Harga Markup','Markup Price')} (+${sPct}%)</small><br><b>${rp(cmp.markupPrice)}</b><br><small class="mu">${L('Net','Net')}: ${pct(cmp.markupNetPct)}</small></div>
+        <div style="padding:7px 9px;border-radius:9px;border:1px solid color-mix(in srgb,var(--ok) 40%,var(--ln));background:color-mix(in srgb,var(--ok) 8%,var(--pn))"><small class="mu">${L('Harga Margin','Margin Price')} (${sPct}%)</small><br><b>${rp(cmp.marginPrice)}</b><br><small class="ok">${L('Target aman','Safe target')}</small></div>
+      </div>${cmp.validMargin && cmp.diffRp > 0 ? `<small class="mu" style="display:block;margin-top:5px;line-height:1.4">${L('Selisih','Gap')}: <b>${rp(cmp.diffRp)}</b> — ${L('pakai markup saja memberi net','markup alone nets')} <b>${pct(cmp.markupNetPct)}</b>.</small>` : ''}`;
+    } else if (simMm) {
+      simMm.innerHTML = '';
     }
 
     const act = $('#calcSummaryActions');
