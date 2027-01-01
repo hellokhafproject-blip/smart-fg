@@ -1,0 +1,44 @@
+name: Smart FG CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run check_web_app.py auditor
+        run: python3 check_web_app.py
+
+      - name: Verify JS syntax (classic)
+        run: |
+          for f in sw.js js/*.js; do
+            node --check "$f"
+          done
+
+      - name: Verify JS syntax (ESM)
+        run: |
+          for f in sortir/js/*.js studio/js/*.js; do
+            if [ -f "$f" ]; then
+              node --input-type=module --check < "$f"
+            fi
+          done
