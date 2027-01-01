@@ -1307,12 +1307,19 @@ function renderHelp() {
 function renderClientPortal() {
   const S = ctx.S || {}, c = S.cfg || {}, v = S.vendor || {}, CC_BOOK_ID = ctx.CC_BOOK_ID || 'global';
   const _bookings = Array.isArray(S.bookings) ? S.bookings : [];
+  const PORTAL_TAB = ['controls', 'sop', 'gallery'].includes(ctx.PORTAL_TAB) ? ctx.PORTAL_TAB : 'controls';
   if (isGuest()) return `<div class="card"><div class="pv wn">${t('maskedNotice')}</div></div>`;
+  const _pfCount = (S.portfolio || []).length;
+  const _tabBar = `<div class="pills" role="tablist" aria-label="${L('Sub-tab Portal Klien','Client Portal Tabs')}" style="margin-bottom:14px">
+    <button type="button" role="tab" aria-selected="${PORTAL_TAB==='controls'?'true':'false'}" class="${PORTAL_TAB==='controls'?'on':''}" data-a="portalTab" data-v="controls">${L('Pengaturan Portal','Portal Settings')}</button>
+    <button type="button" role="tab" aria-selected="${PORTAL_TAB==='sop'?'true':'false'}" class="${PORTAL_TAB==='sop'?'on':''}" data-a="portalTab" data-v="sop">${L('Antrean SOP','SOP Queue')}</button>
+    <button type="button" role="tab" aria-selected="${PORTAL_TAB==='gallery'?'true':'false'}" class="${PORTAL_TAB==='gallery'?'on':''}" data-a="portalTab" data-v="gallery">${L('Galeri Portofolio','Portfolio Gallery')} (${_pfCount})</button>
+  </div>`;
   let panel = '';
-    panel = `<div class="guide-box"><b>${L('Portal Client & Galeri Karya:','Client Portal & Visual Gallery:')}</b> ${L('Kelola tahapan progres, kunci unduhan Google Drive per klien, dan kurasi foto portofolio pada Carousel Mode Client.','Manage per-client milestones, Google Drive download locks, and curate Client Portal carousel items.')}</div>
-      <div class="card">
-        <h3>${L('Kontrol Portal Client (Kendali Admin)','Client Portal Controls (Admin Only)')} ${hp('lockDownload')}</h3>
-        <p class="mu" style="font-size:12.5px;margin:-2px 0 10px">${L('Atur progres & link unduhan secara spesifik per Klien agar tidak tertukar antar pelanggan, serta atur visibilitas modul portal.','Configure progress & download links per Client so projects never mix, and control portal module visibility.')}</p>
+  if (PORTAL_TAB === 'controls') {
+    panel = `<div class="card">
+        <h3>${L('Kontrol Portal Klien (Kendali Admin)','Client Portal Controls (Admin Only)')} ${hp('lockDownload')}</h3>
+        <p class="mu" style="font-size:12.5px;margin:-2px 0 10px">${L('Kelola tahapan progres, kunci unduhan Google Drive per klien, serta visibilitas modul portal klien.','Manage per-client milestones, Google Drive download locks, and client portal module visibility.')}</p>
         ${(()=>{
           const selBk = CC_BOOK_ID !== 'global' ? _bookings.find(b=>b.id===CC_BOOK_ID) : null;
           const curStage = selBk ? (+selBk.stage||2) : (+c.clientCtrl?.sessionStage||2);
@@ -1321,7 +1328,7 @@ function renderClientPortal() {
           const curPaid = selBk ? !!(selBk.paid || selBk.status==='Selesai' || selBk.status==='Dibayar') : false;
           return `
             <div class="g2">
-              <label>${L('Target Pengaturan (Per Klien / Global)','Target Scope (Per Client / Global)')}
+              <label><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">${L('Target Pengaturan','Target Scope')} <span class="bdg ${selBk?'s-ok':'s-wn'}" style="font-size:10px;padding:1px 7px">${selBk?L('Per Klien Spesifik','Per Specific Client'):L('Global (Semua Klien)','Global (All Clients)')}</span></span>
                 <select id="cc_bk_sel">
                   <option value="global" ${!selBk?'selected':''}>${L('Default Global (Semua Klien)','Global Default (Fallback)')}</option>
                   ${_bookings.map(b=>`<option value="${esc(b.id)}" ${CC_BOOK_ID===b.id?'selected':''}>${esc(b.client||'-')} — ${esc(b.title)} (${b.date})</option>`).join('')}
@@ -1333,7 +1340,7 @@ function renderClientPortal() {
               <label>${L('Kunci Akses Unduhan Hasil','Final Download Lock')}<select id="cc_lock"><option value="auto" ${curLock==='auto'?'selected':''}>${L('Otomatis (Buka Setelah Lunas)','Auto (Unlock When Paid)')}</option><option value="locked" ${curLock==='locked'?'selected':''}>${L('Kunci Paksa (Admin Lock)','Force Lock')}</option><option value="unlocked" ${curLock==='unlocked'?'selected':''}>${L('Buka Paksa (Unlocked)','Force Unlock')}</option></select></label>
               <label>${L('Link Hasil Akhir / Google Drive (https://)','Final Delivery / Google Drive URL')}<input type="url" id="cc_dlurl" value="${esc(curUrl)}" placeholder="https://drive.google.com/..."></label>
             </div>
-            ${selBk ? `<div class="srow" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><span>${L('Status Pembayaran Klien Ini (Lunas)','Payment Settled for This Client')}</span><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-a="copyClientLink" data-v="${esc(selBk.id)}">${L('Salin Magic Link Klien','Copy Client Magic Link')}</button><button type="button" class="btn sm ghost" data-a="resetClientAccess" data-v="${esc(selBk.id)}">${L('Reset Akses Perangkat','Reset Device Access')}</button><label class="tg"><input type="checkbox" id="cc_bk_paid" ${curPaid?'checked':''}><i></i></label></div></div>` : `<div class="srow" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><div><span>${L('Link Bio Global (Instagram / TikTok)','Global Bio Link (Instagram / TikTok)')} ${hp('magicLink')}</span><small class="mu" style="display:block;font-size:11.5px">${L('Tanpa tombol ganti mode & tanpa App Token.','No mode-switch button & no App Token exposed.')}</small>${!String(v.wa||'').replace(/[^0-9]/g,'') ? `<span class="bdg s-wn" style="margin-top:4px;display:inline-block">${L('⚠ WhatsApp Studio belum diisi di Profil','⚠ Studio WhatsApp is empty in Profile')}</span>` : ''}</div><button type="button" class="btn sm" data-a="copyBioLink">${ic('link',14)} ${L('Salin Link Bio Global','Copy Global Bio Link')}</button></div>`}
+            ${selBk ? `<div class="srow" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><span>${L('Status Pembayaran Klien Ini (Lunas)','Payment Settled for This Client')}</span><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-a="copyClientLink" data-v="${esc(selBk.id)}">${L('Salin Magic Link Klien','Copy Client Magic Link')}</button><button type="button" class="btn sm ghost" data-a="resetClientAccess" data-v="${esc(selBk.id)}">${L('Reset Akses Perangkat','Reset Device Access')}</button><label class="tg"><input type="checkbox" id="cc_bk_paid" ${curPaid?'checked':''}><i></i></label></div></div>` : `<div class="srow" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><div><span>${L('Link Bio Global (Instagram / TikTok)','Global Bio Link (Instagram / TikTok)')} ${hp('magicLink')}</span><small class="mu" style="display:block;font-size:11.5px">${L('Tanpa tombol ganti mode & tanpa App Token.','No mode-switch button & no App Token exposed.')}</small>${!String(v.wa||'').replace(/[^0-9]/g,'') ? `<span class="bdg s-wn" style="margin-top:4px;display:inline-block">${L('⚠ WhatsApp Studio belum diisi di Profil','⚠ Studio WhatsApp is empty in Profile')}</span>` : ''}</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-a="previewClientPortal" title="${L('Buka tampilan Portal Klien publik di tab baru tanpa menimpa sesi Owner','Open public Client Portal preview in a new tab without overwriting Owner session')}">${ic('eye',14)} ${L('Preview Portal Klien','Preview Client Portal')}</button><button type="button" class="btn sm" data-a="copyBioLink">${ic('link',14)} ${L('Salin Link Bio Global','Copy Global Bio Link')}</button></div></div>`}
           `;
         })()}
         <div class="g2" style="margin-top:6px">
@@ -1342,24 +1349,26 @@ function renderClientPortal() {
           <div class="srow"><span>${L('Tampilkan Tagihan & Invoice','Show Billing & Invoice')}</span><label class="tg"><input type="checkbox" data-cc-chk="showBilling" ${c.clientCtrl?.showBilling!==false?'checked':''}><i></i></label></div>
           <div class="srow"><span>${L('Tampilkan Bantuan Klien','Show Client Concierge')}</span><label class="tg"><input type="checkbox" data-cc-chk="showConcierge" ${c.clientCtrl?.showConcierge!==false?'checked':''}><i></i></label></div>
         </div>
-        <div class="g2" style="margin-top:8px">
-          <div class="srow"><span>${L('Wajib Verifikasi 4 Digit No. WA','Require WA Last 4 Digits')}</span><label class="tg"><input type="checkbox" data-cc-chk="requireWa4" ${c.clientCtrl?.requireWa4!==false?'checked':''}><i></i></label></div>
-          <label>${L('Batas Perangkat per Magic Link','Device Limit per Magic Link')}<select id="cc_max_dev"><option value="1" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===1?'selected':''}>1 ${L('Perangkat','Device')}</option><option value="2" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===2?'selected':''}>2 ${L('Perangkat (Default)','Devices (Default)')}</option><option value="3" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===3?'selected':''}>3 ${L('Perangkat','Devices')}</option><option value="0" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===0?'selected':''}>${L('Tanpa Batas','Unlimited')}</option></select></label>
+        <div class="g2" style="margin-top:8px;align-items:end">
+          <div class="srow" style="min-height:44px"><span>${L('Wajib Verifikasi 4 Digit No. WA','Require WA Last 4 Digits')}</span><label class="tg"><input type="checkbox" data-cc-chk="requireWa4" ${c.clientCtrl?.requireWa4!==false?'checked':''}><i></i></label></div>
+          <label style="margin:0">${L('Batas Perangkat per Magic Link','Device Limit per Magic Link')}<select id="cc_max_dev"><option value="1" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===1?'selected':''}>1 ${L('Perangkat','Device')}</option><option value="2" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===2?'selected':''}>2 ${L('Perangkat (Standar)','Devices (Default)')}</option><option value="3" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===3?'selected':''}>3 ${L('Perangkat','Devices')}</option><option value="0" ${Number(c.clientCtrl?.maxClientDevices ?? 2)===0?'selected':''}>${L('Tanpa Batas','Unlimited')}</option></select></label>
         </div>
         <div class="g2" style="margin-top:8px">
-          <label>${L('Masa Berlaku Link Klien (Hari)','Client Link Expiry (Days)')}<input type="number" min="7" max="365" step="1" data-cfg="clientSessionDays" value="${Math.min(365,Math.max(7,+c.clientSessionDays||60))}" placeholder="60"></label>
-          <label>${L('Retensi Link Hasil SOP (Hari Kerja)','SOP Delivery Retention (Workdays)')}<input type="number" min="1" max="365" step="1" data-cfg="sopKeepDays" value="${Math.min(365,Math.max(1,+c.sopKeepDays||14))}" placeholder="14"></label>
+          <label>${L('Masa Berlaku Link Klien','Client Link Expiry')}<div class="pf-num-unit"><input type="number" min="7" max="365" step="1" data-cfg="clientSessionDays" value="${Math.min(365,Math.max(7,+c.clientSessionDays||60))}" placeholder="60"><span>${L('hari','days')}</span></div></label>
+          <label>${L('Retensi Link Hasil SOP','SOP Delivery Retention')}<div class="pf-num-unit"><input type="number" min="1" max="365" step="1" data-cfg="sopKeepDays" value="${Math.min(365,Math.max(1,+c.sopKeepDays||14))}" placeholder="14"><span>${L('hari kerja','business days')}</span></div></label>
         </div>
-        <label style="margin-top:6px">${L('Judul Kecil Hero Portal Client (Opsional)','Client Portal Hero Eyebrow Title (Optional)')}<input data-cfg="heroTitle" value="${esc(c.heroTitle||'')}" placeholder="${L('Default: Smart FG Studio Suite','Default: Smart FG Studio Suite')}"></label>
-      </div>
-      ${renderSopAdminPanel(false)}
-      <div class="card pf-mgr-card">
+        <label style="margin-top:6px">${L('Judul Kecil Portal Klien (Opsional)','Client Portal Eyebrow Title (Optional)')}<input data-cfg="heroTitle" value="${esc(c.heroTitle||'')}" placeholder="${L('Standar: Smart FG Studio Suite','Default: Smart FG Studio Suite')}"></label>
+      </div>`;
+  } else if (PORTAL_TAB === 'sop') {
+    panel = renderSopAdminPanel(false);
+  } else {
+    panel = `<div class="card pf-mgr-card">
         <div class="pf-mgr-head">
           <div>
             <h3 style="margin:0">${L('Galeri Portofolio Client','Client Portfolio Gallery')}</h3>
             <small class="mu">${L('Seret ikon ⋮⋮ bebas ke segala arah untuk mengurutkan, atau klik cover untuk ganti foto. Urutan tersinkron ke carousel klien.','Drag the ⋮⋮ handle freely in any direction to reorder, or click a cover to replace it. Order syncs to the client carousel.')}</small>
           </div>
-          <span class="pf-count-pill">${(S.portfolio||[]).length} ${L('slide','slides')}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex:none"><span class="pf-count-pill">${(S.portfolio||[]).length} ${L('slide','slides')}</span><button type="button" class="btn sm" onclick="const el=document.getElementById('pf_title');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus(),220);}">${ic('plus',13)} ${L('Tambah Slide','Add Slide')}</button></div>
         </div>
         <div class="pf-grid">
           ${(S.portfolio||[]).map((pf,pi)=>{
@@ -1367,7 +1376,7 @@ function renderClientPortal() {
             const isData = hasImg && /^data:image\//i.test(String(pf.img));
             return `<article class="pf-card" data-pf-idx="${pi}">
               <div class="pf-cover ${hasImg?'has-img':''}" title="${L('Klik untuk unggah foto','Click to upload photo')}">
-                ${hasImg ? `<img src="${esc(pf.img)}" alt="${esc(pf.title||'')}" loading="lazy">` : `<div class="pf-cover-empty">${ic('img',22)}<span>${L('Pilih Foto','Add Cover')}</span></div>`}
+                ${hasImg ? `<img src="${esc(pf.img)}" alt="${esc(pf.title||'')}" loading="lazy">` : `<div class="pf-cover-empty">${ic('img',20)}<span>${L('Pilih Foto','Choose Photo')}</span><small class="pf-cover-hint">${L('Rasio 16:10 · JPG/PNG/WebP','16:10 · JPG/PNG/WebP')}</small></div>`}
                 <div class="pf-cover-ov">
                   <span class="pf-ov-btn">${L('Ganti Foto','Replace')}</span>
                   ${hasImg ? `<button type="button" class="pf-ov-rm" data-a="pfImgClear" data-v="${pi}" title="${L('Hapus Foto','Remove Photo')}" aria-label="${L('Hapus Foto','Remove Photo')}">${ic('x',13)}</button>` : ''}
@@ -1383,7 +1392,7 @@ function renderClientPortal() {
               </div>
               <div class="pf-foot">
                 <button type="button" class="pf-drag-handle" data-pf-drag="${pi}" title="${L('Seret bebas untuk ubah urutan','Drag freely to reorder')}" aria-label="${L('Seret untuk ubah urutan','Drag to reorder')}"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg></button>
-                <input type="url" value="${isData ? '' : esc(pf.img||'')}" data-pf="img:${pi}" class="pf-url-quiet" placeholder="${isData ? L('Tersimpan lokal (tempel URL untuk ganti)','Uploaded locally (paste URL to swap)') : 'https://...'}">
+                <input type="url" value="${isData ? '' : esc(pf.img||'')}" data-pf="img:${pi}" class="pf-url-quiet" title="${L('URL gambar eksternal (pengganti unggah lokal)','External image URL (replaces local upload)')}" aria-label="${L('URL gambar eksternal slide','External image URL for slide')}" placeholder="${isData ? L('Tersimpan lokal (tempel URL untuk ganti)','Uploaded locally (paste URL to swap)') : L('URL gambar https://...','Image URL https://...')}">
                 <div class="pf-foot-acts">
                   <button type="button" class="pf-icon-btn" data-a="pfUp" data-v="${pi}" ${pi===0?'disabled':''} aria-label="${L('Geser Kiri/Atas','Move Earlier')}">‹</button>
                   <button type="button" class="pf-icon-btn" data-a="pfDown" data-v="${pi}" ${pi===(S.portfolio||[]).length-1?'disabled':''} aria-label="${L('Geser Kanan/Bawah','Move Later')}">›</button>
@@ -1394,7 +1403,7 @@ function renderClientPortal() {
           }).join('')}
           <article class="pf-card pf-card-new">
             <div class="pf-cover pf-cover-new" id="pf_new_prev" title="${L('Unggah foto untuk slide baru','Upload photo for new slide')}">
-              <div class="pf-cover-empty">${ic('plus',20)}<span>${L('Upload Cover','Upload Cover')}</span></div>
+              <div class="pf-cover-empty">${ic('plus',20)}<span>${L('Pilih Foto','Choose Photo')}</span><small class="pf-cover-hint">${L('Rasio 16:10 · JPG/PNG/WebP','16:10 · JPG/PNG/WebP')}</small></div>
               <input type="file" accept="image/*" class="pf-file-inp" id="pf_new_file" aria-label="${L('Upload foto portofolio baru','Upload new portfolio photo')}">
             </div>
             <div class="pf-body">
@@ -1402,17 +1411,18 @@ function renderClientPortal() {
                 <input id="pf_title" class="pf-inline-title" placeholder="${L('Judul slide baru...','New slide title...')}">
                 <input id="pf_cat" list="mst_cat_list" class="pf-inline-cat" placeholder="${L('Kategori','Category')}">
               </div>
-              <input id="pf_cap" class="pf-inline-cap" placeholder="${L('Caption singkat (opsional)','Short caption (optional)')}">
+              <input id="pf_cap" class="pf-inline-cap" placeholder="${L('Deskripsi singkat (opsional)','Short caption (optional)')}">
             </div>
             <div class="pf-foot">
               <input type="url" id="pf_img" class="pf-url-quiet" placeholder="${L('URL https://... (opsional)','URL https://... (optional)')}">
-              <label class="pf-icon-btn pf-lbl-up" title="${L('Upload File','Upload File')}">${ic('img',13)}<input type="file" accept="image/*" style="display:none" id="pf_new_file_btn"></label>
+              <label class="pf-icon-btn pf-lbl-up" title="${L('Pilih file foto untuk slide baru','Choose photo file for new slide')}" aria-label="${L('Pilih file foto untuk slide baru','Choose photo file for new slide')}">${ic('img',13)}<input type="file" accept="image/*" style="display:none" id="pf_new_file_btn"></label>
               <button type="button" class="btn sm pf-btn-add" data-a="addPortfolio">${L('Tambah','Add')}</button>
             </div>
           </article>
         </div>
       </div>`;
-  return `<div class="portal-shell">${panel}</div>`;
+  }
+  return `<div class="portal-shell">${_tabBar}${panel}</div>`;
 }
 
 function renderSettings() {

@@ -333,7 +333,7 @@ document.addEventListener('click', e => {
     render();
     pushStack(L('Kalkulator Direset','Calculator Reset'), L('Input pada tab ini dikembalikan kosong.','Inputs on this tab have been cleared.'), 'ok');
   }
-  else if (a === 'setTab') { if (v === 'client') { ctx.SUB_ANIM = true; ctx.V = 'portal'; ctx.SET_TAB = 'profile'; render(); window.scrollTo(0, 0); return; } ctx.SUB_ANIM = true; ctx.SET_TAB = v; ctx.SET_MOB_OPEN = true; render(); if (window.scrollY > 40) window.scrollTo(0, 0); }
+  else if (a === 'setTab') { if (v === 'client') { ctx.SUB_ANIM = true; ctx.V = 'portal'; ctx.SET_TAB = 'profile'; render(); window.scrollTo(0, 0); return; } ctx.SUB_ANIM = true; ctx.SET_TAB = v; ctx.SET_MOB_OPEN = true; render(); if (window.scrollY > 0) window.scrollTo(0, 0); }
   else if (a === 'setBack') { ctx.SET_MOB_OPEN = false; render(); }
   else if (a === 'mTab') { ctx.SUB_ANIM = true; ctx.MASTER_TAB = v; render(); }
   else if (a === 'mView') { ctx.SUB_ANIM = true; ctx.MASTER_VIEW = v; render(); }
@@ -1766,6 +1766,16 @@ ${tag}` : tag;
     const base = (location.origin && location.origin !== 'null') ? (location.origin + location.pathname) : 'https://hellokhafproject-blip.github.io/smart-fg/';
     const qGas = ctx.S.cfg.gasUrl ? `&gas=${encodeURIComponent(ctx.S.cfg.gasUrl)}` : '';
     copyTextSafe(`${base}?role=client${qGas}`, L('Link Bio Global Disalin (Aman untuk Publik)','Global Bio Link Copied (Public-Safe)'));
+  }
+  else if (a === 'previewClientPortal') {
+    const base = (location.origin && location.origin !== 'null') ? (location.origin + location.pathname) : 'https://hellokhafproject-blip.github.io/smart-fg/';
+    const qGas = ctx.S.cfg.gasUrl ? `&gas=${encodeURIComponent(ctx.S.cfg.gasUrl)}` : '';
+    window.open(`${base}?role=client${qGas}`, '_blank', 'noopener,noreferrer');
+  }
+  else if (a === 'portalTab') {
+    ctx.SUB_ANIM = true;
+    ctx.PORTAL_TAB = ['controls', 'sop', 'gallery'].includes(v) ? v : 'controls';
+    render();
   }
   else if (a === 'copyPairUrl') {
     const base = (location.origin && location.origin !== 'null') ? (location.origin + location.pathname) : 'https://hellokhafproject-blip.github.io/smart-fg/';
