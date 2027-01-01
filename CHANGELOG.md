@@ -1,3 +1,15 @@
+## v6.3.8 — 2027-01-01
+- **Security CSP & CSS Cleanup (`404.html`, `offline.html`, `css/app.css`)**: Menambahkan `<meta name="referrer" content="no-referrer">` dan `<meta http-equiv="Content-Security-Policy">` ketat pada `404.html` dan `offline.html` (kini 5/5 HTML terlindungi CSP). Membersihkan blok duplikat lama `.side` & `[data-collapsed="1"] .side` di `css/app.css` menjadi satu blok otoritatif Opsi B.
+- **Refaktor Pemisahan Kartu Settings vs Client Portal (`js/app-views-tools.js`)**: Memindahkan 4 kartu pengaturan umum Owner keluar dari `renderClientPortal()` ke tab `Settings` yang sesuai (`Keamanan & Privasi Sesi Owner` → `profile`, `Standar Revisi, Pembayaran & Retensi Trash` → `pricing`, `Default Studio Layout & Sortir Foto` → `theme`, `Sinkronisasi, Backup, Format & Asisten AI` → `data`).
+- **CI/CD Backend Parity (`Code.gs.txt`)**: Mengekstrak kembali `Code.gs.txt` (`1.934` baris, `BACKEND_VERSION = '6.2.6'`) secara byte-exact dari `copyGasCode` ke root repo untuk audit & verifikasi parity otomatis.
+- **Version Sync**: Sinkronisasi 13 file wajib versi ke `v6.3.8` (`smartlog-offline-v6.3.8`). Backend `Code.gs.txt` tetap di `v6.2.6`.
+
+## v6.3.7 — 2027-01-01
+- **Fix P0 Client Portal & Gallery (`js/app-views-tools.js`, `css/app.css`)**: Memperbaiki `ReferenceError: v is not defined` di `renderClientPortal()` (deklarasi `v = S.vendor || {}`, guard `ctx.S`/`S.cfg`/`S.bookings`), serta menambahkan spacing layout `.portal-shell` (`gap: 14px`).
+- **Sidebar Compact Adaptive & Centered Collapse (`js/app-views-core.js`, `css/app.css`)**: Memisahkan area scroll `.side-scroll` dari header `.logo` & footer `.side-foot` (Opsi B), tinggi & lebar adaptif `clamp()` untuk `1280×720–8K`, scrollbar tipis `4px` auto-hide, perbaikan ikon/pill ungu aktif simetris saat `data-collapsed="1"` (`72px`), garis kategori tengah `.lbl::after`, serta polesan animasi collapse 60fps (`will-change: width` selama `html.side-animating`, `translateX` + `opacity`, `prefers-reduced-motion`).
+- **Polish Modal Hubungkan Perangkat Baru (`js/app-views-tools.js`, `js/app-events.js`, `css/app.css`)**: Mengganti ikon header `sync` → `link`, merapikan alignment tombol tutup `×` bulat, meningkatkan kontras badge `Opsional` & placeholder, menurunkan bobot CTA sekunder (`Pakai Mode Lokal Saja`), menambahkan tombol satu-tap `Tempel`/`Paste`, deteksi error spesifik `/dev` & `https://`, panduan `<details>` 3 langkah (ID/EN), serta footer keamanan.
+- **Version Sync**: Sinkronisasi 13 file wajib versi ke `v6.3.7` (`smartlog-offline-v6.3.7`). Backend `Code.gs.txt` tetap di `v6.2.6`.
+
 ## v6.3.6 — 2027-01-01 (Setup Modal Flagship: State Machine If/Else, UI/UX 320px–8K, Motion & Security)
 
 ### Arsitektur State, UI/UX & Keamanan

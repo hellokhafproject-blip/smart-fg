@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v6.3.6';
+const OFFLINE_CACHE = 'smartlog-offline-v6.3.8';
 const AI_MODEL_CACHE = 'smartlog-ai-models-v1';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';

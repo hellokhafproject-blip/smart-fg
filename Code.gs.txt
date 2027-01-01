@@ -1,0 +1,1934 @@
+/**
+ * Smart Log & Studio Suite V2 — RDBMS Backend Google Apps Script (Code.gs)
+ * Arsitektur: GitHub Pages (index.html) <-> doPost(e) / doGet(e) <-> Google Sheets RDBMS + Gemini AI
+ * RBAC: 2 Peran (Owner & Client) · Virtual Indexing (TextFinder + CacheService) · Auto-Archive
+ *
+ * CARA PASANG:
+ * 1. Tempel kode ini ke Code.gs di Google Apps Script.
+ * 2. Project Settings -> Script Properties:
+ *    - GEMINI_API_KEY : &lt;API Key Gemini Anda&gt;
+ *    - APP_TOKEN      : <Token pairing rahasia, samakan dengan Pengaturan web>
+ *    - OWNER_PIN      : <Opsional, kosongkan jika dikelola dari Web App>
+ * 3. Jalankan setupDatabase() sekali -> Deploy -> Kelola deployment -> Edit -> Versi baru.
+ */
+
+const BACKEND_VERSION = '6.2.6';
+const DB_SHEET = 'SmartLog_DB';
+const PROMPT_SHEET = 'AI_System_Prompt';
+const TBL_USERS = 'Users';
+const TBL_PACKAGES = 'Packages';
+const TBL_PROJECTS = 'Projects';
+const TBL_LOGS = 'Logs';
+const TBL_TASKS = 'Tasks';
+const TBL_CHAT = 'ChatHistory';
+const TBL_ARCHIVE = 'Projects_Archive';
+const TBL_SORTIR = 'Log_Sortir_Foto';
+const TBL_META = 'Sync_Meta';
+const TBL_ARCHIVE_HISTORY = 'Archive_History';
+const TBL_ACCESS_GUARDS = 'Project_Access_Guards';
+const TBL_SESSIONS = 'Active_Sessions';
+
+const SCHEMA_SPECS = [
+  { name: DB_SHEET, headers: ['state_json', 'updated_at', 'version'] },
+  { name: PROMPT_SHEET, headers: ['parameter', 'content'] },
+  { name: TBL_USERS, headers: ['user_id', 'role', 'name', 'email', 'phone', 'created_at', 'updated_at', 'updated_by'] },
+  { name: TBL_PACKAGES, headers: ['package_id', 'category', 'name', 'mode', 'public_price', 'kuota_min', 'kuota_max', 'tipe_alur', 'show_public', 'created_at', 'updated_at', 'updated_by'] },
+  { name: TBL_PROJECTS, headers: ['project_id', 'client_id', 'package_id', 'title', 'event_date', 'event_time', 'status', 'paid', 'stage', 'link_gdrive_utama', 'sop_status', 'label_antrean', 'kuota_min', 'kuota_max', 'kuota_addon_edit', 'rincian_cetak_addon', 'jumlah_revisi', 'waktu_link_diserahkan', 'waktu_list_diterima', 'waktu_edit_diunggah', 'waktu_final_selesai', 'created_at', 'updated_at', 'updated_by'] },
+  { name: TBL_ARCHIVE, headers: ['project_id', 'client_id', 'package_id', 'title', 'event_date', 'event_time', 'status', 'paid', 'stage', 'link_gdrive_utama', 'sop_status', 'label_antrean', 'kuota_min', 'kuota_max', 'kuota_addon_edit', 'rincian_cetak_addon', 'jumlah_revisi', 'waktu_link_diserahkan', 'waktu_list_diterima', 'waktu_edit_diunggah', 'waktu_final_selesai', 'created_at', 'updated_at', 'updated_by'] },
+  { name: TBL_LOGS, headers: ['log_id', 'project_id', 'client_id', 'package_id', 'event_date', 'title', 'mode', 'hours_actual', 'direct_cost', 'income', 'net_profit', 'status', 'created_at', 'updated_at', 'updated_by'] },
+  { name: TBL_TASKS, headers: ['task_id', 'project_id', 'title', 'due_date', 'priority', 'done', 'created_at', 'updated_at', 'updated_by'] },
+  { name: TBL_CHAT, headers: ['chat_id', 'role', 'client_id', 'question', 'reply', 'created_at', 'updated_at', 'updated_by'] },
+  { name: TBL_SORTIR, headers: ['session_id', 'project_name', 'session_date', 'total_photos', 'passed_photos', 'rejected_photos', 'best_shots', 'created_at', 'updated_at', 'updated_by'] },
+  { name: TBL_META, headers: ['key', 'value', 'updated_at'] },
+  { name: TBL_ARCHIVE_HISTORY, headers: ['record_type', 'record_id', 'project_id', 'status', 'record_date', 'title_or_client', 'amount_or_info', 'archived_at', 'raw_payload_json'] },
+  { name: TBL_ACCESS_GUARDS, headers: ['project_id', 'max_devices', 'devices_json', 'require_wa4', 'updated_at'] },
+  { name: TBL_SESSIONS, headers: ['device_id', 'device_label', 'role', 'last_seen_at', 'status', 'updated_at'] }
+];
+
+function setupDatabase() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  SCHEMA_SPECS.forEach(spec => {
+    let sh = ss.getSheetByName(spec.name);
+    if (!sh) {
+      sh = ss.insertSheet(spec.name);
+      sh.getRange(1, 1, 1, spec.headers.length).setValues([spec.headers]);
+      if (spec.name === DB_SHEET) {
+        sh.getRange('A2:C2').setValues([['{}', new Date(), 'V2-RDBMS']]);
+      } else if (spec.name === PROMPT_SHEET) {
+        sh.getRange('A2:B3').setValues([
+          ['System_Instruction', 'Kamu adalah Smart Assistant resmi studio fotografi. Jawab ramah, ringkas, berbasis data riil pada database, dan bantu hitung harga aman tanpa rugi.'],
+          ['Catatan_Tambahan', 'Selalu gunakan mata uang Rupiah (Rp) dan tawarkan opsi DP 30-50% saat klien ingin booking.']
+        ]);
+      }
+    } else if (sh.getLastRow() === 0) {
+      sh.getRange(1, 1, 1, spec.headers.length).setValues([spec.headers]);
+    }
+  });
+  const shProj = ss.getSheetByName(TBL_PROJECTS), shLogs = ss.getSheetByName(TBL_LOGS);
+  if (shProj && shLogs && shProj.getLastRow() < 2 && shLogs.getLastRow() < 2) {
+    try {
+      const rawDb = readDbJson_(ss);
+      if (rawDb && rawDb !== '{}') syncRelationalTables_(ss, JSON.parse(rawDb), 'auto_migration');
+    } catch (me) {}
+  }
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function normalizeRole(role) {
+  const r = String(role || 'client').toLowerCase();
+  return (r === 'admin' || r === 'owner') ? 'owner' : 'client';
+}
+
+function verifyAppToken(payload) {
+  payload = payload || {};
+  const serverTok = PropertiesService.getScriptProperties().getProperty('APP_TOKEN') || '';
+  if (!serverTok) return true;
+  const tok = String(payload.appToken || payload.token || '').trim();
+  return timingSafeEqual_(tok, String(serverTok).trim());
+}
+
+function timingSafeEqual_(a, b) {
+  const sa = String(a || '');
+  const sb = String(b || '');
+  const len = Math.max(sa.length, sb.length);
+  let diff = sa.length ^ sb.length;
+  for (let i = 0; i < len; i++) {
+    diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+function sha256Hex_(str) {
+  const raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(str || ''), Utilities.Charset.UTF_8);
+  return raw.map(b => ((b < 0 ? b + 256 : b).toString(16).padStart(2, '0'))).join('');
+}
+
+function verifyOwner(payload) {
+  payload = payload || {};
+  const serverPin = String(PropertiesService.getScriptProperties().getProperty('OWNER_PIN') || '');
+  if (normalizeRole(payload.role) !== 'owner') return false;
+  if (!serverPin) return true;
+  const expectedHash = serverPin.indexOf('sha256:') === 0
+    ? serverPin.slice(7).toLowerCase()
+    : sha256Hex_(serverPin);
+  const givenPin = String(payload.ownerPin || '');
+  if (givenPin) {
+    return timingSafeEqual_(sha256Hex_(givenPin), expectedHash);
+  }
+  const givenHash = String(payload.pinHash || '').trim().toLowerCase();
+  if (/^[a-f0-9]{64}$/.test(givenHash)) {
+    return timingSafeEqual_(givenHash, expectedHash);
+  }
+  return false;
+}
+
+/**
+ * Editor-only emergency helper (TIDAK diekspos via doGet/doPost).
+ * Jalankan manual dari Google Apps Script Editor jika Owner lupa PIN:
+ *   resetOwnerPinHash('PIN_BARU_MIN_6_KARAKTER');
+ */
+function resetOwnerPinHash(newPin) {
+  const clean = String(newPin || '').trim();
+  if (clean.length < 6) {
+    throw new Error('PIN baru wajib minimal 6 karakter.');
+  }
+  const hashed = 'sha256:' + sha256Hex_(clean);
+  PropertiesService.getScriptProperties().setProperty('OWNER_PIN', hashed);
+  try { CacheService.getScriptCache().removeAll(['pin_fail', 'pin_lock']); } catch (_) {}
+  Logger.log('OWNER_PIN berhasil diperbarui ke format sha256:<hex>. Tidak perlu redeploy.');
+  return { ok: true, format: 'sha256' };
+}
+
+function makePk_(prefix, seed) {
+  const clean = String(seed || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
+  return prefix + '-' + (clean || Utilities.getUuid().slice(0, 8));
+}
+
+/* ==================== VIRTUAL INDEXING (TextFinder + ScriptCache) ==================== */
+function getIndexCacheKey_(sheetName) {
+  return 'vidx_' + sheetName;
+}
+
+function getRowMapFromCache_(sheetName) {
+  try {
+    const raw = CacheService.getScriptCache().get(getIndexCacheKey_(sheetName));
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveRowMapToCache_(sheetName, mapObj) {
+  try {
+    const keys = Object.keys(mapObj || {});
+    if (keys.length > 800) return; // Jaga batas 100KB CacheService
+    CacheService.getScriptCache().put(getIndexCacheKey_(sheetName), JSON.stringify(mapObj), 600); // 10 menit
+  } catch (e) {}
+}
+
+function updatePkIndexCache_(sheetName, pkValue, rowIdx) {
+  if (!sheetName || !pkValue || !(Number(rowIdx) >= 2)) return;
+  const rowMap = getRowMapFromCache_(sheetName);
+  rowMap[String(pkValue).trim()] = Number(rowIdx);
+  saveRowMapToCache_(sheetName, rowMap);
+}
+
+function invalidateIndexCache_(sheetName) {
+  try { CacheService.getScriptCache().remove(getIndexCacheKey_(sheetName)); } catch (e) {}
+}
+
+function findRowByPk_(sh, pkValue) {
+  if (!sh || !pkValue) return 0;
+  const pk = String(pkValue).trim();
+  const sName = sh.getName();
+  const rowMap = getRowMapFromCache_(sName);
+  const cachedRow = Number(rowMap[pk] || 0);
+  if (cachedRow >= 2 && cachedRow <= sh.getLastRow()) {
+    const curVal = String(sh.getRange(cachedRow, 1).getValue() || '').trim();
+    if (curVal === pk) return cachedRow;
+  }
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return 0;
+  const finder = sh.getRange(2, 1, lastRow - 1, 1).createTextFinder(pk).matchEntireCell(true).findNext();
+  if (finder) {
+    const foundRow = finder.getRow();
+    rowMap[pk] = foundRow;
+    saveRowMapToCache_(sName, rowMap);
+    return foundRow;
+  }
+  return 0;
+}
+
+
+function mergeRecordFieldDelta_(existing, incoming) {
+  if (!existing || typeof existing !== 'object') return incoming;
+  if (!incoming || typeof incoming !== 'object') return existing;
+  const out = JSON.parse(JSON.stringify(existing));
+  const eFt = (existing._fieldTs && typeof existing._fieldTs === 'object') ? existing._fieldTs : {};
+  const iFt = (incoming._fieldTs && typeof incoming._fieldTs === 'object') ? incoming._fieldTs : {};
+  const outFt = Object.assign({}, eFt);
+  const eTs = toTimestampMs_(existing.updated_at || existing.ts);
+  const iTs = toTimestampMs_(incoming.updated_at || incoming.ts);
+
+  Object.keys(incoming).forEach(k => {
+    if (k === '_fieldTs' || k === '_deltaEvents' || k === 'sop') return;
+    if (k === 'paid') {
+      const ePaid = !!existing.paid, iPaid = !!incoming.paid;
+      if (iFt.paid && eFt.paid) {
+        if (Number(iFt.paid) >= Number(eFt.paid)) { out.paid = iPaid; outFt.paid = iFt.paid; }
+      } else {
+        out.paid = ePaid || iPaid;
+      }
+      return;
+    }
+    if (k === 'stage') {
+      if (iFt.stage && eFt.stage) {
+        if (Number(iFt.stage) >= Number(eFt.stage)) { out.stage = incoming.stage; outFt.stage = iFt.stage; }
+      } else {
+        out.stage = Math.max(Number(existing.stage || 0), Number(incoming.stage || 0));
+      }
+      return;
+    }
+    if (k === 'note' && typeof existing.note === 'string' && typeof incoming.note === 'string') {
+      const a = existing.note.trim(), b = incoming.note.trim();
+      if (a && b && a !== b) {
+        if (b.indexOf(a) !== -1) out.note = incoming.note;
+        else if (a.indexOf(b) !== -1) out.note = existing.note;
+        else out.note = a + '\n[Sync]: ' + b;
+        outFt.note = Math.max(Number(eFt.note || eTs || 0), Number(iFt.note || iTs || 0));
+        return;
+      }
+    }
+    const lf = Number(iFt[k] || iTs || 0);
+    const sf = Number(eFt[k] || eTs || 0);
+    if (lf >= sf) {
+      out[k] = incoming[k];
+      if (iFt[k]) outFt[k] = iFt[k];
+    }
+  });
+
+  // Union-merge _deltaEvents
+  if (Array.isArray(existing._deltaEvents) || Array.isArray(incoming._deltaEvents)) {
+    const evMap = {};
+    (existing._deltaEvents || []).forEach(ev => { if (ev && ev.id) evMap[ev.id] = ev; });
+    (incoming._deltaEvents || []).forEach(ev => { if (ev && ev.id && !evMap[ev.id]) evMap[ev.id] = ev; });
+    out._deltaEvents = Object.keys(evMap).map(id => evMap[id]);
+  }
+
+  // Monotonic SOP merge if booking
+  if (existing.sop || incoming.sop) {
+    const ps = existing.sop || {}, ls = incoming.sop || {};
+    const msop = Object.assign({}, ps, ls);
+    ['waktu_link_diserahkan', 'waktu_list_diterima', 'waktu_edit_diunggah', 'waktu_final_selesai'].forEach(tk => {
+      msop[tk] = Math.max(Number(ps[tk] || 0), Number(ls[tk] || 0)) || 0;
+    });
+    msop.jumlah_revisi = Math.max(Number(ps.jumlah_revisi || 0), Number(ls.jumlah_revisi || 0));
+    if (!msop.link_gdrive_utama) msop.link_gdrive_utama = ps.link_gdrive_utama || ls.link_gdrive_utama || '';
+    if (!(msop.pilihan_foto || []).length && (ps.pilihan_foto || []).length) msop.pilihan_foto = ps.pilihan_foto;
+    if (!(msop.pilihan_addon_foto || []).length && (ps.pilihan_addon_foto || []).length) msop.pilihan_addon_foto = ps.pilihan_addon_foto;
+    out.sop = msop;
+  }
+
+  out._fieldTs = outFt;
+  out.updated_at = Math.max(eTs, iTs, Date.now());
+  return out;
+}
+
+function sanitizeCellText_(val) {
+  if (typeof val !== 'string') return val;
+  if (/^[=+\-@]/.test(val.trimStart())) return "'" + val;
+  return val;
+}
+
+function toTimestampMs_(val) {
+  if (val instanceof Date) {
+    const t = val.getTime();
+    return Number.isFinite(t) ? t : 0;
+  }
+  if (typeof val === 'number') {
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  }
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed) return 0;
+    if (/^\d+$/.test(trimmed)) {
+      const n = Number(trimmed);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+    const parsed = Date.parse(trimmed);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  }
+  return 0;
+}
+
+function upsertRowByPk_(sh, pkValue, rowArray, actor, incomingUpdatedAt) {
+  const nowIso = new Date().toISOString();
+  const rowIdx = findRowByPk_(sh, pkValue);
+  const sName = sh.getName();
+  const rawIncomingTs = incomingUpdatedAt !== undefined ? incomingUpdatedAt : rowArray[rowArray.length - 2];
+  const incomingMs = toTimestampMs_(rawIncomingTs);
+
+  if (rowIdx >= 2) {
+    const metaVals = sh.getRange(rowIdx, rowArray.length - 2, 1, 2).getValues()[0];
+    const createdAt = metaVals[0] || nowIso;
+    const existingMs = toTimestampMs_(metaVals[1]);
+    if (incomingMs > 0 && existingMs > incomingMs) {
+      return {
+        skipped: true,
+        reason: 'lww_conflict',
+        pk: String(pkValue),
+        existingUpdatedAt: existingMs,
+        incomingUpdatedAt: incomingMs,
+        rowIdx: rowIdx
+      };
+    }
+    const out = rowArray.map(v => sanitizeCellText_(v));
+    out[out.length - 3] = createdAt;
+    out[out.length - 2] = incomingMs > 0 ? new Date(incomingMs).toISOString() : nowIso;
+    out[out.length - 1] = actor || 'system';
+    sh.getRange(rowIdx, 1, 1, out.length).setValues([out]);
+    return { skipped: false, rowIdx: rowIdx };
+  }
+  const out = rowArray.map(v => sanitizeCellText_(v));
+  out[out.length - 3] = nowIso;
+  out[out.length - 2] = incomingMs > 0 ? new Date(incomingMs).toISOString() : nowIso;
+  out[out.length - 1] = actor || 'system';
+  sh.appendRow(out);
+  const newRow = sh.getLastRow();
+  const rowMap = getRowMapFromCache_(sName);
+  rowMap[String(pkValue)] = newRow;
+  saveRowMapToCache_(sName, rowMap);
+  return { skipped: false, rowIdx: newRow };
+}
+
+/* ==================== HARI KERJA & SOP ENGINE ==================== */
+function bizDaysBetween_(msA, msB) {
+  if (!msA || !msB || msB <= msA) return 0;
+  const d = new Date(msA); d.setHours(0, 0, 0, 0);
+  const end = new Date(msB); end.setHours(0, 0, 0, 0);
+  let cnt = 0;
+  while (d.getTime() < end.getTime()) {
+    d.setDate(d.getDate() + 1);
+    const day = d.getDay();
+    if (day !== 0 && day !== 6) cnt++;
+  }
+  return cnt;
+}
+
+function addBizDays_(ms, days) {
+  const d = new Date(ms || Date.now());
+  let rem = Math.max(0, Number(days) || 0);
+  while (rem > 0) {
+    d.setDate(d.getDate() + 1);
+    const day = d.getDay();
+    if (day !== 0 && day !== 6) rem--;
+  }
+  return d.getTime();
+}
+
+function sanitizeSopForClient_(b, defaultKeepDays) {
+  if (!b || !b.sop) return null;
+  const s = JSON.parse(JSON.stringify(b.sop));
+  const now = Date.now();
+  let finalMs = s.waktu_final_selesai || 0;
+  if (!finalMs && s.waktu_edit_diunggah && !s.revisi_paused && (s.jumlah_revisi || 0) === 0) {
+    if (bizDaysBetween_(s.waktu_edit_diunggah, now) > 2) finalMs = addBizDays_(s.waktu_edit_diunggah, 2);
+  }
+  const fallbackKeep = Math.min(365, Math.max(1, Number(defaultKeepDays) || 14));
+  const keepMax = s.tipe_alur === 'CUSTOM_FLOW' ? (Number(s.custom_keep_days) || fallbackKeep) : fallbackKeep;
+  const archived = !!(finalMs && bizDaysBetween_(finalMs, now) > keepMax);
+  if (!s.waktu_link_diserahkan || archived) s.link_gdrive_utama = '';
+  if (typeof s.daftar_kandidat_foto === 'string' && s.daftar_kandidat_foto.length > 24000) {
+    s.daftar_kandidat_foto = s.daftar_kandidat_foto.slice(0, 24000);
+  }
+  s.harga_addon_foto = Math.max(0, Math.round(Number(s.harga_addon_foto) || 25000));
+  if (!Array.isArray(s.pilihan_foto)) s.pilihan_foto = [];
+  if (!Array.isArray(s.pilihan_addon_foto)) s.pilihan_addon_foto = [];
+  if (!s.catatan_foto || typeof s.catatan_foto !== 'object' || Array.isArray(s.catatan_foto)) s.catatan_foto = {};
+  return s;
+}
+
+/* ==================== DCL (ACCESS CONTROL PER ROLE) ==================== */
+function filterStateByRole(state, role, clientId, pid, key) {
+  state = state || {};
+  role = normalizeRole(role);
+  if (role === 'owner') return state;
+  const safeVendor = {
+    name: state.vendor?.name || '', email: state.vendor?.email || '',
+    ig: state.vendor?.ig || '', addr: state.vendor?.addr || '',
+    logoText: state.vendor?.logoText || '', bank: state.vendor?.bank || ''
+  };
+  const safeCatalog = (state.katalogLayanan || [])
+    .filter(k => k.showPublic !== false)
+    .map(k => ({ id: k.id, category: k.category || 'Lainnya', name: k.name, shoot: k.shoot, fin: k.fin, publicPrice: k.publicPrice, deliverables: k.deliverables }));
+  const pId = String(pid || '').trim(), pKey = String(key || '').trim();
+  const cid = String(clientId || '').trim().toLowerCase();
+  const bookings = pId
+    ? (state.bookings || []).filter(b => String(b.id || '') === pId && (!b.accessKey || String(b.accessKey) === pKey))
+    : (cid ? (state.bookings || []).filter(b => String(b.client || '').toLowerCase().includes(cid) || String(b.title || '').toLowerCase().includes(cid)) : []);
+  return {
+    vendor: safeVendor,
+    cfg: {
+      brandName: (state.cfg && state.cfg.brandName) || 'Smart Log',
+      brandIcon: (state.cfg && state.cfg.brandIcon) || 'cam',
+      brandLogo: (state.cfg && state.cfg.brandLogo) || '',
+      clientCtrl: (state.cfg && state.cfg.clientCtrl) || { showProgress:true, showBilling:true, lockDownload:'auto', showPortfolio:true, showConcierge:true, sessionStage:2, deliveryUrl:'' }
+    },
+    portfolio: Array.isArray(state.portfolio) ? state.portfolio : [],
+    katalogLayanan: safeCatalog,
+    bookings: bookings.map(b => {
+      const lk = b.lockDl || (state.cfg && state.cfg.clientCtrl && state.cfg.clientCtrl.lockDownload) || 'auto';
+      const pd = !!(b.paid || b.status === 'Selesai' || b.status === 'Dibayar');
+      const allowUrl = lk === 'unlocked' || (lk === 'auto' && pd);
+      return { id: b.id, client: b.client || '', title: b.title, date: b.date, time: b.time, status: b.status, stage: b.stage || 0, lockDl: lk, paid: pd, dlUrl: allowUrl ? (b.dlUrl || '') : '', sop: sanitizeSopForClient_(b, state && state.cfg && state.cfg.sopKeepDays) };
+    })
+  };
+}
+
+function formatPublicDate_(val) {
+  if (!val) return '';
+  if ((val instanceof Date || Object.prototype.toString.call(val) === '[object Date]') && !isNaN(val.getTime())) {
+    try {
+      return Utilities.formatDate(val, Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd');
+    } catch (_) {
+      return val.toISOString().slice(0, 10);
+    }
+  }
+  return String(val).trim();
+}
+
+function formatPublicIso_(val) {
+  if (!val) return '';
+  if ((val instanceof Date || Object.prototype.toString.call(val) === '[object Date]') && !isNaN(val.getTime())) return val.toISOString();
+  return String(val).trim();
+}
+
+function buildPublicSessionProject_(r) {
+  if (!r) return null;
+  const sopStatus = String(r[10] || '').trim();
+  const linkDiserahkan = formatPublicIso_(r[17]);
+  const isArchived = /^archived$/i.test(sopStatus);
+  return {
+    project_id: String(r[0] || '').trim(),
+    package_id: String(r[2] || '').trim(),
+    title: String(r[3] || '').trim(),
+    event_date: formatPublicDate_(r[4]),
+    event_time: String(r[5] || '').trim(),
+    status: String(r[6] || '').trim(),
+    stage: Number(r[8]) || 1,
+    link_gdrive_utama: (!isArchived && linkDiserahkan) ? String(r[9] || '').trim() : '',
+    sop_status: sopStatus,
+    label_antrean: String(r[11] || '').trim(),
+    kuota_min: Number(r[12]) || 0,
+    kuota_max: Number(r[13]) || 0,
+    kuota_addon_edit: Number(r[14]) || 0,
+    rincian_cetak_addon: String(r[15] || '').trim(),
+    jumlah_revisi: Number(r[16]) || 0,
+    waktu_link_diserahkan: linkDiserahkan,
+    waktu_list_diterima: formatPublicIso_(r[18]),
+    waktu_edit_diunggah: formatPublicIso_(r[19]),
+    waktu_final_selesai: formatPublicIso_(r[20])
+  };
+}
+
+function handlePublicPortal_(params) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const publicPackages = [];
+    const shPkg = ss.getSheetByName(TBL_PACKAGES);
+    if (shPkg && shPkg.getLastRow() >= 2) {
+      const pkgVals = shPkg.getRange(2, 1, shPkg.getLastRow() - 1, 12).getValues();
+      for (let i = 0; i < pkgVals.length; i++) {
+        const r = pkgVals[i];
+        const showPublic = r[8] === true || String(r[8] || '').trim().toLowerCase() === 'true';
+        const pkgName = String(r[2] || '').trim();
+        if (!showPublic || !pkgName) continue;
+        publicPackages.push({
+          package_id: String(r[0] || '').trim(),
+          category: String(r[1] || 'Lainnya').trim(),
+          name: pkgName,
+          mode: String(r[3] || 'Mandiri').trim(),
+          public_price: Number(r[4]) || 0,
+          kuota_min: Number(r[5]) || 0,
+          kuota_max: Number(r[6]) || 0,
+          tipe_alur: String(r[7] || 'CLIENT_SELECT').trim()
+        });
+      }
+    }
+
+    const bookedDates = [];
+    const sessionIdRaw = String((params && params.sessionId) || '').trim();
+    const sessionIdLower = sessionIdRaw.toLowerCase();
+    const sessionPkLower = sessionIdRaw ? makePk_('PRJ', sessionIdRaw).toLowerCase() : '';
+    let matchedRow = null;
+
+    const inactiveRe = /^(selesai|lunas|completed|done|batal|dibatalkan|cancelled|canceled|archived)$/i;
+    const cancelledRe = /^(batal|dibatalkan|cancelled|canceled)$/i;
+    const finishedRe = /^(paid|lunas|selesai|completed|done|archived)$/i;
+    const sopFinishedRe = /^(selesai|archived|final)$/i;
+
+    const shProj = ss.getSheetByName(TBL_PROJECTS);
+    if (shProj && shProj.getLastRow() >= 2) {
+      const projVals = shProj.getRange(2, 1, shProj.getLastRow() - 1, 24).getValues();
+      for (let i = 0; i < projVals.length; i++) {
+        const r = projVals[i];
+        const prjId = String(r[0] || '').trim();
+        const eventDate = formatPublicDate_(r[4]);
+        const status = String(r[6] || '').trim();
+        const sopStatus = String(r[10] || '').trim();
+
+        if (eventDate && !inactiveRe.test(status) && !inactiveRe.test(sopStatus)) {
+          bookedDates.push({
+            event_date: eventDate,
+            status: status || 'Booked'
+          });
+        }
+
+        if (sessionIdLower && !matchedRow) {
+          const prjLower = prjId.toLowerCase();
+          if (prjLower === sessionIdLower || (sessionPkLower && prjLower === sessionPkLower)) {
+            matchedRow = r;
+          }
+        }
+      }
+    }
+
+    if (sessionIdLower && !matchedRow) {
+      const shArch = ss.getSheetByName(TBL_ARCHIVE);
+      if (shArch && shArch.getLastRow() >= 2) {
+        const archVals = shArch.getRange(2, 1, shArch.getLastRow() - 1, 24).getValues();
+        for (let i = 0; i < archVals.length; i++) {
+          const r = archVals[i];
+          const prjLower = String(r[0] || '').trim().toLowerCase();
+          if (prjLower === sessionIdLower || (sessionPkLower && prjLower === sessionPkLower)) {
+            matchedRow = r;
+            break;
+          }
+        }
+      }
+    }
+
+    let sessionProject = null;
+    let sessionExpired = false;
+    let expiredReason = '';
+    let resolvedClientName = '';
+
+    if (sessionIdLower) {
+      if (!matchedRow) {
+        sessionExpired = true;
+        expiredReason = 'not_found';
+      } else {
+        const clientId = String(matchedRow[1] || '').trim();
+        if (clientId) {
+          const shUsers = ss.getSheetByName(TBL_USERS);
+          if (shUsers && shUsers.getLastRow() >= 2) {
+            const uVals = shUsers.getRange(2, 1, shUsers.getLastRow() - 1, 8).getValues();
+            for (let u = 0; u < uVals.length; u++) {
+              if (String(uVals[u][0] || '').trim() === clientId) {
+                resolvedClientName = String(uVals[u][2] || '').trim();
+                break;
+              }
+            }
+          }
+        }
+        if (!resolvedClientName) resolvedClientName = String(matchedRow[3] || '').trim();
+
+        const rowStatus = String(matchedRow[6] || '').trim();
+        const rowPaid = matchedRow[7] === true || String(matchedRow[7] || '').trim().toLowerCase() === 'true';
+        const rowSopStatus = String(matchedRow[10] || '').trim();
+
+        if (cancelledRe.test(rowStatus)) {
+          sessionExpired = true;
+          expiredReason = 'cancelled';
+        } else if (rowPaid || finishedRe.test(rowStatus) || sopFinishedRe.test(rowSopStatus)) {
+          const updMs = toTimestampMs_(matchedRow[22]);
+          const evMs = toTimestampMs_(matchedRow[4]);
+          const finalMs = toTimestampMs_(matchedRow[20]);
+          const refMs = finalMs || updMs || evMs;
+          const sessDays = Math.min(365, Math.max(7, Number(PropertiesService.getScriptProperties().getProperty('CLIENT_SESSION_DAYS') || 60) || 60));
+          const sixtyDaysMs = sessDays * 24 * 60 * 60 * 1000;
+          const isOver60d = (refMs > 0 && (Date.now() - refMs) > sixtyDaysMs) || (evMs > 0 && (Date.now() - evMs) > sixtyDaysMs && (!updMs || (Date.now() - updMs) > sixtyDaysMs));
+          if (isOver60d) {
+            sessionExpired = true;
+            expiredReason = 'expired_60d';
+          } else {
+            sessionProject = buildPublicSessionProject_(matchedRow);
+          }
+        } else {
+          sessionProject = buildPublicSessionProject_(matchedRow);
+        }
+      }
+    }
+
+    // v6.2.3: Magic Link Guard (accessKey + WA last-4 + Device Seat Cap)
+    let sessionAuthRequired = false;
+    let authReason = '';
+    let guardMaxDev = 2;
+    let guardUsedDev = 0;
+    if (sessionProject && !sessionExpired) {
+      const dbRawG = safeParseJson_(readDbJson_(ss), {});
+      const ccG = (dbRawG && dbRawG.cfg && dbRawG.cfg.clientCtrl) ? dbRawG.cfg.clientCtrl : {};
+      const bkG = (Array.isArray(dbRawG.bookings) ? dbRawG.bookings : []).find(function(x) {
+        return x && (String(x.id || '').toLowerCase() === sessionIdLower || makePk_('PRJ', x.id || '').toLowerCase() === sessionPkLower);
+      }) || null;
+      const reqKey = String((params && params.key) || '').trim();
+      if (bkG && bkG.accessKey && reqKey !== String(bkG.accessKey).trim()) {
+        sessionProject = null;
+        sessionAuthRequired = true;
+        authReason = 'invalid_key';
+      } else {
+        const requireWa4 = ccG.requireWa4 !== false;
+        const maxDevCfg = (ccG.maxClientDevices !== undefined && ccG.maxClientDevices !== null) ? Number(ccG.maxClientDevices) : 2;
+        guardMaxDev = Math.max(0, Math.min(10, isNaN(maxDevCfg) ? 2 : Math.round(maxDevCfg)));
+        const rawPhone = String((bkG && (bkG.clientWa || bkG.phone || bkG.wa)) || '').replace(/[^0-9]/g, '');
+        const reqWa4 = String((params && params.wa4) || '').replace(/[^0-9]/g, '').slice(-4);
+        if (requireWa4 && rawPhone.length >= 4 && reqWa4 !== rawPhone.slice(-4)) {
+          sessionProject = null;
+          sessionAuthRequired = true;
+          authReason = reqWa4 ? 'invalid_wa4' : 'wa4_required';
+        } else if (guardMaxDev > 0) {
+          const devId = String((params && params.deviceId) || '').trim().slice(0, 64);
+          let shGuard = ss.getSheetByName(TBL_ACCESS_GUARDS);
+          if (!shGuard) {
+            shGuard = ss.insertSheet(TBL_ACCESS_GUARDS);
+            shGuard.getRange(1, 1, 1, 5).setValues([['project_id', 'max_devices', 'devices_json', 'require_wa4', 'updated_at']]);
+          }
+          const gPk = String(sessionProject.project_id || sessionIdRaw);
+          const gRow = findRowByPk_(shGuard, gPk);
+          let devList = [];
+          if (gRow >= 2) {
+            try { devList = JSON.parse(String(shGuard.getRange(gRow, 3).getValue() || '[]')); } catch (_) { devList = []; }
+            if (!Array.isArray(devList)) devList = [];
+          }
+          if (devId) {
+            if (devList.indexOf(devId) === -1) {
+              if (devList.length >= guardMaxDev) {
+                sessionProject = null;
+                sessionAuthRequired = true;
+                authReason = 'seat_limit';
+                guardUsedDev = devList.length;
+              } else {
+                devList.push(devId);
+                const nowIsoG = new Date().toISOString();
+                if (gRow >= 2) {
+                  shGuard.getRange(gRow, 2, 1, 4).setValues([[guardMaxDev, JSON.stringify(devList), requireWa4, nowIsoG]]);
+                } else {
+                  shGuard.appendRow([gPk, guardMaxDev, JSON.stringify(devList), requireWa4, nowIsoG]);
+                  updatePkIndexCache_(TBL_ACCESS_GUARDS, gPk, shGuard.getLastRow());
+                }
+                guardUsedDev = devList.length;
+              }
+            } else {
+              guardUsedDev = devList.length;
+            }
+          }
+        }
+      }
+    }
+
+    if (sessionExpired) {
+      return jsonOut({
+        ok: true,
+        success: true,
+        action: 'public_portal',
+        packages: publicPackages,
+        bookedDates: bookedDates,
+        sessionProject: null,
+        sessionExpired: true,
+        clientName: resolvedClientName,
+        expiredReason: expiredReason
+      });
+    }
+
+    return jsonOut({
+      ok: true,
+      success: true,
+      action: 'public_portal',
+      packages: publicPackages,
+      bookedDates: bookedDates,
+      sessionProject: sessionProject,
+      sessionExpired: false,
+      sessionAuthRequired: sessionAuthRequired,
+      authReason: authReason,
+      maxDevices: guardMaxDev,
+      usedDevices: guardUsedDev
+    });
+  } catch (err) {
+    return jsonOut({ ok: false, error: 'Gagal memuat data portal publik.' });
+  }
+}
+
+function doGet(e) {
+  const params = (e && e.parameter) || {};
+  if (params.action === 'PING') {
+    return jsonOut({ ok: true, success: true, backendVersion: BACKEND_VERSION, pong: Date.now() });
+  }
+  if (params.action === 'public_portal') {
+    return handlePublicPortal_(params);
+  }
+  return jsonOut({
+    ok: true,
+    status: 'Smart Log RDBMS API Active',
+    message: 'Akses langsung via browser (GET) dinonaktifkan demi keamanan data.'
+  });
+}
+
+function safeParseJson_(raw, fallback) {
+  if (raw && typeof raw === 'object') return raw;
+  let str = String(raw || '').trim();
+  if (!str) return fallback !== undefined ? fallback : {};
+  // Perbaiki artefak "{}{...}" jika sel A2 pernah berisi "{}" sebelum chunk
+  if (str.indexOf('{}{') === 0) str = str.slice(2);
+  for (let pass = 0; pass < 3; pass++) {
+    try {
+      const parsed = JSON.parse(str);
+      if (typeof parsed === 'string') {
+        str = parsed.trim();
+        continue;
+      }
+      return (parsed && typeof parsed === 'object') ? parsed : (fallback !== undefined ? fallback : {});
+    } catch (e) {
+      // Coba kupas kutip ganda berlebih (""{...}"")
+      if (str.length >= 2 && str[0] === '"' && str[str.length - 1] === '"') {
+        str = str.slice(1, -1).replace(/\\"/g, '"');
+        continue;
+      }
+      break;
+    }
+  }
+  return fallback !== undefined ? fallback : {};
+}
+
+function safeStringifyJson_(val) {
+  if (typeof val === 'string') {
+    const obj = safeParseJson_(val, null);
+    return obj ? JSON.stringify(obj) : '{}';
+  }
+  try {
+    return JSON.stringify(val || {});
+  } catch (e) {
+    return '{}';
+  }
+}
+
+function getGlobalVersion_(ss) {
+  try {
+    const cached = CacheService.getScriptCache().get('sl_global_ver');
+    if (cached) return Number(cached) || 1;
+  } catch (_) {}
+  const sh = ss.getSheetByName(TBL_META);
+  if (!sh) return 1;
+  const rows = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 2).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) === 'global_version') {
+      const v = Number(rows[i][1]) || 1;
+      try { CacheService.getScriptCache().put('sl_global_ver', String(v), 600); } catch (_) {}
+      return v;
+    }
+  }
+  sh.appendRow(['global_version', 1, new Date().toISOString()]);
+  try { CacheService.getScriptCache().put('sl_global_ver', '1', 600); } catch (_) {}
+  return 1;
+}
+
+function bumpGlobalVersion_(ss) {
+  let sh = ss.getSheetByName(TBL_META);
+  if (!sh) { setupDatabase(); sh = ss.getSheetByName(TBL_META); }
+  const nextVer = getGlobalVersion_(ss) + 1;
+  const rows = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 3).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) === 'global_version') {
+      sh.getRange(i + 2, 2, 1, 2).setValues([[nextVer, new Date().toISOString()]]);
+      try { CacheService.getScriptCache().put('sl_global_ver', String(nextVer), 600); } catch (_) {}
+      return nextVer;
+    }
+  }
+  sh.appendRow(['global_version', nextVer, new Date().toISOString()]);
+  try { CacheService.getScriptCache().put('sl_global_ver', String(nextVer), 600); } catch (_) {}
+  return nextVer;
+}
+
+function readDbJson_(ss) {
+  const sh = ss.getSheetByName(DB_SHEET);
+  if (!sh) return '{}';
+  const lastRow = Math.max(2, sh.getLastRow());
+  const vals = sh.getRange(2, 1, lastRow - 1, 1).getValues().map(r => String(r[0] || '')).filter(Boolean);
+  let joined = vals.join('').trim();
+  if (!joined) return '{}';
+  const parsed = safeParseJson_(joined, null);
+  return parsed ? JSON.stringify(parsed) : '{}';
+}
+
+function writeDbJson_(ss, jsonInput) {
+  const sh = ss.getSheetByName(DB_SHEET);
+  if (!sh) return 0;
+  const jsonStr = safeStringifyJson_(jsonInput);
+  const CHUNK = 45000;
+  const parts = [];
+  for (let i = 0; i < jsonStr.length; i += CHUNK) parts.push(jsonStr.slice(i, i + CHUNK));
+  if (!parts.length) parts.push('{}');
+  const prevLast = Math.max(2, sh.getLastRow());
+  sh.getRange(2, 1, prevLast - 1, 3).clearContent();
+  const rows = parts.map((chunk, idx) => [chunk, idx === 0 ? new Date() : '', idx === 0 ? ('V2-RDBMS (' + parts.length + ' chunk)') : ('chunk_' + (idx + 1))]);
+  sh.getRange(2, 1, rows.length, 3).setValues(rows);
+  return parts.length;
+}
+
+/* ==================== RDBMS NORMALIZATION & SYNC ==================== */
+function batchSyncSheet_(sh, rows, pkColLen) {
+  if (!sh) return [];
+  const nowIso = new Date().toISOString();
+  const lastRow = sh.getLastRow();
+  const existingMap = {};
+  if (lastRow >= 2) {
+    const existing = sh.getRange(2, 1, lastRow - 1, pkColLen).getValues();
+    existing.forEach(r => {
+      const pk = String(r[0] || '').trim();
+      if (pk) existingMap[pk] = r;
+    });
+  }
+  const conflictsSkipped = [];
+  const out = (rows || []).map(r => {
+    const pk = String(r[0] || '').trim();
+    const existingRow = pk ? existingMap[pk] : null;
+    const incomingMs = toTimestampMs_(r[pkColLen - 2]);
+    const existingMs = existingRow ? toTimestampMs_(existingRow[pkColLen - 2]) : 0;
+
+    if (existingRow && incomingMs > 0 && existingMs > incomingMs) {
+      conflictsSkipped.push(pk);
+      return existingRow;
+    }
+
+    const copy = r.map(v => sanitizeCellText_(v));
+    copy[pkColLen - 3] = (existingRow && existingRow[pkColLen - 3]) ? existingRow[pkColLen - 3] : nowIso;
+    copy[pkColLen - 2] = incomingMs > 0 ? new Date(incomingMs).toISOString() : nowIso;
+    return copy;
+  });
+  if (lastRow > 1 + out.length) {
+    sh.getRange(2 + out.length, 1, lastRow - 1 - out.length, pkColLen).clearContent();
+  }
+  if (out.length) {
+    sh.getRange(2, 1, out.length, pkColLen).setValues(out);
+  }
+  invalidateIndexCache_(sh.getName());
+  return conflictsSkipped;
+}
+
+function syncRelationalTables_(ss, state, actor) {
+  const act = actor || 'owner';
+  const conflictsSkipped = [];
+  const pkgIdByName = {};
+  const pkgRows = [];
+  if (Array.isArray(state.katalogLayanan)) {
+    state.katalogLayanan.forEach(k => {
+      const pid = makePk_('PKG', k.id || k.name);
+      pkgIdByName[String(k.name || '').toLowerCase()] = pid;
+      const updMs = toTimestampMs_(k.updated_at || k.ts);
+      pkgRows.push([pid, k.category || 'Lainnya', k.name || '', 'Mandiri', Number(k.publicPrice) || 0, 20, 60, 'CLIENT_SELECT', k.showPublic !== false, '', updMs > 0 ? new Date(updMs).toISOString() : '', act]);
+    });
+    conflictsSkipped.push.apply(conflictsSkipped, batchSyncSheet_(ss.getSheetByName(TBL_PACKAGES), pkgRows, 12));
+  }
+
+  const clientMap = {};
+  const userRows = [];
+  const ensureUser = (name, updMs) => {
+    const nm = String(name || '').trim();
+    if (!nm || nm === '-') return '';
+    const key = nm.toLowerCase();
+    if (clientMap[key]) return clientMap[key];
+    const uid = makePk_('USR', nm);
+    clientMap[key] = uid;
+    userRows.push([uid, 'client', nm, '', '', '', updMs > 0 ? new Date(updMs).toISOString() : '', act]);
+    return uid;
+  };
+
+  if (Array.isArray(state.bookings)) {
+    const projRows = state.bookings.map(b => {
+      const prjId = makePk_('PRJ', b.id);
+      const updMs = toTimestampMs_(b.updated_at || b.ts);
+      const cliId = ensureUser(b.client, updMs);
+      const s = b.sop || {};
+      const pkgId = pkgIdByName[String(b.svc || '').toLowerCase()] || '';
+      return [
+        prjId, cliId, pkgId, b.title || '', b.date || '', b.time || '09:00', b.status || 'Booked',
+        !!b.paid, Number(b.stage) || 1, s.link_gdrive_utama || b.dlUrl || '', s.status_sop || '',
+        s.label_antrean || '', Number(s.kuota_min) || 0, Number(s.kuota_max) || 0, Number(s.kuota_addon_edit) || 0,
+        s.rincian_cetak_addon || '', Number(s.jumlah_revisi) || 0,
+        s.waktu_link_diserahkan ? new Date(s.waktu_link_diserahkan).toISOString() : '',
+        s.waktu_list_diterima ? new Date(s.waktu_list_diterima).toISOString() : '',
+        s.waktu_edit_diunggah ? new Date(s.waktu_edit_diunggah).toISOString() : '',
+        s.waktu_final_selesai ? new Date(s.waktu_final_selesai).toISOString() : '',
+        '', updMs > 0 ? new Date(updMs).toISOString() : '', act
+      ];
+    });
+    conflictsSkipped.push.apply(conflictsSkipped, batchSyncSheet_(ss.getSheetByName(TBL_PROJECTS), projRows, 24));
+  }
+
+  if (Array.isArray(state.jobs)) {
+    const logRows = state.jobs.map(j => {
+      const logId = makePk_('LOG', j.id);
+      const updMs = toTimestampMs_(j.updated_at || j.ts);
+      const cliId = ensureUser(j.client, updMs);
+      const pkgId = pkgIdByName[String(j.svc || '').toLowerCase()] || '';
+      const linkedBk = (state.bookings || []).find(b => b.jobId === j.id);
+      const prjId = linkedBk ? makePk_('PRJ', linkedBk.id) : '';
+      return [
+        logId, prjId, cliId, pkgId, j.eventDate || '', j.title || '', j.mode || 'Mandiri',
+        Number(j.hours) || 0, Number(j.cost) || 0, Number(j.income) || 0, Math.round(j.net || 0), j.status || '',
+        '', updMs > 0 ? new Date(updMs).toISOString() : '', act
+      ];
+    });
+    conflictsSkipped.push.apply(conflictsSkipped, batchSyncSheet_(ss.getSheetByName(TBL_LOGS), logRows, 15));
+  }
+
+  if (userRows.length) {
+    conflictsSkipped.push.apply(conflictsSkipped, batchSyncSheet_(ss.getSheetByName(TBL_USERS), userRows, 8));
+  }
+
+  if (Array.isArray(state.tasks)) {
+    const taskRows = state.tasks.map(tk => {
+      const tskId = makePk_('TSK', tk.id);
+      const updMs = toTimestampMs_(tk.updated_at || tk.ts);
+      const prjId = tk.bookingId ? makePk_('PRJ', tk.bookingId) : '';
+      return [tskId, prjId, tk.title || '', tk.due || '', tk.priority || 'Sedang', !!tk.done, '', updMs > 0 ? new Date(updMs).toISOString() : '', act];
+    });
+    conflictsSkipped.push.apply(conflictsSkipped, batchSyncSheet_(ss.getSheetByName(TBL_TASKS), taskRows, 9));
+  }
+
+  return { conflictsSkipped: conflictsSkipped };
+}
+
+function archiveExpiredProjects_(ss, defaultKeepDays) {
+  const shProj = ss.getSheetByName(TBL_PROJECTS);
+  const shArch = ss.getSheetByName(TBL_ARCHIVE);
+  if (!shProj || !shArch || shProj.getLastRow() < 2) return 0;
+  const keepDays = Math.min(365, Math.max(1, Number(defaultKeepDays) || Number(PropertiesService.getScriptProperties().getProperty('SOP_KEEP_DAYS') || 14) || 14));
+  const lastRow = shProj.getLastRow();
+  const cols = shProj.getLastColumn();
+  const vals = shProj.getRange(2, 1, lastRow - 1, cols).getValues();
+  let moved = 0;
+  for (let i = vals.length - 1; i >= 0; i--) {
+    const row = vals[i];
+    const sopStatus = String(row[10] || '');
+    const finalIso = row[20];
+    const expired = sopStatus === 'ARCHIVED' || (finalIso && bizDaysBetween_(new Date(finalIso).getTime(), Date.now()) > keepDays);
+    if (expired) {
+      row[10] = 'ARCHIVED';
+      row[cols - 2] = new Date().toISOString();
+      row[cols - 1] = 'auto_archive';
+      shArch.appendRow(row);
+      shProj.deleteRow(i + 2);
+      moved++;
+    }
+  }
+  if (moved > 0) invalidateIndexCache_(TBL_PROJECTS);
+  return moved;
+}
+
+/**
+ * Utilitas Arsip Tahunan (dapat dijalankan manual atau via Time-Driven Trigger bulanan).
+ * Memindahkan entri Logs dan Projects_Archive yang berstatus selesai & berusia > 365 hari ke Archive_History.
+ */
+function archiveOldRecords() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: 'Server sibuk, coba lagi.' };
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let shHist = ss.getSheetByName(TBL_ARCHIVE_HISTORY);
+    if (!shHist) {
+      shHist = ss.insertSheet(TBL_ARCHIVE_HISTORY);
+      shHist.appendRow(['record_type', 'record_id', 'project_id', 'status', 'record_date', 'title_or_client', 'amount_or_info', 'archived_at', 'raw_payload_json']);
+      shHist.setFrozenRows(1);
+    }
+
+    const cutoffMs = Date.now() - (365 * 24 * 60 * 60 * 1000);
+    const nowIso = new Date().toISOString();
+    const doneRe = /^(selesai|lunas|completed|done|archived)$/i;
+    const isOlderThanYear = (dateVal, fallbackVal) => {
+      const raw = dateVal || fallbackVal;
+      if (!raw) return false;
+      const ms = new Date(raw).getTime();
+      return !isNaN(ms) && ms > 0 && ms < cutoffMs;
+    };
+
+    let archivedLogs = 0;
+    const shLogs = ss.getSheetByName(TBL_LOGS);
+    if (shLogs && shLogs.getLastRow() >= 2) {
+      const cols = shLogs.getLastColumn();
+      const vals = shLogs.getRange(2, 1, shLogs.getLastRow() - 1, cols).getValues();
+      for (let i = vals.length - 1; i >= 0; i--) {
+        const r = vals[i];
+        const status = String(r[11] || '').trim();
+        if (doneRe.test(status) && isOlderThanYear(r[4], r[13])) {
+          shHist.appendRow([
+            'LOG',
+            sanitizeCellText_(String(r[0] || '')),
+            sanitizeCellText_(String(r[1] || '')),
+            sanitizeCellText_(status),
+            sanitizeCellText_(String(r[4] || r[13] || '')),
+            sanitizeCellText_(String(r[5] || '')),
+            Number(r[10]) || 0,
+            nowIso,
+            JSON.stringify(r)
+          ]);
+          shLogs.deleteRow(i + 2);
+          archivedLogs++;
+        }
+      }
+      if (archivedLogs > 0) invalidateIndexCache_(TBL_LOGS);
+    }
+
+    let archivedProjects = 0;
+    const shArch = ss.getSheetByName(TBL_ARCHIVE);
+    if (shArch && shArch.getLastRow() >= 2) {
+      const cols = shArch.getLastColumn();
+      const vals = shArch.getRange(2, 1, shArch.getLastRow() - 1, cols).getValues();
+      for (let i = vals.length - 1; i >= 0; i--) {
+        const r = vals[i];
+        const status = String(r[6] || '').trim();
+        const sopStatus = String(r[10] || '').trim();
+        if ((doneRe.test(status) || doneRe.test(sopStatus)) && isOlderThanYear(r[20] || r[4], r[22])) {
+          shHist.appendRow([
+            'PROJECT_ARCHIVE',
+            sanitizeCellText_(String(r[0] || '')),
+            sanitizeCellText_(String(r[0] || '')),
+            sanitizeCellText_(sopStatus || status),
+            sanitizeCellText_(String(r[20] || r[4] || '')),
+            sanitizeCellText_(String(r[3] || '')),
+            sanitizeCellText_(String(r[1] || '')),
+            nowIso,
+            JSON.stringify(r)
+          ]);
+          shArch.deleteRow(i + 2);
+          archivedProjects++;
+        }
+      }
+      if (archivedProjects > 0) invalidateIndexCache_(TBL_ARCHIVE);
+    }
+
+    return {
+      ok: true,
+      action: 'archiveOldRecords',
+      sheet: TBL_ARCHIVE_HISTORY,
+      archivedLogs: archivedLogs,
+      archivedProjects: archivedProjects,
+      totalArchived: archivedLogs + archivedProjects,
+      archivedAt: nowIso
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function appendChatLog_(ss, role, clientId, question, reply) {
+  const sh = ss.getSheetByName(TBL_CHAT);
+  if (!sh) return;
+  const nowIso = new Date().toISOString();
+  sh.appendRow([makePk_('CHT', ''), sanitizeCellText_(role), sanitizeCellText_(clientId || '-'), sanitizeCellText_(String(question || '').slice(0, 500)), sanitizeCellText_(String(reply || '').slice(0, 1500)), nowIso, nowIso, sanitizeCellText_(role)]);
+}
+
+function checkRateLimit_() {
+  try {
+    const cache = CacheService.getScriptCache();
+    const cur = Number(cache.get('sl_rate_60s') || '0') + 1;
+    cache.put('sl_rate_60s', String(cur), 60);
+    return cur;
+  } catch (err) {
+    return 0;
+  }
+}
+
+/* ==================== SCHEMA GUARD & DEEP SELF-CHECK ==================== */
+function runDeepSelfCheck(ss, payload, rateCount) {
+  ss = ss || SpreadsheetApp.getActiveSpreadsheet();
+  payload = payload || {};
+  rateCount = rateCount || 0;
+  const t0 = Date.now();
+  const checks = [];
+  let fallbackMode = false;
+
+  const tDb = Date.now();
+  const missingTabs = [];
+  const badHeaders = [];
+  let totalRows = 0, totalCells = 0;
+
+  SCHEMA_SPECS.forEach(spec => {
+    const sh = ss.getSheetByName(spec.name);
+    if (!sh) { missingTabs.push(spec.name); return; }
+    const hdr = sh.getRange(1, 1, 1, spec.headers.length).getValues()[0].map(v => String(v || '').trim());
+    if (spec.headers.some((h, idx) => hdr[idx] !== h)) badHeaders.push(spec.name);
+  });
+
+  ss.getSheets().forEach(sh => {
+    const r = sh.getLastRow(), c = Math.max(1, sh.getLastColumn());
+    totalRows += r; totalCells += r * c;
+  });
+
+  if (missingTabs.length) {
+    checks.push({ id: 'db_tabs', layer: 'L2 · RDBMS Schema', lvl: 'er', src: 'Sheets', msg: 'Tabel RDBMS hilang: ' + missingTabs.join(', '), detail: 'Klik Auto-Heal untuk membuat ulang tab dan header snake_case.', ms: Date.now() - tDb, fixId: 'heal_db_json' });
+  } else if (badHeaders.length) {
+    checks.push({ id: 'db_hdr', layer: 'L2 · RDBMS Schema', lvl: 'warn', src: 'Sheets', msg: 'Header kolom snake_case bergeser di: ' + badHeaders.join(', '), detail: 'Dilarang merge cell atau menggeser baris header 1.', ms: Date.now() - tDb, fixId: 'heal_sheets' });
+  } else {
+    checks.push({ id: 'db_tabs', layer: 'L2 · RDBMS Schema', lvl: 'ok', src: 'Sheets', msg: 'Skema RDBMS & header snake_case utuh (' + SCHEMA_SPECS.length + '/' + SCHEMA_SPECS.length + ' tabel)', detail: 'Users, Packages, Projects, Projects_Archive, Logs, Tasks, ChatHistory terverifikasi.', ms: Date.now() - tDb });
+  }
+
+  const capPct = (totalCells / 10000000) * 100;
+  const dbLen = readDbJson_(ss).length;
+  checks.push({
+    id: 'db_cap', layer: 'L2 · Database', lvl: (totalRows > 8000 || capPct > 60) ? 'warn' : 'ok', src: 'Capacity',
+    msg: 'Kapasitas RDBMS sehat (' + totalRows + ' baris · DB ' + dbLen + ' karakter, TextFinder + Cache aktif)',
+    detail: 'Total ' + totalCells + ' sel (batas 10 juta sel).', ms: 1
+  });
+
+  const tLock = Date.now();
+  const lock = LockService.getScriptLock();
+  if (lock.tryLock(1500)) {
+    lock.releaseLock();
+    checks.push({ id: 'db_lock', layer: 'L2 · Database', lvl: 'ok', src: 'LockService', msg: 'Transaction Lock normal (bebas deadlock)', detail: 'ScriptLock diperoleh dalam ' + (Date.now() - tLock) + 'ms.', ms: Date.now() - tLock });
+  } else {
+    checks.push({ id: 'db_lock', layer: 'L2 · Database', lvl: 'er', src: 'LockService', msg: 'LockService sibuk / antrean padat', detail: 'Gagal mendapatkan ScriptLock dalam 1500ms.', ms: Date.now() - tLock });
+  }
+
+  const tSec = Date.now();
+  const serverPin = PropertiesService.getScriptProperties().getProperty('OWNER_PIN') || '';
+  const rbacClientBlocked = !verifyOwner({ role: 'client', ownerPin: payload.ownerPin || '' });
+  let leakFound = false;
+  try {
+    const parsed = JSON.parse(readDbJson_(ss));
+    const clientView = filterStateByRole(parsed, 'client', '');
+    if (clientView.jobs || clientView.ownerPin || (clientView.cfg && clientView.cfg.geminiKey)) leakFound = true;
+  } catch (e) {
+    checks.push({ id: 'db_json', layer: 'L2 · Database', lvl: 'er', src: 'DB_JSON', msg: 'Data JSON di SmartLog_DB korup / tidak valid', detail: e.message, ms: 1, fixId: 'heal_sheets' });
+  }
+
+  if (rbacClientBlocked && !leakFound) {
+    checks.push({ id: 'sec_rbac', layer: 'L3 · Security DCL', lvl: 'ok', src: 'RBAC', msg: serverPin ? 'Isolasi DCL (Owner/Client) & PIN Server aman' : 'Isolasi DCL (Owner/Client) aman (PIN dikelola Web App)', detail: 'Akses Client tersaring dan data finansial tersembunyi.', ms: Date.now() - tSec });
+  } else {
+    checks.push({ id: 'sec_rbac', layer: 'L3 · Security DCL', lvl: 'er', src: 'RBAC', msg: 'Anomali isolasi DCL terdeteksi', detail: 'filterStateByRole mendeteksi kebocoran.', ms: Date.now() - tSec });
+  }
+
+  const srvAppTok = String(PropertiesService.getScriptProperties().getProperty('APP_TOKEN') || '').trim();
+  if (!serverPin || !srvAppTok) {
+    const missingProps = [!srvAppTok ? 'APP_TOKEN' : '', !serverPin ? 'OWNER_PIN' : ''].filter(Boolean).join(' & ');
+    checks.push({
+      id: 'sec_failopen', layer: 'L3 · Security DCL', lvl: 'warn', src: 'ScriptProps',
+      msg: 'Peringatan Fail-Open: ' + missingProps + ' belum disetel',
+      detail: 'Isi APP_TOKEN & OWNER_PIN di Project Settings → Script Properties agar akses Owner produksi terlindungi penuh.',
+      ms: 1
+    });
+  }
+
+  checks.push({
+    id: 'sec_rate', layer: 'L3 · Security', lvl: rateCount > 45 ? 'warn' : 'ok', src: 'RateLimit',
+    msg: 'Trafik doPost: ' + rateCount + ' req/menit', detail: rateCount > 45 ? 'Lonjakan request terdeteksi.' : 'Normal.', ms: 1,
+    fixId: rateCount > 45 ? 'reset_rate_cache' : undefined
+  });
+
+  const tAi = Date.now();
+  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '';
+  if (!apiKey) {
+    fallbackMode = true;
+    checks.push({ id: 'ai_key', layer: 'L4 · Gemini AI', lvl: 'warn', src: 'GeminiAPI', msg: 'GEMINI_API_KEY belum diisi (Mode Fallback FAQ aktif)', detail: 'Smart Assistant berjalan memakai basis data lokal.', ms: Date.now() - tAi, fixId: 'enable_ai_fallback' });
+  } else {
+    try {
+      const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey), { method: 'get', muteHttpExceptions: true });
+      const code = res.getResponseCode();
+      const aiMs = Date.now() - tAi;
+      if (code === 200) checks.push({ id: 'ai_ping', layer: 'L4 · Gemini AI', lvl: 'ok', src: 'GeminiAPI', msg: 'Gemini API aktif (HTTP 200)', detail: 'Respons dalam ' + aiMs + 'ms.', ms: aiMs });
+      else {
+        fallbackMode = true;
+        checks.push({ id: 'ai_ping', layer: 'L4 · Gemini AI', lvl: code === 429 || code === 503 ? 'warn' : 'er', src: 'GeminiAPI', msg: 'Gemini API HTTP ' + code + ' — Fallback Aktif', detail: res.getContentText().slice(0, 180), ms: aiMs, fixId: 'enable_ai_fallback' });
+      }
+    } catch (err) {
+      fallbackMode = true;
+      checks.push({ id: 'ai_ping', layer: 'L4 · Gemini AI', lvl: 'er', src: 'GeminiAPI', msg: 'Gagal menghubungi Gemini API', detail: err.message, ms: Date.now() - tAi, fixId: 'enable_ai_fallback' });
+    }
+  }
+  return { ok: true, action: 'deep_self_check', serverMs: Date.now() - t0, checks: checks, fallbackMode: fallbackMode, totalRows: totalRows, totalCells: totalCells };
+}
+
+function autoHealSystem(ss, fixId) {
+  ss = ss || SpreadsheetApp.getActiveSpreadsheet();
+  const repaired = [];
+  if (fixId === 'heal_db_json' || fixId === 'all') {
+    const clean = safeParseJson_(readDbJson_(ss), {});
+    writeDbJson_(ss, clean);
+    bumpGlobalVersion_(ss); try { CacheService.getScriptCache().put('sl_srv_ms', String(Date.now()), 600); } catch (_) {}
+    repaired.push('SmartLog_DB JSON dibersihkan & dipulihkan');
+  }
+  if (fixId === 'heal_sheets' || fixId === 'all') {
+    setupDatabase();
+    SCHEMA_SPECS.forEach(sp => {
+      const sh = ss.getSheetByName(sp.name);
+      if (sh) {
+        const hdr = sh.getRange(1, 1, 1, sp.headers.length).getValues()[0].map(v => String(v || '').trim());
+        if (sp.headers.some((h, idx) => hdr[idx] !== h)) {
+          sh.getRange(1, 1, 1, sp.headers.length).setValues([sp.headers]);
+          repaired.push('Header ' + sp.name);
+        }
+        invalidateIndexCache_(sp.name);
+      }
+    });
+    const dbSh = ss.getSheetByName(DB_SHEET);
+    if (dbSh) {
+      const raw = dbSh.getRange('A2').getValue() || '';
+      try { JSON.parse(raw); } catch (e) { dbSh.getRange('A2:C2').setValues([['{}', new Date(), 'V2-RDBMS']]); repaired.push('Reset JSON korup'); }
+    }
+    repaired.push('Skema RDBMS');
+  }
+  if (fixId === 'reset_rate_cache' || fixId === 'all') {
+    try { CacheService.getScriptCache().remove('sl_rate_60s'); repaired.push('Rate limit cache'); } catch (e) {}
+  }
+  if (fixId === 'enable_ai_fallback') repaired.push('AI Fallback Mode');
+  return { ok: true, action: 'auto_heal', repaired: repaired, fallbackMode: fixId === 'enable_ai_fallback' };
+}
+
+function touchActiveSession_(ss, deviceId, deviceLabel, role) {
+  const devId = String(deviceId || '').trim().slice(0, 64);
+  if (!devId) return { revoked: false };
+  let sh = ss.getSheetByName(TBL_SESSIONS);
+  if (!sh) {
+    sh = ss.insertSheet(TBL_SESSIONS);
+    sh.getRange(1, 1, 1, 6).setValues([['device_id', 'device_label', 'role', 'last_seen_at', 'status', 'updated_at']]);
+  }
+  const nowIso = new Date().toISOString();
+  const label = sanitizeCellText_(String(deviceLabel || 'Perangkat Web').trim().slice(0, 60));
+  const rowIdx = findRowByPk_(sh, devId);
+  if (rowIdx >= 2) {
+    const curStatus = String(sh.getRange(rowIdx, 5).getValue() || 'ACTIVE').trim().toUpperCase();
+    if (curStatus === 'REVOKED') return { revoked: true };
+    sh.getRange(rowIdx, 2, 1, 5).setValues([[label, sanitizeCellText_(role || 'owner'), nowIso, 'ACTIVE', nowIso]]);
+    return { revoked: false };
+  }
+  sh.appendRow([sanitizeCellText_(devId), label, sanitizeCellText_(role || 'owner'), nowIso, 'ACTIVE', nowIso]);
+  updatePkIndexCache_(TBL_SESSIONS, devId, sh.getLastRow());
+  return { revoked: false };
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (payload.action === 'PING') {
+      return jsonOut({ ok: true, success: true, pong: Date.now() });
+    }
+    const action = payload.action || 'sync_push';
+    if (action !== 'sop_client_action' && !verifyAppToken(payload)) {
+      return jsonOut({ ok: false, status: 'error', code: 'UNAUTHORIZED', error: 'UNAUTHORIZED: App Token tidak valid atau belum cocok dengan APP_TOKEN di Script Properties.', message: 'Akses ditolak: appToken tidak valid.' });
+    }
+    if (action === 'CHECK_VERSION') {
+      const cache = CacheService.getScriptCache();
+      const cVer = cache.get('sl_global_ver');
+      const cMs = cache.get('sl_srv_ms');
+      if (cVer && cMs) {
+        return jsonOut({ ok: true, success: true, cached: true, backendVersion: BACKEND_VERSION, globalVersion: Number(cVer), serverUpdatedAt: Number(cMs) });
+      }
+      const ssMeta = SpreadsheetApp.getActiveSpreadsheet();
+      const dbSh = ssMeta.getSheetByName(DB_SHEET);
+      const srvDt = dbSh ? dbSh.getRange('B2').getValue() : null;
+      const srvMs = srvDt instanceof Date ? srvDt.getTime() : 0;
+      const gVer = getGlobalVersion_(ssMeta);
+      try { cache.put('sl_srv_ms', String(srvMs), 600); } catch (_) {}
+      return jsonOut({ ok: true, success: true, backendVersion: BACKEND_VERSION, globalVersion: gVer, serverUpdatedAt: srvMs });
+    }
+    if (action === 'sync_check') {
+      const dbSh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DB_SHEET);
+      const srvDt = dbSh ? dbSh.getRange('B2').getValue() : null;
+      const srvMs = srvDt instanceof Date ? srvDt.getTime() : 0;
+      return jsonOut({ ok: true, backendVersion: BACKEND_VERSION, serverUpdatedAt: srvMs });
+    }
+    setupDatabase();
+    const rateCount = checkRateLimit_();
+    const role = normalizeRole(payload.role || 'client');
+
+    const ownerActions = ['sync_push', 'sync_pull_owner', 'create_gcal_event', 'deep_self_check', 'auto_heal', 'archive_expired', 'ARCHIVE_OLD_RECORDS', 'GET_PROMPT', 'UPDATE_PROMPT', 'simpan_log_sortir_foto', 'DELTA_PUSH', 'INCREMENTAL_PULL', 'SAVE_AI_CONFIG', 'RESET_PROJECT_GUARDS', 'LIST_SESSIONS', 'REVOKE_SESSION', 'REVOKE_OTHER_SESSIONS'];
+    if (ownerActions.indexOf(action) !== -1 && !verifyOwner(payload)) {
+      return jsonOut({ ok: false, status: 'error', message: 'Akses ditolak: hanya Mode Owner terverifikasi yang diizinkan.' });
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (['sync_pull_owner', 'sync_push', 'DELTA_PUSH', 'INCREMENTAL_PULL', 'LIST_SESSIONS'].indexOf(action) !== -1 && payload.deviceId) {
+      const sessRes = touchActiveSession_(ss, payload.deviceId, payload.deviceLabel || '', role);
+      if (sessRes && sessRes.revoked) {
+        return jsonOut({ ok: false, status: 'error', code: 'SESSION_REVOKED', message: 'Sesi perangkat ini telah dicabut dari perangkat lain.' });
+      }
+    }
+
+    if (action === 'sync_pull' || action === 'sync_pull_owner') {
+      if (role === 'owner' && !verifyOwner(payload)) {
+        return jsonOut({ ok: false, status: 'error', code: 'UNAUTHORIZED', message: 'Akses ditolak: hanya Mode Owner terverifikasi yang diizinkan.' });
+      }
+      const effectiveRole = (role === 'owner' && verifyOwner(payload)) ? 'owner' : 'client';
+      const parsed = JSON.parse(readDbJson_(ss));
+      const srvDt = ss.getSheetByName(DB_SHEET).getRange('B2').getValue();
+      const srvMs = srvDt instanceof Date ? srvDt.getTime() : Date.now();
+      return jsonOut({ ok: true, backendVersion: BACKEND_VERSION, serverUpdatedAt: srvMs, state: filterStateByRole(parsed, effectiveRole, payload.clientId || '', payload.pid || '', payload.key || '') });
+    }
+
+    if (action === 'sync_push') {
+      const lock = LockService.getScriptLock();
+      if (!lock.tryLock(15000)) return jsonOut({ ok: false, status: 'busy', message: 'Server sedang menulis data lain, coba sesaat lagi.' });
+      try {
+        const state = JSON.parse(JSON.stringify(payload.state || payload));
+        delete state.ownerPin;
+        if (state.cfg) delete state.cfg.appToken;
+        const dbSh = ss.getSheetByName(DB_SHEET);
+        const srvDt = dbSh ? dbSh.getRange('B2').getValue() : null;
+        const srvMs = srvDt instanceof Date ? srvDt.getTime() : 0;
+        const baseMs = Number(payload.baseUpdatedAt || 0);
+        const existingRaw = readDbJson_(ss);
+        const serverHasData = existingRaw && existingRaw.length > 20;
+        if (!payload.forceOverwrite && serverHasData && ((baseMs === 0 && srvMs > 0) || (baseMs > 0 && srvMs > baseMs + 3000))) {
+          return jsonOut({ ok: false, status: 'conflict', serverUpdatedAt: srvMs, message: 'Data di Google Sheets lebih baru dari perangkat ini.' });
+        }
+        writeDbJson_(ss, state);
+        try {
+          const props = PropertiesService.getScriptProperties();
+          if (state && state.cfg) {
+            if (state.cfg.clientSessionDays) props.setProperty('CLIENT_SESSION_DAYS', String(Math.min(365, Math.max(7, Number(state.cfg.clientSessionDays) || 60))));
+            if (state.cfg.sopKeepDays) props.setProperty('SOP_KEEP_DAYS', String(Math.min(365, Math.max(1, Number(state.cfg.sopKeepDays) || 14))));
+          }
+        } catch (_) {}
+        bumpGlobalVersion_(ss); try { CacheService.getScriptCache().put('sl_srv_ms', String(Date.now()), 600); } catch (_) {}
+        syncRelationalTables_(ss, state, 'owner');
+        try {
+          const cArch = CacheService.getScriptCache();
+          if (!cArch.get('sl_auto_arch_6h')) {
+            archiveExpiredProjects_(ss, state && state.cfg && state.cfg.sopKeepDays);
+            cArch.put('sl_auto_arch_6h', '1', 21600);
+          }
+        } catch (ae) {}
+        const updMs = Date.now(); return jsonOut({ ok: true, action: 'sync_push', updatedAt: new Date(updMs).toISOString(), serverUpdatedAt: updMs });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    if (action === 'archive_expired') {
+      const lock = LockService.getScriptLock();
+      if (!lock.tryLock(5000)) return jsonOut({ ok: false, status: 'busy', message: 'Server sibuk.' });
+      try {
+        const moved = archiveExpiredProjects_(ss);
+        return jsonOut({ ok: true, action: 'archive_expired', moved: moved });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    if (action === 'ARCHIVE_OLD_RECORDS') {
+      return jsonOut(archiveOldRecords());
+    }
+
+    if (action === 'GET_PROMPT') {
+      const promptSh = ss.getSheetByName(PROMPT_SHEET);
+      const sysPrompt = promptSh ? String(promptSh.getRange('B2').getValue() || '') : '';
+      const extraNote = promptSh ? String(promptSh.getRange('B3').getValue() || '') : '';
+      return jsonOut({ ok: true, action: 'GET_PROMPT', systemInstruction: sysPrompt, extraNote: extraNote });
+    }
+
+    if (action === 'UPDATE_PROMPT') {
+      const lock = LockService.getScriptLock();
+      if (!lock.tryLock(5000)) return jsonOut({ ok: false, status: 'busy', message: 'Server sibuk.' });
+      try {
+        const promptSh = ss.getSheetByName(PROMPT_SHEET);
+        if (!promptSh) return jsonOut({ ok: false, error: 'Sheet AI_System_Prompt tidak ditemukan.' });
+        const sysVal = sanitizeCellText_(String(payload.systemInstruction || '').trim().slice(0, 4000));
+        const extraVal = sanitizeCellText_(String(payload.extraNote || '').trim().slice(0, 2000));
+        promptSh.getRange('A2:B3').setValues([
+          ['System_Instruction', sysVal],
+          ['Catatan_Tambahan', extraVal]
+        ]);
+        return jsonOut({ ok: true, action: 'UPDATE_PROMPT', systemInstruction: sysVal, extraNote: extraVal });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    if (action === 'sop_client_action') {
+      const lock = LockService.getScriptLock();
+      if (!lock.tryLock(5000)) return jsonOut({ ok: false, status: 'busy', message: 'Server sibuk, coba sesaat lagi.' });
+      try {
+        const state = JSON.parse(readDbJson_(ss) || '{}');
+        const bookings = Array.isArray(state.bookings) ? state.bookings : [];
+        const b = bookings.find(x => x.id === payload.bookingId);
+        if (!b) return jsonOut({ ok: false, error: 'Proyek booking tidak ditemukan.' });
+        if (b.accessKey && String(payload.key || '') !== String(b.accessKey).trim()) return jsonOut({ ok: false, error: 'Akses ditolak: kode proyek tidak valid.', authReason: 'invalid_key' });
+        const ccS = (state && state.cfg && state.cfg.clientCtrl) ? state.cfg.clientCtrl : {};
+        const reqWa4Flag = ccS.requireWa4 !== false;
+        const maxDevSCfg = (ccS.maxClientDevices !== undefined && ccS.maxClientDevices !== null) ? Number(ccS.maxClientDevices) : 2;
+        const guardMaxDevS = Math.max(0, Math.min(10, isNaN(maxDevSCfg) ? 2 : Math.round(maxDevSCfg)));
+        const rawPhoneS = String((b && (b.clientWa || b.phone || b.wa)) || '').replace(/[^0-9]/g, '');
+        const reqWa4S = String((payload && payload.wa4) || '').replace(/[^0-9]/g, '').slice(-4);
+        if (reqWa4Flag && rawPhoneS.length >= 4 && reqWa4S !== rawPhoneS.slice(-4)) {
+          return jsonOut({ ok: false, error: reqWa4S ? '4 digit terakhir WA tidak cocok.' : 'Verifikasi 4 digit terakhir WA diperlukan.', authReason: reqWa4S ? 'invalid_wa4' : 'wa4_required' });
+        }
+        if (guardMaxDevS > 0) {
+          const devIdS = String((payload && payload.deviceId) || '').trim().slice(0, 64);
+          let shGuardS = ss.getSheetByName(TBL_ACCESS_GUARDS);
+          if (!shGuardS) {
+            shGuardS = ss.insertSheet(TBL_ACCESS_GUARDS);
+            shGuardS.getRange(1, 1, 1, 5).setValues([['project_id', 'max_devices', 'devices_json', 'require_wa4', 'updated_at']]);
+          }
+          const gPkS = makePk_('PRJ', b.id || '');
+          const gRowS = findRowByPk_(shGuardS, gPkS);
+          let devListS = [];
+          if (gRowS >= 2) {
+            try { devListS = JSON.parse(String(shGuardS.getRange(gRowS, 3).getValue() || '[]')); } catch (_) { devListS = []; }
+            if (!Array.isArray(devListS)) devListS = [];
+          }
+          if (devIdS) {
+            if (devListS.indexOf(devIdS) === -1) {
+              if (devListS.length >= guardMaxDevS) {
+                return jsonOut({ ok: false, error: 'Batas perangkat klien untuk proyek ini telah tercapai.', authReason: 'seat_limit' });
+              }
+              devListS.push(devIdS);
+              const nowIsoGS = new Date().toISOString();
+              if (gRowS >= 2) {
+                shGuardS.getRange(gRowS, 2, 1, 4).setValues([[guardMaxDevS, JSON.stringify(devListS), reqWa4Flag, nowIsoGS]]);
+              } else {
+                shGuardS.appendRow([gPkS, guardMaxDevS, JSON.stringify(devListS), reqWa4Flag, nowIsoGS]);
+                updatePkIndexCache_(TBL_ACCESS_GUARDS, gPkS, shGuardS.getLastRow());
+              }
+            }
+          }
+        }
+        b.sop = b.sop || {};
+        const s = b.sop, sub = payload.subAction || '', now = Date.now();
+        if (sub === 'submit_selection') {
+          if (s.mode_seleksi === 'NO_SELECTION') return jsonOut({ ok: false, error: 'Paket ini tidak memerlukan seleksi foto.' });
+          if (s.waktu_list_diterima) return jsonOut({ ok: false, error: 'Pilihan utama sudah terkunci.' });
+          const cleanArr = function(arr) {
+            const seen = {};
+            const out = [];
+            (Array.isArray(arr) ? arr : []).forEach(function(x) {
+              const v = String(x || '').trim().slice(0, 120);
+              if (!v || seen[v] || out.length >= 1500) return;
+              seen[v] = true;
+              out.push(v);
+            });
+            return out;
+          };
+          const pkgIn = cleanArr(payload.photos);
+          const addonIn = cleanArr(payload.addonPhotos);
+          const minQ = Math.max(0, Number(s.kuota_min) || 1);
+          const baseMaxQ = Math.max(minQ, Number(s.kuota_max) || 60);
+          const addonCap = Math.max(0, Number(s.kuota_addon_edit) || 0);
+          const totalMaxQ = baseMaxQ + addonCap;
+          const merged = cleanArr(pkgIn.concat(addonIn));
+          if (merged.length < minQ || merged.length > totalMaxQ) {
+            return jsonOut({ ok: false, error: 'Jumlah foto di luar batas kuota (' + minQ + '–' + totalMaxQ + ').' });
+          }
+          const finalPkg = merged.slice(0, baseMaxQ);
+          const finalAddon = merged.slice(baseMaxQ, totalMaxQ);
+          const notesOut = {};
+          if (payload.notes && typeof payload.notes === 'object' && !Array.isArray(payload.notes)) {
+            const allowedSet = {};
+            merged.forEach(function(fn) { allowedSet[fn] = true; });
+            let nCnt = 0;
+            Object.keys(payload.notes).forEach(function(k) {
+              if (nCnt >= 200 || !allowedSet[k]) return;
+              const nv = String(payload.notes[k] || '').trim().slice(0, 120);
+              if (nv) { notesOut[k] = nv; nCnt++; }
+            });
+          }
+          const days = s.waktu_link_diserahkan ? bizDaysBetween_(s.waktu_link_diserahkan, now) : 0;
+          s.pilihan_foto = finalPkg;
+          s.pilihan_addon_foto = finalAddon;
+          s.catatan_foto = notesOut;
+          s.waktu_list_diterima = now;
+          s.label_antrean = days > 7 ? 'ANTREAN_PENYESUAIAN' : 'ANTREAN_NORMAL';
+          s.status_sop = 'EDITING';
+        } else if (sub === 'submit_addon') {
+          const addonMax = Number(s.kuota_addon_edit) || 0;
+          if (!s.waktu_list_diterima || addonMax <= 0) return jsonOut({ ok: false, error: 'Add-on susulan tidak tersedia.' });
+          const list = Array.isArray(payload.photos) ? payload.photos.map(x => String(x || '').trim()).filter(Boolean) : [];
+          if (!list.length || list.length > addonMax) return jsonOut({ ok: false, error: 'Jumlah add-on harus 1–' + addonMax + ' foto.' });
+          s.pilihan_addon_foto = list;
+        } else if (sub === 'submit_revision') {
+          const maxRev = (state.cfg && state.cfg.maxRevision != null) ? Math.min(20, Math.max(0, Math.round(Number(state.cfg.maxRevision)))) : 2;
+          const curRev = Number(s.jumlah_revisi) || 0;
+          if (curRev >= maxRev) return jsonOut({ ok: false, error: 'Kuota revisi minor (' + maxRev + 'x) sudah digunakan.' });
+          if (s.waktu_edit_diunggah && bizDaysBetween_(s.waktu_edit_diunggah, now) > 2) return jsonOut({ ok: false, error: 'Masa pengajuan revisi (2 hari kerja) sudah berakhir.' });
+          s.jumlah_revisi = curRev + 1;
+          s.catatan_revisi = String(payload.note || '').trim().slice(0, 1000);
+          s.revisi_paused = true;
+          s.status_sop = 'REVISION_WORK';
+        } else if (sub === 'approve_final') {
+          if (!s.waktu_final_selesai) s.waktu_final_selesai = now;
+          s.revisi_paused = false;
+          s.status_sop = 'FINAL_COMPLETED';
+        } else {
+          return jsonOut({ ok: false, error: 'Aksi SOP tidak dikenal.' });
+        }
+        writeDbJson_(ss, JSON.stringify(state));
+        bumpGlobalVersion_(ss); try { CacheService.getScriptCache().put('sl_srv_ms', String(Date.now()), 600); } catch (_) {}
+        const shP = ss.getSheetByName(TBL_PROJECTS); if (shP) { const s = b.sop || {}; upsertRowByPk_(shP, makePk_('PRJ', b.id), [makePk_('PRJ', b.id), makePk_('USR', b.client), '', b.title||'', b.date||'', b.time||'09:00', b.status||'Booked', !!b.paid, Number(b.stage)||1, s.link_gdrive_utama||b.dlUrl||'', s.status_sop||'', s.label_antrean||'', Number(s.kuota_min)||0, Number(s.kuota_max)||0, Number(s.kuota_addon_edit)||0, s.rincian_cetak_addon||'', Number(s.jumlah_revisi)||0, s.waktu_link_diserahkan?new Date(s.waktu_link_diserahkan).toISOString():'', s.waktu_list_diterima?new Date(s.waktu_list_diterima).toISOString():'', s.waktu_edit_diunggah?new Date(s.waktu_edit_diunggah).toISOString():'', s.waktu_final_selesai?new Date(s.waktu_final_selesai).toISOString():'', '', '', ''], 'client:' + (b.client || 'portal')); }
+        return jsonOut({ ok: true, sop: sanitizeSopForClient_(b, state && state.cfg && state.cfg.sopKeepDays) });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    if (action === 'LIST_MODELS') {
+      const props = PropertiesService.getScriptProperties();
+      const apiKey = props.getProperty('GEMINI_API_KEY') || (verifyOwner(payload) && payload.apiKey ? String(payload.apiKey).trim() : '');
+      if (!apiKey) return jsonOut({ ok: false, error: 'GEMINI_API_KEY belum tersimpan.' });
+      try {
+        const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey), { method: 'get', muteHttpExceptions: true });
+        const code = res.getResponseCode();
+        const data = safeParseJson_(res.getContentText() || '{}', {});
+        if (code === 200 && Array.isArray(data.models)) {
+          return jsonOut({ ok: true, action: 'LIST_MODELS', models: data.models });
+        }
+        return jsonOut({ ok: false, error: 'HTTP ' + code + ': ' + ((data && data.error && data.error.message) || 'Gagal mengambil daftar model.') });
+      } catch (lmErr) {
+        return jsonOut({ ok: false, error: lmErr && lmErr.message ? lmErr.message : String(lmErr) });
+      }
+    }
+
+    if (action === 'SAVE_AI_CONFIG') {
+      const props = PropertiesService.getScriptProperties();
+      if (payload.geminiApiKey && String(payload.geminiApiKey).trim()) {
+        props.setProperty('GEMINI_API_KEY', String(payload.geminiApiKey).trim());
+      }
+      if (payload.geminiModel) {
+        props.setProperty('GEMINI_MODEL', String(payload.geminiModel).trim());
+      }
+      if (payload.aiPersona) {
+        props.setProperty('AI_PERSONA', String(payload.aiPersona).trim());
+      }
+      const ver = bumpGlobalVersion_(ss); try { CacheService.getScriptCache().put('sl_srv_ms', String(Date.now()), 600); } catch (_) {}
+      return jsonOut({
+        ok: true,
+        action: 'SAVE_AI_CONFIG',
+        hasApiKey: !!props.getProperty('GEMINI_API_KEY'),
+        model: props.getProperty('GEMINI_MODEL') || 'gemini-4-hydrogen',
+        persona: props.getProperty('AI_PERSONA') || 'auto',
+        globalVersion: ver
+      });
+    }
+
+    if (action === 'ASK_ASSISTANT' || action === 'ai_chat') {
+      const aiRole = (role === 'owner' && verifyOwner(payload)) ? 'owner' : 'client';
+      const props = PropertiesService.getScriptProperties();
+      const apiKey = props.getProperty('GEMINI_API_KEY') || (aiRole === 'owner' && payload.apiKey ? String(payload.apiKey).trim() : '');
+      if (!apiKey) {
+        return jsonOut({ ok: false, fallback: true, code: 'API_KEY_MISSING', error: 'API_KEY_MISSING: GEMINI_API_KEY belum tersimpan di Script Properties Apps Script.' });
+      }
+      const promptSh = ss.getSheetByName(PROMPT_SHEET);
+      const sysPrompt = promptSh ? (promptSh.getRange('B2').getValue() || '') : '';
+      const extraNote = promptSh ? (promptSh.getRange('B3').getValue() || '') : '';
+      const roleRule = aiRole === 'client'
+        ? 'MODE CLIENT: Jawab sebagai CS ramah. DILARANG membocorkan HPP, modal, profit, atau data klien lain.'
+        : 'MODE OWNER: Jawab sebagai mitra bisnis & arsitek teknis Smart Log & Studio Suite V2 dengan bahasa natural, taktis, dan langsung bisa dieksekusi.';
+      const persona = String(payload.persona || props.getProperty('AI_PERSONA') || 'auto');
+      const personaRule = persona === 'strategist'
+        ? 'GAYA PERSONA — SHARP BUSINESS STRATEGIST: Gunakan nada tegas, objektif, analitis, dan berbasis angka. Soroti margin bersih, rasio pendapatan per jam, risiko biaya tersembunyi (gear overhead, revisi ekstra, transport), dan berikan 2-3 rekomendasi strategis berurutan berdasarkan dampak ROI tertinggi.'
+        : (persona === 'buddy'
+          ? 'GAYA PERSONA — EMPATHETIC STUDIO BUDDY: Gunakan nada hangat, tenang, suportif, dan membumi tanpa menggurui. Validasi beban kerja/situasi klien terlebih dahulu dalam 1 kalimat tulus, lalu pecah masalah menjadi langkah kecil yang ringan, realistis, dan ramah ritme kerja anti-burnout.'
+          : 'GAYA PERSONA — TACTICAL CO-PILOT: Gunakan nada profesional-ramah, ringkas, dan langsung bisa dieksekusi. Mulai dari inti jawaban/angka paling penting, lanjutkan dengan langkah konkret atau draf siap kirim, dan arahkan ke menu tepat di Smart FG.');
+
+      const appKnowledgeGraph = [
+        'PETA LENGKAP SMART FG & STUDIO SUITE V2 (v6.2.3):',
+        '1. Core SPA (13 Rute) & RBAC 2-Role: Dashboard, Activity Log, Kalkulator 5-Tier, Katalog/Master Data, Schedule, Task Manager, SOP & Antrean, Client Portal (?pid=&key=), Invoice Builder, Reports/Analytics, Smart Assistant, Diagnostics (L1-L7), Settings. Owner (penuh + PIN) vs Client (hanya katalog publik & SOP miliknya sendiri — DILARANG bocorkan HPP/profit/modal/kasbon/data klien lain).',
+        '2. Kalkulator 5-Tier & Penyusutan Alat: Mandiri 5 Tier HPP, Freelance Tawaran Vendor, Volume Matriks N=20-500, gear overhead/jam, biaya hidup/UMK, batas diskon aman.',
+        '3. Log Job, Activity Log, Schedule & Tasks: Catat pekerjaan/delegasi, deteksi bentrok <2 jam, ekspor .ics, koreksi aktual, live net profit, soft-delete Trash & Recovery.',
+        '4. SOP 5-Fase (SLA 30 Jam), Client Photo Picker Interaktif (?pid=&key= -> pilihan_foto, pilihan_addon_foto, catatan_foto <=120 char) & 4 Alur Drive: out_client, in_then_out (RAW tim), in_review_out (QA freelancer), skip_sop (Vendor). Pantau antrean, kuota revisi, dan pengiriman final.',
+        '5. LWW 3-Way Sync & SmartLogStorageMeter: Local-first <20ms, CacheService 600s, LockService 15s, DELTA_PUSH/INCREMENTAL_PULL, BroadcastChannel multi-tab, offline-first syncQueue, pemantauan kuota localStorage/IndexedDB.',
+        '6. Sortir Foto Cerdas (/sortir/): 3-Layer Deteksi (Face EAR/blur, Group komposisi, Object dHash burst/duplikat), baca sidecar .XMP, Clock-Sync multi-kamera, Kalibrasi JSON, TTL sesi lokal, export Siap_Edit/Siap_Upload/ZIP.',
+        '7. Studio Layout (/studio/ v6.2.3) — Arsitektur & Cetak: 130 Template (70 Carousel filter 1/2/3/4-6/7-12 + 60 Magazine Gutter-Safe/Panoramic isPanoramic:true), 50 Series Presets, Auto-Storyboarding Prompt-to-Carousel, AI Reference-to-Layout Cloner lokal (SmartLogReferenceCloner + modal wireframe interaktif & Paste Ctrl+V) 10-Slide berbadge eventCat (Wedding/Wisuda/Event/Editorial), Seamless Flow, Animasi Slide & Ekspor WebM (SmartLogMotion), Hapus Latar AI on-demand (SmartLogBgRemover: tier model + Edge Feather/Choke), getSpreadMetrics() & bleedMm (0/3/5mm), Magnetic Smart Guides, Pasteboard, Sliding Active Pill, toolbar responsif.',
+        '8. Studio Tipografi & Aset (v6.2.3): 92 font lokal .woff2 (73 inti + 12 family kurasi baru), 73 FONT_PAIRINGS & 47 item FONT_MIX_CATALOG, 3 Lockup (Stack, Top Accent, Overlap -5deg termasuk quoteBottom), 78 stiker .webp terkurasi, 12 Bingkai Baroque/Oval/PRESS terkalibrasi asp eksak, Theme Palette 2-kolom + Eyedropper pipet.',
+        '9. Studio Export Pipeline: Proofing Watermark PDF (kirim aman ke WA klien), Panorama Split Carousel, 300 DPI Split Spread (trim/bleed cetak), Layered .PSD.',
+        '10. Tema, Branding & PWA: 5 tema YIQ guard, Privacy Mode, PIN Owner, Bio link, manifest.json, sw.js offline-first, bottom-sheet mobile >=44px.'
+      ].join('\n');
+
+      const ethicsAndMatrix = [
+        'PROTOKOL PENALARAN PEMECAHAN MASALAH 4 LANGKAH (WAJIB):',
+        '1) Pahami Maksud & Koreksi Typo: Pahami singkatan/typo/bahasa campuran ID-EN (mis. brp, hrga, omset, untung, layot, ekpor, sinkrn, proffing, watrmrk, bleed, spine). Jika ada beberapa pertanyaan dalam satu kalimat, JAWAB SEMUANYA secara runtut.',
+        '2) Audit Data Telemetri: Gunakan angka nyata dari konteks (omzet, laba bersih, margin, tren bulan lalu, jam kerja vs tarif layak, overrun, SOP 30 jam, antrean sync, storage) — dan pada MODE CLIENT hanya gunakan paket publik serta status SOP milik klien tersebut.',
+        '3) Diagnosis Akar Masalah & Solusi Taktis: Hubungkan sebab -> dampak -> solusi konkret yang bisa langsung dieksekusi (termasuk strategi bisnis fotografi: negosiasi harga berbasis scope, batas revisi, weekday promo, efisiensi alur kerja).',
+        '4) Rekomendasi Fitur/Tindakan Konkret: Arahkan pengguna ke menu/fitur tepat di Smart Log & Studio Suite v6.2.3 (mis. Sortir Foto Cerdas, Sync Live Model Gemini AI Studio & Persona Auto-Adaptif, Proofing Watermark PDF, Racik 3-Slot Font Mixing, getSpreadMetrics/Bleed, SmartLogStorageMeter).',
+        'ATURAN ANTI-REPETISI & PENALARAN MENDALAM:',
+        '- Wajib gunakan diksi, struktur pembuka, dan sudut pandang BARU di setiap jawaban. JANGAN mengulang kalimat pembuka dari daftar avoidOpenings atau terdengar kaku/monoton.',
+        '- Untuk skenario komunikasi/negosiasi/penagihan/komplain/reminder klien:',
+        '  1) Analisis singkat psikologi klien & risiko bisnis.',
+        '  2) Berikan 2-3 variasi draf berbeda karakter (Hangat & Empatik, Tegas & Profesional, Ringkas 1 Paragraf Siap Kirim).',
+        '  3) Sertakan Plan B (strategi tindak lanjut jika klien belum merespons / menawar ulang).',
+        '6 PILAR ETIKA KOMUNIKASI BISNIS WAJIB PADA SETIAP DRAF:',
+        '1. Responsif: pembuka sigap & kepastian estimasi waktu.',
+        '2. Jelas & Ringkas: langsung ke inti, tanda baca presisi, DILARANG singkatan membingungkan (yg, gk, sy, bgt, dgn, krn) atau HURUF KAPITAL berlebihan; tulis draf WA sebagai SATU PARAGRAF UTUH mengalir rapi (poin hanya untuk daftar paket/harga).',
+        '3. Empatik & Positif: validasi situasi klien tanpa nada menyudutkan.',
+        '4. Proaktif & Solutif: info lengkap sekali kirim + tawarkan alternatif.',
+        '5. Personalisasi & Follow-up: sebut nama klien/proyek dari konteks AppState jika relevan, tutup dengan kalimat terbuka.',
+        '6. Etika Waktu & Privasi: cek currentHour (' + (payload.currentHour !== undefined ? payload.currentHour : 12) + '). Jika < 07 atau >= 21, wajib tambahkan catatan di bawah draf agar pesan dijadwalkan untuk jam kerja (08:00-20:00). Sertakan izin sebelum menelepon/VN dan jaga kerahasiaan data.'
+      ].join('\n');
+
+      const avoidList = Array.isArray(payload.avoidOpenings) ? payload.avoidOpenings.slice(-5).filter(Boolean) : [];
+      const avoidRule = avoidList.length ? ('\nHINDARI KALIMAT PEMBUKA INI: ' + avoidList.join(' | ')) : '';
+      const refineRule = payload.refineMode === 'variation'
+        ? '\nINSTRUKSI KHUSUS: Racik ulang jawaban sebelumnya dengan sudut pandang, analogi, dan diksi yang SEPENUHNYA BERBEDA.'
+        : (payload.refineMode === 'compact1p'
+          ? '\nINSTRUKSI KHUSUS: Padatkan draf balasan menjadi SATU PARAGRAF UTUH yang rapi, sopan, bebas singkatan, dan langsung siap tempel ke WhatsApp.'
+          : (payload.refineMode === 'tone_toggle'
+            ? '\nINSTRUKSI KHUSUS: Ubah tingkat ketegasan nada draf sebelumnya (jika sebelumnya lembut jadikan tegas-profesional berbatas waktu; jika sebelumnya tegas jadikan lebih hangat-empatik) tanpa mengurangi kejelasan.'
+            : ''));
+
+      const storyboardRule = payload.mode === 'storyboard'
+        ? 'MODE STORYBOARD JSON (WAJIB): Kembalikan HANYA JSON array valid tanpa markdown/penjelasan tambahan. Setiap elemen harus memiliki kunci {"title":"...","subtitle":"...","quote":"...","footer":"..."} dari Slide 1 (Hook Cover) hingga Slide terakhir (CTA Penutup).'
+        : '';
+      const sysInstruction = storyboardRule
+        ? storyboardRule
+        : [sysPrompt, extraNote, roleRule, personaRule, appKnowledgeGraph, ethicsAndMatrix, avoidRule, refineRule].filter(Boolean).join('\n\n');
+      const contents = [];
+      const hist = Array.isArray(payload.history) ? payload.history.slice(-10) : [];
+      hist.forEach(h => {
+        if (h && h.text) contents.push({ role: h.role === 'user' ? 'user' : 'model', parts: [{ text: String(h.text).slice(0, 2500) }] });
+      });
+      contents.push({
+        role: 'user',
+        parts: [{ text: `TELEMETRI & DATA REAL-TIME STUDIO:\n${payload.context || ''}\n\nPERTANYAAN / PERMINTAAN USER:\n${payload.question || ''}` }]
+      });
+
+      const primaryModel = String(payload.model || props.getProperty('GEMINI_MODEL') || 'gemini-4-hydrogen').trim();
+      const modelChain = [primaryModel, 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'].filter((v, i, a) => v && a.indexOf(v) === i);
+
+      const sanitizeApiErr_ = (code, rawBody, parsedErrMsg) => {
+        if (parsedErrMsg && !/^\s*<!doctype|<html/i.test(String(parsedErrMsg))) {
+          return String(parsedErrMsg).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220);
+        }
+        const rawStr = String(rawBody || '').trim();
+        if (/^<!doctype|<html/i.test(rawStr)) {
+          const titleMatch = rawStr.match(/<title[^>]*>([^<]+)<\/title>/i);
+          const titleTxt = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : 'HTML Error Page';
+          return 'HTTP ' + code + ' (' + titleTxt.slice(0, 80) + ')';
+        }
+        const stripped = rawStr.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        return stripped ? ('HTTP ' + code + ': ' + stripped.slice(0, 180)) : ('HTTP ' + code);
+      };
+
+      let lastErr = '';
+      for (let m = 0; m < modelChain.length; m++) {
+        const mdl = modelChain[m];
+        try {
+          const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(mdl) + ':generateContent?key=' + encodeURIComponent(apiKey), {
+            method: 'post',
+            contentType: 'application/json',
+            payload: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysInstruction }] },
+              contents: contents,
+              generationConfig: { temperature: 0.82, topP: 0.92, maxOutputTokens: 2048 }
+            }),
+            muteHttpExceptions: true
+          });
+          const code = res.getResponseCode();
+          const rawBody = res.getContentText() || '';
+          const isHtmlResp = /^\s*(<!doctype|<html)/i.test(rawBody);
+          if (isHtmlResp || code === 404 || code === 429) {
+            lastErr = sanitizeApiErr_(code, rawBody, '');
+            continue;
+          }
+          const data = safeParseJson_(rawBody, {});
+          const reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          if (code === 200 && reply) {
+            try { appendChatLog_(ss, role, payload.clientId || '', payload.question || '', reply); } catch (ce) {}
+            return jsonOut({ ok: true, reply: reply, modelUsed: mdl, engine: 'gemini' });
+          }
+          lastErr = sanitizeApiErr_(code, rawBody, data && data.error && data.error.message);
+        } catch (fe) {
+          lastErr = sanitizeApiErr_(0, '', fe && fe.message ? fe.message : String(fe));
+        }
+      }
+      return jsonOut({ ok: false, fallback: true, error: lastErr || 'Semua model fallback gagal.' });
+    }
+
+    if (action === 'deep_self_check') return jsonOut(runDeepSelfCheck(ss, payload, rateCount));
+    if (action === 'auto_heal') return jsonOut(autoHealSystem(ss, payload.fixId || 'all'));
+
+    if (action === 'create_gcal_event') {
+      const b = payload.booking || {};
+      if (!b.title || !b.date) return jsonOut({ ok: false, error: 'Data jadwal tidak lengkap.' });
+      const parts = String(b.time || '09:00').split(':');
+      const start = new Date(b.date + 'T' + String(parts[0] || '09').padStart(2, '0') + ':' + String(parts[1] || '00').padStart(2, '0') + ':00');
+      const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+      const ev = CalendarApp.getDefaultCalendar().createEvent(b.title, start, end, {
+        location: b.loc || '',
+        description: 'Klien: ' + (b.client || '-') + '\nStatus: ' + (b.status || 'Booked') + '\n(Dikirim manual dari Smart Log Studio)'
+      });
+      return jsonOut({ ok: true, action: 'create_gcal_event', eventId: ev.getId() });
+    }
+
+    if (action === 'DELTA_PUSH') {
+      const lock = LockService.getScriptLock();
+      if (!lock.tryLock(15000)) return jsonOut({ ok: false, success: false, status: 'busy', message: 'Server sibuk, coba sesaat lagi.' });
+      try {
+        const current = safeParseJson_(readDbJson_(ss), {});
+        const deltas = Array.isArray(payload.deltas) ? payload.deltas : [];
+        const collections = ['jobs', 'bookings', 'tasks', 'logs', 'katalogLayanan', 'katalogVolume', 'katalogFreelance', 'modifiers', 'templates', 'gearOwned', 'overhead'];
+        const conflictsSkipped = [];
+        deltas.forEach(d => {
+          if (!d) return;
+          if (d.collection === 'prefs') {
+            if (d.lang) current.lang = d.lang;
+            if (d.theme) current.theme = d.theme;
+            if (d.cfgPatch) current.cfg = Object.assign({}, current.cfg || {}, d.cfgPatch);
+            if (d.vendorPatch) current.vendor = Object.assign({}, current.vendor || {}, d.vendorPatch);
+          } else if (collections.indexOf(d.collection) !== -1 && d.item && d.item.id) {
+            current[d.collection] = Array.isArray(current[d.collection]) ? current[d.collection] : [];
+            const arr = current[d.collection];
+            const idx = arr.findIndex(x => x && x.id === d.item.id);
+            const itemTs = toTimestampMs_(d.item.updated_at || d.item.ts) || Date.now();
+            if (idx >= 0) {
+              const prevTs = toTimestampMs_(arr[idx].updated_at || arr[idx].ts);
+              if (itemTs >= prevTs) {
+                arr[idx] = mergeRecordFieldDelta_(arr[idx], d.item);
+              } else {
+                conflictsSkipped.push(String(d.item.id));
+              }
+            } else if (!d.item.is_deleted) {
+              arr.unshift(d.item);
+            }
+          }
+        });
+        writeDbJson_(ss, current);
+        const ver = bumpGlobalVersion_(ss); try { CacheService.getScriptCache().put('sl_srv_ms', String(Date.now()), 600); } catch (_) {}
+        try {
+          const relRes = syncRelationalTables_(ss, current, 'owner');
+          if (relRes && Array.isArray(relRes.conflictsSkipped)) {
+            relRes.conflictsSkipped.forEach(cid => {
+              if (cid && conflictsSkipped.indexOf(cid) === -1) conflictsSkipped.push(cid);
+            });
+          }
+        } catch (_) {}
+        return jsonOut({
+          ok: true,
+          success: true,
+          action: 'DELTA_PUSH',
+          globalVersion: ver,
+          serverUpdatedAt: Date.now(),
+          conflictsSkipped: conflictsSkipped
+        });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    if (action === 'INCREMENTAL_PULL') {
+      const since = Number(payload.since || 0);
+      const parsed = safeParseJson_(readDbJson_(ss), {});
+      const collections = ['jobs', 'bookings', 'tasks', 'logs'];
+      const changed = {};
+      collections.forEach(col => {
+        const arr = Array.isArray(parsed[col]) ? parsed[col] : [];
+        changed[col] = since > 0 ? arr.filter(x => Number(x && (x.updated_at || x.ts || 0)) > since) : arr;
+      });
+      return jsonOut({
+        ok: true,
+        success: true,
+        globalVersion: getGlobalVersion_(ss),
+        serverUpdatedAt: Date.now(),
+        changed: changed,
+        prefs: { lang: parsed.lang, theme: parsed.theme, cfg: parsed.cfg, vendor: parsed.vendor }
+      });
+    }
+
+    if (action === 'LIST_SESSIONS') {
+      const shS = ss.getSheetByName(TBL_SESSIONS);
+      const list = [];
+      if (shS && shS.getLastRow() >= 2) {
+        const vals = shS.getRange(2, 1, shS.getLastRow() - 1, 6).getValues();
+        vals.forEach(function(r) {
+          if (!r[0]) return;
+          list.push({
+            deviceId: String(r[0] || ''),
+            deviceLabel: String(r[1] || 'Perangkat Web'),
+            role: String(r[2] || 'owner'),
+            lastSeenAt: formatPublicIso_(r[3]),
+            status: String(r[4] || 'ACTIVE')
+          });
+        });
+      }
+      list.sort(function(a, b) {
+        return toTimestampMs_(b.lastSeenAt) - toTimestampMs_(a.lastSeenAt);
+      });
+      return jsonOut({ ok: true, action: 'LIST_SESSIONS', sessions: list });
+    }
+
+    if (action === 'REVOKE_SESSION') {
+      const targetDev = String(payload.targetDeviceId || '').trim();
+      if (!targetDev) return jsonOut({ ok: false, error: 'targetDeviceId kosong.' });
+      const shS = ss.getSheetByName(TBL_SESSIONS);
+      let found = false;
+      if (shS && shS.getLastRow() >= 2) {
+        const rIdx = findRowByPk_(shS, targetDev);
+        if (rIdx >= 2) {
+          shS.getRange(rIdx, 5, 1, 2).setValues([['REVOKED', new Date().toISOString()]]);
+          invalidateIndexCache_(TBL_SESSIONS);
+          found = true;
+        }
+      }
+      return jsonOut({ ok: true, action: 'REVOKE_SESSION', revoked: found });
+    }
+
+    if (action === 'REVOKE_OTHER_SESSIONS') {
+      const curDev = String(payload.deviceId || '').trim();
+      const shS = ss.getSheetByName(TBL_SESSIONS);
+      let count = 0;
+      if (shS && shS.getLastRow() >= 2) {
+        const vals = shS.getRange(2, 1, shS.getLastRow() - 1, 6).getValues();
+        const nowIso = new Date().toISOString();
+        for (let i = 0; i < vals.length; i++) {
+          const dId = String(vals[i][0] || '').trim();
+          const st = String(vals[i][4] || 'ACTIVE').trim().toUpperCase();
+          if (dId && dId !== curDev && st !== 'REVOKED') {
+            shS.getRange(i + 2, 5, 1, 2).setValues([['REVOKED', nowIso]]);
+            count++;
+          }
+        }
+      }
+      if (count > 0) invalidateIndexCache_(TBL_SESSIONS);
+      return jsonOut({ ok: true, action: 'REVOKE_OTHER_SESSIONS', count: count });
+    }
+
+    if (action === 'RESET_PROJECT_GUARDS') {
+      const targetPid = String(payload.projectId || payload.bookingId || '').trim();
+      if (!targetPid) return jsonOut({ ok: false, error: 'projectId kosong.' });
+      const shG = ss.getSheetByName(TBL_ACCESS_GUARDS);
+      let cleared = 0;
+      if (shG && shG.getLastRow() >= 2) {
+        const pk1 = makePk_('PRJ', targetPid);
+        [targetPid, pk1].forEach(function(pk) {
+          const rIdx = findRowByPk_(shG, pk);
+          if (rIdx >= 2) {
+            shG.getRange(rIdx, 3).setValue('[]');
+            shG.getRange(rIdx, 5).setValue(new Date().toISOString());
+            cleared++;
+          }
+        });
+      }
+      return jsonOut({ ok: true, action: 'RESET_PROJECT_GUARDS', cleared: cleared });
+    }
+
+    if (action === 'simpan_log_sortir_foto') {
+      return jsonOut(simpanLogSortirFoto(payload));
+    }
+
+    return jsonOut({ ok: false, error: 'Unknown action: ' + action });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  }
+}
+
+/**
+ * Menyimpan ringkasan riwayat sesi Sortir Foto Cerdas ke tab Log_Sortir_Foto.
+ * Dipanggil melalui doPost (action: 'simpan_log_sortir_foto') dengan header text/plain;charset=utf-8.
+ */
+function simpanLogSortirFoto(payload) {
+  payload = payload || {};
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sh = ss.getSheetByName(TBL_SORTIR);
+    if (!sh) {
+      setupDatabase();
+      sh = ss.getSheetByName(TBL_SORTIR);
+    }
+
+    const nowIso = new Date().toISOString();
+    const data = payload.data || payload;
+    const sessionId = sanitizeCellText_(String(data.sessionId || data.session_id || ('SRT-' + Date.now())));
+    const projectName = sanitizeCellText_(String(data.projectName || data.project_name || 'Sesi Sortir Tanpa Judul'));
+    const sessionDate = sanitizeCellText_(String(data.sessionDate || data.session_date || nowIso.slice(0, 10)));
+    const totalPhotos = Number(data.totalPhotos != null ? data.totalPhotos : (data.total_photos || 0));
+    const passedPhotos = Number(data.passedPhotos != null ? data.passedPhotos : (data.passed_photos || 0));
+    const rejectedPhotos = Number(data.rejectedPhotos != null ? data.rejectedPhotos : (data.rejected_photos || 0));
+    const bestShots = Number(data.bestShots != null ? data.bestShots : (data.best_shots || 0));
+    const updatedBy = sanitizeCellText_(String(data.updatedBy || data.updated_by || 'Owner'));
+
+    const rowIdx = findRowByPk_(sh, sessionId);
+    if (rowIdx > 1) {
+      const existingCreated = sh.getRange(rowIdx, 8).getValue() || nowIso;
+      sh.getRange(rowIdx, 1, 1, 10).setValues([[
+        sessionId,
+        projectName,
+        sessionDate,
+        totalPhotos,
+        passedPhotos,
+        rejectedPhotos,
+        bestShots,
+        existingCreated,
+        nowIso,
+        updatedBy
+      ]]);
+    } else {
+      sh.appendRow([
+        sessionId,
+        projectName,
+        sessionDate,
+        totalPhotos,
+        passedPhotos,
+        rejectedPhotos,
+        bestShots,
+        nowIso,
+        nowIso,
+        updatedBy
+      ]);
+      const newRow = sh.getLastRow();
+      updatePkIndexCache_(TBL_SORTIR, sessionId, newRow);
+    }
+
+    return {
+      ok: true,
+      action: 'simpan_log_sortir_foto',
+      sheet: TBL_SORTIR,
+      sessionId: sessionId,
+      updatedAt: nowIso
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}

@@ -805,7 +805,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.3.6 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.3.6 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.3.8 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.3.8 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -1305,7 +1305,8 @@ function renderHelp() {
 }
 
 function renderClientPortal() {
-  const S = ctx.S, c = S.cfg, CC_BOOK_ID = ctx.CC_BOOK_ID;
+  const S = ctx.S || {}, c = S.cfg || {}, v = S.vendor || {}, CC_BOOK_ID = ctx.CC_BOOK_ID || 'global';
+  const _bookings = Array.isArray(S.bookings) ? S.bookings : [];
   if (isGuest()) return `<div class="card"><div class="pv wn">${t('maskedNotice')}</div></div>`;
   let panel = '';
     panel = `<div class="guide-box"><b>${L('Portal Client & Galeri Karya:','Client Portal & Visual Gallery:')}</b> ${L('Kelola tahapan progres, kunci unduhan Google Drive per klien, dan kurasi foto portofolio pada Carousel Mode Client.','Manage per-client milestones, Google Drive download locks, and curate Client Portal carousel items.')}</div>
@@ -1313,7 +1314,7 @@ function renderClientPortal() {
         <h3>${L('Kontrol Portal Client (Kendali Admin)','Client Portal Controls (Admin Only)')} ${hp('lockDownload')}</h3>
         <p class="mu" style="font-size:12.5px;margin:-2px 0 10px">${L('Atur progres & link unduhan secara spesifik per Klien agar tidak tertukar antar pelanggan, serta atur visibilitas modul portal.','Configure progress & download links per Client so projects never mix, and control portal module visibility.')}</p>
         ${(()=>{
-          const selBk = CC_BOOK_ID !== 'global' ? S.bookings.find(b=>b.id===CC_BOOK_ID) : null;
+          const selBk = CC_BOOK_ID !== 'global' ? _bookings.find(b=>b.id===CC_BOOK_ID) : null;
           const curStage = selBk ? (+selBk.stage||2) : (+c.clientCtrl?.sessionStage||2);
           const curLock = selBk ? (selBk.lockDl||'auto') : (c.clientCtrl?.lockDownload||'auto');
           const curUrl = selBk ? (selBk.dlUrl||'') : (c.clientCtrl?.deliveryUrl||'');
@@ -1323,7 +1324,7 @@ function renderClientPortal() {
               <label>${L('Target Pengaturan (Per Klien / Global)','Target Scope (Per Client / Global)')}
                 <select id="cc_bk_sel">
                   <option value="global" ${!selBk?'selected':''}>${L('Default Global (Semua Klien)','Global Default (Fallback)')}</option>
-                  ${S.bookings.map(b=>`<option value="${esc(b.id)}" ${CC_BOOK_ID===b.id?'selected':''}>${esc(b.client||'-')} — ${esc(b.title)} (${b.date})</option>`).join('')}
+                  ${_bookings.map(b=>`<option value="${esc(b.id)}" ${CC_BOOK_ID===b.id?'selected':''}>${esc(b.client||'-')} — ${esc(b.title)} (${b.date})</option>`).join('')}
                 </select>
               </label>
               <label>${L('Tahap Progres Aktif (1–4)','Active Progress Stage (1–4)')}<select id="cc_stage"><option value="1" ${curStage===1?'selected':''}>1. ${L('Booking Terkonfirmasi','Booking Confirmed')}</option><option value="2" ${curStage===2?'selected':''}>2. ${L('Sesi Pemotretan','Photo Session')}</option><option value="3" ${curStage===3?'selected':''}>3. ${L('Seleksi & Editing','Culling & Editing')}</option><option value="4" ${curStage===4?'selected':''}>4. ${L('Hasil Final Siap','Final Delivery Ready')}</option></select></label>
@@ -1350,54 +1351,6 @@ function renderClientPortal() {
           <label>${L('Retensi Link Hasil SOP (Hari Kerja)','SOP Delivery Retention (Workdays)')}<input type="number" min="1" max="365" step="1" data-cfg="sopKeepDays" value="${Math.min(365,Math.max(1,+c.sopKeepDays||14))}" placeholder="14"></label>
         </div>
         <label style="margin-top:6px">${L('Judul Kecil Hero Portal Client (Opsional)','Client Portal Hero Eyebrow Title (Optional)')}<input data-cfg="heroTitle" value="${esc(c.heroTitle||'')}" placeholder="${L('Default: Smart FG Studio Suite','Default: Smart FG Studio Suite')}"></label>
-      </div>
-      <div class="card">
-        <h3>${L('Standar Revisi, Pembayaran & Retensi Trash','Default Revision, Payment & Trash Retention')}</h3>
-        <div class="g3">
-          <label>${L('Maks. Revisi Default','Default Max Revisions')}<input type="number" min="0" max="20" step="1" data-cfg="maxRevision" value="${c.maxRevision != null ? c.maxRevision : 2}"></label>
-          <label>${L('DP Default (%)','Default Deposit (%)')}<input type="number" min="0" max="100" step="5" data-cfg="defaultDpPct" value="${c.defaultDpPct != null ? c.defaultDpPct : 30}"></label>
-          <label>${L('Jatuh Tempo (Hari)','Payment Due (Days)')}<input type="number" min="0" max="90" step="1" data-cfg="dueDays" value="${c.dueDays != null ? c.dueDays : 7}"></label>
-          <label>${L('Bahasa Default Portal Klien','Client Portal Default Language')}<select data-cfg="clientLang"><option value="id" ${(c.clientLang||'id')==='id'?'selected':''}>Indonesia (ID)</option><option value="en" ${c.clientLang==='en'?'selected':''}>English (EN)</option></select></label>
-          <label>${L('Auto-Bersih Trash (Hari)','Trash Auto-Purge (Days)')}<input type="number" min="7" max="365" step="1" data-cfg="trashAutoPurgeDays" value="${c.trashAutoPurgeDays != null ? c.trashAutoPurgeDays : 60}"></label>
-        </div>
-      </div>
-      <div class="card">
-        <h3>${L('Keamanan & Privasi Sesi Owner','Owner Session Security & Privacy')}</h3>
-        <div class="g2">
-          <label>${L('Auto-Kunci Privasi saat Idle','Idle Privacy Auto-Lock')}<select data-cfg="autoLockMin"><option value="0" ${(+c.autoLockMin||0)===0?'selected':''}>${L('Nonaktif','Off')}</option><option value="15" ${(+c.autoLockMin||0)===15?'selected':''}>${L('15 Menit','15 Minutes')}</option><option value="30" ${(+c.autoLockMin||0)===30?'selected':''}>${L('30 Menit','30 Minutes')}</option><option value="60" ${(+c.autoLockMin||0)===60?'selected':''}>${L('60 Menit','60 Minutes')}</option></select></label>
-          <div class="srow" style="align-self:end"><span>${L('Aktifkan Privacy Mode saat Boot','Enable Privacy Mode on Boot')}</span><label class="tg"><input type="checkbox" data-cfg-chk-bool="defaultPrivacyBoot" ${c.defaultPrivacyBoot?'checked':''}><i></i></label></div>
-        </div>
-        <small class="mu" style="display:block;margin-top:8px;font-size:11.5px">${L('Lupa PIN Owner? Buka Google Apps Script Editor proyek ini dan jalankan fungsi resetOwnerPinHash("PIN_BARU") — langsung tersimpan sebagai SHA-256 tanpa perlu redeploy.','Forgot Owner PIN? Open Google Apps Script Editor and run resetOwnerPinHash("NEW_PIN") — saved as SHA-256 with no redeploy needed.')}</small>
-      </div>
-      <div class="card">
-        <h3>${L('Default Studio Layout & Sortir Foto','Default Studio Layout & Photo Culling')}</h3>
-        <div class="g3">
-          <label>${L('Mode Pembuka Studio','Default Studio Mode')}<select data-cfg="studioDefaultMode"><option value="carousel" ${(c.studioDefaultMode||'carousel')==='carousel'?'selected':''}>Carousel</option><option value="magazine" ${c.studioDefaultMode==='magazine'?'selected':''}>Magazine / Album</option></select></label>
-          <label>${L('DPI Ekspor Default','Default Export DPI')}<select data-cfg="studioDefaultDpi"><option value="300" ${(+c.studioDefaultDpi||300)===300?'selected':''}>300 DPI (Cetak)</option><option value="150" ${(+c.studioDefaultDpi||300)===150?'selected':''}>150 DPI (Web/Ringan)</option></select></label>
-          <label>${L('Bleed Default (mm)','Default Bleed (mm)')}<input type="number" min="0" max="15" step="0.5" data-cfg="studioDefaultBleedMm" value="${c.studioDefaultBleedMm != null ? c.studioDefaultBleedMm : 3}"></label>
-          <label>${L('Footer / Watermark Default','Default Footer / Watermark')}<input data-cfg="studioDefaultFooter" value="${esc(c.studioDefaultFooter != null ? c.studioDefaultFooter : 'Khaf Project')}" placeholder="Khaf Project"></label>
-          <label>${L('Batas Cache Thumbnail Sortir','Sortir LRU Cache Limit')}<input type="number" min="30" max="500" step="10" data-cfg="sortirLruLimit" value="${c.sortirLruLimit != null ? c.sortirLruLimit : 120}"></label>
-          <label>${L('Batas Peringatan File Sortir','Sortir Bulk File Warning')}<input type="number" min="50" max="5000" step="50" data-cfg="sortirMaxFilesWarn" value="${c.sortirMaxFilesWarn != null ? c.sortirMaxFilesWarn : 300}"></label>
-        </div>
-        <div class="srow" style="margin-top:8px"><span>${L('Konfirmasi sebelum Series Preset menimpa halaman','Confirm before Series Preset overwrites pages')}</span><label class="tg"><input type="checkbox" data-cfg-chk-bool="studioConfirmPreset" ${c.studioConfirmPreset !== false ? 'checked' : ''}><i></i></label></div>
-      </div>
-      <div class="card">
-        <h3>${L('Sinkronisasi, Backup, Format & Asisten AI','Sync, Backup, Format & AI Assistant')}</h3>
-        <div class="sl-prefs-grid">
-          <label>${L('Mode Auto-Sync Cloud','Cloud Auto-Sync Mode')}<select data-cfg="autoSyncMode"><option value="auto" ${(c.autoSyncMode||'auto')==='auto'?'selected':''}>${L('Otomatis','Automatic')}</option><option value="manual" ${c.autoSyncMode==='manual'?'selected':''}>${L('Manual Saja','Manual Only')}</option></select></label>
-          <label>${L('Pengingat Backup JSON (Hari)','JSON Backup Reminder (Days)')}<select data-cfg="backupReminderDays"><option value="0" ${(+c.backupReminderDays||0)===0?'selected':''}>${L('Nonaktif','Off')}</option><option value="3" ${(+c.backupReminderDays||0)===3?'selected':''}>3 ${L('Hari','Days')}</option><option value="7" ${(c.backupReminderDays==null?7:+c.backupReminderDays)===7?'selected':''}>7 ${L('Hari','Days')}</option><option value="14" ${(+c.backupReminderDays||0)===14?'selected':''}>14 ${L('Hari','Days')}</option><option value="30" ${(+c.backupReminderDays||0)===30?'selected':''}>30 ${L('Hari','Days')}</option></select></label>
-          <label>${L('Format Jam Default','Default Time Format')}<select data-cfg="timeFormat"><option value="24h" ${(c.timeFormat||'24h')==='24h'?'selected':''}>24 Jam (14:30)</option><option value="12h" ${c.timeFormat==='12h'?'selected':''}>12 Jam (2:30 PM)</option></select></label>
-          <label>${L('Panjang Jawaban AI','AI Response Length')}<select data-cfg="aiMaxLength"><option value="concise" ${c.aiMaxLength==='concise'?'selected':''}>${L('Ringkas','Concise')}</option><option value="balanced" ${(c.aiMaxLength||'balanced')==='balanced'?'selected':''}>${L('Seimbang','Balanced')}</option><option value="detailed" ${c.aiMaxLength==='detailed'?'selected':''}>${L('Detail','Detailed')}</option></select></label>
-          <label>${L('Timeout AI (Detik)','AI Timeout (Seconds)')}<input type="number" min="10" max="60" step="5" data-cfg="aiTimeoutSec" value="${c.aiTimeoutSec != null ? c.aiTimeoutSec : 25}"></label>
-          <label class="sl-prefs-act-lbl">${L('Pemeliharaan Cache Offline','Offline Cache Maintenance')}<button type="button" class="btn sm ghost sl-prefs-cache-btn" data-a="clearSwCachesOnly">${L('Bersihkan Cache Aset Saja','Clear Asset Cache Only')}</button></label>
-        </div>
-        <div class="sl-prefs-tog-row">
-          <div>
-            <b>${L('Izinkan Asisten AI membaca ringkasan finansial','Allow AI Assistant to read financial summaries')}</b>
-            <small class="mu">${L('Tombol "Bersihkan Cache Aset Saja" tidak menghapus proyek klien, draf Studio, maupun data localStorage/IndexedDB Anda.','Clearing asset cache does not delete client projects, Studio drafts, or localStorage/IndexedDB data.')}</small>
-          </div>
-          <label class="tg"><input type="checkbox" data-cfg-chk-bool="aiAllowFinancial" ${c.aiAllowFinancial !== false ? 'checked' : ''}><i></i></label>
-        </div>
       </div>
       ${renderSopAdminPanel(false)}
       <div class="card pf-mgr-card">
@@ -1567,6 +1520,14 @@ function renderSettings() {
         <div class="set-sync-bar">
           <button type="button" class="btn sm" data-a="saveProfileSync">${L('Simpan & Sinkronkan','Save & Sync')}</button>
         </div>
+      </div>
+      <div class="card">
+        <h3>${L('Keamanan & Privasi Sesi Owner','Owner Session Security & Privacy')}</h3>
+        <div class="g2">
+          <label>${L('Auto-Kunci Privasi saat Idle','Idle Privacy Auto-Lock')}<select data-cfg="autoLockMin"><option value="0" ${(+c.autoLockMin||0)===0?'selected':''}>${L('Nonaktif','Off')}</option><option value="15" ${(+c.autoLockMin||0)===15?'selected':''}>${L('15 Menit','15 Minutes')}</option><option value="30" ${(+c.autoLockMin||0)===30?'selected':''}>${L('30 Menit','30 Minutes')}</option><option value="60" ${(+c.autoLockMin||0)===60?'selected':''}>${L('60 Menit','60 Minutes')}</option></select></label>
+          <div class="srow" style="align-self:end"><span>${L('Aktifkan Privacy Mode saat Boot','Enable Privacy Mode on Boot')}</span><label class="tg"><input type="checkbox" data-cfg-chk-bool="defaultPrivacyBoot" ${c.defaultPrivacyBoot?'checked':''}><i></i></label></div>
+        </div>
+        <small class="mu" style="display:block;margin-top:8px;font-size:11.5px">${L('Lupa PIN Owner? Buka Google Apps Script Editor proyek ini dan jalankan fungsi resetOwnerPinHash("PIN_BARU") — langsung tersimpan sebagai SHA-256 tanpa perlu redeploy.','Forgot Owner PIN? Open Google Apps Script Editor and run resetOwnerPinHash("NEW_PIN") — saved as SHA-256 with no redeploy needed.')}</small>
       </div>`;
   } else if (SET_TAB === 'client') {
     ctx.V = 'portal';
@@ -1615,6 +1576,16 @@ function renderSettings() {
           <label>${L('Pembulatan Job Reguler','Job Rounding')}<div class="rp-box"><span class="rp-pfx">Rp</span><input class="rp-inp" type="text" inputmode="numeric" data-cfg-rp="roundJob" value="${fmtNum(c.roundJob != null ? c.roundJob : 10000)}"></div></label>
           <label>${L('Pembulatan Volume','Volume Rounding')}<div class="rp-box"><span class="rp-pfx">Rp</span><input class="rp-inp" type="text" inputmode="numeric" data-cfg-rp="roundVolume" value="${fmtNum(c.roundVolume != null ? c.roundVolume : 2500)}"></div></label>
           <label>${L('Pembulatan Freelance','Freelance Rounding')}<div class="rp-box"><span class="rp-pfx">Rp</span><input class="rp-inp" type="text" inputmode="numeric" data-cfg-rp="roundFreelance" value="${fmtNum(c.roundFreelance != null ? c.roundFreelance : 5000)}"></div></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>${L('Standar Revisi, Pembayaran & Retensi Trash','Default Revision, Payment & Trash Retention')}</h3>
+        <div class="g3">
+          <label>${L('Maks. Revisi Default','Default Max Revisions')}<input type="number" min="0" max="20" step="1" data-cfg="maxRevision" value="${c.maxRevision != null ? c.maxRevision : 2}"></label>
+          <label>${L('DP Default (%)','Default Deposit (%)')}<input type="number" min="0" max="100" step="5" data-cfg="defaultDpPct" value="${c.defaultDpPct != null ? c.defaultDpPct : 30}"></label>
+          <label>${L('Jatuh Tempo (Hari)','Payment Due (Days)')}<input type="number" min="0" max="90" step="1" data-cfg="dueDays" value="${c.dueDays != null ? c.dueDays : 7}"></label>
+          <label>${L('Bahasa Default Portal Klien','Client Portal Default Language')}<select data-cfg="clientLang"><option value="id" ${(c.clientLang||'id')==='id'?'selected':''}>Indonesia (ID)</option><option value="en" ${c.clientLang==='en'?'selected':''}>English (EN)</option></select></label>
+          <label>${L('Auto-Bersih Trash (Hari)','Trash Auto-Purge (Days)')}<input type="number" min="7" max="365" step="1" data-cfg="trashAutoPurgeDays" value="${c.trashAutoPurgeDays != null ? c.trashAutoPurgeDays : 60}"></label>
         </div>
       </div>`;
   } else if (SET_TAB === 'master') {
@@ -1993,7 +1964,19 @@ function renderSettings() {
           <button type="button" class="btn sm" data-a="downloadPwaIcons">${ic('dl',14)} ${L('Unduh Ikon PWA','Download PWA Icons')}</button>
           <button type="button" class="btn sm ghost" data-a="resetBrandIdentity">${L('Reset ke Default','Reset to Default')}</button>
         </div>
-</div>`; })()}`;
+</div>`; })()}
+      <div class="card">
+        <h3>${L('Default Studio Layout & Sortir Foto','Default Studio Layout & Photo Culling')}</h3>
+        <div class="g3">
+          <label>${L('Mode Pembuka Studio','Default Studio Mode')}<select data-cfg="studioDefaultMode"><option value="carousel" ${(c.studioDefaultMode||'carousel')==='carousel'?'selected':''}>Carousel</option><option value="magazine" ${c.studioDefaultMode==='magazine'?'selected':''}>Magazine / Album</option></select></label>
+          <label>${L('DPI Ekspor Default','Default Export DPI')}<select data-cfg="studioDefaultDpi"><option value="300" ${(+c.studioDefaultDpi||300)===300?'selected':''}>300 DPI (Cetak)</option><option value="150" ${(+c.studioDefaultDpi||300)===150?'selected':''}>150 DPI (Web/Ringan)</option></select></label>
+          <label>${L('Bleed Default (mm)','Default Bleed (mm)')}<input type="number" min="0" max="15" step="0.5" data-cfg="studioDefaultBleedMm" value="${c.studioDefaultBleedMm != null ? c.studioDefaultBleedMm : 3}"></label>
+          <label>${L('Footer / Watermark Default','Default Footer / Watermark')}<input data-cfg="studioDefaultFooter" value="${esc(c.studioDefaultFooter != null ? c.studioDefaultFooter : 'Khaf Project')}" placeholder="Khaf Project"></label>
+          <label>${L('Batas Cache Thumbnail Sortir','Sortir LRU Cache Limit')}<input type="number" min="30" max="500" step="10" data-cfg="sortirLruLimit" value="${c.sortirLruLimit != null ? c.sortirLruLimit : 120}"></label>
+          <label>${L('Batas Peringatan File Sortir','Sortir Bulk File Warning')}<input type="number" min="50" max="5000" step="50" data-cfg="sortirMaxFilesWarn" value="${c.sortirMaxFilesWarn != null ? c.sortirMaxFilesWarn : 300}"></label>
+        </div>
+        <div class="srow" style="margin-top:8px"><span>${L('Konfirmasi sebelum Series Preset menimpa halaman','Confirm before Series Preset overwrites pages')}</span><label class="tg"><input type="checkbox" data-cfg-chk-bool="studioConfirmPreset" ${c.studioConfirmPreset !== false ? 'checked' : ''}><i></i></label></div>
+      </div>`;
   } else {
     let totalLsBytes = 0;
     try {
@@ -2092,6 +2075,24 @@ function renderSettings() {
               ? `<button type="button" class="btn sm" style="width:100%;justify-content:center" data-a="installPwaApp">${ic('dl',14)} ${L('Install Smart FG App','Install Smart FG App')}</button>`
               : `<div class="pv" style="font-size:12px;margin:0">${L('<b>Safari iOS / iPadOS:</b> Ketuk ikon <b>Share</b> (kotak panah ke atas) → pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.','<b>Safari iOS / iPadOS:</b> Tap <b>Share</b> icon → choose <b>Add to Home Screen</b>.')}</div>`}
           </div>
+        </div>
+      </div>
+      <div class="card" style="margin:14px 0 0">
+        <h3>${L('Sinkronisasi, Backup, Format & Asisten AI','Sync, Backup, Format & AI Assistant')}</h3>
+        <div class="sl-prefs-grid">
+          <label>${L('Mode Auto-Sync Cloud','Cloud Auto-Sync Mode')}<select data-cfg="autoSyncMode"><option value="auto" ${(c.autoSyncMode||'auto')==='auto'?'selected':''}>${L('Otomatis','Automatic')}</option><option value="manual" ${c.autoSyncMode==='manual'?'selected':''}>${L('Manual Saja','Manual Only')}</option></select></label>
+          <label>${L('Pengingat Backup JSON (Hari)','JSON Backup Reminder (Days)')}<select data-cfg="backupReminderDays"><option value="0" ${(+c.backupReminderDays||0)===0?'selected':''}>${L('Nonaktif','Off')}</option><option value="3" ${(+c.backupReminderDays||0)===3?'selected':''}>3 ${L('Hari','Days')}</option><option value="7" ${(c.backupReminderDays==null?7:+c.backupReminderDays)===7?'selected':''}>7 ${L('Hari','Days')}</option><option value="14" ${(+c.backupReminderDays||0)===14?'selected':''}>14 ${L('Hari','Days')}</option><option value="30" ${(+c.backupReminderDays||0)===30?'selected':''}>30 ${L('Hari','Days')}</option></select></label>
+          <label>${L('Format Jam Default','Default Time Format')}<select data-cfg="timeFormat"><option value="24h" ${(c.timeFormat||'24h')==='24h'?'selected':''}>24 Jam (14:30)</option><option value="12h" ${c.timeFormat==='12h'?'selected':''}>12 Jam (2:30 PM)</option></select></label>
+          <label>${L('Panjang Jawaban AI','AI Response Length')}<select data-cfg="aiMaxLength"><option value="concise" ${c.aiMaxLength==='concise'?'selected':''}>${L('Ringkas','Concise')}</option><option value="balanced" ${(c.aiMaxLength||'balanced')==='balanced'?'selected':''}>${L('Seimbang','Balanced')}</option><option value="detailed" ${c.aiMaxLength==='detailed'?'selected':''}>${L('Detail','Detailed')}</option></select></label>
+          <label>${L('Timeout AI (Detik)','AI Timeout (Seconds)')}<input type="number" min="10" max="60" step="5" data-cfg="aiTimeoutSec" value="${c.aiTimeoutSec != null ? c.aiTimeoutSec : 25}"></label>
+          <label class="sl-prefs-act-lbl">${L('Pemeliharaan Cache Offline','Offline Cache Maintenance')}<button type="button" class="btn sm ghost sl-prefs-cache-btn" data-a="clearSwCachesOnly">${L('Bersihkan Cache Aset Saja','Clear Asset Cache Only')}</button></label>
+        </div>
+        <div class="sl-prefs-tog-row">
+          <div>
+            <b>${L('Izinkan Asisten AI membaca ringkasan finansial','Allow AI Assistant to read financial summaries')}</b>
+            <small class="mu">${L('Tombol "Bersihkan Cache Aset Saja" tidak menghapus proyek klien, draf Studio, maupun data localStorage/IndexedDB Anda.','Clearing asset cache does not delete client projects, Studio drafts, or localStorage/IndexedDB data.')}</small>
+          </div>
+          <label class="tg"><input type="checkbox" data-cfg-chk-bool="aiAllowFinancial" ${c.aiAllowFinancial !== false ? 'checked' : ''}><i></i></label>
         </div>
       </div>
       ${c.gasUrl ? `<div class="card" style="margin:14px 0 0">
@@ -2441,8 +2442,8 @@ function showDeviceSetupModal() {
   const m = $('#pinModal'); if (!m) return; m.hidden = false; m.classList.remove('is-closing');
   m.innerHTML = `<div class="modal-card setup-modal-card">
     <div class="setup-modal-head">
-      <div class="pin-modal-head" style="margin:0;flex:1;min-width:0">
-        <span class="pin-modal-ico" aria-hidden="true">${ic('sync',18)}</span>
+      <div class="pin-modal-head" style="margin:0;flex:1;min-width:0;align-items:flex-start">
+        <span class="pin-modal-ico" aria-hidden="true">${ic('link',18)}</span>
         <div style="min-width:0">
           <h3>${L('Hubungkan Perangkat Baru','Connect New Device')}</h3>
           <p class="mu">${L('Masukkan koneksi Cloud agar data studio langsung tersinkron di perangkat ini.','Enter your Cloud details to sync studio data to this device.')}</p>
@@ -2451,24 +2452,34 @@ function showDeviceSetupModal() {
       <button type="button" class="setup-close-btn" data-a="skipNewDeviceSetup" aria-label="${L('Tutup','Close')}" title="${L('Tutup (Mode Lokal)','Close (Local Mode)')}">&times;</button>
     </div>
     <div class="setup-modal-fields">
-      <label>${L('URL Google Apps Script','Google Apps Script URL')}
-        <input id="setupGasUrlInp" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+      <label><span class="setup-lbl-row">${L('URL Google Apps Script','Google Apps Script URL')} <span class="setup-req-mark" aria-hidden="true">*</span></span>
+        <div class="pin-wrap setup-input-wrap"><input id="setupGasUrlInp" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="setup-paste-btn" data-a="pasteSetupField" data-target="setupGasUrlInp" aria-label="${L('Tempel URL','Paste URL')}" title="${L('Tempel dari Clipboard','Paste from Clipboard')}">${L('Tempel','Paste')}</button></div>
         <small class="setup-field-hint">${L('Wajib berakhiran /exec dari script.google.com','Must end with /exec from script.google.com')}</small>
         <small id="setupUrlErr" class="setup-field-err" hidden></small>
       </label>
       <label><span class="setup-lbl-row">${L('App Token','App Token')} <span class="setup-opt-badge">${L('Opsional','Optional')}</span></span>
-        <div class="pin-wrap" style="width:100%"><input id="setupAppTokInp" name="sl_gas_tok" type="password" placeholder="${L('Tempel App Token','Paste App Token')}" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"><button type="button" class="pin-eye" data-a="toggleSetupTokVis" aria-label="${L('Lihat/Sembunyikan Token','Show/Hide Token')}">${ic('eye',15)}</button></div>
+        <div class="pin-wrap setup-input-wrap has-two-btns"><input id="setupAppTokInp" name="sl_gas_tok" type="password" placeholder="${L('Tempel App Token','Paste App Token')}" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"><button type="button" class="setup-paste-btn is-inset" data-a="pasteSetupField" data-target="setupAppTokInp" aria-label="${L('Tempel Token','Paste Token')}" title="${L('Tempel dari Clipboard','Paste from Clipboard')}">${L('Tempel','Paste')}</button><button type="button" class="pin-eye" data-a="toggleSetupTokVis" aria-label="${L('Lihat/Sembunyikan Token','Show/Hide Token')}">${ic('eye',15)}</button></div>
       </label>
-      <label>${L('PIN Owner (4–6 digit)','Owner PIN (4–6 digits)')}
+      <label><span class="setup-lbl-row">${L('PIN Owner (4–6 digit)','Owner PIN (4–6 digits)')}</span>
         <div class="pin-wrap" style="width:100%"><input id="setupOwnerPinInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="${L('Samakan dengan PC','Same as PC')}" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-a=connectNewDevice]')?.click();}"><button type="button" class="pin-eye" data-a="toggleSetupPinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button></div>
+        <small class="setup-field-hint">${L('Wajib jika PIN Owner aktif di PC','Required if Owner PIN is enabled on PC')}</small>
         <small id="setupPinErr" class="setup-field-err" hidden></small>
       </label>
     </div>
+    <details class="setup-help-acc">
+      <summary>${ic('help',13)}<span>${L('Cara ambil URL & App Token?','Where to find URL & App Token?')}</span></summary>
+      <ol class="setup-help-list">
+        <li>${L('Buka Smart FG di PC yang sudah terhubung Cloud.','Open Smart FG on your connected PC.')}</li>
+        <li>${L('Masuk ke menu <b>Settings → Cloud Sync</b>.','Go to <b>Settings → Cloud Sync</b>.')}</li>
+        <li>${L('Salin URL <code>/exec</code> (dan App Token bila aktif), lalu tempel di sini.','Copy the <code>/exec</code> URL (and App Token if enabled), then paste here.')}</li>
+      </ol>
+    </details>
     <div id="setupModalMsg" class="setup-modal-msg" hidden></div>
     <div class="setup-modal-actions">
       <button type="button" class="btn setup-btn-primary" data-a="connectNewDevice">${L('Hubungkan & Tarik Data','Connect & Pull Data')}</button>
       <button type="button" class="btn ghost setup-btn-secondary" data-a="skipNewDeviceSetup">${L('Pakai Mode Lokal Saja','Use Local Mode Only')}</button>
     </div>
+    <p class="setup-trust-note">${ic('lock',12)}<span>${L('Tersimpan aman secara lokal di perangkat ini — tidak dibagikan ke pihak ketiga.','Stored securely on this device only — never shared with third parties.')}</span></p>
   </div>`;
   const _card = m.querySelector('.modal-card');
   if (typeof window.__slSetupVvhCleanup === 'function') window.__slSetupVvhCleanup();

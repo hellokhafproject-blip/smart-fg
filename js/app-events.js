@@ -526,9 +526,32 @@ document.addEventListener('click', e => {
       }, 150);
     }
   }
+  else if (a === 'pasteSetupField') {
+    const targetId = btn.getAttribute('data-target') || '';
+    const inp = targetId ? document.getElementById(targetId) : null;
+    if (!inp) return;
+    if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+      toast(L('Browser memblokir akses clipboard. Tempel manual (Ctrl+V / tahan input).','Clipboard access is blocked. Please paste manually.'), 'warn');
+      inp.focus();
+      return;
+    }
+    navigator.clipboard.readText().then(txt => {
+      const cleaned = String(txt || '').replace(/[\r\n]+/g, '').trim();
+      if (!cleaned) { toast(L('Clipboard kosong.','Clipboard is empty.'), 'warn'); return; }
+      inp.value = cleaned;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      const errId = targetId === 'setupGasUrlInp' ? 'setupUrlErr' : '';
+      if (errId) { const ee = document.getElementById(errId); if (ee) { ee.hidden = true; ee.textContent = ''; } }
+      inp.focus();
+      toast(L('Berhasil ditempel dari clipboard.','Pasted from clipboard.'), 'ok');
+    }).catch(() => {
+      toast(L('Izin clipboard ditolak. Tempel manual pada kolom.','Clipboard permission denied. Paste manually into the field.'), 'warn');
+      inp.focus();
+    });
+  }
   else if (a === 'connectNewDevice') {
-    const rawUrl = ($('#setupGasUrlInp')?.value || '').trim();
-    const tok = ($('#setupAppTokInp')?.value || '').trim();
+    const rawUrl = ($('#setupGasUrlInp')?.value || '').replace(/[\r\n\s]+/g, '').trim();
+    const tok = ($('#setupAppTokInp')?.value || '').replace(/[\r\n]+/g, '').trim();
     const pin = ($('#setupOwnerPinInp')?.value || '').replace(/[^0-9]/g, '').slice(0, 6);
     const msgEl = $('#setupModalMsg');
     const urlErr = $('#setupUrlErr'), pinErr = $('#setupPinErr');
@@ -543,7 +566,12 @@ document.addEventListener('click', e => {
     clearErrs();
     const gasUrl = Validate.gasUrl(rawUrl);
     if (!gasUrl) {
-      const m = L('URL harus dari script.google.com dan berakhiran /exec.', 'URL must be from script.google.com and end with /exec.');
+      let m = L('URL harus dari script.google.com dan berakhiran /exec.', 'URL must be from script.google.com and end with /exec.');
+      if (/\/dev(?:\?|$)/i.test(rawUrl)) {
+        m = L('Gunakan URL deployment /exec, bukan /dev (test deployment).', 'Use the /exec deployment URL, not /dev (test deployment).');
+      } else if (rawUrl && !/^https:\/\//i.test(rawUrl)) {
+        m = L('URL wajib diawali https:// dari script.google.com.', 'URL must start with https:// from script.google.com.');
+      }
       if (urlErr) { urlErr.textContent = m; urlErr.hidden = false; } else showErr(m);
       triggerShake($('#setupGasUrlInp'));
       $('#setupGasUrlInp')?.focus();

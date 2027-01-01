@@ -47,7 +47,15 @@ function buildNavItemsHtml() {
     (!gMode && isFeatOn('showNotif')) ? nav('notif','bell',t('navNotif'), alertsCount?`<span class="dot">${alertsCount}</span>`:'') : '',
     isFeatOn('showHelp') ? nav('help','help',t('navHelp')) : ''
   ].filter(Boolean);
-  return `<div class="lbl">${t('secOps')}</div>${ops.join('')}${sales.length?`<div class="lbl">${t('secSales')}</div>${sales.join('')}`:''}${clients.length?`<div class="lbl">${t('secClient')}</div>${clients.join('')}`:''}${creative.length?`<div class="lbl">${t('secCreative')}</div>${creative.join('')}`:''}${sys.length?`<div class="lbl">${t('secSys')}</div>${sys.join('')}`:''}<div style="flex:1"></div>${gMode ? '' : nav('settings','gear',t('navSet'))}`;
+  const grp = (cls, label, items) => items.length ? `<div class="side-grp ${cls}"><div class="lbl">${label}</div>${items.join('')}</div>` : '';
+  const body = [
+    grp('is-first', t('secOps'), ops),
+    grp('', t('secSales'), sales),
+    grp('', t('secClient'), clients),
+    grp('', t('secCreative'), creative),
+    grp('', t('secSys'), sys)
+  ].filter(Boolean).join('');
+  return `<div class="side-scroll" role="navigation" aria-label="${L('Navigasi Utama','Main Navigation')}">${body}</div>${gMode ? '' : `<div class="side-foot">${nav('settings','gear',t('navSet'))}</div>`}`;
 }
 function renderBrandLogo(sz=22) {
   let CAT_FILTER = ctx.CAT_FILTER, CL_REV_OPEN = ctx.CL_REV_OPEN, CL_CAR_CAT = ctx.CL_CAR_CAT, CL_CAR_IDX = ctx.CL_CAR_IDX, CATAT_DIRTY = ctx.CATAT_DIRTY, CATPKG_DIRTY = ctx.CATPKG_DIRTY;
