@@ -805,7 +805,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.3.4 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.3.4 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.3.6 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.3.6 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -2435,30 +2435,39 @@ function showPinModal(mode) {
   if (Date.now() >= ctx.PIN_LOCK_UNTIL) setTimeout(() => $('#pinCheckInp')?.focus(), 30);
 }
 function showDeviceSetupModal() {
-  const m = $('#pinModal'); if (!m) return; m.hidden = false;
+  const cm = $('#confirmModal'), sm = $('#searchModal');
+  if (cm && !cm.hidden) cm.hidden = true;
+  if (sm && !sm.hidden) sm.hidden = true;
+  const m = $('#pinModal'); if (!m) return; m.hidden = false; m.classList.remove('is-closing');
   m.innerHTML = `<div class="modal-card setup-modal-card">
-    <div class="pin-modal-head">
-      <span class="pin-modal-ico" aria-hidden="true">${ic('sync',18)}</span>
-      <div>
-        <h3>${L('Hubungkan Perangkat Baru','Connect New Device')}</h3>
-        <p class="mu">${L('Masukkan koneksi Cloud agar data studio langsung tersinkron di perangkat ini.','Enter your Cloud details to sync studio data to this device.')}</p>
+    <div class="setup-modal-head">
+      <div class="pin-modal-head" style="margin:0;flex:1;min-width:0">
+        <span class="pin-modal-ico" aria-hidden="true">${ic('sync',18)}</span>
+        <div style="min-width:0">
+          <h3>${L('Hubungkan Perangkat Baru','Connect New Device')}</h3>
+          <p class="mu">${L('Masukkan koneksi Cloud agar data studio langsung tersinkron di perangkat ini.','Enter your Cloud details to sync studio data to this device.')}</p>
+        </div>
       </div>
+      <button type="button" class="setup-close-btn" data-a="skipNewDeviceSetup" aria-label="${L('Tutup','Close')}" title="${L('Tutup (Mode Lokal)','Close (Local Mode)')}">&times;</button>
     </div>
     <div class="setup-modal-fields">
       <label>${L('URL Google Apps Script','Google Apps Script URL')}
         <input id="setupGasUrlInp" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+        <small class="setup-field-hint">${L('Wajib berakhiran /exec dari script.google.com','Must end with /exec from script.google.com')}</small>
+        <small id="setupUrlErr" class="setup-field-err" hidden></small>
       </label>
-      <label>${L('App Token (Opsional jika tidak disetel)','App Token (Optional if unset)')}
+      <label><span class="setup-lbl-row">${L('App Token','App Token')} <span class="setup-opt-badge">${L('Opsional','Optional')}</span></span>
         <div class="pin-wrap" style="width:100%"><input id="setupAppTokInp" name="sl_gas_tok" type="password" placeholder="${L('Tempel App Token','Paste App Token')}" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"><button type="button" class="pin-eye" data-a="toggleSetupTokVis" aria-label="${L('Lihat/Sembunyikan Token','Show/Hide Token')}">${ic('eye',15)}</button></div>
       </label>
       <label>${L('PIN Owner (4–6 digit)','Owner PIN (4–6 digits)')}
         <div class="pin-wrap" style="width:100%"><input id="setupOwnerPinInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="${L('Samakan dengan PC','Same as PC')}" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-a=connectNewDevice]')?.click();}"><button type="button" class="pin-eye" data-a="toggleSetupPinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button></div>
+        <small id="setupPinErr" class="setup-field-err" hidden></small>
       </label>
     </div>
     <div id="setupModalMsg" class="setup-modal-msg" hidden></div>
-    <div class="pin-modal-actions" style="flex-direction:column;gap:8px">
-      <button type="button" class="btn sm" style="width:100%;justify-content:center" data-a="connectNewDevice">${L('Hubungkan & Tarik Data','Connect & Pull Data')}</button>
-      <button type="button" class="btn sm ghost" style="width:100%;justify-content:center" data-a="skipNewDeviceSetup">${L('Pakai Mode Lokal Saja','Use Local Mode Only')}</button>
+    <div class="setup-modal-actions">
+      <button type="button" class="btn setup-btn-primary" data-a="connectNewDevice">${L('Hubungkan & Tarik Data','Connect & Pull Data')}</button>
+      <button type="button" class="btn ghost setup-btn-secondary" data-a="skipNewDeviceSetup">${L('Pakai Mode Lokal Saja','Use Local Mode Only')}</button>
     </div>
   </div>`;
   const _card = m.querySelector('.modal-card');

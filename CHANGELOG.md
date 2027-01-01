@@ -1,3 +1,16 @@
+## v6.3.6 — 2027-01-01 (Setup Modal Flagship: State Machine If/Else, UI/UX 320px–8K, Motion & Security)
+
+### Arsitektur State, UI/UX & Keamanan
+- **Pengkondisian Lengkap (`index.html`, `js/app-events.js`, `js/app-views-tools.js`)**: Guard online pada *auto-trigger* boot, *single active modal guard* (otomatis menutup `#confirmModal`/`#searchModal` sebelum `#pinModal`), tombol tutup `×`, `Escape` menyimpan `sl_setup_dismissed = '1'`, cleanup eksplisit `window.__slSetupVvhCleanup?.()`, pembedaan error spesifik (URL `/exec`, PIN `<4` digit, offline, `UNAUTHORIZED`, PIN salah, `AbortError` timeout 12 detik), dan hindari *double-fetch* bila `p.state` tersedia.
+- **UI/UX, Tema Adaptif, `320px–8K` & Motion (`css/app.css`, `js/app-views-tools.js`)**: Helper `/exec`, badge *Opsional/Optional*, slot error inline (`#setupUrlErr`, `#setupPinErr`), variabel warna penuh light/dark & 5 tema, `font-size: 16px` mobile (anti auto-zoom Safari iOS), skala kartu `320px–8K`, `@keyframes setupShake`, `:active` scale, `:focus-visible` ring, serta dukungan `prefers-reduced-motion`. Tetap mengunci `.modal[hidden] { display: none !important; }`.
+- Tidak ada perubahan skema `localStorage`, `IndexedDB`, maupun backend `Code.gs.txt` (`v6.2.6`).
+
+## v6.3.5 — 2027-01-01 (HOTFIX P0: Modal [hidden] Tertimpa Backdrop Overlay)
+
+### Perbaikan Darurat (P0)
+- **Fix `.modal[hidden]` (`css/app.css`)**: Pada `v6.3.3–v6.3.4`, aturan `.modal { display: flex !important; }` menimpa atribut HTML `[hidden]` sehingga `#confirmModal` dan `#searchModal` ikut dirender di atas `#pinModal` serta seluruh halaman (memicu layar gelap blur & tidak bisa diklik). Diperbaiki menjadi `.modal[hidden] { display: none !important; }` dan `.modal:not([hidden]) { display: flex !important; }`.
+- Tidak ada perubahan JS, skema `localStorage`, `IndexedDB`, maupun backend `Code.gs.txt` (`v6.2.6`).
+
 ## v6.3.4 — 2027-01-01 (Audit v5.1 P1–P2: Teardown VisualViewport, Sync 14 Rute & Cleanup CSS)
 
 ### Stabilitas, Sinkronisasi & Kebersihan Kode

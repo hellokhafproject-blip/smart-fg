@@ -23,6 +23,10 @@ document.addEventListener('keydown', e => {
       showConfirm(L('Perubahan Paket Belum Disimpan','Unsaved Package Changes'), L('Tutup jendela ini dan buang perubahan?','Close and discard unsaved changes?'), () => { ctx.CATPKG_DIRTY = false; stopPinLockTimer(); pm.hidden = true; });
       return;
     }
+    if (pm.querySelector('.setup-modal-card')) {
+      try { localStorage.setItem('sl_setup_dismissed', '1'); } catch (_) {}
+    }
+    if (typeof window.__slSetupVvhCleanup === 'function') window.__slSetupVvhCleanup();
     stopPinLockTimer();
     pm.classList.add('is-closing');
     setTimeout(() => {
@@ -508,6 +512,7 @@ document.addEventListener('click', e => {
   else if (a === 'openDeviceSetup') { if (typeof ctx.showDeviceSetupModal === 'function') ctx.showDeviceSetupModal(); }
   else if (a === 'skipNewDeviceSetup') {
     try { localStorage.setItem('sl_setup_dismissed', '1'); } catch (_) {}
+    if (typeof window.__slSetupVvhCleanup === 'function') window.__slSetupVvhCleanup();
     const pm = $('#pinModal');
     if (pm) {
       pm.classList.add('is-closing');
@@ -526,11 +531,31 @@ document.addEventListener('click', e => {
     const tok = ($('#setupAppTokInp')?.value || '').trim();
     const pin = ($('#setupOwnerPinInp')?.value || '').replace(/[^0-9]/g, '').slice(0, 6);
     const msgEl = $('#setupModalMsg');
-    const showErr = (txt) => { if (msgEl) { msgEl.textContent = txt; msgEl.hidden = false; } };
-    if (msgEl) { msgEl.hidden = true; msgEl.textContent = ''; }
+    const urlErr = $('#setupUrlErr'), pinErr = $('#setupPinErr');
+    const cardEl = document.querySelector('#pinModal .setup-modal-card');
+    const triggerShake = (el) => { if (!el) return; el.classList.remove('is-shake'); void el.offsetWidth; el.classList.add('is-shake'); };
+    const clearErrs = () => {
+      if (msgEl) { msgEl.hidden = true; msgEl.textContent = ''; }
+      if (urlErr) { urlErr.hidden = true; urlErr.textContent = ''; }
+      if (pinErr) { pinErr.hidden = true; pinErr.textContent = ''; }
+    };
+    const showErr = (txt) => { if (msgEl) { msgEl.textContent = txt; msgEl.hidden = false; } triggerShake(cardEl); };
+    clearErrs();
     const gasUrl = Validate.gasUrl(rawUrl);
-    if (!gasUrl) { showErr(L('URL Google Apps Script tidak valid (harus berakhiran /exec dari script.google.com).', 'Invalid Google Apps Script URL (must be a script.google.com /exec URL).')); return; }
-    if (pin && pin.length < 4) { showErr(L('PIN Owner minimal 4 digit angka.', 'Owner PIN must be at least 4 digits.')); return; }
+    if (!gasUrl) {
+      const m = L('URL harus dari script.google.com dan berakhiran /exec.', 'URL must be from script.google.com and end with /exec.');
+      if (urlErr) { urlErr.textContent = m; urlErr.hidden = false; } else showErr(m);
+      triggerShake($('#setupGasUrlInp'));
+      $('#setupGasUrlInp')?.focus();
+      return;
+    }
+    if (pin && pin.length < 4) {
+      const m = L('PIN Owner minimal 4 digit angka.', 'Owner PIN must be at least 4 digits.');
+      if (pinErr) { pinErr.textContent = m; pinErr.hidden = false; } else showErr(m);
+      triggerShake($('#setupOwnerPinInp'));
+      $('#setupOwnerPinInp')?.focus();
+      return;
+    }
     if (!navigator.onLine) { showErr(L('Perangkat sedang offline. Sambungkan internet untuk menarik data.', 'Device is offline. Connect to the internet to pull data.')); return; }
     setBtnBusy(btn, true, L('Menghubungkan...','Connecting...'));
     const _acSet = new AbortController(), _tmSet = setTimeout(() => _acSet.abort(), 12000);
@@ -552,17 +577,37 @@ document.addEventListener('click', e => {
         ctx.S.ownerPinHash = pin ? hashPin(pin) : '';
         ctx.S.roleMode = 'owner';
         try { localStorage.removeItem('sl_setup_dismissed'); sessionStorage.setItem('sl_owner_authed', '1'); } catch (_) {}
-        const pm = $('#pinModal'); if (pm) pm.hidden = true;
+        if (typeof window.__slSetupVvhCleanup === 'function') window.__slSetupVvhCleanup();
+        const pm = $('#pinModal');
+        if (pm) {
+          pm.classList.add('is-closing');
+          setTimeout(() => { pm.hidden = true; pm.classList.remove('is-closing', 'has-kbd'); }, 150);
+        }
         save('profile_update');
-        pushStack(L('Perangkat Terhubung','Device Connected'), L('Menarik data dari Google Sheets...','Pulling data from Google Sheets...'), 'ok');
+        pushStack(L('Perangkat Terhubung','Device Connected'), L('Data studio siap digunakan di perangkat ini.','Studio data is ready on this device.'), 'ok');
         window.__slActiveSessions = null; window.__slActiveSessionsAttempted = false;
-        CloudAdapter.pull(true);
+        if (p.state && typeof CloudAdapter?.applyServerState === 'function') {
+          try { CloudAdapter.applyServerState(p.state); } catch (_) { CloudAdapter.pull(true); }
+        } else {
+          CloudAdapter.pull(true);
+        }
         render();
       } else {
-        showErr((p && p.message) || L('Koneksi ditolak. Periksa URL, App Token, dan PIN Owner.', 'Connection rejected. Check URL, App Token, and Owner PIN.'));
+        const msgRaw = String((p && (p.message || p.error)) || '');
+        if (p && p.code === 'UNAUTHORIZED') {
+          showErr(L('App Token tidak cocok dengan Script Properties di Google Apps Script.', 'App Token does not match Script Properties in Google Apps Script.'));
+        } else if (/pin|owner/i.test(msgRaw)) {
+          showErr(L('PIN Owner salah atau tidak cocok dengan server.', 'Owner PIN is incorrect or does not match the server.'));
+        } else {
+          showErr(msgRaw || L('Koneksi ditolak. Periksa URL, App Token, dan PIN Owner.', 'Connection rejected. Check URL, App Token, and Owner PIN.'));
+        }
       }
-    }).catch(() => {
-      showErr(L('Gagal menghubungi server. Periksa URL dan koneksi internet.', 'Failed to contact server. Check the URL and internet connection.'));
+    }).catch(err => {
+      if (err && err.name === 'AbortError') {
+        showErr(L('Koneksi timeout (12 detik). Periksa jaringan lalu coba lagi.', 'Connection timed out (12s). Check your network and try again.'));
+      } else {
+        showErr(L('Gagal menghubungi server. Periksa URL dan koneksi internet.', 'Failed to contact server. Check the URL and internet connection.'));
+      }
     }).finally(() => {
       clearTimeout(_tmSet);
       setBtnBusy(btn, false);
