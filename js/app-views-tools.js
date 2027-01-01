@@ -805,7 +805,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.3.8 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.3.8 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.3.9 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.3.9 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -2461,15 +2461,15 @@ function showDeviceSetupModal() {
         <div class="pin-wrap setup-input-wrap has-two-btns"><input id="setupAppTokInp" name="sl_gas_tok" type="password" placeholder="${L('Tempel App Token','Paste App Token')}" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"><button type="button" class="setup-paste-btn is-inset" data-a="pasteSetupField" data-target="setupAppTokInp" aria-label="${L('Tempel Token','Paste Token')}" title="${L('Tempel dari Clipboard','Paste from Clipboard')}">${L('Tempel','Paste')}</button><button type="button" class="pin-eye" data-a="toggleSetupTokVis" aria-label="${L('Lihat/Sembunyikan Token','Show/Hide Token')}">${ic('eye',15)}</button></div>
       </label>
       <label><span class="setup-lbl-row">${L('PIN Owner (4–6 digit)','Owner PIN (4–6 digits)')}</span>
-        <div class="pin-wrap" style="width:100%"><input id="setupOwnerPinInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="${L('Samakan dengan PC','Same as PC')}" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-a=connectNewDevice]')?.click();}"><button type="button" class="pin-eye" data-a="toggleSetupPinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button></div>
-        <small class="setup-field-hint">${L('Wajib jika PIN Owner aktif di PC','Required if Owner PIN is enabled on PC')}</small>
+        <div class="pin-wrap" style="width:100%"><input id="setupOwnerPinInp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="${L('Samakan dengan perangkat utama','Match your primary device')}" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-a=connectNewDevice]')?.click();}"><button type="button" class="pin-eye" data-a="toggleSetupPinVis" aria-label="${L('Lihat/Sembunyikan PIN','Show/Hide PIN')}">${ic('eye',15)}</button></div>
+        <small class="setup-field-hint">${L('Wajib jika PIN Owner aktif','Required if Owner PIN is enabled')}</small>
         <small id="setupPinErr" class="setup-field-err" hidden></small>
       </label>
     </div>
     <details class="setup-help-acc">
       <summary>${ic('help',13)}<span>${L('Cara ambil URL & App Token?','Where to find URL & App Token?')}</span></summary>
       <ol class="setup-help-list">
-        <li>${L('Buka Smart FG di PC yang sudah terhubung Cloud.','Open Smart FG on your connected PC.')}</li>
+        <li>${L('Buka Smart FG di perangkat yang sudah terhubung Cloud. <small class="mu">(Atau salin langsung dari deployment Google Apps Script Anda.)</small>','Open Smart FG on a device already connected to Cloud. <small class="mu">(Or copy directly from your Google Apps Script deployment.)</small>')}</li>
         <li>${L('Masuk ke menu <b>Settings → Cloud Sync</b>.','Go to <b>Settings → Cloud Sync</b>.')}</li>
         <li>${L('Salin URL <code>/exec</code> (dan App Token bila aktif), lalu tempel di sini.','Copy the <code>/exec</code> URL (and App Token if enabled), then paste here.')}</li>
       </ol>
@@ -2479,7 +2479,7 @@ function showDeviceSetupModal() {
       <button type="button" class="btn setup-btn-primary" data-a="connectNewDevice">${L('Hubungkan & Tarik Data','Connect & Pull Data')}</button>
       <button type="button" class="btn ghost setup-btn-secondary" data-a="skipNewDeviceSetup">${L('Pakai Mode Lokal Saja','Use Local Mode Only')}</button>
     </div>
-    <p class="setup-trust-note">${ic('lock',12)}<span>${L('Tersimpan aman secara lokal di perangkat ini — tidak dibagikan ke pihak ketiga.','Stored securely on this device only — never shared with third parties.')}</span></p>
+    <p class="setup-trust-note">${ic('lock',12)}<span>${L('Tersimpan lokal di perangkat ini — aman & privat.','Stored locally on this device — safe & private.')}</span></p>
   </div>`;
   const _card = m.querySelector('.modal-card');
   if (typeof window.__slSetupVvhCleanup === 'function') window.__slSetupVvhCleanup();

@@ -21,6 +21,9 @@
 const ANALYSIS_MAX_DIM = 1280;
 const EAR_CLOSED_DEFAULT = 0.18;
 const EAR_CLOSED_ADAPTIVE = 0.135;
+const BLINK_SCORE_CLOSED = 0.58;
+const BLINK_SCORE_CLOSED_ADAPTIVE = 0.68;
+const BLINK_SCORE_OPEN_OVERRIDE = 0.28;
 const DECODE_TIMEOUT_MS = 15000;
 const ANALYSIS_VERSION = 3;
 
@@ -516,18 +519,98 @@ function computeBackgroundStats(rgba, width, height, subjectBox, noiseFloor = 0,
 }
 
 /**
- * Ranking wajah utama yang cerdas: menyeimbangkan ukuran relatif, kedekatan ke tengah,
- * arah frontal, dan ketajaman (dibatasi agar tamu di latar tidak mengalahkan subjek utama).
+ * Ranking wajah utama yang seimbang (P1): mengangkat bobot ketajaman & ekspresi/mata terbuka
+ * agar subjek utama yang tajam tidak kalah oleh wajah depan yang besar tetapi lembut.
  */
-function computeSmartFaceRankScore(box, sharpness, frontalConfidence) {
+function computeSmartFaceRankScore(box, sharpness, frontalConfidence, opts = {}) {
   const area = Math.max(0.0005, box.w * box.h);
   const cx = box.x + box.w * 0.5;
   const cy = box.y + box.h * 0.5;
   const distFromCenter = Math.hypot(cx - 0.5, cy - 0.44);
   const centerWeight = Math.max(0.45, 1.0 - distFromCenter * 0.85);
-  const sizeWeight = Math.pow(Math.min(0.25, area), 0.55) * 10;
-  const sharpWeight = Math.min(3500, Math.max(40, sharpness)) / 3500;
-  return Math.round((sizeWeight * 0.46 + centerWeight * 0.24 + frontalConfidence * 0.14 + sharpWeight * 0.16) * 10000) / 100;
+  const sizeWeight = Math.min(1, Math.pow(Math.min(0.22, area) / 0.22, 0.55));
+  const sharpNorm = Math.min(4000, Math.max(40, sharpness)) / 4000;
+  const sharpWeight = Math.sqrt(sharpNorm);
+  const eyeOpenScore = Number.isFinite(opts.eyeOpenScore)
+    ? Math.max(0, Math.min(1, opts.eyeOpenScore))
+    : (opts.eyesClosed ? 0.1 : 0.72);
+  const smileNorm = Number.isFinite(opts.smileScore)
+    ? Math.max(0, Math.min(1, opts.smileScore))
+    : 0.45;
+  const expressionWeight = eyeOpenScore * 0.70 + smileNorm * 0.30;
+  return Math.round((
+    sizeWeight * 0.30 +
+    sharpWeight * 0.30 +
+    centerWeight * 0.18 +
+    frontalConfidence * 0.10 +
+    expressionWeight * 0.12
+  ) * 10000) / 100;
+}
+
+/**
+ * Evaluasi keterbukaan mata berbasis fusi EAR + MediaPipe eyeBlinkLeft/Right blendshapes
+ * serta kalibrasi baseline EAR persentil ke-75 per burst (bila tersedia).
+ */
+function evaluateEyeClosure({ earLeft, earRight, blinkLeft, blinkRight, prayerOrSmile, isSmallFace, earBaselineP75 }) {
+  const earMin = Math.min(earLeft, earRight);
+  const earMax = Math.max(earLeft, earRight);
+  const earAvg = (earLeft + earRight) * 0.5;
+  const baseEarThreshold = prayerOrSmile ? EAR_CLOSED_ADAPTIVE : EAR_CLOSED_DEFAULT;
+  const hasBurstBaseline = Number.isFinite(earBaselineP75) && earBaselineP75 > 0.04;
+  const earThreshold = hasBurstBaseline
+    ? Math.max(0.11, Math.min(baseEarThreshold, earBaselineP75 * 0.72))
+    : baseEarThreshold;
+
+  const hasBlink = Number.isFinite(blinkLeft) || Number.isFinite(blinkRight);
+  const bL = Number.isFinite(blinkLeft) ? blinkLeft : (Number.isFinite(blinkRight) ? blinkRight : null);
+  const bR = Number.isFinite(blinkRight) ? blinkRight : (Number.isFinite(blinkLeft) ? blinkLeft : null);
+  const blinkAvg = hasBlink ? (bL + bR) * 0.5 : null;
+  const blinkMax = hasBlink ? Math.max(bL, bR) : null;
+  const blinkThreshold = prayerOrSmile ? BLINK_SCORE_CLOSED_ADAPTIVE : BLINK_SCORE_CLOSED;
+
+  let eyesClosed = false;
+  if (!isSmallFace) {
+    if (hasBlink) {
+      const bothBlinking = blinkAvg >= blinkThreshold;
+      const strongSingleBlinkWithLowEar = blinkMax >= Math.min(0.92, blinkThreshold + 0.14) && earMin < earThreshold;
+      const earDropConfirmedByBlink = earAvg < earThreshold * 0.92 && blinkAvg >= BLINK_SCORE_OPEN_OVERRIDE;
+      const bothEyesNarrowedByEar = earMin < earThreshold && earMax < earThreshold * 1.18 && blinkAvg >= BLINK_SCORE_OPEN_OVERRIDE;
+      eyesClosed = bothBlinking || strongSingleBlinkWithLowEar || earDropConfirmedByBlink || bothEyesNarrowedByEar;
+    } else {
+      eyesClosed = earAvg < earThreshold || (earMin < earThreshold && earMax < earThreshold * 1.15);
+    }
+  }
+
+  const earNorm = Math.max(0, Math.min(1, earAvg / Math.max(0.22, hasBurstBaseline ? earBaselineP75 : 0.28)));
+  const eyeOpenScore = isSmallFace
+    ? 0.70
+    : Math.round((hasBlink ? (earNorm * 0.45 + (1 - blinkAvg) * 0.55) : earNorm) * 1000) / 1000;
+
+  return {
+    eyesClosed,
+    eyeOpenScore,
+    earThreshold: Math.round(earThreshold * 1000) / 1000,
+    blinkScore: blinkAvg !== null ? Math.round(blinkAvg * 1000) / 1000 : null,
+    blinkLeft: bL !== null ? Math.round(bL * 1000) / 1000 : null,
+    blinkRight: bR !== null ? Math.round(bR * 1000) / 1000 : null
+  };
+}
+
+/**
+ * Ambang batas blur adaptif: menggabungkan pelonggaran bokeh/siluet dan kalibrasi
+ * relatif terhadap burstMaxSharpness (bila burstContext tersedia).
+ */
+function computeBurstAwareBlurThreshold(baseBlurThreshold, styleEval, burstContext) {
+  let effective = styleEval.bokehProtected
+    ? Math.round(baseBlurThreshold * 0.68)
+    : (styleEval.styleFlags.includes('silhouette') ? Math.round(baseBlurThreshold * 0.72) : baseBlurThreshold);
+  const burstMax = Number(burstContext?.burstMaxSharpness) || 0;
+  const burstSize = Number(burstContext?.burstSize) || 0;
+  if (burstSize >= 2 && burstMax > 0) {
+    const relFloor = Math.round(burstMax * 0.62);
+    effective = Math.max(Math.round(effective * 0.55), Math.min(effective, relFloor));
+  }
+  return effective;
 }
 
 
@@ -601,7 +684,7 @@ function computeEyeCenter(lm, box) {
   };
 }
 
-function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset = null, noiseFloor = 0, exifCtx = null) {
+function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropOffset = null, noiseFloor = 0, exifCtx = null, burstContext = null) {
   const list = [];
   if (!Array.isArray(landmarksList) || landmarksList.length === 0) return list;
 
@@ -628,16 +711,32 @@ function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropO
     const smileL = bs.find((c) => c.categoryName === 'mouthSmileLeft')?.score || 0;
     const smileR = bs.find((c) => c.categoryName === 'mouthSmileRight')?.score || 0;
     const smile = Math.round(((smileL + smileR) / 2) * 1000) / 1000;
+    const blinkLObj = bs.find((c) => c.categoryName === 'eyeBlinkLeft');
+    const blinkRObj = bs.find((c) => c.categoryName === 'eyeBlinkRight');
+    const blinkLeftRaw = blinkLObj ? blinkLObj.score : null;
+    const blinkRightRaw = blinkRObj ? blinkRObj.score : null;
 
     const eyeCenter = computeEyeCenter(lm, box);
     const facePxHeight = Math.round(box.h * h);
     const isSmallFace = facePxHeight < 65;
 
     const prayerOrSmile = isHeadDownOrPrayerPose(lm) || smile >= 0.45;
-    const earThreshold = prayerOrSmile ? EAR_CLOSED_ADAPTIVE : EAR_CLOSED_DEFAULT;
-    const faceEyesClosed = isSmallFace ? false : Math.min(eL, eR) < earThreshold;
+    const eyeEval = evaluateEyeClosure({
+      earLeft: eL,
+      earRight: eR,
+      blinkLeft: blinkLeftRaw,
+      blinkRight: blinkRightRaw,
+      prayerOrSmile,
+      isSmallFace,
+      earBaselineP75: burstContext?.earBaselineP75
+    });
+    const faceEyesClosed = eyeEval.eyesClosed;
     const eyeUncertain = isSmallFace;
-    const rankScore = computeSmartFaceRankScore(box, sharpness, yaw.frontalConfidence);
+    const rankScore = computeSmartFaceRankScore(box, sharpness, yaw.frontalConfidence, {
+      eyeOpenScore: eyeEval.eyeOpenScore,
+      eyesClosed: faceEyesClosed,
+      smileScore: smile
+    });
 
     list.push({
       x: box.x,
@@ -655,6 +754,10 @@ function extractMediaPipeFaces(landmarksList, blendshapesList, rgba, w, h, cropO
       motionDir: sharpMeta.motionDir,
       frontalConfidence: yaw.frontalConfidence,
       eyesClosed: faceEyesClosed,
+      eyeOpenScore: eyeEval.eyeOpenScore,
+      eyeBlinkLeft: eyeEval.blinkLeft,
+      eyeBlinkRight: eyeEval.blinkRight,
+      eyeBlinkScore: eyeEval.blinkScore,
       earLeft: Math.round(eL * 1000) / 1000,
       earRight: Math.round(eR * 1000) / 1000,
       brightness: skinStats.brightness,
@@ -1190,7 +1293,7 @@ async function decodeOrientedBitmap(blob) {
 }
 
 async function analyzePhotoBuffer(msg) {
-  const { photoId, buffer, mimeType, exifMeta, isDuplicate } = msg;
+  const { photoId, buffer, mimeType, exifMeta, isDuplicate, burstContext } = msg;
   const blob = new Blob([buffer], { type: mimeType || 'image/jpeg' });
   const bitmap = await decodeOrientedBitmap(blob);
 
@@ -1236,7 +1339,8 @@ async function analyzePhotoBuffer(msg) {
         h,
         null,
         noiseFloor,
-        exifCtx
+        exifCtx,
+        burstContext
       );
 
       // Pass 2: Jika masih 0 wajah (atau foto landscape berpotensi grup jauh), pindai pita atas-tengah
@@ -1364,6 +1468,10 @@ async function analyzePhotoBuffer(msg) {
 
     let earLeft = null;
     let earRight = null;
+    let eyeBlinkLeft = null;
+    let eyeBlinkRight = null;
+    let eyeBlinkScore = null;
+    let eyeOpenScore = null;
     let smileScore = null;
     let faceBox = null;
     let faceBoxes = [];
@@ -1397,6 +1505,10 @@ async function analyzePhotoBuffer(msg) {
           sharpness: fc.sharpness,
           frontalConfidence: fc.frontalConfidence,
           eyesClosed: fc.eyesClosed,
+          eyeOpenScore: fc.eyeOpenScore ?? null,
+          eyeBlinkLeft: fc.eyeBlinkLeft ?? null,
+          eyeBlinkRight: fc.eyeBlinkRight ?? null,
+          eyeBlinkScore: fc.eyeBlinkScore ?? null,
           earLeft: fc.earLeft,
           earRight: fc.earRight,
           rankScore: fc.rankScore
@@ -1445,6 +1557,10 @@ async function analyzePhotoBuffer(msg) {
       faceClipRatio = primaryFaceBox.clipRatio;
       earLeft = primaryFaceBox.earLeft;
       earRight = primaryFaceBox.earRight;
+      eyeBlinkLeft = primaryFaceBox.eyeBlinkLeft ?? null;
+      eyeBlinkRight = primaryFaceBox.eyeBlinkRight ?? null;
+      eyeBlinkScore = primaryFaceBox.eyeBlinkScore ?? null;
+      eyeOpenScore = primaryFaceBox.eyeOpenScore ?? null;
       isCandid = primaryFaceBox.isCandid;
       smileScore = primaryFaceBox.smileScore;
     } else {
@@ -1497,10 +1613,8 @@ async function analyzePhotoBuffer(msg) {
     });
 
     const baseBlurThreshold = sceneType === 'group' ? 1170 : (sceneType === 'object' ? 1200 : 1500);
-    // Longgarkan ambang batas secara terkendali untuk shallow DOF / bokeh atau siluet yang memang kontras tepi
-    const effectiveBlurThreshold = styleEval.bokehProtected
-      ? Math.round(baseBlurThreshold * 0.68)
-      : (styleEval.styleFlags.includes('silhouette') ? Math.round(baseBlurThreshold * 0.72) : baseBlurThreshold);
+    // Longgarkan ambang batas secara terkendali untuk shallow DOF / bokeh, siluet, atau kalibrasi relatif burst
+    const effectiveBlurThreshold = computeBurstAwareBlurThreshold(baseBlurThreshold, styleEval, burstContext);
     const rawIsBlurry = blurScore < effectiveBlurThreshold;
     const isBlurry = rawIsBlurry && !styleEval.intentionalMotion;
 
@@ -1543,6 +1657,10 @@ async function analyzePhotoBuffer(msg) {
       focusHotspots,
       earLeft,
       earRight,
+      eyeBlinkLeft,
+      eyeBlinkRight,
+      eyeBlinkScore,
+      eyeOpenScore,
       smileScore,
       blurScore,
       brightness: faceBrightness,

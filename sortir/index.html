@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com blob: data:; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co blob: data:; object-src 'none'; base-uri 'self';">
 <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sortir Foto · Smart FG</title>
@@ -1352,7 +1352,7 @@ kbd { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); border: 
 .badge-engine.eng-br { box-shadow: inset 0 0 0 1px rgba(244,114,182,0.45); }
 
 
-/* v6.3.8 Motion, Accessibility & GPU Polish (Sortir Foto) */
+/* v6.3.9 Motion, Accessibility & GPU Polish (Sortir Foto) */
 button, .btn, .pill, .chip, .card, select, input { touch-action: manipulation; }
 .modal-body, .grid-scroll, .list-scroll { overscroll-behavior: contain; }
 button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
@@ -1409,7 +1409,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
       filter: brightness(1.18);
     }
   
-/* === v6.3.8 Sliding Active Pill for Filter Tabs & Tablet Ergonomics === */
+/* === v6.3.9 Sliding Active Pill for Filter Tabs & Tablet Ergonomics === */
 .filter-tabs {
   position: relative;
   isolation: isolate;
@@ -1757,6 +1757,10 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           <button type="button" class="btn btn-sm" id="btnCacheAiModel" title="Unduh & simpan model wajah MediaPipe (468 titik) ke CacheStorage untuk pemakaian 100% offline">
             <i data-lucide="download-cloud" width="13" height="13"></i>
             <span id="lblCacheAiModel">Siapkan AI Offline</span>
+          </button>
+          <button type="button" class="btn btn-sm" id="btnClipGroup" aria-pressed="false" title="Toggle opsional AI Smart Grouping (CLIP lokal ~88 MB, 100% gratis tanpa API key, otomatis fallback ke dHash saat offline)">
+            <i data-lucide="sparkles" width="13" height="13"></i>
+            <span id="lblClipGroup">AI Grouping: Off</span>
           </button>
         </div>
       </div>
@@ -2330,7 +2334,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
           setSpan('btnClockSyncClose', 'Batal', 'Cancel');
           setSpan('btnClockSyncApply', 'Terapkan & Urutkan Ulang', 'Apply & Re-Sort');
 
-          // Header, toolbar, relink & empty state completeness (v6.3.8)
+          // Header, toolbar, relink & empty state completeness (v6.3.9)
           // btnCompare handled with kbd span below
           setTxt('#btnExportLabel', "Simpan ke Folder 'Foto_Terpilih'", "Save to Folder 'Selected_Photos'");
           setAttr('#filterTabs', 'aria-label', 'Filter Hasil Sortir', 'Culling Result Filter');
@@ -2495,7 +2499,7 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, input:focus-visible, 
     })();
   </script>
   <script src="../js/device-profiler.js"></script>
-  <script src="../studio/js/studio-db.js?v=6.3.8"></script>
-  <script type="module" src="./js/studio-ui.js?v=6.3.8"></script>
+  <script src="../studio/js/studio-db.js?v=6.3.9"></script>
+  <script type="module" src="./js/studio-ui.js?v=6.3.9"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'smartlog-offline-v6.3.8';
+const OFFLINE_CACHE = 'smartlog-offline-v6.3.9';
 const AI_MODEL_CACHE = 'smartlog-ai-models-v1';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL_URL = './index.html';
@@ -37,6 +37,7 @@ const CORE_ASSETS = [
   './sortir/js/lru-cache.js',
   './sortir/js/raw-extractor.js',
   './sortir/js/studio-ui.js',
+  './sortir/js/clip-grouping.js',
   './sortir/js/worker-pool.js',
   './studio/js/bg-remover.js',
   './studio/js/layout-engine.js',

@@ -69,6 +69,7 @@ import {
   deleteSession
 } from './db-session.js';
 import { CullingWorkerPool, clusterBurstPhotos } from './worker-pool.js';
+import { isClipGroupingEnabled, setClipGroupingEnabled, getClipStatus, groupPhotosWithClip } from './clip-grouping.js';
 
 if (typeof window !== 'undefined' && window.__SL_ACCESS_DENIED) {
   throw new Error('SL_ACCESS_DENIED');
@@ -168,6 +169,8 @@ const els = {
   btnToggleSens: $('#btnToggleSens'),
   btnCacheAiModel: $('#btnCacheAiModel'),
   lblCacheAiModel: $('#lblCacheAiModel'),
+  btnClipGroup: $('#btnClipGroup'),
+  lblClipGroup: $('#lblClipGroup'),
   sensitivityPanel: $('#sensitivityPanel'),
   rngMinSharp: $('#rngMinSharp'),
   rngMinBright: $('#rngMinBright'),
@@ -3700,7 +3703,7 @@ if (els.loupeStage) {
 // ============================================================================
 // Unduh & Simpan Model AI MediaPipe Permanen ke CacheStorage (Offline 100%)
 // ============================================================================
-const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v6.3.8';
+const AI_OFFLINE_CACHE_NAME = 'smartlog-offline-v6.3.9';
 const AI_MODEL_PERSIST_CACHE = 'smartlog-ai-models-v1';
 const AI_OFFLINE_ASSETS = [
   { url: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs', required: true },
@@ -3819,6 +3822,82 @@ async function cacheAiModelsForOffline() {
 if (els.btnCacheAiModel) {
   els.btnCacheAiModel.addEventListener('click', cacheAiModelsForOffline);
   checkAiOfflineCacheStatus();
+}
+
+function syncClipGroupBtn() {
+  if (!els.btnClipGroup) return;
+  const st = getClipStatus();
+  els.btnClipGroup.setAttribute('aria-pressed', st.enabled ? 'true' : 'false');
+  els.btnClipGroup.classList.toggle('is-ready', st.enabled && st.loaded);
+  els.btnClipGroup.classList.toggle('is-busy', st.loading);
+  if (els.lblClipGroup) {
+    if (st.loading) {
+      els.lblClipGroup.textContent = L('Memuat CLIP...', 'Loading CLIP...');
+    } else if (st.enabled) {
+      els.lblClipGroup.textContent = st.loaded
+        ? L('AI Grouping: ON', 'AI Grouping: ON')
+        : L('AI Grouping: Siap', 'AI Grouping: On');
+    } else {
+      els.lblClipGroup.textContent = L('AI Grouping: Off', 'AI Grouping: Off');
+    }
+  }
+}
+
+async function toggleClipGrouping() {
+  if (!els.btnClipGroup) return;
+  const nextEnabled = !isClipGroupingEnabled();
+  setClipGroupingEnabled(nextEnabled);
+  syncClipGroupBtn();
+
+  if (!nextEnabled) {
+    if (Array.isArray(state.results) && state.results.length > 0) {
+      state.results = clusterBurstPhotos(state.results);
+      if (typeof render === 'function') render();
+    }
+    showToast(L('AI Grouping (CLIP) dimatikan — kembali ke pengelompokan cepat dHash.', 'AI Grouping (CLIP) turned off — switched back to fast dHash grouping.'));
+    return;
+  }
+
+  if (!Array.isArray(state.results) || state.results.length < 2) {
+    showToast(L('AI Grouping (CLIP) aktif. Model (~88 MB, 100% gratis lokal) akan dimuat otomatis saat foto dikelompokkan.', 'AI Grouping (CLIP) enabled. Model (~88 MB, 100% free local) will load automatically when photos are grouped.'));
+    return;
+  }
+
+  els.btnClipGroup.disabled = true;
+  els.btnClipGroup.classList.add('is-busy');
+  try {
+    const out = await groupPhotosWithClip(state.results, {
+      fallbackClusterFn: clusterBurstPhotos,
+      onProgress: (info) => {
+        if (!els.lblClipGroup) return;
+        if (info?.status === 'embedding' && info.total) {
+          els.lblClipGroup.textContent = `CLIP ${info.current}/${info.total}`;
+        } else if (Number.isFinite(info?.progress)) {
+          els.lblClipGroup.textContent = `CLIP ${info.progress}%`;
+        }
+      }
+    });
+    if (Array.isArray(out?.photos)) {
+      state.results = out.photos;
+      if (typeof render === 'function') render();
+    }
+    if (out?.mode === 'clip') {
+      showToast(L(`Pengelompokan semantik CLIP selesai (${out.groupedClusters} grup).`, `CLIP semantic grouping finished (${out.groupedClusters} groups).`));
+    } else {
+      showToast(L('CLIP tidak tersedia/offline — otomatis menggunakan fallback dHash.', 'CLIP unavailable/offline — automatically fell back to dHash.'));
+    }
+  } catch (_) {
+    showToast(L('Gagal menjalankan CLIP — otomatis fallback ke dHash.', 'Failed to run CLIP — automatically fell back to dHash.'));
+  } finally {
+    els.btnClipGroup.disabled = false;
+    els.btnClipGroup.classList.remove('is-busy');
+    syncClipGroupBtn();
+  }
+}
+
+if (els.btnClipGroup) {
+  els.btnClipGroup.addEventListener('click', toggleClipGrouping);
+  syncClipGroupBtn();
 }
 
 // Boot

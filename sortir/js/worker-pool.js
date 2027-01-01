@@ -601,25 +601,37 @@ export function clusterBurstPhotos(results, options = {}) {
       }
     }
 
-    // Per-Burst Personal Eye Baseline (EAR relatif): cegah mata sipit alami salah divonis merem
+    // Per-Burst Personal Eye Baseline (EAR P75 + Blendshape Blink Guard): cegah mata sipit alami salah divonis merem
     if (group.length >= 2) {
       const earVals = [];
       for (const it of group) {
         if (it.earLeft != null && Number(it.facesDetected || 0) > 0 && Number(it.facesDetected || 0) <= 2) {
-          const minE = Math.min(Number(it.earLeft), Number(it.earRight ?? it.earLeft));
-          if (Number.isFinite(minE) && minE > 0.04) earVals.push(minE);
+          const eL = Number(it.earLeft);
+          const eR = Number(it.earRight ?? it.earLeft);
+          const earAvg = (eL + eR) * 0.5;
+          if (Number.isFinite(earAvg) && earAvg > 0.04) earVals.push(earAvg);
         }
       }
       if (earVals.length >= 2) {
         earVals.sort((a, b) => a - b);
         const earMedian = earVals[Math.floor(earVals.length * 0.5)];
+        const earP75 = earVals[Math.min(earVals.length - 1, Math.floor((earVals.length - 1) * 0.75))];
         for (const it of group) {
           if (it.earLeft == null) continue;
-          const minE = Math.min(Number(it.earLeft), Number(it.earRight ?? it.earLeft));
+          const eL = Number(it.earLeft);
+          const eR = Number(it.earRight ?? it.earLeft);
+          const earAvg = (eL + eR) * 0.5;
+          const blinkScore = Number.isFinite(it.eyeBlinkScore) ? it.eyeBlinkScore : null;
           it.burstEarMedian = Math.round(earMedian * 1000) / 1000;
-          it.relativeEar = earMedian > 0 ? Math.round((minE / earMedian) * 1000) / 1000 : 1;
-          // Jika baseline mata subjek memang sipit alami (< 0.19) dan frame ini >= 78% dari mediannya -> bukan kedip
-          if (it.eyesClosed && earMedian < 0.19 && minE >= earMedian * 0.78) {
+          it.burstEarP75 = Math.round(earP75 * 1000) / 1000;
+          it.relativeEar = earP75 > 0 ? Math.round((earAvg / earP75) * 1000) / 1000 : 1;
+          // Jika baseline mata subjek memang sipit alami (< 0.21 pada P75), frame >= 76% dari P75, dan blendshape blink tidak tinggi -> bukan kedip
+          if (
+            it.eyesClosed &&
+            earP75 < 0.21 &&
+            earAvg >= earP75 * 0.76 &&
+            (blinkScore === null || blinkScore < 0.45)
+          ) {
             it.eyesClosed = false;
             it.eyeNaturalNarrow = true;
             if (it.aiCategory === 'eyes_closed') {
@@ -654,14 +666,21 @@ export function clusterBurstPhotos(results, options = {}) {
     }
 
     if (group.length > 1 && bestItem) {
+      const canRescueSoftBurstBest =
+        bestItem.aiCategory === 'blurry' &&
+        (Number(bestItem.blurScore) || 0) >= 450 &&
+        (Number(bestItem.blurAnisotropy) || 0) < 0.45 &&
+        !bestItem.eyesClosed &&
+        !bestItem.exposureIssue;
       const hasHardDefect =
         bestItem.isCorrupt ||
         bestItem.isDuplicate ||
         bestItem.aiCategory === 'eyes_closed' ||
-        bestItem.aiCategory === 'blurry' ||
+        (bestItem.aiCategory === 'blurry' && !canRescueSoftBurstBest) ||
         bestItem.aiCategory === 'exposure';
 
       if (!hasHardDefect) {
+        if (canRescueSoftBurstBest) bestItem.burstBestRescued = true;
         bestItem.isBestShot = true;
         bestItem.aiCategory = 'best';
       }
