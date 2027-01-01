@@ -521,7 +521,7 @@ const hp = k => `<button type="button" class="hp" data-a="tip" data-v="${k}" ari
 
 const defaultState = () => window.SmartLogDefaults.defaultState();
 let S = defaultState();
-let V = 'home', LAST_V = '', CALC_TAB = 'mandiri', CALC_TIER_IDX = 2, SET_TAB = 'profile', SET_MOB_OPEN = false, MASTER_TAB = 'layanan', ACTIVE_CLIENT_ID = '', ACTIVE_PID = '', ACTIVE_KEY = '', SESSION_EXPIRED = false, SESSION_EXPIRED_REASON = '', SESSION_EXPIRED_CLIENT = '', CC_BOOK_ID = 'global', SOP_FILTER = 'all', CL_REV_OPEN = false, CL_BK_IDX = 0, CL_CAR_CAT = 'ALL', CL_CAR_IDX = 0, CAT_FILTER = 'ALL', CAT_SORT = 'default', CAT_Q = '', EDIT_BOOKING_ID = null, EDIT_TASK_ID = null, TASK_FILTER = 'all', TASK_Q = '', CATAT_DIRTY = false, CATPKG_DIRTY = false, SUB_ANIM = false, MASTER_Q = '', MASTER_VIEW = 'compact', MASTER_OPEN = {};
+let V = 'home', LAST_V = '', CALC_TAB = 'mandiri', CALC_TIER_IDX = 2, SET_TAB = 'profile', SET_MOB_OPEN = false, MASTER_TAB = 'layanan', ACTIVE_CLIENT_ID = '', ACTIVE_PID = '', ACTIVE_KEY = '', SESSION_EXPIRED = false, SESSION_EXPIRED_REASON = '', SESSION_EXPIRED_CLIENT = '', CC_BOOK_ID = 'global', PORTAL_TAB = 'controls', SOP_FILTER = 'all', CL_REV_OPEN = false, CL_BK_IDX = 0, CL_CAR_CAT = 'ALL', CL_CAR_IDX = 0, CAT_FILTER = 'ALL', CAT_SORT = 'default', CAT_Q = '', EDIT_BOOKING_ID = null, EDIT_TASK_ID = null, TASK_FILTER = 'all', TASK_Q = '', CATAT_DIRTY = false, CATPKG_DIRTY = false, SUB_ANIM = false, MASTER_Q = '', MASTER_VIEW = 'compact', MASTER_OPEN = {};
 const STD_CATS = window.SmartLogDefaults.STD_CATS;
 function normCat(raw) {
   const s = String(raw || '').trim();
@@ -1486,6 +1486,7 @@ viewsToolsApi = window.SmartLogAppViewsTools.init({
   get EDIT_BOOKING_ID() { return EDIT_BOOKING_ID; },
   get EDIT_TASK_ID() { return EDIT_TASK_ID; },
   get CC_BOOK_ID() { return CC_BOOK_ID; },
+  get PORTAL_TAB() { return PORTAL_TAB; },
   get SUM_PERIOD() { return SUM_PERIOD; },
   get SUM_METRIC() { return SUM_METRIC; },
   get SUM_START() { return SUM_START; },
@@ -1635,6 +1636,7 @@ eventsApi = window.SmartLogAppEvents.init({
   get CAT_Q() { return CAT_Q; }, set CAT_Q(v) { CAT_Q = v; },
   get CAT_SORT() { return CAT_SORT; }, set CAT_SORT(v) { CAT_SORT = v; },
   get CC_BOOK_ID() { return CC_BOOK_ID; }, set CC_BOOK_ID(v) { CC_BOOK_ID = v; },
+  get PORTAL_TAB() { return PORTAL_TAB; }, set PORTAL_TAB(v) { PORTAL_TAB = v; },
   get CL_BK_IDX() { return CL_BK_IDX; }, set CL_BK_IDX(v) { CL_BK_IDX = v; },
   get CL_CAR_CAT() { return CL_CAR_CAT; }, set CL_CAR_CAT(v) { CL_CAR_CAT = v; },
   get CL_CAR_IDX() { return CL_CAR_IDX; }, set CL_CAR_IDX(v) { CL_CAR_IDX = v; },

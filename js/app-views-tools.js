@@ -1310,10 +1310,11 @@ function renderClientPortal() {
   const PORTAL_TAB = ['controls', 'sop', 'gallery'].includes(ctx.PORTAL_TAB) ? ctx.PORTAL_TAB : 'controls';
   if (isGuest()) return `<div class="card"><div class="pv wn">${t('maskedNotice')}</div></div>`;
   const _pfCount = (S.portfolio || []).length;
-  const _tabBar = `<div class="pills" role="tablist" aria-label="${L('Sub-tab Portal Klien','Client Portal Tabs')}" style="margin-bottom:14px">
-    <button type="button" role="tab" aria-selected="${PORTAL_TAB==='controls'?'true':'false'}" class="${PORTAL_TAB==='controls'?'on':''}" data-a="portalTab" data-v="controls">${L('Pengaturan Portal','Portal Settings')}</button>
-    <button type="button" role="tab" aria-selected="${PORTAL_TAB==='sop'?'true':'false'}" class="${PORTAL_TAB==='sop'?'on':''}" data-a="portalTab" data-v="sop">${L('Antrean SOP','SOP Queue')}</button>
-    <button type="button" role="tab" aria-selected="${PORTAL_TAB==='gallery'?'true':'false'}" class="${PORTAL_TAB==='gallery'?'on':''}" data-a="portalTab" data-v="gallery">${L('Galeri Portofolio','Portfolio Gallery')} (${_pfCount})</button>
+  const _guideBox = `<div class="guide-box"><b>${L('Portal Client & Galeri Karya:','Client Portal & Gallery:')}</b> ${L('Kelola tahapan progres, kunci unduhan Google Drive per klien, antrean SOP studio, dan kurasi foto portofolio pada Carousel Mode Client.','Manage per-client milestones, Google Drive download locks, studio SOP queue, and portfolio photos for the Client Portal carousel.')}</div>`;
+  const _tabBar = `<div class="pills" role="tablist" aria-label="${L('Sub-tab Portal Klien','Client Portal Tabs')}" style="margin:0">
+    <button type="button" role="tab" aria-selected="${PORTAL_TAB==='controls'?'true':'false'}" class="pill ${PORTAL_TAB==='controls'?'on':''}" data-a="portalTab" data-v="controls">${L('Pengaturan Portal','Portal Settings')}</button>
+    <button type="button" role="tab" aria-selected="${PORTAL_TAB==='sop'?'true':'false'}" class="pill ${PORTAL_TAB==='sop'?'on':''}" data-a="portalTab" data-v="sop">${L('Antrean SOP','SOP Queue')}</button>
+    <button type="button" role="tab" aria-selected="${PORTAL_TAB==='gallery'?'true':'false'}" class="pill ${PORTAL_TAB==='gallery'?'on':''}" data-a="portalTab" data-v="gallery">${L('Galeri Portofolio','Portfolio Gallery')} (${_pfCount})</button>
   </div>`;
   let panel = '';
   if (PORTAL_TAB === 'controls') {
@@ -1422,7 +1423,7 @@ function renderClientPortal() {
         </div>
       </div>`;
   }
-  return `<div class="portal-shell">${_tabBar}${panel}</div>`;
+  return `<div class="portal-shell">${_guideBox}${_tabBar}${panel}</div>`;
 }
 
 function renderSettings() {
@@ -2493,26 +2494,34 @@ function showDeviceSetupModal() {
   </div>`;
   const _card = m.querySelector('.modal-card');
   if (typeof window.__slSetupVvhCleanup === 'function') window.__slSetupVvhCleanup();
-  const _syncVvh = () => {
+  let _vvhRaf = 0;
+  const _applyVvh = () => {
+    _vvhRaf = 0;
     if (m.hidden) {
       if (typeof window.__slSetupVvhCleanup === 'function') window.__slSetupVvhCleanup();
       return;
     }
-    const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 0;
+    const vv = window.visualViewport;
+    const h = (vv && vv.height) || window.innerHeight || 0;
+    const kbd = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0))) : 0;
     if (h > 120) document.documentElement.style.setProperty('--sl-vvh', Math.round(h) + 'px');
+    document.documentElement.style.setProperty('--sl-kbd-inset', (kbd > 80 ? kbd : 0) + 'px');
+    if (m.scrollTop) m.scrollTop = 0;
+  };
+  const _syncVvh = () => {
+    if (_vvhRaf) return;
+    _vvhRaf = requestAnimationFrame(_applyVvh);
   };
   window.__slSetupVvhCleanup = () => {
+    if (_vvhRaf) { cancelAnimationFrame(_vvhRaf); _vvhRaf = 0; }
     document.documentElement.style.removeProperty('--sl-vvh');
-    if (window.visualViewport) {
-      window.visualViewport.removeEventListener('resize', _syncVvh);
-      window.visualViewport.removeEventListener('scroll', _syncVvh);
-    }
+    document.documentElement.style.removeProperty('--sl-kbd-inset');
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', _syncVvh);
     window.__slSetupVvhCleanup = null;
   };
-  _syncVvh();
+  _applyVvh();
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', _syncVvh);
-    window.visualViewport.addEventListener('scroll', _syncVvh);
   }
   const _inputs = m.querySelectorAll('input');
   _inputs.forEach(inp => {
@@ -2520,10 +2529,14 @@ function showDeviceSetupModal() {
       m.classList.add('has-kbd');
       _syncVvh();
       setTimeout(() => {
-        if (!_card) return;
-        const targetTop = Math.max(0, inp.offsetTop - 92);
-        try { _card.scrollTo({ top: targetTop, behavior: 'smooth' }); } catch (_) { _card.scrollTop = targetTop; }
-      }, 160);
+        if (!_card || m.hidden) return;
+        const cr = _card.getBoundingClientRect();
+        const ir = inp.getBoundingClientRect();
+        if (ir.top < cr.top + 16 || ir.bottom > cr.bottom - 16) {
+          const delta = ir.top - cr.top - 56;
+          try { _card.scrollBy({ top: delta, behavior: 'smooth' }); } catch (_) { _card.scrollTop += delta; }
+        }
+      }, 220);
     });
     inp.addEventListener('blur', () => {
       setTimeout(() => {
