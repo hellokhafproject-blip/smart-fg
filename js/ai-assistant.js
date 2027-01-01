@@ -1,13 +1,13 @@
 /**
  * js/ai-assistant.js
- * Smart Assistant Engine v6.3.2 — Fuzzy Typo Normalizer, Multi-Intent Parser,
- * Full-Spectrum Knowledge Graph (v6.3.2 + Photography Business),
+ * Smart Assistant Engine v6.3.4 — Fuzzy Typo Normalizer, Multi-Intent Parser,
+ * Full-Spectrum Knowledge Graph (v6.3.4 + Photography Business),
  * Autonomous Diagnostic Engine & Strict RBAC Firewall (Owner vs Client).
  */
 (function (global) {
   'use strict';
 
-  const DEFAULT_APP_VER = '6.3.2';
+  const DEFAULT_APP_VER = '6.3.4';
 
   // ==================== 1. FUZZY TYPO NORMALIZER ====================
   const ABBR_MAP = {
@@ -165,13 +165,13 @@
     };
   }
 
-  // ==================== 2. FULL-SPECTRUM KNOWLEDGE GRAPH (v6.3.2) ====================
+  // ==================== 2. FULL-SPECTRUM KNOWLEDGE GRAPH (v6.3.4) ====================
   const KNOWLEDGE_GRAPH = {
-    version: 'v6.3.2',
+    version: 'v6.3.4',
     coreSpa: {
-      title: 'Core SPA (13 Rute & RBAC)',
+      title: 'Core SPA (14 Rute & RBAC)',
       points: [
-        '13 rute terintegrasi: Dashboard, Activity Log, Kalkulator 5-Tier, Master Data (Paket/Alat/Freelance/Klien), Jadwal & Booking, Tugas, SOP & Antrean, Client Portal, Invoice, Analytics/Summary, Smart Assistant, Diagnostics, dan Settings.',
+        '14 rute terintegrasi (termasuk rute mandiri portal): Dashboard, Activity Log, Kalkulator 5-Tier, Master Data (Paket/Alat/Freelance/Klien), Jadwal & Booking, Tugas, SOP & Antrean, Client Portal, Invoice, Analytics/Summary, Smart Assistant, Diagnostics, dan Settings.',
         'RBAC 2-Role ketat: **Owner** (penuh, dilindungi PIN) dan **Client** (hanya melihat katalog publik & status SOP miliknya sendiri — nol akses ke HPP, profit, modal, atau klien lain).',
         'Privacy Mode untuk menyamarkan nominal finansial saat layar dilihat klien, plus integrasi link Bio/portofolio.'
       ]
@@ -209,7 +209,7 @@
       ]
     },
     studioLayout: {
-      title: 'Studio Layout (`v6.3.2`) — Carousel & Magazine',
+      title: 'Studio Layout (`v6.3.4`) — Carousel & Magazine',
       points: [
         '**130 Template** adaptif (*Gutter-Safe* & *Panoramic* dengan penanda `isPanoramic: true` — termasuk 11 spread lintas lipatan yang sudah ditandai penuh).',
         '**50 Series Presets 10-Slide** untuk merangkai satu cerita utuh dalam 1 klik tanpa merusak rasio foto.',
@@ -236,7 +236,7 @@
       ]
     },
     studioExport: {
-      title: 'Pipeline Ekspor (`v6.3.2`) — WA Proofing, Print & PSD',
+      title: 'Pipeline Ekspor (`v6.3.4`) — WA Proofing, Print & PSD',
       points: [
         '**Proofing Watermark PDF**: ekspor pratinjau ber-watermark aman untuk dikirim ke **WhatsApp klien** sebelum pelunasan.',
         '**Panorama Split**: memotong kanvas *carousel* panjang menjadi slide-slide mulus siap unggah Instagram.',
@@ -272,7 +272,7 @@
     { id: 'studio_export',    ownerOnly: false, keys: ['ekspor', 'pdf', 'psd', 'zip', 'dpi', 'split', 'proofing', 'watermark', 'panorama', 'cetak'] },
     { id: 'photo_business',   ownerOnly: true,  keys: ['bisnis', 'fotografi', 'burnout', 'workflow', 'portofolio', 'branding', 'alur', 'susah'] },
     { id: 'client_packages',  ownerOnly: false, keys: ['paket', 'pricelist', 'katalog', 'layanan', 'harga'] },
-    { id: 'app_overview',     ownerOnly: false, keys: ['fitur', 'menu', 'rute', 'arsitektur', 'versi', 'bantuan', 'panduan', '6.3.2'] }
+    { id: 'app_overview',     ownerOnly: false, keys: ['fitur', 'menu', 'rute', 'arsitektur', 'versi', 'bantuan', 'panduan', '6.3.4'] }
   ];
 
   function detectIntents(normInfo) {
@@ -473,7 +473,7 @@
       `Alat=[${(S.gearOwned || []).filter((g) => g.active).map((g) => g.name).join(', ')}]`,
       `DraftBelumLunas=${d.unpaid.length} (${rp(d.unpaidVal)}), ArsipInvoice=[${invList || '-'}]`,
       `JadwalMendatang=[${upBk || '-'}], BookingAktif=${d.upBookings.length}, TugasTerbuka=${d.openTasks.length}`,
-      `AppKnowledge=[${KNOWLEDGE_GRAPH.version}: 13 rute SPA, Kalkulator 5-Tier (Penyusutan Alat Per Sesi anti double-counting + Simulasi Markup vs. Margin), Master Tim (Rp/Sesi & %) + Honor Terutang, Deteksi Bentrok Jadwal Multi-Kru (Owner + 3 kru), Buku Pembayaran (Uang Masuk / Uang Muka Diterima / Omzet Selesai / Piutang), SOP 5-Fase (SLA 30j) & 4 Alur Drive, LWW 3-Way Sync & StorageMeter, Sortir Foto 3-Layer/XMP/Clock-Sync/Kalibrasi JSON/TTL, Studio Layout 110 Template/39 Series Presets/Racik 3-Slot Font Mixing & Lockup/73 woff2/75 webp/11 Baroque Frames asp-calibrated/Bleed-getSpreadMetrics/Proofing WA PDF/300DPI Split Spread/Layered PSD, Perangkat Aktif (smart polling 8d->30d khusus Mode Owner terhubung gasUrl), & awal perangkat baru bersih (gearOwned kosong tanpa job contoh)]`,
+      `AppKnowledge=[${KNOWLEDGE_GRAPH.version}: 14 rute SPA (termasuk Portal Client & Galeri), Kalkulator 5-Tier (Penyusutan Alat Per Sesi anti double-counting + Simulasi Markup vs. Margin), Master Tim (Rp/Sesi & %) + Honor Terutang, Deteksi Bentrok Jadwal Multi-Kru (Owner + 3 kru), Buku Pembayaran (Uang Masuk / Uang Muka Diterima / Omzet Selesai / Piutang), SOP 5-Fase (SLA 30j) & 4 Alur Drive, LWW 3-Way Sync & StorageMeter, Sortir Foto 3-Layer/XMP/Clock-Sync/Kalibrasi JSON/TTL, Studio Layout 110 Template/39 Series Presets/Racik 3-Slot Font Mixing & Lockup/73 woff2/75 webp/11 Baroque Frames asp-calibrated/Bleed-getSpreadMetrics/Proofing WA PDF/300DPI Split Spread/Layered PSD, Perangkat Aktif (smart polling 8d->30d khusus Mode Owner terhubung gasUrl), & awal perangkat baru bersih (gearOwned kosong tanpa job contoh)]`,
       _lenHint
     ].join(' | ');
     return _allowFin

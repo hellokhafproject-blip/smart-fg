@@ -805,7 +805,7 @@ function renderAssistant() {
     [L('Simulasi Harga & Diskon','Price & Discount'), L('Uji batas aman diskon modal','Test safe discount margin'), L('Simulasi harga dan batas aman diskon 15% berdasarkan direct cost dan gear overhead','Simulate pricing and 15% discount safety based on direct cost and gear overhead')],
     [L('Draf WA & Negosiasi','WA Draft & Nego'), L('Pricelist, DP & penagihan','Pricelist, deposit & billing'), L('Buatkan draf pesan WhatsApp untuk kirim pricelist, negosiasi DP, dan penagihan pelunasan sopan','Draft WhatsApp messages for pricelist, deposit negotiation, and polite final billing')],
     [L('Radar Tagihan & Jadwal','Billing & Schedule'), L('Invoice belum lunas & jadwal','Unpaid invoices & busy week'), L('Jalankan radar tagihan invoice belum lunas dan kepadatan jadwal serta task minggu ini','Check unpaid invoices, schedule density, and open tasks this week')],
-    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.3.2 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.3.2 features and watermarked proofing PDF export to WA')],
+    [L('Panduan Studio & Ekspor','Studio & Export Guide'), L('Layout, font, bleed & PDF/PSD','Layout, fonts, bleed & exports'), L('Jelaskan fitur Studio Layout v6.3.4 dan cara ekspor proofing watermark PDF ke WA klien','Explain Studio Layout v6.3.4 features and watermarked proofing PDF export to WA')],
     [L('Audit Waktu & Sync','Time, SOP & Sync Audit'), L('Overrun jam, SLA 30j & storage','Overrun, 30h SLA & storage'), L('Audit waktu dan biaya serta cek status sinkronisasi dan kuota storage','Audit time/cost ratio and check sync queue and storage quota status')]
   ];
   const curPersonaCfg = (S.cfg && S.cfg.aiPersona) || 'auto';
@@ -2461,17 +2461,51 @@ function showDeviceSetupModal() {
       <button type="button" class="btn sm ghost" style="width:100%;justify-content:center" data-a="skipNewDeviceSetup">${L('Pakai Mode Lokal Saja','Use Local Mode Only')}</button>
     </div>
   </div>`;
+  const _card = m.querySelector('.modal-card');
+  if (typeof window.__slSetupVvhCleanup === 'function') window.__slSetupVvhCleanup();
+  const _syncVvh = () => {
+    if (m.hidden) {
+      if (typeof window.__slSetupVvhCleanup === 'function') window.__slSetupVvhCleanup();
+      return;
+    }
+    const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 0;
+    if (h > 120) document.documentElement.style.setProperty('--sl-vvh', Math.round(h) + 'px');
+  };
+  window.__slSetupVvhCleanup = () => {
+    document.documentElement.style.removeProperty('--sl-vvh');
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener('resize', _syncVvh);
+      window.visualViewport.removeEventListener('scroll', _syncVvh);
+    }
+    window.__slSetupVvhCleanup = null;
+  };
+  _syncVvh();
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', _syncVvh);
+    window.visualViewport.addEventListener('scroll', _syncVvh);
+  }
   const _inputs = m.querySelectorAll('input');
   _inputs.forEach(inp => {
     inp.addEventListener('focus', () => {
       m.classList.add('has-kbd');
-      setTimeout(() => { try { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }, 120);
+      _syncVvh();
+      setTimeout(() => {
+        if (!_card) return;
+        const targetTop = Math.max(0, inp.offsetTop - 92);
+        try { _card.scrollTo({ top: targetTop, behavior: 'smooth' }); } catch (_) { _card.scrollTop = targetTop; }
+      }, 160);
     });
     inp.addEventListener('blur', () => {
-      setTimeout(() => { if (!m.contains(document.activeElement)) m.classList.remove('has-kbd'); }, 150);
+      setTimeout(() => {
+        if (!m.contains(document.activeElement)) {
+          m.classList.remove('has-kbd');
+          _syncVvh();
+        }
+      }, 180);
     });
   });
-  setTimeout(() => $('#setupGasUrlInp')?.focus(), 40);
+  const _isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (!_isCoarse) setTimeout(() => $('#setupGasUrlInp')?.focus(), 40);
 }
 function showGearModal(idx) {
   let CHARTS = ctx.CHARTS;
