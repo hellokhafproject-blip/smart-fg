@@ -2375,16 +2375,10 @@ html[data-low-spec="1"] #mobile-nav-scrim {
 .pf-lbl-up { flex: none; }
 .pf-btn-add { min-height: 28px !important; padding: 0 11px !important; font-size: 11.5px !important; flex: none; }
 
-/* === v6.1.1 Smart Assistant Zero Blank Space & Rail Parity === */
+/* === v6.1.1 Smart Assistant Desktop Strip & Hero Base (layout consolidated in 320px-8K block) === */
 @media (min-width: 1024px) {
-  .ai-shell:not(.expanded) { align-items: stretch; }
-  .ai-shell:not(.expanded) .ai-chat-card {
-    height: 100%;
-    min-height: clamp(520px, calc(100dvh - 185px), 800px);
-  }
   .ai-shell:not(.expanded) .ai-live-strip { display: none; }
 }
-.ai-hero-grid { max-width: 780px; gap: 11px; }
 .ai-hero-card { padding: 14px 15px; }
 .ai-hero { padding: 20px 10px; }
 
@@ -2806,5 +2800,42 @@ input.help-onboard-chk { width: 18px; height: 18px; min-width: 18px; min-height:
   .ai-shell:not(.expanded) {
     grid-template-columns: minmax(0, 1fr) 380px !important;
     gap: 24px !important;
+  }
+}
+
+/* === Modal Background Scroll-Lock & Android VisualViewport Safe Centering === */
+body:has(.modal:not([hidden])),
+html:has(.modal:not([hidden])) {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+.modal {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  height: var(--sl-vvh, 100dvh);
+  bottom: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-card {
+  margin: auto 0;
+  max-height: calc(var(--sl-vvh, 100dvh) - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+@media (max-width: 639px) {
+  .modal.has-kbd {
+    justify-content: flex-start;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .modal.has-kbd .modal-card {
+    margin: 0;
+    max-height: calc(var(--sl-vvh, 100dvh) - 24px);
   }
 }
