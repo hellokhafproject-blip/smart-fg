@@ -1,3 +1,18 @@
+## v6.3.4 — 2027-01-01 (Audit v5.1 P1–P2: Teardown VisualViewport, Sync 14 Rute & Cleanup CSS)
+
+### Stabilitas, Sinkronisasi & Kebersihan Kode
+- **Teardown `window.visualViewport` (`js/app-views-tools.js`)**: Menambahkan `window.__slSetupVvhCleanup` di `showDeviceSetupModal()` untuk mencegah penumpukan listener `resize`/`scroll` saat modal dibuka-tutup berulang kali.
+- **Sinkronisasi Knowledge Graph (`js/ai-assistant.js`)**: Memperbarui informasi **`13 Rute`** → **`14 Rute`** agar mencakup rute mandiri **Portal Client & Galeri (`portal`)**.
+- **Perapihan CSS & Arsip (`css/app.css`, `ARCHITECTURE.md`)**: Menghapus override duplikat `v6.1.1` yang sudah tertimpa blok responsif `320px–8K` (`2.847 → 2.841` baris) dan mengembalikan string histori `smartlog-offline-v6.0.13` pada bagian arsip `ARCHITECTURE.md`.
+- Tidak ada perubahan skema `localStorage`, `IndexedDB`, maupun backend `Code.gs.txt` (`v6.2.6`).
+
+## v6.3.3 — 2027-01-01 (Fix Modal Setup Jump, Scroll-Lock & Keyboard Android VisualViewport)
+
+### Bugfix & Mobile UX
+- **Modal Scroll-Lock & Safe Centering (`css/app.css`)**: Mengunci scroll latar belakang saat modal aktif (`body:has(.modal:not([hidden]))`, `html:has(.modal:not([hidden]))`), mengubah `.modal` menjadi `flex` dengan tinggi dinamis `var(--sl-vvh, 100dvh)` dan `justify-content: safe center`, serta memastikan `.modal-card` memakai `touch-action: pan-y` agar guliran terkunci rapi di dalam kartu.
+- **Perbaikan `showDeviceSetupModal()` (`js/app-views-tools.js`)**: Menghapus `inp.scrollIntoView()` yang ikut menggulir halaman belakang di Chrome Android, menggantinya dengan scroll internal `.modal-card`, menambahkan sinkronisasi `window.visualViewport` (`resize`/`scroll`) ke `--sl-vvh`, dan menahan *auto-focus* pada layar sentuh (`(pointer: coarse)`).
+- Tidak ada perubahan skema `localStorage`, `IndexedDB`, maupun backend `Code.gs.txt` (`v6.2.6`).
+
 ## v6.3.2 — 2026-12-31 (Smart Assistant Responsif 320px–8K & Fix Sidebar Flex-Shrink)
 
 ### UI/UX & Responsivitas
